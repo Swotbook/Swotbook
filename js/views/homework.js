@@ -26,7 +26,7 @@ export function renderHw() {
   for (const h of L) {
     const n = dayDiff(h.due);
     if (n < 0) late.push(row(h, `${-n} day${n === -1 ? '' : 's'} late`, 'late'));
-    else if (n <= 6) week.push(row(h, n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDay(h.due).split(' ')[0], n <= 2 ? 'soon' : ''));
+    else if (n <= 6) week.push(row(h, n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + fmtDay(h.due).split(' ')[0], n <= 2 ? 'soon' : ''));
     else later.push(row(h, fmtDay(h.due), ''));
   }
   $('hwList').innerHTML = L.length ? group('Overdue', late, 'late') + group('This week', week) + group('Later', later)

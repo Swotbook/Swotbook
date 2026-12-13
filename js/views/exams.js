@@ -27,7 +27,7 @@ export function renderExams() {
   }
   $('exList').innerHTML = dated.map(e => {
     const n = dayDiff(e.d), dt = parseISO(e.d), p = parts(e);
-    const left = n < 0 ? 'Done' : n === 0 ? 'Today' : `${n} day${n === 1 ? '' : 's'}`;
+    const left = n < 0 ? 'Done' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `in ${n} days`;
     return `<li class="${n < 0 ? 'past' : ''} ${nx && nx.id === e.id ? 'next' : ''}" style="--c:var(--${e.k})">
       <span class="d">${dt.getDate()}<small>${dt.toLocaleDateString('en-GB', {month:'short'})}</small></span>
       <span class="p">${esc(p.name)}<small>${[dt.toLocaleDateString('en-GB', {weekday:'short'}), e.s, p.sub, e.len].filter(Boolean).map(esc).join(' · ')}</small></span>

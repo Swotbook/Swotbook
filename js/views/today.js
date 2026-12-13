@@ -39,7 +39,7 @@ export function renderToday() {
   $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : 'All caught up for today.'}${st ? ` ${st} day streak.` : ''}</p><div class="row"><button type="button" id="tStart" ${n ? '' : 'disabled'}>${n ? 'Start review' : 'Done for today'}</button><button type="button" class="ghost x" data-go="subjects">Browse topics</button></div>`;
   const L = S.hw.filter(h => !h.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
   $('dueSoon').innerHTML = L.length ? L.map(h => {
-    const n = dayDiff(h.due), cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '', when = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? `${-n}d late` : fmtDay(h.due);
+    const n = dayDiff(h.due), cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '', when = n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : fmtDay(h.due);
     return `<li data-id="${esc(h.id)}"><input type="checkbox" aria-label="Done"><span class="t">${esc(h.title)}</span><span class="due ${cls}">${when}</span><span class="m"><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</span></li>`;
   }).join('') : '<li class="empty" style="display:block">Nothing due. Nice.</li>';
   const nx = nextExam();

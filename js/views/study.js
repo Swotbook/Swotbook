@@ -17,14 +17,16 @@ export function startSession(sc, from) {
   ss = {q, total:q.length, seen:new Set, ok:0, n:0, again:{}, topics:{}, start:Date.now(), rev:false, typed:''};
   lastSum = {from:from || 'today'}; view('sess'); go('study'); renderCard();
 }
+/* a leading quote mark hangs into the margin so the words line up with the text below */
+const hung = t => { const m = /^["'“‘«]/.exec(t); return m ? `<span class="hang">${esc(m[0])}</span>${esc(t.slice(1))}` : esc(t); };
 /* the card's height follows whichever face is showing */
 const fitCard = () => { const f = $(ss?.rev ? 'sAns' : 'sFront'); $('sCard').style.height = f.offsetHeight + 'px'; };
 function renderCard() {
   const c = ss.q[0], flip = $('sFlip');
-  $('sProg').style.width = (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total * 100 + '%';
+  $('sProg').style.setProperty('--k', (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total);
   $('sLeft').textContent = ss.q.length + ' left';
   $('sChip').innerHTML = $('sChip2').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
-  $('sQ').textContent = $('sQ2').textContent = c.q;
+  $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q);
   $('sFront').inert = ss.rev; $('sAns').inert = !ss.rev;
   if (!ss.rev) {
     if (flip.classList.contains('flipped')) {
@@ -34,7 +36,7 @@ function renderCard() {
     }
     $('sIn').value = ss.typed; setTimeout(() => $('sIn').focus({preventScroll:true}), 0);
   } else {
-    $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed; $('sA').textContent = c.a;
+    $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed; $('sA').innerHTML = hung(c.a);
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
     flip.classList.add('flipped');
     $('r3').focus({preventScroll:true});

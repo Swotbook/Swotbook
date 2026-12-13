@@ -44,7 +44,7 @@ export function enterPane(pane) {
 }
 
 /* ---------- a burst of confetti from a point (or an element's centre) ---------- */
-const COLS = ['var(--ma)', 'var(--ph)', 'var(--ge)', 'var(--amb)', '#fff'];
+const COLS = ['var(--ma)', 'var(--ph)', 'var(--ge)', 'var(--amb)', 'var(--acc)'];
 export function confetti(at, n = 14) {
   if (reduced() || !at) return;
   let x, y;
