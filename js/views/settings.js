@@ -46,7 +46,7 @@ export function initSettings() {
 }
 
 /* Share with a friend: the phone's share sheet where there is one, otherwise copy the link */
-const SHARE = {title:'A Level Revision Planner', text:'Free A level revision planner: flashcards, red/amber/green topic tracking and exam countdowns for AQA, Edexcel and OCR. No sign-up.'};
+const SHARE = {title:'Swotbook', text:'Swotbook, a free A level revision planner: flashcards, red/amber/green topic tracking and exam countdowns for AQA, Edexcel and OCR. No sign-up.'};
 async function share(btn) {
   const url = location.origin + location.pathname;
   if (navigator.share) { try { await navigator.share({...SHARE, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

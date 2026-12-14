@@ -1,4 +1,4 @@
-# A Level Revision Planner
+# Swotbook
 
 A free revision planner for UK A level students. It runs entirely in the browser: no accounts, no sign-up, and progress is saved on the student's own device.
 
