@@ -433,11 +433,9 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
    each tab a coloured divider whose colour runs through its page,
    flashcards drawn as real index cards */
 .stripe{display:none}
-header.band{background:
-  linear-gradient(90deg,transparent calc(max(4vw,16px) - 10px),var(--margin) 0 calc(max(4vw,16px) - 8px),transparent 0),
-  repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) #fff;padding-bottom:22px}
+
 header.band h1{letter-spacing:-.03em}
-#today{font:600 clamp(22px,2.4vw,26px)/1.15 Caveat,cursive;color:var(--pen);margin-top:8px}
+#today{font:600 clamp(22px,2.4vw,26px)/1.15 Caveat,cursive;color:var(--pen)}
 .kpi small{color:var(--mut)}
 /* divider tabs */
 .navrow>button:nth-of-type(1),#p-today,#p-welcome{--t:var(--ma)}
@@ -467,13 +465,6 @@ header.band h1{letter-spacing:-.03em}
 .pane .picker h2{display:table}
 .pane .hello h2{display:block;background:none;padding:0;margin-left:0}
 .pane>.wrap>h2,.pane .grid h2,.pane .cols h2{display:table;margin-bottom:12px}
-/* index cards: white, red heading rule, pale blue lines */
-.fill-card,.qcard,.art .front{background:
-  linear-gradient(#fff 0 56px,var(--margin) 56px 58px,transparent 58px),
-  repeating-linear-gradient(transparent 0 27px,var(--rule2) 27px 28px) 0 58px/100% calc(100% - 58px) no-repeat,#fff;border-color:hsl(221 25% 84%)}
-.qcard{background:
-  linear-gradient(#fff 0 64px,var(--margin) 64px 66px,transparent 66px),
-  repeating-linear-gradient(transparent 0 33px,var(--rule2) 33px 34px) 0 66px/100% calc(100% - 66px) no-repeat,#fff}
 .fill-card{color:var(--ink);box-shadow:6px 6px 0 -1px #fff,6px 6px 0 0 hsl(221 25% 84%),12px 12px 0 -1px #fff,12px 12px 0 0 hsl(221 25% 84%);margin:0 12px 12px 0}
 .cards3 .fill-card h3{color:var(--ink)}
 .fill-card .sub{color:var(--mut)}
@@ -483,3 +474,22 @@ header.band h1{letter-spacing:-.03em}
 /* homework import preview: wide inputs on a laptop, one labelled row each on a phone */
 .imp td:first-child{width:50%}
 @media(max-width:600px){.imp td,.imp td:first-child{width:auto;align-items:center}.imp td::before{flex:none;width:4.5em;margin-right:8px}.imp td input,.imp td select{flex:1}.imp tr{gap:6px}}
+
+/* ===== ruled header: every line of text sits on a rule =====
+   Each line box is exactly one rule (--g) tall and every gap is a whole number of rules,
+   so each line starts on the grid. js/paper.js then moves each line down onto its rule,
+   which covers the part that depends on the font. */
+header.band{--g:40px;padding-top:var(--g);padding-bottom:calc(var(--g) / 2);background:
+  linear-gradient(90deg,transparent calc(max(4vw,16px) - 10px),var(--margin) 0 calc(max(4vw,16px) - 8px),transparent 0),
+  repeating-linear-gradient(transparent 0 calc(var(--g) - 1px),var(--rule) 0 var(--g)) #fff}
+@media(max-width:600px){header.band{--g:32px}}
+header.band h1,#today,header.band .kpi .big,header.band .kpi small{line-height:var(--g);margin:0}
+header.band .top{row-gap:0;align-items:end}
+header.band .kpis{row-gap:0}
+header.band .syncpill{display:flex;width:fit-content;margin-top:calc(var(--g) - 28px)}
+/* index cards: plain white, with the red line drawn under each card's title */
+.fill-card,.qcard,.art .front{background:#fff;border-color:hsl(221 25% 84%)}
+.fill-card h3{margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:2px solid var(--margin)}
+.qcard{--pad:clamp(20px,4vw,40px)}
+.qcard .chip{margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:calc(var(--pad) - 4px) var(--pad) 14px;border-bottom:2px solid var(--margin)}
+.art .fchip{margin:0 -24px;padding:0 24px 12px;border-bottom:2px solid var(--margin)}

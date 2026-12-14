@@ -5,6 +5,7 @@ import { go, initRouter, setGate } from './router.js';
 import { applyCourse } from './setup.js';
 import { renderWelcome, initWelcome } from './views/welcome.js';
 import { animateCounts } from './motion.js';
+import { initPaper } from './paper.js';
 import { renderHeader, renderToday, topicOpts, initToday } from './views/today.js';
 import { renderSubjects, initSubjects } from './views/subjects.js';
 import { initStudy } from './views/study.js';
@@ -22,7 +23,7 @@ setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initHomework(); initExams(); initProgress(); initSettings(); initCloud();
+initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initHomework(); initExams(); initProgress(); initSettings(); initCloud();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
