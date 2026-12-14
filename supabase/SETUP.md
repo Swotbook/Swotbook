@@ -29,7 +29,7 @@ To check: click **Table Editor** in the sidebar, then `items`. It should say **R
 
 1. In the left sidebar, click **Authentication**, then **URL Configuration** (it may be under **Configuration**).
 2. Set **Site URL** to:
-   `https://fhawkey.github.io/my-dashboard/`
+   `https://YOUR-USERNAME.github.io/YOUR-REPO/`
 3. Under **Redirect URLs**, click **Add URL**, paste the same address, and click **Save**.
 4. Email sign-in is on by default. To check, go to **Authentication**, then **Sign In / Providers** (or **Providers**), then **Email**. **Enable Email provider** should be on.
 

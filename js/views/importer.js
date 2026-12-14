@@ -5,7 +5,9 @@ import { S, put, refresh } from '../store.js';
 
 const MON = {jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11};
 const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-export function guessSubj(s) { s = s.toLowerCase(); if (/\b(math|maths|mathematics|further|stats|statistics|mechanics|pure)\b/.test(s)) return 'ma'; if (/\bphys/.test(s)) return 'ph'; if (/\bgeog/.test(s)) return 'ge'; return ''; }
+const GUESS = [['ma', /\b(math|maths|mathematics|further|stats|statistics|mechanics|pure)\b/], ['ph', /\bphys/], ['ch', /\bchem/], ['bi', /\bbio/], ['ge', /\bgeog/], ['ps', /\bpsych/]];
+/* only guesses one of the subjects you take */
+export function guessSubj(s) { s = s.toLowerCase(); return GUESS.find(([k, r]) => KEYS.includes(k) && r.test(s))?.[0] || ''; }
 export function guessDate(s) {
   const t = today(), l = s.toLowerCase(); let m;
   if (/\btoday\b/.test(l)) return {d:iso(t), r:/\btoday\b/i};
@@ -29,7 +31,7 @@ export function initImporter() {
     previewLines(lines.map(line => {
       const g = guessDate(line); let title = line; if (g) title = title.replace(g.r, '');
       title = title.replace(/\b(due|set|deadline)\b:?/gi, '').replace(/\b(mon|tues?|wed|thu|thurs|fri|sat|sun)(day|nesday|rsday|urday)?\b\.?/gi, '').replace(/\b(a[\s-]?level\s+)?(mathematics|maths|math|physics|geography)\b/i, '').replace(/^[\s\-–—:|•·,]+|[\s\-–—:|•·,]+$/g, '').replace(/\s{2,}/g, ' ');
-      return {title:title || line, subj:guessSubj(line) || 'ma', due:g ? g.d : iso(addDays(today(), 7))};
+      return {title:title || line, subj:guessSubj(line) || KEYS[0], due:g ? g.d : iso(addDays(today(), 7))};
     }));
   });
   $('impFile').addEventListener('change', async e => {
@@ -39,7 +41,7 @@ export function initImporter() {
       const g = k => (b.match(new RegExp('^' + k + '[^:\\n]*:(.*)$', 'm')) || [])[1] || '';
       const sum = g('SUMMARY').replace(/\\,/g, ',').replace(/\\n/g, ' ').trim(), dt = (g('DUE') || g('DTSTART')).trim();
       const due = /^\d{8}/.test(dt) ? dt.slice(0, 4) + '-' + dt.slice(4, 6) + '-' + dt.slice(6, 8) : iso(addDays(today(), 7));
-      return {title:sum, subj:guessSubj(sum + ' ' + g('DESCRIPTION') + ' ' + g('CATEGORIES')) || 'ma', due};
+      return {title:sum, subj:guessSubj(sum + ' ' + g('DESCRIPTION') + ' ' + g('CATEGORIES')) || KEYS[0], due};
     }).filter(x => x.due >= iso(addDays(today(), -30))));
     e.target.value = '';
   });

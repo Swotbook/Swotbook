@@ -1,1 +1,20 @@
-# my-dashboard
+# A Level Revision Planner
+
+A free revision planner for UK A level students. It runs entirely in the browser: no accounts, no sign-up, and progress is saved on the student's own device.
+
+**Subjects and boards:** Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR. Biology also offers Edexcel A (Salters-Nuffield) and Edexcel B.
+
+**Features**
+- Pick your subjects, exam boards and exam year on the first visit.
+- Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
+- Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover Maths (every board), Physics (most topics on every board) and Edexcel Geography.
+- Homework list with a Satchel One importer, a weekly revision-hours chart, exam countdowns and past paper scores.
+- Works offline once opened, and can be added to the Home Screen.
+- Backup and restore as text, to move progress between devices.
+
+**How it's built:** static HTML, CSS and JavaScript modules, with no build step. It is hosted on GitHub Pages.
+- `js/boards.js`: subjects, boards, topic lists, papers and links.
+- `js/data/`: built-in flashcard decks. Only add cards to the end of a list, because saved progress is linked to each card's position.
+- `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
+
+Topic lists and paper details follow each board's specification, but students should always check their own specification and exam timetable.

@@ -2,7 +2,7 @@
 import { $, esc, fmtDay, dayDiff, uid, iso, addDays, today } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, put, refresh } from '../store.js';
-import { selOpts, tickDone } from './today.js';
+import { fillSubjects, tickDone } from './today.js';
 import { initImporter } from './importer.js';
 
 let filter = 'todo';
@@ -17,6 +17,7 @@ function row(h, when, cls) {
 const group = (title, items, cls = '') => items.length ? `<h4 class="grp ${cls}">${title} <span>${items.length}</span></h4><ul class="hwl">${items.join('')}</ul>` : '';
 
 export function renderHw() {
+  fillSubjects($('hSubj'));
   if (filter === 'done') {
     const L = S.hw.filter(h => h.done).sort((a, b) => b.due.localeCompare(a.due));
     $('hwList').innerHTML = L.length ? group('Done', L.map(h => row(h, fmtDay(h.due), ''))) : '<p class="empty">Nothing completed yet.</p>';
@@ -30,7 +31,7 @@ export function renderHw() {
     else later.push(row(h, fmtDay(h.due), ''));
   }
   $('hwList').innerHTML = L.length ? group('Overdue', late, 'late') + group('This week', week) + group('Later', later)
-    : '<p class="empty">Nothing to do. Add homework above or import it from Satchel One.</p>';
+    : '<p class="empty">Nothing to do. Add homework above, or import a list from Satchel One.</p>';
 }
 
 /* the add form and the importer open one at a time */
@@ -43,7 +44,7 @@ function openDrawer(id) {
 }
 
 export function initHomework() {
-  selOpts($('hSubj'), 'ma'); $('hDue').value = iso(addDays(today(), 7));
+  $('hDue').value = iso(addDays(today(), 7));
   $('hwAddBtn').addEventListener('click', () => openDrawer('fHw'));
   $('hwImpBtn').addEventListener('click', () => openDrawer('impBox'));
   document.querySelectorAll('#p-homework [data-close]').forEach(b => b.addEventListener('click', () => openDrawer(null)));

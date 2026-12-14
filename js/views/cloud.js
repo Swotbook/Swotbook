@@ -17,6 +17,9 @@ function renderPill() {
 
 function renderBox() {
   const B = $('cloudBox');
+  /* the public site has no accounts: the section only shows when sync is set up (or in the Claude copy) */
+  $('syncSec').hidden = !(configured || window.claude);
+  if (window.claude) document.querySelectorAll('.privacy').forEach(p => { p.textContent = 'This copy saves your progress to your Claude account.'; });
   if (B.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // don't wipe what you're typing
   if (window.claude) { B.innerHTML = '<p class="note" style="margin:0">This copy saves to your Claude account automatically.</p>'; return; }
   if (!configured) { B.innerHTML = '<p class="note" style="margin:0">Cloud sync isn’t set up yet. Follow <b>supabase/SETUP.md</b> in the repo, then add your Supabase details to <b>js/config.js</b>.</p>'; return; }
@@ -29,7 +32,7 @@ function renderBox() {
     return;
   }
   if (s === 'loading') { B.innerHTML = '<p class="note" style="margin:0">Connecting…</p>'; return; }
-  B.innerHTML = `<p style="margin:0 0 4px"><b>Sign in to sync</b> your progress between your iPhone and iPad.</p>
+  B.innerHTML = `<p style="margin:0 0 4px"><b>Sign in to sync</b> your progress between your devices.</p>
     <p class="note" style="margin:0 0 12px">We’ll email you a sign-in link, no password. Open it on this device.</p>
     <form id="cForm" class="row"><label class="w2">Email<input id="cEmail" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="${esc(sent)}"></label><button type="submit">Send sign-in link</button></form>
     ${msg ? `<p class="note" role="status">${msg}</p>` : s === 'offline' ? '<p class="note">You’re offline. Sign-in needs an internet connection.</p>' : ''}`;

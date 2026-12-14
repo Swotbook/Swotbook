@@ -2,13 +2,16 @@
 import { $, esc, iso, parseISO, fmtDay, dayDiff, hrs, uid, T0 } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, put, refresh, setStatus, label } from '../store.js';
-import { queueSize, streak } from '../srs.js';
+import { queueSize, streak, allCards } from '../srs.js';
 import { weekSums, nextExam, examList, weekTarget } from '../derive.js';
 import { ring, forget, confetti, reduced } from '../motion.js';
 import { startSession } from './study.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
+/* refill a subject menu when your subjects change, keeping its choice if it still applies */
+export function fillSubjects(el) { const sig = KEYS.join(); if (el.dataset.sig === sig) return; const v = el.value; selOpts(el, KEYS.includes(v) ? v : KEYS[0]); el.dataset.sig = sig; }
 export function topicOpts() {
+  if (!KEYS.length) return; fillSubjects($('sSubj'));
   const k = $('sSubj').value, cur = $('sTopic').value;
   $('sTopic').innerHTML = SUBJ[k].papers.map(p => `<optgroup label="${esc(p.p)}">${p.t.map((t, i) => `<option value="${p.ids[i]}">${esc(label(k, t))}</option>`).join('')}</optgroup>`).join('');
   if ([...$('sTopic').options].some(o => o.value === cur)) $('sTopic').value = cur;
@@ -21,7 +24,9 @@ function setRing(pct, met) {
   const v = box.querySelector('.val'); v.style.setProperty('--p', Math.max(0, Math.min(100, pct)).toFixed(1)); box.firstChild.classList.toggle('met', !!met);
 }
 export function renderHeader() {
-  $('today').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ' · Maths, Physics, Geography';
+  $('today').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (KEYS.length ? ' · ' + KEYS.map(k => SUBJ[k].name).join(', ') : '');
+  $('stripe').innerHTML = (KEYS.length ? KEYS : ['ma', 'ph', 'ge']).map(k => `<i style="--c:var(--${k})"></i>`).join('');
+  $('stripe').style.gridTemplateColumns = `repeat(${Math.max(1, KEYS.length || 3)},1fr)`;
   const w = weekSums(), target = weekTarget(), pct = target ? w.all / 60 / target * 100 : 0;
   ['kWeek', 'kHw', 'kExam'].forEach(id => forget($(id)));
   $('kWeek').textContent = hrs(w.all); $('kWeekSub').textContent = target ? `of ${target}h · last 7 days` : 'last 7 days';
@@ -36,7 +41,7 @@ export function renderHeader() {
 
 export function renderToday() {
   const q = queueSize('mix'), n = q.due + q.nw, st = streak();
-  $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : 'All caught up for today.'}${st ? ` ${st} day streak.` : ''}</p><div class="row"><button type="button" id="tStart" ${n ? '' : 'disabled'}>${n ? 'Start review' : 'Done for today'}</button><button type="button" class="ghost x" data-go="subjects">Browse topics</button></div>`;
+  $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : allCards().length ? 'All caught up for today.' : 'No built-in cards for your subjects yet. Add your own on any topic in Subjects.'}${st ? ` ${st} day streak.` : ''}</p><div class="row">${n || allCards().length ? `<button type="button" id="tStart" ${n ? '' : 'disabled'}>${n ? 'Start review' : 'Done for today'}</button>` : ''}<button type="button" class="ghost x" data-go="subjects">Browse topics</button></div>`;
   const L = S.hw.filter(h => !h.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
   $('dueSoon').innerHTML = L.length ? L.map(h => {
     const n = dayDiff(h.due), cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '', when = n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : fmtDay(h.due);
@@ -76,5 +81,5 @@ export function initToday() {
     const m = $('sScore').value.match(/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)/i); if (m && +m[2] > 0) { s.score = +m[1]; s.outOf = +m[2]; }
     logSession(s); $('sScore').value = ''; refresh(); setStatus(`Logged ${s.mins} min of ${SUBJ[s.subj].name}.`);
   });
-  selOpts($('sSubj'), 'ma'); $('sDate').value = T0();
+  $('sDate').value = T0();
 }

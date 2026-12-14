@@ -1,14 +1,14 @@
 /* Keeps the site's own files on the device so the dashboard opens with no internet.
    Online: always fetch the latest file and update the copy. Offline: use the copy.
    Requests to Supabase (your data) are never cached here. */
-const CACHE = 'revision-v2';
+const CACHE = 'revision-v3';
 const FILES = [
   './', 'index.html', 'css/style.css',
-  'js/main.js', 'js/util.js', 'js/course.js', 'js/store.js', 'js/srs.js', 'js/derive.js', 'js/router.js', 'js/motion.js', 'js/config.js',
+  'js/main.js', 'js/util.js', 'js/boards.js', 'js/course.js', 'js/setup.js', 'js/store.js', 'js/srs.js', 'js/derive.js', 'js/router.js', 'js/motion.js', 'js/config.js',
   'js/data/cards-maths.js', 'js/data/cards-physics.js', 'js/data/cards-geography.js', 'js/data/specs.js',
   'js/sync/items.js', 'js/sync/cloud.js',
   'js/views/today.js', 'js/views/subjects.js', 'js/views/study.js', 'js/views/homework.js', 'js/views/importer.js',
-  'js/views/exams.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js',
+  'js/views/exams.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js', 'js/views/welcome.js',
   'img/icon.svg', 'img/apple-touch-icon.png'
 ];
 /* other sites whose files are worth keeping: the pinned Supabase library and the fonts */

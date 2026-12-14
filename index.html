@@ -3,40 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Level revision</title>
-<meta name="description" content="My A Level revision planner for Maths, Physics and Geography: flashcards with spaced repetition, topic confidence, homework, exam countdowns and revision hours.">
+<title>A Level Revision Planner: free flashcards, topic tracker and exam countdowns</title>
+<meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
 <meta name="theme-color" content="#0d1f47">
 <meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://fhawkey.github.io/my-dashboard/">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Revision">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="A Level revision">
-<meta property="og:title" content="A Level revision">
-<meta property="og:description" content="Flashcards, topic confidence, homework and exam countdowns for A Level Maths, Physics and Geography.">
+<meta property="og:site_name" content="A Level Revision Planner">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="A Level Revision Planner">
+<meta property="og:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta property="og:url" content="https://fhawkey.github.io/my-dashboard/">
 <meta property="og:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The A Level revision dashboard: hours revised this week, homework to do and days to the next exam.">
+<meta property="og:image:alt" content="A Level Revision Planner: flashcards, topic tracking and exam countdowns for Maths, Physics, Chemistry, Biology, Geography and Psychology.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="A Level revision">
-<meta name="twitter:description" content="Flashcards, topic confidence, homework and exam countdowns for A Level Maths, Physics and Geography.">
+<meta name="twitter:title" content="A Level Revision Planner">
+<meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="A revision planner for A Level Maths (Edexcel), Physics (AQA) and Geography (Edexcel), organised into Today, Subjects, Homework, Exams, Progress and Settings. Review spaced-repetition flashcards with typed recall, blurt topics, rate confidence on every spec topic, log revision on a weekly hours chart, tick off homework, count down to each exam paper and track past paper scores. A deep blue student planner and study log with an importer for homework lists from a school homework app.">
+<meta name="claude:search" content="A free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. Data stays on the device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
+<div class="stripe" id="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
 
 <header class="band"><div class="wrap top">
   <div>
     <h1>A Level revision</h1>
-    <p id="today">Maths · Physics · Geography</p>
+    <p id="today">Free revision planner for AQA, Edexcel and OCR</p>
     <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
   <div class="kpis">
@@ -57,6 +59,9 @@
 </div></nav>
 
 <main>
+<!-- WELCOME (first visit, and changing subjects from Settings) -->
+<section class="band pane" id="p-welcome" role="tabpanel" hidden><div class="wrap" id="wlc"></div></section>
+
 <!-- TODAY -->
 <section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
   <div class="cards3">
@@ -168,7 +173,7 @@
 
 <!-- EXAMS -->
 <section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow">
-  <div class="secthead"><h2>Exams, summer 2028</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
+  <div class="secthead"><h2 id="exTitle">Exams</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
   <ol class="exl" id="exList"></ol>
   <div id="exMissing"></div>
   <p class="note" id="exNote"></p>
@@ -207,19 +212,33 @@
       <input type="range" id="newPer" min="0" max="4" step="1" value="2">
       <div class="ticks snap"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
     </div>
-    <p class="note">Exam dates are set in Exams. Your Physics and Geography options are set on each topic in Subjects.</p>
+    <p class="note">Exam dates are set in Exams. Where a topic has options, choose yours on the topic in Subjects.</p>
   </div>
-  <h2 style="margin-top:28px">Sync across devices</h2>
-  <div class="panel" id="cloudBox"></div>
+  <h2 style="margin-top:28px">Your subjects</h2>
+  <div class="panel">
+    <ul class="mysubj" id="mySubj"></ul>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="subChange">Change subjects</button></div>
+  </div>
+  <div id="syncSec" hidden><h2 style="margin-top:28px">Sync across devices</h2>
+  <div class="panel" id="cloudBox"></div></div>
   <h2 style="margin-top:28px">Backup</h2>
   <div class="panel">
-    <p class="note" style="margin-top:0">Copy everything as text to keep a backup, or paste one back to restore it.</p>
+    <p class="note" style="margin-top:0">Your progress is saved on this device only, in this browser. To move it to another phone or laptop, or to keep it safe, copy a backup and paste it back there.</p>
     <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
     <textarea id="bkText" class="code" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
   </div>
+  <h2 style="margin-top:28px">About</h2>
+  <div class="panel">
+    <p style="margin:0">A free revision planner made by a student. Topic lists follow each exam board’s specification, but always check your own spec and exam timetable.</p>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-share>Share with a friend</button><a class="pill" data-feedback href="#" target="_blank" rel="noopener">Suggest a feature ↗</a></div>
+  </div>
 </div></section>
-<div class="band" style="padding-top:0"><div class="wrap"><p class="status" id="status">Saved in this browser.</p></div></div>
 </main>
+<footer class="band foot"><div class="wrap">
+  <p class="privacy">Your progress is saved on this device only. No account, nothing uploaded.</p>
+  <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="#" target="_blank" rel="noopener">Suggest a feature</a></p>
+  <p class="status" id="status" role="status"></p>
+</div></footer>
 
 <script type="module" src="js/main.js"></script>
 </body>

@@ -36,6 +36,8 @@ function itemsOf() {
   const p = S.prefs;
   if (p.target !== undefined && p.target !== '') m['pref:target'] = +p.target;
   if (p.newPerDay !== undefined && p.newPerDay !== '') m['pref:newPerDay'] = +p.newPerDay;
+  if (p.course) m['pref:course'] = p.course;
+  if (p.year) m['pref:year'] = +p.year;
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
   return m;

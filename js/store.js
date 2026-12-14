@@ -4,7 +4,7 @@ import { $, T0 } from './util.js';
 import { topicRef } from './course.js';
 
 const LS = 'alevel-revision-v1';
-const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; return p; };
+const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}, course:null, year:0}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; p.course = p.course && typeof p.course === 'object' ? {...p.course} : null; return p; };
 const fromObj = o => ({hw:o.hw || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs)});
 
 export const S = fromObj({});
@@ -20,6 +20,11 @@ const listeners = [];
 export const onRefresh = f => listeners.push(f);
 export const refresh = () => listeners.forEach(f => f());
 export const setStatus = t => { $('status').textContent = t; };
+
+/* after saved data is swapped in (restore, or the Claude copy loading), the course may need reloading first */
+let afterReplace = () => refresh();
+export const setAfterReplace = f => { afterReplace = f; };
+export const reloaded = () => afterReplace();
 
 /* topic names depend on the options you chose */
 export const label = (k, t) => S.prefs.choice?.[k + '-' + t] || t;
@@ -43,6 +48,16 @@ export const putPrefs = () => put('prefs', JSON.parse(JSON.stringify(S.prefs)));
 export function putAll() {
   S.hw.forEach(h => put('h-' + h.id, h)); S.sess.forEach(s => put('s-' + s.id, s)); S.my.forEach(c => put('c-' + c.id, c));
   put('conf', {map:S.conf}); put('known', {map:S.known}); put('srs', {map:S.srs}); put('stats', {days:S.stats.days}); putPrefs();
+}
+
+/* data saved before you could choose subjects belongs to the original three: keep it working */
+export function adoptLegacy(legacy) {
+  if (S.prefs.course) return false;
+  const has = S.hw.length || S.sess.length || S.my.length || Object.keys(S.conf).length || Object.keys(S.srs).length || Object.keys(S.prefs.exams).length;
+  if (!has) return false;
+  S.prefs.course = {...legacy};
+  if (!S.prefs.year) { const ys = Object.values(S.prefs.exams).map(e => +String(e.d || '').slice(0, 4)).filter(Boolean); S.prefs.year = ys.length ? Math.max(...ys) : 2028; }
+  saveLocal(); return true;
 }
 
 /* the first flashcard version stored known/again flags: turn them into schedule entries once */
@@ -77,6 +92,6 @@ export async function connect() {
       replaceS(o); migrateKnown();
     }
     setStatus('Saved to your account. Open this page on any device to see the same data.');
-    saveLocal(); refresh();
+    saveLocal(); reloaded();
   }, () => { clearTimeout(timer); setStatus('Online saving unavailable; saved in this browser only.'); });
 }

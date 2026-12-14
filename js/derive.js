@@ -5,9 +5,10 @@ import { S } from './store.js';
 
 export function weekSums() {
   const days = [...Array(7)].map((_, i) => iso(addDays(today(), i - 6)));
-  const per = days.map(d => { const o = {ma:0, ph:0, ge:0}; for (const s of S.sess) if (s.date === d && o[s.subj] != null) o[s.subj] += +s.mins || 0; return o; });
-  const sum = {ma:0, ph:0, ge:0}; per.forEach(o => KEYS.forEach(k => sum[k] += o[k]));
-  return {days, per, sum, all:sum.ma + sum.ph + sum.ge};
+  const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
+  const per = days.map(d => { const o = zero(); for (const s of S.sess) if (s.date === d && o[s.subj] != null) o[s.subj] += +s.mins || 0; return o; });
+  const sum = zero(); per.forEach(o => KEYS.forEach(k => sum[k] += o[k]));
+  return {days, per, sum, all:KEYS.reduce((a, k) => a + sum[k], 0)};
 }
 export function examList() {
   return EXAMS.map(e => ({...e, ...(S.prefs.exams[e.id] || {})}))

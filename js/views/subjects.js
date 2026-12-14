@@ -5,12 +5,15 @@ import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
 
-let lSubj = 'ma', lTopic = 'ma-proof', blurt = null;
+let lSubj = '', lTopic = '', blurt = null;
+/* after the subjects change: start on the first topic of the first subject */
+export function resetSubjects() { if (KEYS.includes(lSubj) && topicRef(lTopic)) return; lSubj = KEYS[0] || ''; lTopic = lSubj ? SUBJ[lSubj].papers[0].ids[0] : ''; blurt = null; }
 const meter = c => '<span class="mfill">' + [3, 2, 1].map(r => `<i style="width:${c[r] / c.reduce((a, b) => a + b, 0) * 100}%;background:var(--${['', 'red', 'amb', 'grn'][r]})"></i>`).join('') + '</span>';
 export const confCounts = ids => { const c = [0, 0, 0, 0]; ids.forEach(id => c[S.conf[id] || 0]++); return c; };
 export { meter };
 
 export function renderSubjects() {
+  resetSubjects(); if (!lSubj) return;
   $('lTabs').innerHTML = KEYS.map(k => `<button type="button" data-l="${k}" aria-pressed="${k === lSubj}">${SUBJ[k].name}</button>`).join('');
   $('p-subjects').style.setProperty('--c', `var(--${lSubj})`);
   const S1 = SUBJ[lSubj], SP = SPECS[lSubj] || {}, ids = S1.papers.flatMap(p => p.ids), c = confCounts(ids);
@@ -18,7 +21,7 @@ export function renderSubjects() {
   $('subbar').innerHTML = `<div><h3>${S1.name} <span style="font:400 14px Inter,sans-serif;color:var(--mut)">${S1.board}</span></h3><p style="margin-top:6px">${esc(SP.sum || '')}</p>
     <div class="meter" aria-hidden="true">${meter(c)}</div>
     <div class="mstat">Confidence: ${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</div></div>
-    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button><span class="links"><a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a><a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div>`;
+    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button><span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div>`;
   $('lList').innerHTML = S1.papers.map(p => `<h4>${esc(p.p)}</h4>` + p.ids.map((id, i) => {
     const cs = deck(id).cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, r = S.conf[id] || 0;
     return `<button type="button" data-lt="${id}" aria-current="${id === lTopic}"><span class="dot ${CONF[r][1]}" title="${r ? CONF[r][0] : 'Not rated'}"></span><span>${esc(label(lSubj, p.t[i]))}<span class="sr">, ${r ? CONF[r][0].toLowerCase() : 'not rated'}</span></span><em>${du ? `<span class="ag">${du} due</span> · ` : ''}${cs.length ? ln + '/' + cs.length : ''}</em><span class="mini"><i style="width:${cs.length ? ln / cs.length * 100 : 0}%"></i></span></button>`;
@@ -35,15 +38,16 @@ function blurtPanel(cs) {
 }
 
 export function renderDetail() {
+  if (!lTopic || !topicRef(lTopic)) return;
   const d = deck(lTopic), cs = d.cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length, r = S.conf[lTopic] || 0;
   $('lDetail').innerHTML = `<h3>${esc(label(lSubj, d.r.t))}</h3><p class="meta">${esc(d.r.paper)} · ${esc(d.r.pd)}</p>
-  <div class="block"><h4>What the spec covers</h4><p class="spec">${esc(d.spec) || 'See the specification.'}</p>
+  <div class="block"><h4>What the spec covers</h4><p class="spec">${esc(d.spec) || `See the topic in your <a href="${esc(SPECS[lSubj]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[lSubj].board)} specification</a>.`}</p>
     ${d.choices ? `<div class="opt">Your option<select data-choice="${esc(lSubj + '-' + d.r.t)}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}</div>
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
-  <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : 'No cards yet. Add your own below.'}</p>
+  <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
     <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button><button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(c.a)}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>
-  <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="e.g. Haiti 2010: magnitude and deaths?"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details></div>`;
+  <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details></div>`;
 }
 
 export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; blurt = null; renderSubjects(); renderDetail(); }

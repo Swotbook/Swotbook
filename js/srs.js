@@ -1,16 +1,16 @@
 /* Flashcard decks and spaced repetition. */
 import { slug, iso, addDays, today, T0 } from './util.js';
-import { KEYS, SUBJ, LEARN, topicRef } from './course.js';
+import { KEYS, SUBJ, LEARN, HOME, topicRef } from './course.js';
 import { S } from './store.js';
 
 /* all cards for a topic: built-in cards (for the chosen option, if any) plus your own */
 export function deck(id) {
   const r = topicRef(id), L = LEARN[id] || {};
-  let spec = L.s || '', cards = [], variant = '', choices = null;
-  if (L.v) {
+  let spec = HOME[r.k] ? L.s || '' : '', cards = [], variant = '', choices = null;
+  if (L.v && HOME[r.k]) {
     choices = Object.keys(L.v); variant = S.prefs.choice?.[r.k + '-' + r.t] || '';
     const V = L.v[variant];
-    if (V) { spec = V.s; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
+    if (V) { spec = V.s || ''; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
   } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}));
   cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
