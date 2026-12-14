@@ -16,7 +16,7 @@ const short = l => l.replace(/ \(.*\)$/, '');
 const ART = `<div class="art" aria-hidden="true">
   <div class="fc back2"></div><div class="fc back1"></div>
   <div class="fc front"><span class="fchip"><i style="--c:var(--ma)"></i>Maths · Differentiation</span><p>What is the derivative of sin x?</p><span class="fhint">Show answer</span></div>
-  <div class="tl"><b>Psychology</b>${[['Social influence', 'r3'], ['Memory', 'r2'], ['Attachment', 'r1'], ['Clinical psychology', 'r2']].map(([t, r]) => `<span><i class="dot ${r}"></i>${t}</span>`).join('')}</div>
+  <div class="tl dk"><b>Psychology</b>${[['Social influence', 'r3'], ['Memory', 'r2'], ['Attachment', 'r1'], ['Clinical psychology', 'r2']].map(([t, r]) => `<span><i class="dot ${r}"></i>${t}</span>`).join('')}</div>
   <div class="tix"><b>42</b><span>days to go<small>Chemistry Paper 1</small></span></div>
   <div class="bars">${['ma', 'ph', 'ch', 'bi', 'ps'].map((k, i) => `<i style="--c:var(--${k});height:${[38, 64, 50, 84, 58][i]}%"></i>`).join('')}</div>
 </div>`;
