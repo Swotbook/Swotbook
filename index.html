@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Level Revision Planner: free flashcards, topic tracker and exam countdowns</title>
 <meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
-<meta name="theme-color" content="#0d1f47">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://fhawkey.github.io/my-dashboard/">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -27,9 +27,9 @@
 <meta name="twitter:title" content="A Level Revision Planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="A free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. Data stays on the device.">
+<meta name="claude:search" content="A free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a ruled exercise book with coloured divider tabs. Data stays on the device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Caveat:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -65,7 +65,7 @@
 <!-- TODAY -->
 <section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
   <div class="cards3">
-    <div class="panel fill-card dk" id="tCardsBox"><h3>Flashcards today</h3><div id="tCards"></div></div>
+    <div class="panel fill-card" id="tCardsBox"><h3>Flashcards today</h3><div id="tCards"></div></div>
     <div class="panel"><h3>Homework due</h3><ul class="hw" id="dueSoon"></ul><div class="row" style="margin-top:14px"><button type="button" class="ghost x" data-go="homework">All homework</button></div></div>
     <div class="panel exam-card" id="nextExamBox"><h3>Next exam</h3><div id="nextExam"></div></div>
   </div>
@@ -150,7 +150,7 @@
     </div></div>
   <div class="row hwtools">
     <button type="button" id="hwAddBtn" aria-expanded="false" aria-controls="fHw">+ Add homework</button>
-    <button type="button" class="ghost" id="hwImpBtn" aria-expanded="false" aria-controls="impBox">Satchel import</button>
+    <button type="button" class="ghost" id="hwImpBtn" aria-expanded="false" aria-controls="impBox">Paste a list</button>
   </div>
   <form id="fHw" class="panel drawer" hidden>
     <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
@@ -159,8 +159,8 @@
     <div class="row"><button type="submit">Add</button><button type="button" class="ghost" data-close="fHw">Close</button></div>
   </form>
   <div id="impBox" class="panel drawer" hidden>
-    <p class="note" style="margin:0 0 10px">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
-    <textarea id="impText" class="code" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;Geography – Coastal case study notes – due tomorrow"></textarea>
+    <p class="note" style="margin:0 0 10px">Works with Satchel One, Google Classroom, Microsoft Teams, Class Charts or any list. Copy your homework from there and paste it below, or choose a calendar (.ics) file. Each task can be on one line, or have its date and class on the lines under it.</p>
+    <textarea id="impText" class="code" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;&#10;Coastal case study notes&#10;Due tomorrow, 23:59&#10;13B Geography"></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>

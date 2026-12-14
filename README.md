@@ -8,7 +8,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Pick your subjects, exam boards and exam year on the first visit.
 - Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
 - Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover Maths (every board), Physics (most topics on every board) and Edexcel Geography.
-- Homework list with a Satchel One importer, a weekly revision-hours chart, exam countdowns and past paper scores.
+- Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
 - Works offline once opened, and can be added to the Home Screen.
 - Backup and restore as text, to move progress between devices.
 

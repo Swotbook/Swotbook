@@ -8,7 +8,7 @@
   /* every neutral shares one hue (221) so greys never drift green or purple.
      Pages are light; the header, tabs and a few feature blocks are navy (.dk) */
   --deep:hsl(221 69% 16%);
-  --bg:hsl(221 45% 97%);--card:#fff;--card2:hsl(221 70% 94%);--field:#fff;--ink:hsl(221 62% 14%);--mut:hsl(221 18% 40%);--line:hsl(221 32% 86%);
+  --bg:#fff;--card:#fff;--card2:hsl(221 70% 95%);--field:#fff;--ink:hsl(228 45% 14%);--pen:#2446b8;--rule:hsl(205 70% 90%);--rule2:hsl(205 80% 94%);--margin:#f2a0a0;--mut:hsl(221 18% 40%);--line:hsl(221 32% 86%);
   --acc:var(--deep);--on-acc:#fff;--on-acc-mut:hsl(221 45% 82%);
   /* text on a subject colour is always navy */
   --on-c:var(--deep);
@@ -20,7 +20,7 @@
   --gap:clamp(20px,3vw,36px);
   --ma:#2fa8f0;--ph:#ff7a52;--ge:#2cc47f;--ch:#9b7bff;--bi:#8fcf2c;--ps:#f472c4;--red:#e5484d;--amb:#f5a524;--grn:#2fbf71}
 /* navy areas keep the old dark tokens */
-header.band,.nav,.dk{color-scheme:dark;--bg:var(--deep);--card:hsl(221 60% 25%);--card2:hsl(221 58% 31%);--field:var(--deep);--ink:hsl(221 100% 97%);--mut:hsl(221 49% 79%);--line:hsl(221 49% 36%);
+.dk{color-scheme:dark;--bg:var(--deep);--card:hsl(221 60% 25%);--card2:hsl(221 58% 31%);--field:var(--deep);--ink:hsl(221 100% 97%);--mut:hsl(221 49% 79%);--line:hsl(221 49% 36%);
   --acc:#fff;--on-acc:var(--deep);--on-acc-mut:hsl(221 30% 32%);--red-t:#ff8a8a;--amb-t:#ffc857;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -427,3 +427,59 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .art .bars i{width:16px;border-radius:6px 6px 0 0;background:var(--c)}
 @media(max-width:860px){.hello{grid-template-columns:minmax(0,1fr)}.art{height:400px;max-width:460px;width:100%;margin-top:8px}.art .fc{height:40%;top:5%}.art .tl{font-size:13px;padding:12px 14px;gap:5px;bottom:20%}.art .tix{bottom:0}.art .tl span:nth-child(5){display:none}}
 @media(max-width:400px){.art{height:380px}.art .fc{width:78%}.art .tl{width:56%}.art .tix{padding:10px 14px}.art .tix b{font-size:30px}}
+
+/* ===== identity: an exercise book in a ring binder =====
+   ruled paper header with a red margin and the date in biro,
+   each tab a coloured divider whose colour runs through its page,
+   flashcards drawn as real index cards */
+.stripe{display:none}
+header.band{background:
+  linear-gradient(90deg,transparent calc(max(4vw,16px) - 10px),var(--margin) 0 calc(max(4vw,16px) - 8px),transparent 0),
+  repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) #fff;padding-bottom:22px}
+header.band h1{letter-spacing:-.03em}
+#today{font:600 clamp(22px,2.4vw,26px)/1.15 Caveat,cursive;color:var(--pen);margin-top:8px}
+.kpi small{color:var(--mut)}
+/* divider tabs */
+.navrow>button:nth-of-type(1),#p-today,#p-welcome{--t:var(--ma)}
+.navrow>button:nth-of-type(2),#p-subjects{--t:var(--ph)}
+.navrow>button:nth-of-type(3),#p-homework{--t:var(--ch)}
+.navrow>button:nth-of-type(4),#p-exams{--t:var(--amb)}
+.navrow>button:nth-of-type(5),#p-progress{--t:var(--ge)}
+.navrow>button:nth-of-type(6),#p-prefs{--t:var(--ps)}
+.nav{background:#fff;border-bottom:5px solid var(--tab,var(--ink));padding-bottom:0;transition:border-color .3s}
+.nav::after{background:linear-gradient(hsl(228 45% 14% / .07),transparent)}
+.nav:has(button:nth-of-type(1)[aria-selected=true]){--tab:var(--ma)}
+.nav:has(button:nth-of-type(2)[aria-selected=true]){--tab:var(--ph)}
+.nav:has(button:nth-of-type(3)[aria-selected=true]){--tab:var(--ch)}
+.nav:has(button:nth-of-type(4)[aria-selected=true]){--tab:var(--amb)}
+.nav:has(button:nth-of-type(5)[aria-selected=true]){--tab:var(--ge)}
+.nav:has(button:nth-of-type(6)[aria-selected=true]){--tab:var(--ps)}
+.navind{display:none}
+.navrow{align-items:end;padding-bottom:0;margin-bottom:0}
+.navrow button,.navrow button:hover{background:color-mix(in srgb,var(--t) 22%,#fff);color:var(--ink);border:0;border-radius:14px 14px 0 0;min-height:42px;font-weight:600}
+.navrow button:hover{background:color-mix(in srgb,var(--t) 45%,#fff)}
+.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:var(--t);color:var(--on-c);min-height:50px}
+@media(max-width:600px){.navrow{padding:0 0 8px;align-items:stretch}.navrow button,.navrow button:hover{border-radius:12px;min-height:40px}.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{min-height:40px}.nav{padding-bottom:0}}
+/* each page's headings get a highlighter stroke in its tab colour */
+.pane h2{display:inline;width:fit-content;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--t,var(--amb)) 50%,transparent) 58% 92%,transparent 92%);padding:0 .12em;margin-left:-.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pane h2+*,.secthead+*{clear:both}
+.pane .secthead h2{display:block}
+.pane .picker h2{display:table}
+.pane .hello h2{display:block;background:none;padding:0;margin-left:0}
+.pane>.wrap>h2,.pane .grid h2,.pane .cols h2{display:table;margin-bottom:12px}
+/* index cards: white, red heading rule, pale blue lines */
+.fill-card,.qcard,.art .front{background:
+  linear-gradient(#fff 0 56px,var(--margin) 56px 58px,transparent 58px),
+  repeating-linear-gradient(transparent 0 27px,var(--rule2) 27px 28px) 0 58px/100% calc(100% - 58px) no-repeat,#fff;border-color:hsl(221 25% 84%)}
+.qcard{background:
+  linear-gradient(#fff 0 64px,var(--margin) 64px 66px,transparent 66px),
+  repeating-linear-gradient(transparent 0 33px,var(--rule2) 33px 34px) 0 66px/100% calc(100% - 66px) no-repeat,#fff}
+.fill-card{color:var(--ink);box-shadow:6px 6px 0 -1px #fff,6px 6px 0 0 hsl(221 25% 84%),12px 12px 0 -1px #fff,12px 12px 0 0 hsl(221 25% 84%);margin:0 12px 12px 0}
+.cards3 .fill-card h3{color:var(--ink)}
+.fill-card .sub{color:var(--mut)}
+.art .front{border-radius:6px}
+.art .fc{border-radius:6px}
+.fill-card,.qcard{border-radius:6px}
+/* homework import preview: wide inputs on a laptop, one labelled row each on a phone */
+.imp td:first-child{width:50%}
+@media(max-width:600px){.imp td,.imp td:first-child{width:auto;align-items:center}.imp td::before{flex:none;width:4.5em;margin-right:8px}.imp td input,.imp td select{flex:1}.imp tr{gap:6px}}

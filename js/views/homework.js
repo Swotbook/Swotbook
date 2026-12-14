@@ -31,7 +31,7 @@ export function renderHw() {
     else later.push(row(h, fmtDay(h.due), ''));
   }
   $('hwList').innerHTML = L.length ? group('Overdue', late, 'late') + group('This week', week) + group('Later', later)
-    : '<p class="empty">Nothing to do. Add homework above, or import a list from Satchel One.</p>';
+    : '<p class="empty">Nothing to do. Add homework above, or paste a list from your school’s homework app.</p>';
 }
 
 /* the add form and the importer open one at a time */
