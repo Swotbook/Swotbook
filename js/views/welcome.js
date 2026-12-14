@@ -12,6 +12,15 @@ let step = 'intro', draft = {}, year = 0, editing = false;
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
 const short = l => l.replace(/ \(.*\)$/, '');
 
+/* the welcome picture: the app's own pieces, a flashcard stack, a topic list and an exam countdown */
+const ART = `<div class="art" aria-hidden="true">
+  <div class="fc back2"></div><div class="fc back1"></div>
+  <div class="fc front"><span class="fchip"><i style="--c:var(--ma)"></i>Maths · Differentiation</span><p>What is the derivative of sin x?</p><span class="fhint">Show answer</span></div>
+  <div class="tl"><b>Psychology</b>${[['Social influence', 'r3'], ['Memory', 'r2'], ['Attachment', 'r1'], ['Clinical psychology', 'r2']].map(([t, r]) => `<span><i class="dot ${r}"></i>${t}</span>`).join('')}</div>
+  <div class="tix"><b>42</b><span>days to go<small>Chemistry Paper 1</small></span></div>
+  <div class="bars">${['ma', 'ph', 'ch', 'bi', 'ps'].map((k, i) => `<i style="--c:var(--${k});height:${[38, 64, 50, 84, 58][i]}%"></i>`).join('')}</div>
+</div>`;
+
 export function openPicker() {
   editing = !!S.prefs.course; step = 'pick';
   draft = {...(S.prefs.course || {})}; year = +S.prefs.year || 0;
@@ -31,7 +40,7 @@ function warnings() {
 export function renderWelcome() {
   const W = $('wlc');
   if (step === 'intro') {
-    W.innerHTML = `<div class="hello">
+    W.innerHTML = `<div class="hello"><div class="hello-text">
       <h2 tabindex="-1">Revise for your A levels, one topic at a time</h2>
       <ul class="three">
         <li><b>Flashcards</b> that come back just before you’d forget them.</li>
@@ -39,7 +48,7 @@ export function renderWelcome() {
         <li><b>Homework, revision hours</b> and a countdown to each exam, in one place.</li>
       </ul>
       <button type="button" class="big-btn" id="wStart">Get started</button>
-      <p class="privacy">Free, with no sign-up. Your progress is saved on this device only.</p></div>`;
+      <p class="privacy">Free, with no sign-up. Your progress is saved on this device only.</p></div>${ART}</div>`;
     return;
   }
   const n = Object.keys(draft).length, w = warnings();

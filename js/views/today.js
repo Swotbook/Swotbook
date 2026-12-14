@@ -48,6 +48,7 @@ export function renderToday() {
     return `<li data-id="${esc(h.id)}"><input type="checkbox" aria-label="Done"><span class="t">${esc(h.title)}</span><span class="due ${cls}">${when}</span><span class="m"><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</span></li>`;
   }).join('') : '<li class="empty" style="display:block">Nothing due. Nice.</li>';
   const nx = nextExam();
+  $('nextExamBox').classList.toggle('on', !!nx); $('nextExamBox').style.setProperty('--c', nx ? `var(--${nx.k})` : '');
   $('nextExam').innerHTML = nx ? `<div class="big" data-count="tExam">${dayDiff(nx.d)}</div><p class="sub">days until ${SUBJ[nx.k].name} ${esc(nx.p)}, ${fmtDay(nx.d)}${nx.s ? ' ' + nx.s : ''}</p><div class="row"><button type="button" class="ghost x" data-go="exams">All exams</button></div>`
     : '<p class="sub" style="margin-top:0">No exam dates yet. Add them from your school timetable.</p><div class="row"><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>';
   const w = weekSums(), tot = w.per.map(o => o.ma + o.ph + o.ge), max = Math.max(60, ...tot), target = weekTarget();
