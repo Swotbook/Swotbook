@@ -34,3 +34,14 @@ export function initPaper() {
   document.fonts?.addEventListener?.('loadingdone', later);
   later();
 }
+
+/* Where the baseline falls inside one line box of el's font and line height, in px.
+   Used to draw answer lines under typed text (a textarea can't hold a probe itself). */
+export function baselineIn(el) {
+  const cs = getComputedStyle(el), d = document.createElement('div');
+  d.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};font-stretch:${cs.fontStretch};line-height:${cs.lineHeight}`;
+  d.innerHTML = 'Hg<span style="display:inline-block;width:0;height:0"></span>';
+  document.body.append(d);
+  const y = d.lastChild.getBoundingClientRect().top - d.getBoundingClientRect().top; d.remove();
+  return y;
+}

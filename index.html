@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Level Revision Planner: free flashcards, topic tracker and exam countdowns</title>
-<meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
+<meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, timed exam questions with mark schemes, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://fhawkey.github.io/my-dashboard/">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="A Level Revision Planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="A free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a ruled exercise book with coloured divider tabs. Data stays on the device.">
+<meta name="claude:search" content="A free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a ruled exercise book with coloured divider tabs. Data stays on the device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Caveat:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -141,6 +141,9 @@
   </div>
 </div></section>
 
+<!-- EXAM QUESTION (opened from a topic in Subjects) -->
+<section class="band pane" id="p-exam" role="tabpanel" hidden><div class="wrap"><div class="exam" id="xBox"></div></div></section>
+
 <!-- HOMEWORK -->
 <section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
   <div class="secthead"><h2>Homework</h2>
@@ -185,6 +188,8 @@
   <div class="stats" id="stats"></div>
   <h2>Confidence by subject</h2>
   <div class="panel" id="confAll" style="margin-bottom:28px"></div>
+  <h2>Exam questions</h2>
+  <div class="panel" id="xqAll" style="margin-bottom:28px"></div>
   <div class="cols">
     <div>
       <h2>Recent sessions</h2>

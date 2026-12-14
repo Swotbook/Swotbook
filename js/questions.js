@@ -1,0 +1,83 @@
+/* Exam questions: the built-in banks (each loads only when a topic needs it) and the ones you
+   add yourself from real past papers.
+   A question is {m, q, ms, d?, lv?, model?, tip?, v?, src?}:
+     m  total marks · q the question · d data or context shown above it
+     ms mark scheme points: [label, text, match?]. label is the mark code: 'M1', 'A1', 'B1', 'B2',
+        '1' or '2' (marks), or '•' for indicative content in a levels-marked answer.
+        match is an optional regular expression (or list of them) that spots the point in an answer.
+     lv levels for extended answers: [[name, lowest mark, highest mark, descriptor], ...], best first
+     v  the topic option it belongs to (e.g. 'Coastal landscapes and change')
+   Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
+   Your own questions are 'u:<id>'. */
+import { topicRef, HOME } from './course.js';
+import { S } from './store.js';
+
+const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js')};
+const banks = {}, waiting = {};
+export const hasBank = k => !!BANKS[k];
+export const bankReady = k => !BANKS[k] || !!banks[k];
+export function loadBank(k) {
+  if (!BANKS[k] || banks[k]) return Promise.resolve();
+  return waiting[k] ||= BANKS[k]().then(m => { banks[k] = m.default; }).catch(() => { delete waiting[k]; });
+}
+
+/* minutes per mark, close to the pace of each subject's real papers (e.g. 100 marks in 2 hours for Maths) */
+const MPM = {ma:1.2, ph:1.3, ch:1.2, bi:1.3, ge:1.25, ps:1.25};
+/* seconds allowed, to the nearest 15 s. mode: 'on', 'extra' (25% extra time) or 'off' */
+export const timeFor = (k, m, mode = 'on') => mode === 'off' ? 0 : Math.max(60, Math.round(m * (MPM[k] || 1.25) * 60 * (mode === 'extra' ? 1.25 : 1) / 15) * 15);
+export const dur = s => { const m = Math.floor(s / 60), r = s % 60; return [m && m + ' min', r && r + ' s'].filter(Boolean).join(' ') || '0 s'; };
+export const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+export const marksOf = label => /^\D*$/.test(label) ? (label === '•' ? 0 : 1) : +String(label).match(/\d+/)[0];
+
+export function questionsFor(id) {
+  const r = topicRef(id); if (!r) return [];
+  const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '';
+  const built = (banks[r.k]?.[id] || []).map((x, i) => ({...x, id:'q:' + id + ':' + i}))
+    .filter(x => !x.v || (HOME[r.k] && (!variant || x.v === variant)));
+  const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
+  return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
+}
+export function findQuestion(qid) {
+  if (qid.startsWith('u:')) { const x = S.myq.find(y => y.id === qid.slice(2)); return x && topicRef(x.topic) ? questionsFor(x.topic).find(y => y.id === qid) : null; }
+  const topic = qid.split(':')[1]; return topicRef(topic) ? questionsFor(topic).find(y => y.id === qid) || null : null;
+}
+export const topicOf = qid => qid.startsWith('u:') ? S.myq.find(y => y.id === qid.slice(2))?.topic : qid.split(':')[1];
+export const attemptsOf = qid => S.exq.filter(a => a.q === qid);
+export const bestOf = qid => attemptsOf(qid).reduce((b, a) => !b || a.s / a.m > b.s / b.m ? a : b, null);
+
+/* ---------- marking ---------- */
+/* answers are compared in one plain form: x⁻³ → x^-3, H₀ → h0, ≤ → <=, 3 × 4 or 3 x 4 → 3*4 */
+const SUP = {'⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-', '⁺':'+', 'ⁿ':'n', 'ˣ':'x'};
+const SYM = {'½':'1/2', '¼':'1/4', '¾':'3/4', '−':'-', '–':'-', '×':'*', '÷':'/', '√':'sqrt', 'π':'pi', 'θ':'theta', 'λ':'lambda', 'Ω':'ohm', 'μ':'u', '°':' deg', '≤':'<=', '≥':'>=', '′':"'", '’':"'"};
+export const norm = s => String(s || '')
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+/g, r => '^' + [...r].map(c => SUP[c]).join(''))
+  .replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080))
+  .replace(/[½¼¾−–×÷√πθλΩμ°≤≥′’]/g, c => SYM[c])
+  .toLowerCase().replace(/(\d)\s+x\s+(?=\d)/g, '$1*').replace(/\s+/g, ' ');
+const STOP = new Set('that this with from have which their there when where will into than then them they what your also more most each such only some very been being because about other these those both does used using uses gives give correct answer mark marks award allow accept ignore state states stated explain explains idea show shown shows must correctly reference named name example e.g. any one two three relevant valid point points level'.split(' '));
+/* does the answer seem to make this point? A hint for you to check, never the final word */
+export function spotted(point, answer) {
+  const [label, text, match] = point, A = norm(answer), C = A.replace(/\s/g, '');
+  if (!A.trim()) return false;
+  if (match) return [].concat(match).some(r => { try { const re = new RegExp(r, 'i'); return re.test(A) || re.test(C); } catch (e) { return false; } });
+  if (/^[MA]\d/.test(label)) return false;      // method and accuracy marks need checking by eye
+  const words = [...new Set(norm(text).replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) || [])].filter(w => !STOP.has(w)).map(w => w.slice(0, 5));
+  if (words.length < 2) return words.length === 1 && A.includes(words[0]);
+  return words.filter(w => A.includes(w)).length / words.length >= 0.6;
+}
+/* a mark scheme pasted from a real paper: one point per line, e.g. "M1 uses the chain rule" or "energy is conserved (1)" */
+export function parseScheme(text) {
+  return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    let label = '1', t = l.replace(/^[•\-–*·]\s*/, '');
+    const code = /^([MAB]\d)\b[:.]?\s*/.exec(t);
+    if (code) { label = code[1]; t = t.slice(code[0].length); }
+    else { const end = /\s*[\[(](\d{1,2})\s*(?:marks?)?[\])]\s*$|\s+(\d{1,2})\s*marks?\s*$/i.exec(t); if (end) { label = end[1] || end[2]; t = t.slice(0, end.index); } }
+    return [label, t.trim().slice(0, 400)];
+  }).filter(p => p[1]).slice(0, 30);
+}
+/* the mark: ticked points (capped at the question's total), or the chosen mark for a levels-marked answer */
+export function scoreOf(q, ticks, lmark) {
+  if (q.lv) return lmark ?? 0;
+  return Math.min(q.m, q.ms.reduce((a, p, i) => a + (ticks[i] ? marksOf(p[0]) : 0), 0));
+}

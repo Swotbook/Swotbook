@@ -2,25 +2,25 @@
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
 
-export const TABS = ['welcome', 'today', 'subjects', 'study', 'homework', 'exams', 'progress', 'prefs'];
+export const TABS = ['welcome', 'today', 'subjects', 'study', 'exam', 'homework', 'exams', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
-let guard = t => t, navFor = t => t, gate = t => t, first = true;
-export const setGuard = f => { guard = f; };      // lets the study session redirect or end itself
-export const setNavFor = f => { navFor = f; };    // which tab button lights up for hidden panes
+const guards = [], navs = []; let gate = t => t, first = true;
+export const setGuard = f => { guards.push(f); };   // lets a study session or exam question redirect or end itself
+export const setNavFor = f => { navs.push(f); };    // which tab button lights up for hidden panes
 export const setGate = f => { gate = f; };        // sends first-time visitors to the welcome screen
 
 export function go(t, push) {
   t = OLD[t] || t;
-  t = gate(guard(TABS.includes(t) ? t : 'today'));
+  t = gate(guards.reduce((x, g) => g(x), TABS.includes(t) ? t : 'today'));
   document.body.classList.toggle('setup', t === 'welcome');
   const was = TABS.find(x => !$('p-' + x).hidden);
   TABS.forEach(x => { $('p-' + x).hidden = x !== t; });
-  const lit = navFor(t);
+  const lit = navs.reduce((x, f) => f(x), t);
   document.querySelectorAll('.navrow [data-go]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === lit));
   moveTabIndicator(first);
   if (first || was !== t) enterPane($('p-' + t));
   first = false;
-  if (push !== false && t !== 'study' && t !== 'welcome') { try { history.replaceState(null, '', '#' + t); } catch (_) {} }
+  if (push !== false && t !== 'study' && t !== 'exam' && t !== 'welcome') { try { history.replaceState(null, '', '#' + t); } catch (_) {} }
   window.scrollTo({top:0});
 }
 export function initRouter() {

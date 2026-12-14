@@ -30,6 +30,8 @@ function itemsOf() {
   S.hw.forEach(h => { m['hw:' + h.id] = h; });
   S.sess.forEach(s => { m['sess:' + s.id] = s; });
   S.my.forEach(c => { m['card:' + c.id] = c; });
+  S.exq.forEach(x => { m['exq:' + x.id] = x; });
+  S.myq.forEach(q => { m['myq:' + q.id] = q; });
   for (const [k, v] of Object.entries(S.conf)) if (v) m['conf:' + k] = v;
   for (const [k, v] of Object.entries(S.srs)) if (v) m['srs:' + k] = v;
   for (const [d, v] of Object.entries(S.stats.days)) { const mine = sub(v, othersSum(d)); if (mine.n || mine.ok || mine.nw) m[`stat:${d}:${st.device}`] = mine; }
@@ -38,6 +40,7 @@ function itemsOf() {
   if (p.newPerDay !== undefined && p.newPerDay !== '') m['pref:newPerDay'] = +p.newPerDay;
   if (p.course) m['pref:course'] = p.course;
   if (p.year) m['pref:year'] = +p.year;
+  if (p.timer && p.timer !== 'on') m['pref:timer'] = p.timer;
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
   return m;
@@ -102,9 +105,11 @@ function setItem(key, v) {
     case 'hw': list('hw'); break;
     case 'sess': list('sess'); break;
     case 'card': list('my'); break;
+    case 'exq': list('exq'); break;
+    case 'myq': list('myq'); break;
     case 'conf': S.conf = map(S.conf, v); break;
     case 'srs': S.srs = map(S.srs, v); break;
-    case 'pref': if (v !== undefined) S.prefs[id] = v; break;
+    case 'pref': if (v !== undefined) S.prefs[id] = v; else if (id === 'timer') S.prefs.timer = 'on'; break;   // 'on' is never stored
     case 'choice': S.prefs.choice = map(S.prefs.choice, v); break;
     case 'exam': S.prefs.exams = map(S.prefs.exams, v); break;
   }

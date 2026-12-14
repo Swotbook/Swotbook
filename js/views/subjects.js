@@ -1,9 +1,11 @@
-/* Subjects tab: topic list, topic detail, confidence, blurting and your own cards. */
+/* Subjects tab: topic list, topic detail, confidence, blurting, exam questions and your own cards. */
 import { $, esc, uid, T0, fmtDay } from '../util.js';
 import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, topicRef } from '../course.js';
 import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
+import { openQuestion } from './exam.js';
+import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
 
 let lSubj = '', lTopic = '', blurt = null;
 /* after the subjects change: start on the first topic of the first subject */
@@ -37,6 +39,26 @@ function blurtPanel(cs) {
   return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">You recalled ${blurt.got} of ${blurt.of}</h4><p class="note" style="margin:0">${blurt.of - blurt.got ? `The ${blurt.of - blurt.got} you missed are now in today's review.` : 'Everything. Those cards stay on their schedule.'}</p><div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="bCancel">Close</button></div></div>`;
 }
 
+/* exam questions for the open topic: built-in ones plus any you added from real papers */
+function examBlock() {
+  const k = lSubj;
+  if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
+  const qs = questionsFor(lTopic);
+  const rows = qs.map((q, i) => { const b = bestOf(q.id), first = q.q.split('\n')[0]; return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(k, q.m))}${q.v ? ' · ' + esc(q.v) : ''}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 140 ? first.slice(0, 137) + '…' : first)}</span></div><em>${b ? `best ${b.s}/${b.m}` : 'not tried'}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
+  return `<div class="block"><h4>Exam questions</h4>
+    ${qs.length ? `<ol class="xlist">${rows}</ol>` : `<p style="margin:0 0 12px">${hasBank(k) ? 'No built-in exam questions for this topic yet.' : 'No built-in exam questions for this subject yet.'} Add one from a real past paper below, with its mark scheme.</p>`}
+    <p class="note">Timed at about the pace of the real papers. You mark each answer against its mark scheme. For full papers: <a href="${esc(PAST[k] || SPECS[k]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[k].board)} past papers and mark schemes ↗</a></p>
+    <details class="addq"><summary>Add a question from a past paper</summary>
+      <form id="fQ">
+        <label class="full">Question<textarea id="qQ" required rows="4" placeholder="Copy the question from the paper"></textarea></label>
+        <label>Marks<input id="qM" type="number" min="1" max="40" required inputmode="numeric" placeholder="e.g. 4"></label>
+        <label class="w2">Where it’s from (optional)<input id="qSrc" placeholder="e.g. June 2023 Paper 1 Q5"></label>
+        <label class="full">Mark scheme, one point per line<textarea id="qMS" required rows="5" placeholder="M1 Uses the chain rule&#10;A1 dy/dx = 6(2x + 1)^2&#10;Energy is transferred to the surroundings (1)"></textarea></label>
+        <p class="note full" style="margin:0">Start a line with M1, A1 or B1, or end it with (1) or (2), to set its marks. Lines with neither are worth 1 mark. Saved on this device only.</p>
+        <button type="submit">Add question</button>
+      </form></details></div>`;
+}
+
 export function renderDetail() {
   if (!lTopic || !topicRef(lTopic)) return;
   const d = deck(lTopic), cs = d.cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length, r = S.conf[lTopic] || 0;
@@ -46,6 +68,7 @@ export function renderDetail() {
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
   <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
     <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button><button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
+  ${examBlock()}
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(c.a)}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>
   <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details></div>`;
 }
@@ -73,9 +96,18 @@ export function initSubjects() {
       document.querySelectorAll('[data-bi]').forEach(x => { const c = cs[+x.dataset.bi]; if (x.checked) got++; else m[c.id] = {i:0, e:2.5, r:0, l:0, ...(m[c.id] || {}), i:0, d:T0()}; });
       S.srs = m; putSrs(); blurt = {...blurt, stage:'done', got, of:cs.length}; redraw();
     }
+    else if (t.dataset.xq) openQuestion(t.dataset.xq);
+    else if (t.dataset.qdel) { const qid = t.dataset.qdel; if (!confirm('Delete this question and its saved marks?')) return; S.myq = S.myq.filter(x => x.id !== qid); put('q-' + qid, null); S.exq.filter(a => a.q === 'u:' + qid).forEach(a => put('x-' + a.id, null)); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); redraw(); }
     else if (t.dataset.cdel) { const cid = t.dataset.cdel; S.my = S.my.filter(x => x.id !== cid); put('c-' + cid, null); redraw(); }
   });
   D.addEventListener('submit', e => {
+    if (e.target.id === 'fQ') {
+      e.preventDefault();
+      const ms = parseScheme($('qMS').value), m = Math.round(+$('qM').value);
+      const q = {id:uid(), topic:lTopic, q:$('qQ').value.trim().slice(0, 3000), m, ms, src:$('qSrc').value.trim().slice(0, 80)};
+      if (!q.q || !ms.length || !(m >= 1)) return;
+      S.myq.push(q); put('q-' + q.id, q); redraw(); return;
+    }
     if (e.target.id !== 'fCard') return; e.preventDefault();
     const c = {id:uid(), topic:lTopic, q:$('cQ').value.trim().slice(0, 500), a:$('cA').value.trim().slice(0, 1000)}; if (!c.q || !c.a) return;
     S.my.push(c); put('c-' + c.id, c); redraw();

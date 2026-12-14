@@ -439,7 +439,7 @@ header.band h1{letter-spacing:-.03em}
 .kpi small{color:var(--mut)}
 /* divider tabs */
 .navrow>button:nth-of-type(1),#p-today,#p-welcome{--t:var(--ma)}
-.navrow>button:nth-of-type(2),#p-subjects{--t:var(--ph)}
+.navrow>button:nth-of-type(2),#p-subjects,#p-exam{--t:var(--ph)}
 .navrow>button:nth-of-type(3),#p-homework{--t:var(--ch)}
 .navrow>button:nth-of-type(4),#p-exams{--t:var(--amb)}
 .navrow>button:nth-of-type(5),#p-progress{--t:var(--ge)}
@@ -493,3 +493,81 @@ header.band .syncpill{display:flex;width:fit-content;margin-top:calc(var(--g) - 
 .qcard{--pad:clamp(20px,4vw,40px)}
 .qcard .chip{margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:calc(var(--pad) - 4px) var(--pad) 14px;border-bottom:2px solid var(--margin)}
 .art .fchip{margin:0 -24px;padding:0 24px 12px;border-bottom:2px solid var(--margin)}
+
+/* ===== exam questions ===== */
+/* list under each topic */
+.xlist{list-style:none;margin:0 0 10px;padding:0}
+.xlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.xlist li>div{font-size:13px;font-weight:500;color:var(--mut)}
+.xlist li>div b{color:var(--ink)}
+.xlist li>div span{display:block;font-size:15px;font-weight:400;color:var(--ink);margin-top:2px}
+.xlist em{font-style:normal;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.xlist button{min-height:38px;padding:0 16px;font-size:14px}
+@media(max-width:520px){.xlist li{grid-template-columns:minmax(0,1fr) auto}.xlist li>div{grid-column:1/-1}.xlist em{justify-self:start}}
+.addq{margin-top:6px}
+.addq form{margin-top:4px}
+.addq .full{flex-basis:100%}
+/* the exam screen: a sheet of exam paper */
+.exam{max-width:820px;margin:0 auto}
+.xchip{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:500;color:var(--mut)}
+.xchip .sw{background:var(--c);margin:0}
+.xbar{position:sticky;top:var(--navh,0px);z-index:4;display:flex;align-items:center;gap:16px;margin:-8px 0 10px;padding:8px 0 10px;background:var(--bg)}
+.clock{font:800 30px/1 Archivo,Inter,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.clock[data-st=low]{color:var(--amb-t)}
+.clock[data-st=over]{color:var(--red-t)}
+.xtrack{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.xtrack i{display:block;height:100%;background:var(--c);transform-origin:left;transform:scaleX(var(--k,0))}
+.paper{background:#fff;border:1px solid hsl(221 25% 84%);border-radius:6px;padding:clamp(20px,4vw,40px);box-shadow:0 2px 0 hsl(221 25% 90%),var(--shadow)}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.qn{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border:2px solid var(--ink);font:800 21px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.qm{font-weight:700;white-space:nowrap}
+.qdata{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:hsl(221 60% 98%);font-size:15px;line-height:1.6}
+.qtext{font-size:clamp(17px,2vw,19px);line-height:1.55;margin:0 0 20px;max-width:68ch}
+/* answer lines: the typed text sits on them (js measures where the baseline falls) */
+textarea.lines{--lh:36px;display:block;width:100%;min-height:0;resize:none;overflow:hidden;font-size:17px;line-height:var(--lh);padding:0 4px;border:0;border-radius:0;
+  background:repeating-linear-gradient(transparent 0 calc(var(--b,25px) + 2px),hsl(221 20% 78%) calc(var(--b,25px) + 2px) calc(var(--b,25px) + 3px),transparent 0 var(--lh)) 0 0/100% var(--lh),#fff}
+textarea.lines:focus-visible{outline-offset:6px}
+textarea.lines[readonly]{color:var(--mut)}
+.xfoot{margin-top:18px;align-items:center}
+.xfoot .note{margin:0}
+.pens{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px;padding:12px 16px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--red) 10%,#fff);border:1px solid color-mix(in srgb,var(--red) 35%,#fff);font-weight:700;color:var(--red-t)}
+.overnote{margin:0 0 12px;color:var(--red-t)}
+.xintro h2{display:table;font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+.xintro p{max-width:60ch;color:var(--mut);margin:0 0 18px}
+.xintro .seg{margin-bottom:16px}
+.xtips{margin:0 0 22px;padding-left:20px;color:var(--mut);font-size:15px;display:grid;gap:4px}
+/* marking */
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:6px;padding-top:20px;border-top:2px solid var(--margin)}
+@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.mgrid h4{font-size:15px;margin-bottom:10px}
+.yourans{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;padding:12px 14px;border-left:3px solid var(--pen);background:hsl(221 60% 97%);border-radius:0 8px 8px 0;max-height:460px;overflow:auto}
+.mnote{margin:0 0 6px}
+.ms{list-style:none;margin:0;padding:0}
+.ms li{border-bottom:1px solid var(--line)}
+.ms label{display:grid;grid-template-columns:auto 2.6em minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;color:var(--ink);font-size:15px;font-weight:400;cursor:pointer}
+.ms input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--grn)}
+.ms .code{font:700 13px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mut)}
+.ms em{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);white-space:nowrap}
+.total{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:18px 0 8px;font-weight:600}
+.total b{font:800 42px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.levels{border:0;margin:14px 0 8px;padding:0;display:grid;gap:8px}
+.levels legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);font-size:14px;font-weight:400;cursor:pointer}
+.lvl:has(input:checked){border-color:var(--ink);background:var(--card2)}
+.lvl input{width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:var(--ink)}
+.lvl b{font-size:15px}
+.lvl span{grid-column:2;color:var(--mut)}
+.model summary{min-height:40px}
+.model p{margin:4px 0 0;line-height:1.6}
+.tip{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--margin);background:hsl(0 80% 98%);border-radius:0 8px 8px 0;font-size:15px}
+/* result */
+.xres{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.xres .big{font-size:clamp(56px,9vw,84px)}
+.xres .pct{font:800 clamp(24px,3vw,32px)/1 Archivo,Inter,sans-serif;font-stretch:112%;color:var(--mut)}
+.xdone .block{border-top:1px solid var(--line);margin-top:18px}
+.sugg{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);margin-left:4px}
+/* after a mark: three even buttons, with "suggested" as a tab on the top edge of one */
+.xdone .conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:440px;padding-top:10px}
+.xdone .conf button{position:relative;justify-content:center}
+.xdone .conf .sugg{position:absolute;top:-10px;left:50%;transform:translateX(-50%);margin:0;padding:0 6px;background:var(--card);font-size:13px;line-height:18px;white-space:nowrap}
+@media(max-width:480px){.clock{font-size:26px}.qn{min-width:40px;height:40px;font-size:18px}textarea.lines{--lh:34px;font-size:16px}}

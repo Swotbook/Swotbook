@@ -9,6 +9,7 @@ import { initPaper } from './paper.js';
 import { renderHeader, renderToday, topicOpts, initToday } from './views/today.js';
 import { renderSubjects, initSubjects } from './views/subjects.js';
 import { initStudy } from './views/study.js';
+import { initExam } from './views/exam.js';
 import { renderHw, initHomework } from './views/homework.js';
 import { renderExams, initExams } from './views/exams.js';
 import { renderProgress, initProgress } from './views/progress.js';
@@ -23,7 +24,7 @@ setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initHomework(); initExams(); initProgress(); initSettings(); initCloud();
+initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initHomework(); initExams(); initProgress(); initSettings(); initCloud();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
