@@ -11,7 +11,8 @@ export function initPaper() {
   let queued = 0;
   const snap = () => {
     queued = 0;
-    const g = parseFloat(getComputedStyle(hdr).getPropertyValue('--g')) || 32;
+    const g = parseFloat(getComputedStyle(hdr).getPropertyValue('--g'));
+    if (!g) { hdr.querySelectorAll(SEL).forEach(el => { el.style.translate = ''; }); return; }   // no ruled header: nothing to line up
     const els = [...hdr.querySelectorAll(SEL)].filter(el => el.getClientRects().length);
     for (const el of els) el.style.translate = '';
     const top = hdr.getBoundingClientRect().top;

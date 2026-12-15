@@ -1,27 +1,26 @@
-/* VOICE everyday: a student's working planner, calm, one job per tab
-   IDEA a ring-binder planner: three coloured subject dividers, each section in its own tab
-   PICTURE Today: three "do this now" cards, then the week's revision as stacked daily bars
-   COLOUR deep study-blue ground, lighter blue panels; maths sky, physics coral, geography green; white pill buttons
-   TYPE Archivo wide 800 for titles and figures + Inter
-   LAYOUT header + sticky pill tabs; Today = 3 cards then chart beside log form; Subjects = topic list beside topic detail */
+/* VOICE a serious study tool: calm, exact, one job per tab
+   IDEA monochrome plus one: black and white, with one field of mint for what to do next
+   TYPE Space Grotesk 700 for titles and figures + Inter
+   COLOUR white ground, near-black ink, neutral greys, mint #b8f5d0 as the one accent;
+   subject colours only mark subjects (dots, chart bars, small tags)
+   LAYOUT slim header + sticky text tabs; Today = Next up, three cards, then the week beside the log form */
 :root{color-scheme:light;
-  /* every neutral shares one hue (221) so greys never drift green or purple.
-     Pages are light; the header, tabs and a few feature blocks are navy (.dk) */
-  --deep:hsl(221 69% 16%);
-  --bg:#fff;--card:#fff;--card2:hsl(221 70% 95%);--field:#fff;--ink:hsl(228 45% 14%);--pen:#2446b8;--rule:hsl(205 70% 90%);--rule2:hsl(205 80% 94%);--margin:#f2a0a0;--mut:hsl(221 18% 40%);--line:hsl(221 32% 86%);
-  --acc:var(--deep);--on-acc:#fff;--on-acc-mut:hsl(221 45% 82%);
-  /* text on a subject colour is always navy */
+  /* neutral greys: no blue tint */
+  --deep:#0b0b0c;
+  --bg:#fff;--card:#fff;--card2:#f3f3f4;--field:#fff;--ink:#0b0b0c;--pen:#0b0b0c;--rule:#ececee;--rule2:#f4f4f5;--margin:#e6e6e8;--mut:#5c5c61;--line:#e6e6e8;
+  --mint:#b8f5d0;--mint2:#dcfae7;
+  --acc:var(--deep);--on-acc:#fff;--on-acc-mut:#b9b9be;
+  /* text on a subject colour is always near-black */
   --on-c:var(--deep);
   /* red and amber dark enough to read as text on white */
   --red-t:#c8262c;--amb-t:#9a5b00;
-  --r-sm:12px;--r:18px;--pill:999px;
-  /* shadows are tinted with the background's hue rather than grey-black */
-  --shadow:0 2px 10px hsl(221 60% 25% / .10);
+  --r-sm:10px;--r:16px;--pill:999px;
+  --shadow:0 1px 2px rgb(0 0 0 / .05),0 6px 20px rgb(0 0 0 / .05);
   --gap:clamp(20px,3vw,36px);
-  --ma:#2fa8f0;--ph:#ff7a52;--ge:#2cc47f;--ch:#9b7bff;--bi:#8fcf2c;--ps:#f472c4;--red:#e5484d;--amb:#f5a524;--grn:#2fbf71}
-/* navy areas keep the old dark tokens */
-.dk{color-scheme:dark;--bg:var(--deep);--card:hsl(221 60% 25%);--card2:hsl(221 58% 31%);--field:var(--deep);--ink:hsl(221 100% 97%);--mut:hsl(221 49% 79%);--line:hsl(221 49% 36%);
-  --acc:#fff;--on-acc:var(--deep);--on-acc-mut:hsl(221 30% 32%);--red-t:#ff8a8a;--amb-t:#ffc857;color:var(--ink)}
+  --ma:#2b8fe6;--ph:#f06a45;--ge:#22b573;--ch:#8a6cf0;--bi:#76b82a;--ps:#e05aaa;--red:#e5484d;--amb:#f5a524;--grn:#2fbf71}
+/* the few dark areas */
+.dk{color-scheme:dark;--bg:var(--deep);--card:#19191b;--card2:#242427;--field:var(--deep);--ink:#f4f4f5;--mut:#a3a3a9;--line:#2f2f33;
+  --acc:#fff;--on-acc:var(--deep);--on-acc-mut:#5c5c61;--red-t:#ff8a8a;--amb-t:#ffc857;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -32,13 +31,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 @supports not (hanging-punctuation:first){.hang{margin-left:-.42em}}
 /* code and pasted data: monospace with slashed zeros so 0 and O never get mixed up */
 .code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;font-variant-numeric:slashed-zero;font-feature-settings:"zero"}
-h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1,h2,h3,.big{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,46px)}
 h2{font-size:22px;margin-bottom:12px}
 h3{font-size:17px}
 h4{font-size:15px;margin:0 0 8px}
-a{color:hsl(205 85% 36%)}
-.dk a,header.band a{color:#7fd3ff}
+a{color:var(--ink);text-underline-offset:3px}
+.dk a{color:#fff}
 .band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .stripe{display:grid;grid-template-columns:repeat(3,1fr);height:8px}
@@ -119,7 +118,7 @@ details[open]>summary::before{content:'−'}
 /* homework tab */
 .hwtools{margin-bottom:14px}
 .drawer{margin-bottom:18px}
-.grp{display:flex;align-items:center;gap:8px;margin:22px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.grp{display:flex;align-items:center;gap:8px;margin:22px 0 2px;font-size:13px;font-weight:600;color:var(--mut)}
 .grp span{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
 .grp.late{color:var(--red-t)}
 #hwList>.grp:first-child{margin-top:6px}
@@ -138,13 +137,13 @@ details[open]>summary::before{content:'−'}
 .exl{list-style:none;margin:0;padding:0}
 .exl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);position:relative}
 .exl li::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--c)}
-.exl .d{text-align:center;font:800 26px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.exl .d{text-align:center;font:700 26px/1 'Space Grotesk',Inter,sans-serif}
 .exl .d small,.exl .p small,.exedit small{display:block;font:500 13px/1.35 Inter,sans-serif;color:var(--mut);margin-top:3px}
 .exl .p{font-weight:600}
 .exl .left{font-size:14px;font-weight:600;white-space:nowrap}
-.exl li.next{background:color-mix(in srgb,var(--c) 12%,var(--card));border-radius:14px;border-bottom-color:transparent;margin:0 -14px;padding-left:28px;padding-right:14px}
+.exl li.next{background:var(--mint2);border-radius:14px;border-bottom-color:transparent;margin:0 -14px;padding-left:28px;padding-right:14px}
 .exl li.next::before{left:14px}
-.exl li.next .left{color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+.exl li.next .left{color:var(--ink)}
 .exl li.past{opacity:.5}
 .missing{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px}
 .missing p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
@@ -277,7 +276,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ring{width:56px;height:56px;transform:rotate(-90deg);flex:none}
 .ring circle{fill:none;stroke-width:5}
 .ring .trk{stroke:var(--line)}
-.ring .val{stroke:var(--ma);stroke-linecap:round;stroke-dasharray:100px;stroke-dashoffset:calc((100 - var(--p)) * 1px)}
+.ring .val{stroke:var(--ink);stroke-linecap:round;stroke-dasharray:100px;stroke-dashoffset:calc((100 - var(--p)) * 1px)}
 .ring.met .val{stroke:var(--grn)}
 .kring{display:flex;align-items:center;gap:12px}
 #kRingSvg{display:flex}
@@ -289,7 +288,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .slide{margin-bottom:24px}
 .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
 .sl-head label{display:block;flex:0 1 auto;font-size:15px;font-weight:500;color:var(--ink)}
-.sl-head output{font:800 22px/1 Archivo,Inter,sans-serif;font-stretch:112%;white-space:nowrap}
+.sl-head output{font:700 22px/1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-height:0;margin:0;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:var(--pill);background:linear-gradient(to right,var(--acc) var(--p),var(--line) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:var(--acc);border:5px solid var(--card);box-shadow:0 1px 6px hsl(221 60% 20% / .3)}
@@ -415,28 +414,16 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .foot .status:empty{display:none}
 .foot .status{margin:10px 0 0}
 
-/* ===== more colour ===== */
-/* Today: flashcards is a solid navy block (class dk), the next exam takes its subject's colour */
-.fill-card{background:var(--deep);border-color:var(--deep);box-shadow:0 10px 30px hsl(221 69% 16% / .25)}
+/* ===== colour, kept to dots and bars ===== */
 .fill-card button:disabled{opacity:.35}
-.cards3 .panel{box-shadow:var(--shadow)}
-.exam-card.on{background:var(--c);border-color:var(--c);color:var(--on-c)}
-.cards3 .exam-card.on h3,.exam-card.on .sub{color:hsl(221 45% 18% / .8)}
-.exam-card.on button.ghost{color:var(--on-c);border-color:hsl(221 45% 18% / .35)}
 .cards3 .big{font-size:clamp(52px,7vw,72px)}
-/* subject header takes the subject's colour */
-.subbar{background:color-mix(in srgb,var(--c) 16%,var(--card));border-color:color-mix(in srgb,var(--c) 45%,var(--line));border-top:6px solid var(--c)}
-.subbar h3{color:color-mix(in srgb,var(--c) 40%,var(--ink))}
-#lTabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on-c)}
-.tlist button[aria-current=true]{background:color-mix(in srgb,var(--c) 20%,var(--card))}
+/* the subject header is white; the subject's colour is the dot by its name */
+.subbar{background:var(--card);border-color:var(--line);border-top-width:1px}
+.subbar h3{color:var(--ink)}
+.subbar h3::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--c);vertical-align:2px}
+#lTabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tlist button[aria-current=true]{background:var(--card2)}
 .tdetail h3{color:var(--ink)}
-/* progress: each headline figure on its own tint */
-.stats .panel:nth-child(1){background:color-mix(in srgb,var(--ma) 14%,var(--card))}
-.stats .panel:nth-child(2){background:color-mix(in srgb,var(--ph) 14%,var(--card))}
-.stats .panel:nth-child(3){background:color-mix(in srgb,var(--grn) 14%,var(--card))}
-.stats .panel:nth-child(4){background:color-mix(in srgb,var(--ch) 14%,var(--card))}
-.stats .panel{border-color:transparent}
-.stats .panel:nth-child(1) .big{color:color-mix(in srgb,var(--ma) 50%,var(--ink))}.stats .panel:nth-child(2) .big{color:color-mix(in srgb,var(--ph) 55%,var(--ink))}.stats .panel:nth-child(3) .big{color:color-mix(in srgb,var(--grn) 50%,var(--ink))}.stats .panel:nth-child(4) .big{color:color-mix(in srgb,var(--ch) 55%,var(--ink))}
 
 /* ===== welcome picture ===== */
 .hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center}
@@ -447,85 +434,19 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .art .front{background:#fff;color:var(--ink);padding:22px 24px;display:flex;flex-direction:column;transform:rotate(2deg);box-shadow:0 18px 40px hsl(221 60% 25% / .18),inset 0 -6px 0 hsl(221 40% 92%)}
 .fchip{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
 .fchip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.art .front p{font:800 clamp(20px,2.4vw,28px)/1.15 Archivo,Inter,sans-serif;font-stretch:112%;margin:14px 0 auto;letter-spacing:-.01em}
+.art .front p{font:700 clamp(20px,2.4vw,28px)/1.15 'Space Grotesk',Inter,sans-serif;margin:14px 0 auto;letter-spacing:-.01em}
 .fhint{align-self:flex-start;margin-top:14px;padding:8px 16px;border-radius:var(--pill);background:var(--deep);color:#fff;font-size:14px;font-weight:600}
 .art .tl{position:absolute;right:0;bottom:6%;width:52%;padding:16px 18px;border-radius:18px;background:var(--deep);border:1px solid var(--line);box-shadow:0 14px 30px hsl(221 60% 20% / .3);display:grid;gap:8px;transform:rotate(-2deg);font-size:14px;font-weight:500}
 .art .tl b{font-size:13px;color:#ffa6dd}
 .art .tl span{display:flex;align-items:center;gap:8px}
 .art .tix{position:absolute;left:0;bottom:2%;display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:16px;background:var(--ch);color:var(--on-c);box-shadow:0 14px 30px hsl(221 60% 20% / .25);transform:rotate(3deg)}
-.art .tix b{font:800 40px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.art .tix b{font:700 40px/1 'Space Grotesk',Inter,sans-serif}
 .art .tix span{font-weight:700;font-size:15px;line-height:1.2}
 .art .tix small{display:block;font-weight:500;font-size:13px;color:hsl(221 45% 18% / .75)}
 .art .bars{position:absolute;right:4%;top:0;height:34%;display:flex;align-items:end;gap:7px;z-index:-1}
 .art .bars i{width:16px;border-radius:6px 6px 0 0;background:var(--c)}
 @media(max-width:860px){.hello{grid-template-columns:minmax(0,1fr)}.art{height:400px;max-width:460px;width:100%;margin-top:8px}.art .fc{height:40%;top:5%}.art .tl{font-size:13px;padding:12px 14px;gap:5px;bottom:20%}.art .tix{bottom:0}.art .tl span:nth-child(5){display:none}}
 @media(max-width:400px){.art{height:380px}.art .fc{width:78%}.art .tl{width:56%}.art .tix{padding:10px 14px}.art .tix b{font-size:30px}}
-
-/* ===== identity: an exercise book in a ring binder =====
-   ruled paper header with a red margin and the date in biro,
-   each tab a coloured divider whose colour runs through its page,
-   flashcards drawn as real index cards */
-.stripe{display:none}
-
-header.band h1{letter-spacing:-.03em}
-#today{font:600 clamp(22px,2.4vw,26px)/1.15 Caveat,cursive;color:var(--pen)}
-.kpi small{color:var(--mut)}
-/* divider tabs */
-.navrow>button:nth-of-type(1),#p-today,#p-welcome{--t:var(--ma)}
-.navrow>button:nth-of-type(2),#p-subjects,#p-exam{--t:var(--ph)}
-.navrow>button:nth-of-type(3),#p-homework{--t:var(--ch)}
-.navrow>button:nth-of-type(4),#p-exams{--t:var(--amb)}
-.navrow>button:nth-of-type(5),#p-progress{--t:var(--ge)}
-.navrow>button:nth-of-type(6),#p-prefs{--t:var(--ps)}
-.nav{background:#fff;border-bottom:5px solid var(--tab,var(--ink));padding-bottom:0;transition:border-color .3s}
-.nav::after{background:linear-gradient(hsl(228 45% 14% / .07),transparent)}
-.nav:has(button:nth-of-type(1)[aria-selected=true]){--tab:var(--ma)}
-.nav:has(button:nth-of-type(2)[aria-selected=true]){--tab:var(--ph)}
-.nav:has(button:nth-of-type(3)[aria-selected=true]){--tab:var(--ch)}
-.nav:has(button:nth-of-type(4)[aria-selected=true]){--tab:var(--amb)}
-.nav:has(button:nth-of-type(5)[aria-selected=true]){--tab:var(--ge)}
-.nav:has(button:nth-of-type(6)[aria-selected=true]){--tab:var(--ps)}
-.navind{display:none}
-.navrow{align-items:end;padding-bottom:0;margin-bottom:0}
-.navrow button,.navrow button:hover{background:color-mix(in srgb,var(--t) 22%,#fff);color:var(--ink);border:0;border-radius:14px 14px 0 0;min-height:42px;font-weight:600}
-.navrow button:hover{background:color-mix(in srgb,var(--t) 45%,#fff)}
-.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:var(--t);color:var(--on-c);min-height:50px}
-@media(max-width:600px){.navrow{padding:0 0 8px;align-items:stretch}.navrow button,.navrow button:hover{border-radius:12px;min-height:40px}.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{min-height:40px}.nav{padding-bottom:0}}
-/* each page's headings get a highlighter stroke in its tab colour */
-.pane h2{display:inline;width:fit-content;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--t,var(--amb)) 50%,transparent) 58% 92%,transparent 92%);padding:0 .12em;margin-left:-.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.pane h2+*,.secthead+*{clear:both}
-.pane .secthead h2{display:block}
-.pane .picker h2{display:table}
-.pane .hello h2{display:block;background:none;padding:0;margin-left:0}
-.pane>.wrap>h2,.pane .grid h2,.pane .cols h2{display:table;margin-bottom:12px}
-.fill-card{color:var(--ink);box-shadow:6px 6px 0 -1px #fff,6px 6px 0 0 hsl(221 25% 84%),12px 12px 0 -1px #fff,12px 12px 0 0 hsl(221 25% 84%);margin:0 12px 12px 0}
-.cards3 .fill-card h3{color:var(--ink)}
-.fill-card .sub{color:var(--mut)}
-.art .front{border-radius:6px}
-.art .fc{border-radius:6px}
-.fill-card,.qcard{border-radius:6px}
-/* homework import preview: wide inputs on a laptop, one labelled row each on a phone */
-.imp td:first-child{width:50%}
-@media(max-width:600px){.imp td,.imp td:first-child{width:auto;align-items:center}.imp td::before{flex:none;width:4.5em;margin-right:8px}.imp td input,.imp td select{flex:1}.imp tr{gap:6px}}
-
-/* ===== ruled header: every line of text sits on a rule =====
-   Each line box is exactly one rule (--g) tall and every gap is a whole number of rules,
-   so each line starts on the grid. js/paper.js then moves each line down onto its rule,
-   which covers the part that depends on the font. */
-header.band{--g:40px;padding-top:var(--g);padding-bottom:calc(var(--g) / 2);background:
-  linear-gradient(90deg,transparent calc(max(4vw,16px) - 10px),var(--margin) 0 calc(max(4vw,16px) - 8px),transparent 0),
-  repeating-linear-gradient(transparent 0 calc(var(--g) - 1px),var(--rule) 0 var(--g)) #fff}
-@media(max-width:600px){header.band{--g:32px}}
-header.band h1,#today,header.band .kpi .big,header.band .kpi small{line-height:var(--g);margin:0}
-header.band .top{row-gap:0;align-items:end}
-header.band .kpis{row-gap:0}
-header.band .syncpill{display:flex;width:fit-content;margin-top:calc(var(--g) - 28px)}
-/* index cards: plain white, with the red line drawn under each card's title */
-.fill-card,.qcard,.art .front{background:#fff;border-color:hsl(221 25% 84%)}
-.fill-card h3{margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:2px solid var(--margin)}
-.qcard{--pad:clamp(20px,4vw,40px)}
-.qcard .chip{margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:calc(var(--pad) - 4px) var(--pad) 14px;border-bottom:2px solid var(--margin)}
-.art .fchip{margin:0 -24px;padding:0 24px 12px;border-bottom:2px solid var(--margin)}
 
 /* ===== exam questions ===== */
 /* list under each topic */
@@ -545,14 +466,14 @@ header.band .syncpill{display:flex;width:fit-content;margin-top:calc(var(--g) - 
 .xchip{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:500;color:var(--mut)}
 .xchip .sw{background:var(--c);margin:0}
 .xbar{position:sticky;top:var(--navh,0px);z-index:4;display:flex;align-items:center;gap:16px;margin:-8px 0 10px;padding:8px 0 10px;background:var(--bg)}
-.clock{font:800 30px/1 Archivo,Inter,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.clock{font:700 30px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .clock[data-st=low]{color:var(--amb-t)}
 .clock[data-st=over]{color:var(--red-t)}
 .xtrack{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .xtrack i{display:block;height:100%;background:var(--c);transform-origin:left;transform:scaleX(var(--k,0))}
 .paper{background:#fff;border:1px solid hsl(221 25% 84%);border-radius:6px;padding:clamp(20px,4vw,40px);box-shadow:0 2px 0 hsl(221 25% 90%),var(--shadow)}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.qn{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border:2px solid var(--ink);font:800 21px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.qn{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border:2px solid var(--ink);font:700 21px/1 'Space Grotesk',Inter,sans-serif}
 .qm{font-weight:700;white-space:nowrap}
 .qdata{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:hsl(221 60% 98%);font-size:15px;line-height:1.6}
 .qtext{font-size:clamp(17px,2vw,19px);line-height:1.55;margin:0 0 20px;max-width:68ch}
@@ -582,7 +503,7 @@ textarea.lines[readonly]{color:var(--mut)}
 .ms .code{font:700 13px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mut)}
 .ms em{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);white-space:nowrap}
 .total{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:18px 0 8px;font-weight:600}
-.total b{font:800 42px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.total b{font:700 42px/1 'Space Grotesk',Inter,sans-serif}
 .levels{border:0;margin:14px 0 8px;padding:0;display:grid;gap:8px}
 .levels legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
 .lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);font-size:14px;font-weight:400;cursor:pointer}
@@ -592,11 +513,11 @@ textarea.lines[readonly]{color:var(--mut)}
 .lvl span{grid-column:2;color:var(--mut)}
 .model summary{min-height:40px}
 .model p{margin:4px 0 0;line-height:1.6}
-.tip{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--margin);background:hsl(0 80% 98%);border-radius:0 8px 8px 0;font-size:15px}
+.tip{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--margin);background:var(--card2);border-radius:0 8px 8px 0;font-size:15px}
 /* result */
 .xres{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
 .xres .big{font-size:clamp(56px,9vw,84px)}
-.xres .pct{font:800 clamp(24px,3vw,32px)/1 Archivo,Inter,sans-serif;font-stretch:112%;color:var(--mut)}
+.xres .pct{font:700 clamp(24px,3vw,32px)/1 'Space Grotesk',Inter,sans-serif;color:var(--mut)}
 .xdone .block{border-top:1px solid var(--line);margin-top:18px}
 .sugg{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);margin-left:4px}
 /* after a mark: three even buttons, with "suggested" as a tab on the top edge of one */
@@ -620,7 +541,7 @@ textarea.lines[readonly]{color:var(--mut)}
 .nextup button.nx-skip:hover{color:var(--ink);filter:none}
 .nx-run{display:grid;gap:14px;justify-items:end}
 .nx-time{display:grid;gap:10px;justify-items:end;min-width:200px}
-.nx-clock{font:800 clamp(44px,5vw,56px)/1 Archivo,Inter,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nx-clock{font:700 clamp(44px,5vw,56px)/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .nx-time .xtrack{display:block;width:100%;flex:none;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 22%,#fff)}
 .nextup:is([data-state=run],[data-state=pause]) .nx-eye::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--c);vertical-align:1px}
 .nextup[data-state=pause] .nx-eye::before{background:hsl(221 30% 60%)}
@@ -630,7 +551,7 @@ textarea.lines[readonly]{color:var(--mut)}
 .fpill{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:10px;min-height:48px;max-width:calc(100vw - 32px);padding:0 18px 0 16px;border:0;border-radius:var(--pill);background:var(--deep);color:#fff;box-shadow:0 10px 30px hsl(221 69% 16% / .35)}
 .fpill:hover{filter:none;background:hsl(221 60% 22%)}
 .fpill i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
-.fpill b{font:800 20px/1 Archivo,Inter,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums}
+.fpill b{font:700 20px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums}
 .fpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:hsl(221 49% 85%);max-width:min(42vw,240px)}
 .fpill.paused i{background:hsl(221 30% 60%)}
 @media(prefers-reduced-motion:no-preference){.fpill:not(.paused) i{animation:blink 2s ease-in-out infinite}}
@@ -659,7 +580,7 @@ body:has(.fpill:not([hidden])) .foot{padding-bottom:96px}
 .flame{display:inline-block;width:.8em;height:.8em;margin-right:.1em;vertical-align:-.05em;fill:hsl(221 20% 82%);transition:fill .3s}
 .kstreak.lit .flame{fill:var(--amb)}
 /* "+12 XP" rising from whatever earned it */
-.xpf{position:fixed;z-index:45;pointer-events:none;padding:3px 10px;border-radius:var(--pill);background:var(--amb);color:var(--deep);font:800 15px/1.2 Archivo,Inter,sans-serif;font-stretch:112%;white-space:nowrap;box-shadow:0 4px 12px hsl(221 60% 25% / .22)}
+.xpf{position:fixed;z-index:45;pointer-events:none;padding:3px 10px;border-radius:var(--pill);background:var(--mint);color:var(--deep);font:700 15px/1.2 'Space Grotesk',Inter,sans-serif;white-space:nowrap;box-shadow:0 4px 12px hsl(221 60% 25% / .22)}
 /* messages: daily goal, level up, streak, new badges */
 .toasts{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:grid;gap:8px;justify-items:center;width:min(440px,calc(100vw - 32px));pointer-events:none}
 body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
@@ -673,15 +594,15 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 /* Progress: level, streak and the last 15 weeks */
 .xpbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:22px 40px;align-items:center;margin-bottom:28px}
 .lv{display:flex;align-items:center;gap:20px}
-.lv-disc{flex:none;display:grid;place-items:center;align-content:center;width:96px;height:96px;border-radius:50%;background:var(--deep);color:#fff;box-shadow:inset 0 0 0 4px var(--deep),inset 0 0 0 6px var(--amb)}
-.lv-disc span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:hsl(221 49% 82%)}
-.lv-disc b{font:800 48px/1 Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:-.02em}
+.lv-disc{flex:none;display:grid;place-items:center;align-content:center;width:96px;height:96px;border-radius:50%;background:var(--deep);color:#fff;box-shadow:inset 0 0 0 4px var(--deep),inset 0 0 0 6px var(--mint)}
+.lv-disc span{font-size:13px;font-weight:600;color:#cfcfd4}
+.lv-disc b{font:700 48px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
 .lv-main{flex:1}
 .lv-xp{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
-.lv-xp b{font:800 26px/1.15 Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:-.02em}
+.lv-xp b{font:700 26px/1.15 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
 .lv-xp span{color:var(--mut);font-size:15px}
-.lv-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--amb) 22%,#fff);overflow:hidden}
-.lv-bar i{display:block;height:100%;width:calc(var(--k) * 100%);min-width:10px;border-radius:5px;background:var(--amb)}
+.lv-bar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}
+.lv-bar i{display:block;height:100%;width:calc(var(--k) * 100%);min-width:10px;border-radius:5px;background:var(--ink)}
 .lv-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--mut)}
 .lv-facts li{display:flex;align-items:center;gap:6px}
 .lv-facts b{color:var(--ink)}
@@ -717,7 +638,7 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 .rules td{padding:7px 0;color:var(--mut)}
 .rules tr+tr>*{border-top:1px solid var(--line)}
 @media(max-width:760px){.xpbox{grid-template-columns:minmax(0,1fr)}.xpbox .how,.xpbox .hm-list{grid-column:auto;grid-row:auto}.heat{max-width:380px}}
-@media(max-width:480px){.lv{gap:14px}.lv-disc{width:76px;height:76px}.lv-disc b{font-size:38px}.lv-disc span{font-size:13px;letter-spacing:.04em}.lv-xp b{font-size:22px}.rules th{white-space:normal;width:38%}}
+@media(max-width:480px){.lv{gap:14px}.lv-disc{width:76px;height:76px}.lv-disc b{font-size:38px}.lv-disc span{font-size:13px}.lv-xp b{font-size:22px}.rules th{white-space:normal;width:38%}}
 /* badges: stickers, with empty outlines for the ones still to earn */
 .h2n{font:600 15px/1 Inter,sans-serif;letter-spacing:0;color:var(--mut);margin-left:4px}
 .badges{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -792,3 +713,53 @@ button.ck-row:hover{background:var(--card2)}
 .qzend h2{font-size:clamp(34px,5vw,48px);margin-bottom:6px}
 .qzend .meta{margin:0 0 18px;color:var(--mut)}
 .qzend h4{margin-top:8px}
+
+/* ===== identity: monochrome plus one =====
+   white ground and near-black ink; the one colour field is mint, on Next up;
+   the exam countdown is the one black card. No rules, margins or highlighter. */
+.stripe{display:none}
+header.band{background:var(--bg);padding:22px max(4vw,16px) 14px}
+header.band h1{font-size:clamp(26px,3vw,32px);letter-spacing:-.04em}
+#today{margin:4px 0 0;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--mut)}
+header.band .top{align-items:center;row-gap:14px}
+header.band .kpis{gap:10px 32px;align-items:center}
+header.band .kpi .big{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.03em}
+header.band .kpi small{font-size:13px}
+/* tabs: plain words; the open one is a black pill */
+.nav{background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
+.nav::after{display:none}
+.navind{display:none}
+.navrow{align-items:center}
+.navrow button,.navrow button:hover{background:transparent;color:var(--mut);border:0;border-radius:var(--pill);min-height:40px;padding:0 16px;font-weight:600;filter:none}
+.navrow button:hover{color:var(--ink);background:var(--card2)}
+.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:var(--ink);color:#fff}
+@media(max-width:600px){.navrow{padding:0;margin:0}.navrow button,.navrow button:hover{background:var(--card2);color:var(--ink);border-radius:10px;min-height:40px}.navrow button[aria-selected=true]{background:var(--ink);color:#fff}}
+/* headings are plain ink */
+.pane h2{font-size:22px}
+.pane>.wrap>h2,.pane .grid h2,.pane .cols h2{margin-bottom:12px}
+/* cards: white, hairline border, no stacked-paper shadow */
+.panel,.fill-card,.qcard,.art .front{background:#fff;border-color:var(--line);border-radius:var(--r)}
+.fill-card{box-shadow:none;margin:0}
+.fill-card h3{margin:0 0 10px;padding:0;border:0}
+.qcard{--pad:clamp(20px,4vw,40px)}
+.qcard .chip{margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:calc(var(--pad) - 4px) var(--pad) 14px;border-bottom:1px solid var(--line)}
+.art .fchip{margin:0 -24px;padding:0 24px 12px;border-bottom:1px solid var(--line)}
+.cards3 h3{color:var(--mut)}
+/* Next up: the mint field */
+.nextup,.nextup[data-state]{background:var(--mint);border:0;box-shadow:none}
+.nextup .nx-eye,.nextup .nx-why{color:#24412f}
+.nx-topic,.nx-topic:hover{text-decoration-color:rgb(0 0 0 / .25)}
+.nx-topic:hover{text-decoration-color:var(--ink)}
+.nextup button.ghost{background:#fff;border-color:#fff}
+.nextup button.nx-skip,.nextup button.nx-skip:hover{background:transparent;border-color:transparent}
+.nextup button.nx-skip{color:var(--ink)}
+.nx-time .xtrack{background:rgb(0 0 0 / .1)}
+.nx-time .xtrack i{background:var(--ink)}
+/* the exam countdown: the one black card */
+.exam-card.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cards3 .exam-card.on h3,.exam-card.on .sub{color:rgb(255 255 255 / .72)}
+.exam-card.on button.ghost{background:transparent;color:#fff;border-color:rgb(255 255 255 / .35)}
+/* homework import preview: wide inputs on a laptop, one labelled row each on a phone */
+.imp td:first-child{width:50%}
+@media(max-width:600px){.imp td,.imp td:first-child{width:auto;align-items:center}.imp td::before{flex:none;width:4.5em;margin-right:8px}.imp td input,.imp td select{flex:1}.imp tr{gap:6px}}
+
