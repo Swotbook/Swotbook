@@ -194,6 +194,24 @@ details[open]>summary::before{content:'−'}
 .clist li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .clist li span{color:var(--mut)}
 .clist li em{display:block;font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-top:4px}
+/* importing a pasted set of cards */
+#ciBox textarea{font-size:15px}
+.ci-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;margin:12px 0 8px}
+.ci-sum p{margin:0;font-size:14px;color:var(--mut)}
+.ci-sum b{color:var(--ink)}
+label.ci-swap{flex:none;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px}
+.ci-swap input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ink)}
+.ci-list{list-style:none;margin:0 0 12px;padding:0 4px 0 0;max-height:340px;overflow:auto;border-top:1px solid var(--line);overscroll-behavior:contain}
+.ci-list li{border-bottom:1px solid var(--line)}
+.ci-list label{flex-direction:row;align-items:flex-start;gap:12px;padding:10px 2px;color:var(--ink);font-size:15px;font-weight:400;cursor:pointer}
+.ci-list input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--grn)}
+.ci-list label>span{min-width:0;overflow-wrap:anywhere}
+.ci-list b{display:block;font-weight:600}
+.ci-list span span{display:block;color:var(--mut)}
+.ci-list em{display:block;font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}
+.ci-list li.dup label{cursor:default;opacity:.6}
+.ci-list li:has(input:not(:checked):not(:disabled)) label>span{opacity:.55;text-decoration:line-through;text-decoration-thickness:1px}
+.ci-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;font-size:15px}
 .chk label{flex-direction:row;align-items:flex-start;gap:12px;color:var(--ink);font-size:15px}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--grn)}
 .ag{color:var(--amb-t)}

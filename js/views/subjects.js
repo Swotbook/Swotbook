@@ -1,13 +1,15 @@
 /* Subjects tab: topic list, topic detail, confidence, blurting, exam questions and your own cards. */
 import { $, esc, uid, T0, fmtDay } from '../util.js';
 import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, HOME, BASE, topicRef } from '../course.js';
-import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
+import { S, put, putMany, putConf, putSrs, putPrefs, refresh, label, topicLabel } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
+import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { toast } from '../xp.js';
 
 let lSubj = '', lTopic = '', blurt = null;
 /* after the subjects change: start on the first topic of the first subject */
@@ -65,6 +67,28 @@ function examBlock() {
       </form></details></div>`;
 }
 
+/* importing a pasted set of cards into the open topic; lastImp lets the last import be undone */
+const IMP_MAX = 200;
+let imp = {text:'', swap:false, off:new Set(), open:false}, impTimer = 0, lastImp = null;
+function impParse() {
+  const {cards, sep} = parseCards(imp.text), seen = new Set(deck(lTopic).cards.map(c => norm(c.q)));
+  const list = cards.slice(0, IMP_MAX).map(c => {
+    const q = (imp.swap ? c.a : c.q).slice(0, MAX_Q), a = (imp.swap ? c.q : c.a).slice(0, MAX_A), k = norm(q), dup = seen.has(k);
+    seen.add(k); return {q, a, dup};
+  });
+  return {total:cards.length, sep, list};
+}
+function ciPreview() {
+  if (!imp.text.trim()) return lastImp?.topic === lTopic ? `<p class="ci-done">Added ${lastImp.ids.length} card${lastImp.ids.length === 1 ? '' : 's'}. They come up as new cards when you study this topic. <button type="button" class="ghost x" id="ciUndo">Undo</button></p>` : '';
+  const {total, sep, list} = impParse();
+  if (!total) return '<p class="note">No cards found yet. Put a tab, a dash, a colon or an equals sign between each question and its answer, one card per line.</p>';
+  const n = list.filter((c, i) => !c.dup && !imp.off.has(i)).length, dups = list.filter(c => c.dup).length;
+  return `<div class="ci-sum"><p><b>${total} card${total === 1 ? '' : 's'} found</b>, split at ${esc(sep)}.${total > IMP_MAX ? ` Only the first ${IMP_MAX} are added at a time.` : ''}${dups ? ` ${dups} ${dups === 1 ? 'is' : 'are'} already in this topic.` : ''}</p>
+      <label class="ci-swap"><input type="checkbox" id="ciSwap" ${imp.swap ? 'checked' : ''}> Swap questions and answers</label></div>
+    <ol class="ci-list">${list.map((c, i) => `<li${c.dup ? ' class="dup"' : ''}><label><input type="checkbox" data-imp="${i}" ${c.dup ? 'disabled' : imp.off.has(i) ? '' : 'checked'}><span><b>${esc(c.q)}</b><span>${esc(c.a)}</span>${c.dup ? '<em>Already in this topic</em>' : ''}</span></label></li>`).join('')}</ol>
+    <button type="button" id="ciAdd" ${n ? '' : 'disabled'}>Add ${n} card${n === 1 ? '' : 's'}</button>`;
+}
+
 export function renderDetail() {
   if (!lTopic || !topicRef(lTopic)) return;
   const d = deck(lTopic), cs = d.cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length, r = S.conf[lTopic] || 0;
@@ -77,7 +101,12 @@ export function renderDetail() {
     <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button>${cs.length >= 3 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}<button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
   ${examBlock()}
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(c.a)}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>
-  <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details></div>`;
+  <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details>
+  <details id="ciBox"${imp.open ? ' open' : ''}><summary>Import a set of cards</summary>
+    <p class="note" style="margin:0 0 10px">Paste from Quizlet, Anki, a spreadsheet or your notes: one card per line, with the question and answer split by a tab, a dash, a colon or an equals sign. Q: and A: lines work too.</p>
+    <textarea id="ciText" rows="6" aria-label="Cards to import" placeholder="Osmosis – movement of water to a lower water potential&#10;Q: What is a buffer?&#10;A: A solution that resists changes in pH">${esc(imp.text)}</textarea>
+    <div id="ciPrev" aria-live="polite">${ciPreview()}</div>
+  </details></div>`;
 }
 
 export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; blurt = null; renderSubjects(); renderDetail(); }
@@ -89,14 +118,41 @@ export function initSubjects() {
   $('lSel').addEventListener('change', e => openTopic(e.target.value));
   $('subbar').addEventListener('click', e => { if (e.target.id === 'subStudy') startSession(lSubj, 'subjects'); else if (e.target.id === 'subQuiz') startQuiz(lSubj, 'subjects'); });
   const D = $('lDetail');
-  D.addEventListener('change', e => { const s = e.target.closest('[data-choice]'); if (!s) return; S.prefs.choice = {...S.prefs.choice, [s.dataset.choice]:s.value}; putPrefs(); redraw(); });
-  D.addEventListener('input', e => { if (e.target.id === 'bText' && blurt) blurt.text = e.target.value; });
+  D.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'ciSwap') { imp.swap = t.checked; $('ciPrev').innerHTML = ciPreview(); return; }
+    if (t.dataset.imp) {
+      t.checked ? imp.off.delete(+t.dataset.imp) : imp.off.add(+t.dataset.imp);
+      const n = $('ciPrev').querySelectorAll('input[data-imp]:checked:not(:disabled)').length, b = $('ciAdd');
+      b.textContent = `Add ${n} card${n === 1 ? '' : 's'}`; b.disabled = !n; return;
+    }
+    const s = t.closest('[data-choice]'); if (!s) return; S.prefs.choice = {...S.prefs.choice, [s.dataset.choice]:s.value}; putPrefs(); redraw();
+  });
+  D.addEventListener('toggle', e => { if (e.target.id === 'ciBox') imp.open = e.target.open; }, true);
+  D.addEventListener('input', e => {
+    if (e.target.id === 'bText' && blurt) blurt.text = e.target.value;
+    if (e.target.id === 'ciText') {
+      imp.text = e.target.value; imp.off = new Set(); lastImp = null; clearTimeout(impTimer);
+      impTimer = setTimeout(() => { const P = $('ciPrev'); if (P) P.innerHTML = ciPreview(); }, 200);
+    }
+  });
   D.addEventListener('click', e => {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
     if (cf) { const v = +cf.dataset.cf; S.conf = {...S.conf, [lTopic]:v}; if (!v) delete S.conf[lTopic]; putConf(); redraw(); }
     else if (id === 'tStudy') startSession('t:' + lTopic, 'subjects');
     else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);
+    else if (id === 'ciAdd') {
+      const add = impParse().list.filter((c, i) => !c.dup && !imp.off.has(i)).map(c => ({id:uid(), topic:lTopic, q:c.q, a:c.a}));
+      if (!add.length) return;
+      S.my.push(...add); putMany(add.map(c => ['c-' + c.id, c]));
+      imp = {text:'', swap:false, off:new Set(), open:true}; lastImp = {topic:lTopic, ids:add.map(c => c.id)};
+      redraw(); toast(`Added ${add.length} card${add.length === 1 ? '' : 's'} to ${topicLabel(lTopic)}`, 'cards');
+    }
+    else if (id === 'ciUndo' && lastImp) {
+      const gone = new Set(lastImp.ids); lastImp = null;
+      S.my = S.my.filter(c => !gone.has(c.id)); putMany([...gone].map(c => ['c-' + c, null])); redraw();
+    }
     else if (id === 'tBlurt') { blurt = {topic:lTopic, stage:'write', text:''}; renderDetail(); $('bText')?.focus(); }
     else if (id === 'bCheck') { blurt.stage = 'check'; renderDetail(); }
     else if (id === 'bCancel') { blurt = null; renderDetail(); }

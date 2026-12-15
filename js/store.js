@@ -34,10 +34,12 @@ export const topicLabel = id => { const r = topicRef(id); return r ? label(r.k, 
 /* ---------- account sync ---------- */
 let col = null, loaded = false;
 const chains = {}, timers = {};
-export function put(docId, body) {
+export function put(docId, body) { putMany([[docId, body]]); }
+/* several docs at once: one save in this browser, then each one online */
+export function putMany(pairs) {
   saveLocal();
   if (!col || !loaded) return;
-  chains[docId] = (chains[docId] || Promise.resolve())
+  for (const [docId, body] of pairs) chains[docId] = (chains[docId] || Promise.resolve())
     .then(() => body === null ? col.doc(docId).delete() : col.doc(docId).set(body))
     .catch(e => setStatus(e && e.code === 'quota_exceeded' ? 'Storage is full: delete old sessions to keep saving online.' : 'Couldn’t save online just now; kept in this browser.'));
 }

@@ -8,6 +8,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Pick your subjects, exam boards and exam year on the first visit.
 - Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
 - Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover all six subjects: about 1,400 cards written for Edexcel Maths, AQA Physics, Chemistry, Biology and Psychology, and Edexcel Geography, and matched to the other boards' topics.
+- Import a set of cards into any topic: paste from Quizlet, Anki, a spreadsheet or your own notes, check the preview, untick any you don't want, and add them.
 - Timed exam questions for Maths, Physics and Edexcel Geography, marked against a mark scheme point by point (or by level for extended answers). The built-in questions are written for this site in the style of the real papers; students can add real questions and mark schemes from past papers, saved on their device only.
 - Next up on Today: one suggested topic, picked from your ratings, your nearest exam, this week's balance, flashcards due and what you haven't touched for a while.
 - A focus timer (15 to 60 minutes) that keeps running when you switch tabs or reload, and adds itself to the weekly chart when it ends.
@@ -23,6 +24,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/questions.js` and `js/views/exam.js`: timing, answer checking and marking for exam questions.
 - `js/views/focus.js`: the Next up suggestion and the focus timer (kept in this browser under `swotbook-focus`).
 - `js/views/quiz.js`: quiz rounds; wrong answers are other cards' answers from the same topic, matched by length.
+- `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 
