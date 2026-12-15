@@ -145,7 +145,9 @@ export function sticker(b) {
 }
 
 /* ---------- celebrations ---------- */
-let tbox = null;
+let tbox = null, speaker = null;
+/* the study buddy, while it's on, says the celebrations instead of a toast: it returns true when it has */
+export const setSpeaker = f => { speaker = f; };
 export function toast(text, kind = 'goal') {
   if (!tbox) return;
   const t = document.createElement('div'); t.className = 'toast'; t.style.setProperty('--c', COL[kind] || 'var(--amb)');
@@ -186,6 +188,7 @@ export function gain(b, at) {
     fresh.slice(0, 2).forEach(x => msgs.push([x.kind, `New badge: ${x.name}. ${x.what}.`]));
     if (fresh.length > 2) msgs.push(['level', `And ${fresh.length - 2} more badges. See them in Progress.`]);
   }
+  if (msgs.length && speaker?.(msgs)) return;
   msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
 }
 

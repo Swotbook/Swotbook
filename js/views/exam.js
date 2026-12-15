@@ -1,6 +1,6 @@
 /* Exam questions, one at a time: see the marks and the time allowed, start the clock, write your
    answer on the answer lines, then mark it against the mark scheme the way an examiner would. */
-import { $, esc, T0, uid, topOffset } from '../util.js';
+import { $, esc, T0, uid, topOffset, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, put, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
@@ -161,6 +161,7 @@ function save() {
   const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000)};
   const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); gain(b, $('xSave'));
   X.saved = a; X.state = 'done'; refresh(); render(); toTop();
+  if (a.m) emit('exam-marked', {pct:Math.round(a.s / a.m * 100)});
 }
 const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to timetable'})[X.from] || 'Back';
 function leave() { const t = X.q.topic, f = X.from; stop(); X = null; if (f === 'subjects') openTopic(t); go(f); }

@@ -25,8 +25,9 @@ import { renderCards, initCards } from './views/flashcards.js';
 import { renderQs, initQs } from './views/questionbank.js';
 import { renderPlan, initPlan } from './views/timetable.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
+import { renderBuddy, initBuddy } from './views/buddy.js';
 
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderPlan(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderPlan(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
@@ -40,6 +41,7 @@ await applyCourse();
 initXP();
 renderWelcome();
 go(h0, false);
+initBuddy();
 connect().catch(() => {});
 initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});

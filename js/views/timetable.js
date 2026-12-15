@@ -6,7 +6,7 @@
    for you), or when you tick it, which logs it like revision you log yourself (with its XP).
    Today's sessions also show on Today.
    The plan is kept with your settings: S.prefs.plan = {wk, we, wkAt, weAt, len, off, made, days, done}. */
-import { $, esc, iso, parseISO, addDays, today, T0, dayDiff } from '../util.js';
+import { $, esc, iso, parseISO, addDays, today, T0, dayDiff, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel, setStatus } from '../store.js';
 import { examList } from '../derive.js';
@@ -70,6 +70,8 @@ export function makePlan() {
 
 const done = (d, b) => S.sess.some(s => s.date === d && s.topic === b.t) || S.exq.some(a => a.d === d && a.topic === b.t);
 const live = () => (P().days || []).filter(x => x.d >= T0() && x.b);
+/* today's sessions, ticked or not: the study buddy suggests the next one */
+export const todayPlan = () => { const x = live().find(y => y.d === T0()); return x ? x.b.map(b => ({...b, done:done(x.d, b)})) : []; };
 function block(d, b, j) {
   if (!topicRef(b.t)) return '';
   const ok = done(d, b), start = d === T0() && !ok && !focusOn();
@@ -143,7 +145,7 @@ export function initPlan() {
   const tick = e => {
     const c = e.target; if (!c.dataset.td) return;
     const d = c.dataset.td, x = blockAt(c); if (!x) return;
-    if (c.checked) { const b0 = xpNow(); logSession({subj:x.k, topic:x.t, mins:x.m, date:d, kind:'Timetable', via:'plan'}); refresh(); gain(b0, c); }
+    if (c.checked) { const b0 = xpNow(); logSession({subj:x.k, topic:x.t, mins:x.m, date:d, kind:'Timetable', via:'plan'}); refresh(); gain(b0, c); emit('plan-tick'); }
     else {
       const s = S.sess.filter(y => y.date === d && y.topic === x.t && y.via === 'plan').pop();
       if (s) { S.sess = S.sess.filter(y => y !== s); put('s-' + s.id, null); refresh(); }

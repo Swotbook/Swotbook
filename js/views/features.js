@@ -9,8 +9,9 @@ import { go } from '../router.js';
 import { startCheck, checkTopics } from './quiz.js';
 import { openImport, currentTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
+import { buddyOn, summonBuddy } from './buddy.js';
 
-const VERSION = 2;   // raise when new features are worth a dot on the button
+const VERSION = 3;   // raise when new features are worth a dot on the button
 const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
@@ -50,6 +51,7 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
+    ['Study buddy', 'Pip pops up to cheer you on and suggest what to do next. Tap Pip by your stats for an idea or a tip.', 'buddy'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],
@@ -72,6 +74,7 @@ const AT = {
   retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },
+  buddy: () => buddyOn() ? summonBuddy() : AT.look(),
   goals: () => { go('prefs'); reveal($('goalSet')?.closest('.panel')); },
   mysubj: () => { go('prefs'); reveal($('mySubj')?.closest('.panel')); },
   backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.panel')); },

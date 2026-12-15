@@ -1,5 +1,5 @@
 /* A flashcard session: type an answer, reveal, rate yourself; then a summary. */
-import { $, esc, T0 } from '../util.js';
+import { $, esc, T0, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, putSrs, putStats, refresh, label, topicLabel } from '../store.js';
 import { buildQueue, schedule, isNew, dayStat, ivl } from '../srs.js';
@@ -81,7 +81,9 @@ function endSession() {
   $('dTitle').textContent = ss.n ? `${ss.n} cards, ${Math.round(ss.ok / ss.n * 100)}% remembered first time` : 'Session ended';
   $('dWeak').innerHTML = weak.length ? '<h4 style="margin-top:18px">Look at these again</h4><ul class="clist">' + weak.map(([id, n]) => { const r = topicRef(id); return `<li><button type="button" class="ghost x" data-open="${id}">${esc(SUBJ[r.k].name)} · ${esc(label(r.k, r.t))}</button><em>${n} forgotten</em></li>`; }).join('') + '</ul><p class="note">Blurt these topics, then try a few exam questions on them.</p>' : '<p class="note">No cards forgotten. Nice work.</p>';
   $('dLog').disabled = !top; $('dLog').textContent = top ? `Add ${mins} min to your revision chart` : 'Add to chart';
+  const n = ss.n, pct = n ? Math.round(ss.ok / n * 100) : 0;
   ss = null; view('done'); refresh();
+  emit('cards-done', {n, pct});
 }
 
 export function initStudy() {

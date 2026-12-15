@@ -5,7 +5,7 @@
    offers that instead.
    The focus timer counts down, keeps going when you switch tabs or reload (it is kept in this
    browser), and adds itself to the week chart when it ends. */
-import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset } from '../util.js';
+import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, ALL_TOPICS, topicRef } from '../course.js';
 import { S, refresh, setStatus, topicLabel, putPrefs } from '../store.js';
 import { deck, isDue, isNew } from '../srs.js';
@@ -110,6 +110,7 @@ function finish(full) {
   const h = $('nextBox')?.querySelector('h3');
   if (full && done.mins && h && h.getClientRects().length && !reduced()) confetti(h, 16);
   gain(b, h?.getClientRects().length ? h : $('focusPill'));
+  if (done.mins) emit('focus-done', {mins:done.mins, full});
 }
 function cancel() { F = null; saveF(); run(); refresh(); setStatus('Focus timer cancelled. Nothing was logged.'); }
 function pause() {

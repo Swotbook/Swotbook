@@ -9,7 +9,7 @@
    spread across your subjects and papers. A right answer rates the topic amber and a wrong one red;
    "Not learned yet" leaves it unrated, and Next up passes over it for now (S.prefs.later). A rating
    you've set yourself is never changed, and the check doesn't touch flashcard scheduling. */
-import { $, esc, uid, iso, addDays, today, T0, topOffset } from '../util.js';
+import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { deck, allCards, isNew, isDue, schedule, rr, buildQueue } from '../srs.js';
@@ -111,6 +111,7 @@ function answer(o) {
   put('z-' + z.id, z);
   render();
   gain(b, $('qzOpts')?.children[o]);
+  emit('quiz-answer', {right, run:Q.run, check:Q.check});
 }
 function next() {
   if (!Q || Q.picked == null) return;
@@ -121,6 +122,7 @@ function next() {
   Q.end = true; refresh(); render(); toTop();
   gain(b, $('qzScore'));
   if (n >= 5 && Q.ok === n) confetti($('qzScore'), 26);
+  emit('quiz-end', {ok:Q.ok, n, check:Q.check});
 }
 
 /* a new question starts at the top of the card, below the sticky tabs */
