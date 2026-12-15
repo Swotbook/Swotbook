@@ -7,6 +7,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { openTopic } from './subjects.js';
 import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
+import { xpNow, gain } from '../xp.js';
 
 let ss = null, lastSum = null;
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -46,11 +47,11 @@ function renderCard() {
 function reveal() { if (!ss || ss.rev) return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
 function rate(g) {
   if (!ss || !ss.rev) return;
-  const c = ss.q.shift(), wasNew = isNew(c);
+  const c = ss.q.shift(), wasNew = isNew(c), b = xpNow();
   if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
   S.srs = {...S.srs, [c.id]:schedule(c, g)};
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
-  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats();
+  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, $('r' + g));
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
   ss.topics[c.topic] = (ss.topics[c.topic] || 0) + 1;
   if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3, ss.q.length), 0, c); }
@@ -87,7 +88,7 @@ export function initStudy() {
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
   $('dLog').addEventListener('click', () => {
     if (!lastSum?.topic || lastSum.logged) return;
-    logSession({subj:topicRef(lastSum.topic).k, topic:lastSum.topic, mins:lastSum.mins, kind:'Flashcards'});
+    logSession({subj:topicRef(lastSum.topic).k, topic:lastSum.topic, mins:lastSum.mins, kind:'Flashcards', src:'cards'});
     lastSum.logged = true; $('dLog').disabled = true; $('dLog').textContent = 'Added to your chart'; refresh();
   });
   $('dWeak').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; view('sess'); go('subjects'); openTopic(b.dataset.open); });

@@ -57,5 +57,4 @@ export function schedule(c, g) {
   return {...o, i, e:Math.round(e * 100) / 100, r:o.r + 1, d:iso(addDays(today(), i))};
 }
 export const ivl = i => i === 0 ? 'again now' : i === 1 ? '1 day' : i < 30 ? i + ' days' : Math.round(i / 30) + ' mo';
-export function streak() { let n = 0, d = today(); if (!dayStat(T0()).n) d = addDays(d, -1); while (dayStat(iso(d)).n) { n++; d = addDays(d, -1); } return n; }
 export function week7() { let n = 0, ok = 0; for (let i = 0; i < 7; i++) { const s = dayStat(iso(addDays(today(), -i))); n += s.n; ok += s.ok; } return {n, ok}; }

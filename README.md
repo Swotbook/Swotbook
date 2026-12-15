@@ -11,6 +11,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Timed exam questions for Maths, Physics and Edexcel Geography, marked against a mark scheme point by point (or by level for extended answers). The built-in questions are written for this site in the style of the real papers; students can add real questions and mark schemes from past papers, saved on their device only.
 - Next up on Today: one suggested topic, picked from your ratings, your nearest exam, this week's balance, flashcards due and what you haven't touched for a while.
 - A focus timer (15 to 60 minutes) that keeps running when you switch tabs or reload, and adds itself to the weekly chart when it ends.
+- XP for every kind of revision, with a daily goal, levels, a streak (with rest days earned every 7 days in a row) and 22 badges. Progress shows your level, a 15-week calendar and the badges.
 - Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
 - Works offline once opened, and installs as an app (web app manifest) on Android, Chrome and Edge, or from Safari's Add to Home Screen.
 - Backup and restore as text, to move progress between devices.
@@ -20,6 +21,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/data/`: built-in flashcard decks and exam question banks. Only add cards or questions to the end of a list, because saved progress is linked to each one's position.
 - `js/questions.js` and `js/views/exam.js`: timing, answer checking and marking for exam questions.
 - `js/views/focus.js`: the Next up suggestion and the focus timer (kept in this browser under `swotbook-focus`).
+- `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 
 Topic lists and paper details follow each board's specification, but students should always check their own specification and exam timetable.

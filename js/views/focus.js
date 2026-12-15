@@ -16,6 +16,7 @@ import { startSession } from './study.js';
 import { openQuestion } from './exam.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
+import { xpNow, gain } from '../xp.js';
 
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const inDays = n => n === 0 ? 'is today' : n === 1 ? 'is tomorrow' : `is in ${n} days`;
@@ -95,6 +96,7 @@ function finish(full) {
   if (!F) return;
   const f = F, mins = full ? f.mins : Math.round(elapsed() / 60000);
   F = null; saveF(); run();
+  const b = xpNow();
   if (mins >= 1 && KEYS.includes(f.k)) {
     logSession({subj:f.k, topic:topicRef(f.topic) ? f.topic : '', mins, date:f.day, kind:'Focus timer'});
     setStatus(`Logged ${mins} min of ${SUBJ[f.k].name}.`);
@@ -104,6 +106,7 @@ function finish(full) {
   refresh();
   const h = $('nextBox')?.querySelector('h3');
   if (full && done.mins && h && h.getClientRects().length && !reduced()) confetti(h, 16);
+  gain(b, h?.getClientRects().length ? h : $('focusPill'));
 }
 function cancel() { F = null; saveF(); run(); refresh(); setStatus('Focus timer cancelled. Nothing was logged.'); }
 function pause() {

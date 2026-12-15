@@ -9,6 +9,7 @@ import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
 import { openTopic } from './subjects.js';
+import { xpNow, gain } from '../xp.js';
 
 /* X: the open question. state: intro → write → mark → done */
 let X = null, ticker = 0;
@@ -134,7 +135,7 @@ function finish() {
 function save() {
   const q = X.q, s = scoreOf(q, X.ticks, X.lmark);
   const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000)};
-  S.exq.push(a); put('x-' + a.id, a);
+  const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); gain(b, $('xSave'));
   X.saved = a; X.state = 'done'; refresh(); render(); toTop();
 }
 function leave() { const t = X.q.topic; stop(); X = null; openTopic(t); go('subjects'); }
@@ -170,7 +171,7 @@ export function initExam() {
     else if (b.id === 'xMore') { X.over = true; $('xIn').readOnly = false; $('xPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; $('xIn').focus(); tick(); }
     else if (b.id === 'xSave') save();
     else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:''}; render(); }
-    else if (b.id === 'xLog') { const a = X.saved; logSession({subj:a.k, topic:a.topic, mins:Math.max(1, Math.round(a.t / 60)), kind:'Exam questions'}); X.logged = true; refresh(); render(); }
+    else if (b.id === 'xLog') { const a = X.saved; logSession({subj:a.k, topic:a.topic, mins:Math.max(1, Math.round(a.t / 60)), kind:'Exam questions', src:'exam'}); X.logged = true; refresh(); render(); }
   });
   box.addEventListener('change', e => {
     if (!X || X.state !== 'mark') return;

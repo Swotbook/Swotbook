@@ -44,8 +44,8 @@
     <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
   <div class="kpis">
-    <div class="kpi kring" id="kRing" role="img" aria-label="Hours revised in the last 7 days"><span id="kRingSvg"></span><div><div class="big" id="kWeek" data-count="kWeek">0h</div><small id="kWeekSub">last 7 days</small></div></div>
-    <div class="kpi"><div class="big" id="kHw" data-count="kHw">0</div><small>homework to do</small></div>
+    <div class="kpi kring" id="kRing" role="img" aria-label="XP today"><span id="kRingSvg"></span><div><div class="big" id="kXP" data-count="kXP">0 XP</div><small id="kXPSub">of 100 today</small></div></div>
+    <div class="kpi kstreak" id="kStreakBox"><div class="big"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/></svg><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
     <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
   </div>
 </div></header>
@@ -188,7 +188,10 @@
 <!-- PROGRESS -->
 <section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">
   <h2>Progress</h2>
+  <div class="panel xpbox" id="lvlBox"></div>
   <div class="stats" id="stats"></div>
+  <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
+  <ul class="badges" id="badges"></ul>
   <h2>Confidence by subject</h2>
   <div class="panel" id="confAll" style="margin-bottom:28px"></div>
   <h2>Exam questions</h2>
@@ -211,6 +214,12 @@
   <h2>Settings</h2>
   <div class="panel">
     <div class="slide">
+      <div class="sl-head"><label for="goalSet">Daily XP goal</label><output id="goalOut" for="goalSet">100 XP</output></div>
+      <input type="range" id="goalSet" min="0" max="4" step="1" value="1" aria-describedby="goalNote">
+      <div class="ticks snap" id="goalTicks"><button type="button" data-gl="0" tabindex="-1">50</button><button type="button" data-gl="1" tabindex="-1">100</button><button type="button" data-gl="2" tabindex="-1">150</button><button type="button" data-gl="3" tabindex="-1">200</button><button type="button" data-gl="4" tabindex="-1">300</button></div>
+      <p class="note sl-note" id="goalNote">About 25 minutes of revision a day.</p>
+    </div>
+    <div class="slide">
       <div class="sl-head"><label for="setTarget">Weekly revision target</label><output id="tgOut" for="setTarget">12h</output></div>
       <input type="range" id="setTarget" min="0" max="30" step="1" value="12">
       <div class="ticks" aria-hidden="true"><span>0h</span><span>10h</span><span>20h</span><span>30h</span></div>
@@ -225,7 +234,7 @@
       <input type="range" id="focusLen" min="0" max="5" step="1" value="2">
       <div class="ticks snap" id="fmTicks"><button type="button" data-fm="0" tabindex="-1">15</button><button type="button" data-fm="1" tabindex="-1">20</button><button type="button" data-fm="2" tabindex="-1">25</button><button type="button" data-fm="3" tabindex="-1">30</button><button type="button" data-fm="4" tabindex="-1">45</button><button type="button" data-fm="5" tabindex="-1">60</button></div>
     </div>
-    <p class="note">The focus timer is on Today, under Next up, and on every topic in Subjects. Exam dates are set in Exams. Where a topic has options, choose yours on the topic in Subjects.</p>
+    <p class="note">You earn XP for flashcards, quizzes, exam questions, the focus timer, revision you log and homework you tick off: see how in Progress. The focus timer is on Today, under Next up, and on every topic in Subjects. Exam dates are set in Exams.</p>
   </div>
   <h2 style="margin-top:28px">Your subjects</h2>
   <div class="panel">

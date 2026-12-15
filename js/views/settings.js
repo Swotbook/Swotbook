@@ -1,4 +1,4 @@
-/* Settings tab: weekly target, new cards per day and focus timer length (sliders), backup and restore. */
+/* Settings tab: daily XP goal, weekly target, new cards per day and focus timer length (sliders), backup and restore. */
 import { $, esc } from '../util.js';
 import { S, put, putAll, putPrefs, refresh, replaceS, setStatus, reloaded } from '../store.js';
 import { SUBJ, KEYS } from '../course.js';
@@ -6,8 +6,9 @@ import { FEEDBACK_URL } from '../config.js';
 import { openPicker } from './welcome.js';
 import { weekTarget } from '../derive.js';
 import { focusMins } from './focus.js';
+import { goal } from '../xp.js';
 
-const NP = [5, 10, 15, 20, 30], FM = [15, 20, 25, 30, 45, 60];
+const NP = [5, 10, 15, 20, 30], FM = [15, 20, 25, 30, 45, 60], GL = [50, 100, 150, 200, 300];
 const nearest = (v, L = NP) => L.reduce((b, x, i) => Math.abs(x - v) < Math.abs(L[b] - v) ? i : b, 0);
 /* the filled part of the track */
 const fill = el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
@@ -18,18 +19,27 @@ function showNew(n) { $('npOut').textContent = n + ' a day'; $('newPer').setAttr
 function showFocus(n) { $('fmOut').textContent = n + ' min'; $('focusLen').setAttribute('aria-valuetext', n + ' minutes'); fill($('focusLen'));
   document.querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', FM[+b.dataset.fm] === n)); }
 const setFocus = i => { S.prefs.focusMins = FM[i]; putPrefs(); refresh(); };
+/* about 4 XP a minute (the focus timer's rate) */
+function showGoal(n) { $('goalOut').textContent = n + ' XP'; $('goalSet').setAttribute('aria-valuetext', n + ' XP a day'); fill($('goalSet'));
+  $('goalNote').textContent = `About ${Math.round(n / 20) * 5} minutes of revision a day.`;
+  document.querySelectorAll('[data-gl]').forEach(b => b.classList.toggle('on', GL[+b.dataset.gl] === n)); }
+const setGoal = i => { S.prefs.goal = GL[i]; putPrefs(); refresh(); };
 
 export function renderPrefs() {
   $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${SUBJ[k].name}</b> <span>${esc(SUBJ[k].board)}</span></li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
   if (document.activeElement !== $('setTarget')) { const t = weekTarget(); $('setTarget').value = Math.min(30, t); showTarget(t); }
   if (document.activeElement !== $('newPer')) { const n = +S.prefs.newPerDay || 15; $('newPer').value = nearest(n); showNew(n); }
   if (document.activeElement !== $('focusLen')) { const i = nearest(focusMins(), FM); $('focusLen').value = i; showFocus(FM[i]); }
+  if (document.activeElement !== $('goalSet')) { const i = nearest(goal(), GL); $('goalSet').value = i; showGoal(GL[i]); }
 }
 export function initSettings() {
   $('setTarget').addEventListener('input', e => showTarget(+e.target.value));
   $('setTarget').addEventListener('change', e => { S.prefs.target = Math.max(0, Math.min(30, +e.target.value)); putPrefs(); refresh(); });
   $('newPer').addEventListener('input', e => showNew(NP[+e.target.value]));
   $('newPer').addEventListener('change', e => { S.prefs.newPerDay = NP[+e.target.value]; putPrefs(); refresh(); });
+  $('goalSet').addEventListener('input', e => showGoal(GL[+e.target.value]));
+  $('goalSet').addEventListener('change', e => setGoal(+e.target.value));
+  $('goalTicks').addEventListener('click', e => { const b = e.target.closest('[data-gl]'); if (!b) return; $('goalSet').value = b.dataset.gl; showGoal(GL[+b.dataset.gl]); setGoal(+b.dataset.gl); });
   $('focusLen').addEventListener('input', e => showFocus(FM[+e.target.value]));
   $('focusLen').addEventListener('change', e => setFocus(+e.target.value));
   $('fmTicks').addEventListener('click', e => { const b = e.target.closest('[data-fm]'); if (!b) return; $('focusLen').value = b.dataset.fm; showFocus(FM[+b.dataset.fm]); setFocus(+b.dataset.fm); });
@@ -50,6 +60,7 @@ export function initSettings() {
     try {
       const o = JSON.parse($('bkText').value); if (!Array.isArray(o.hw) || !Array.isArray(o.sess)) throw 0;
       S.hw.forEach(h => put('h-' + h.id, null)); S.sess.forEach(s => put('s-' + s.id, null)); S.my.forEach(c => put('c-' + c.id, null));
+      S.exq.forEach(x => put('x-' + x.id, null)); S.myq.forEach(q => put('q-' + q.id, null)); S.qz.forEach(z => put('z-' + z.id, null));
       replaceS(o); putAll(); reloaded(); setStatus('Backup restored.');
     } catch (e) { setStatus('That doesn’t look like a backup from this page.'); }
   });

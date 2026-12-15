@@ -32,6 +32,7 @@ function itemsOf() {
   S.my.forEach(c => { m['card:' + c.id] = c; });
   S.exq.forEach(x => { m['exq:' + x.id] = x; });
   S.myq.forEach(q => { m['myq:' + q.id] = q; });
+  S.qz.forEach(z => { m['quiz:' + z.id] = z; });
   for (const [k, v] of Object.entries(S.conf)) if (v) m['conf:' + k] = v;
   for (const [k, v] of Object.entries(S.srs)) if (v) m['srs:' + k] = v;
   for (const [d, v] of Object.entries(S.stats.days)) { const mine = sub(v, othersSum(d)); if (mine.n || mine.ok || mine.nw) m[`stat:${d}:${st.device}`] = mine; }
@@ -42,6 +43,7 @@ function itemsOf() {
   if (p.year) m['pref:year'] = +p.year;
   if (p.timer && p.timer !== 'on') m['pref:timer'] = p.timer;
   if (p.focusMins) m['pref:focusMins'] = +p.focusMins;
+  if (p.goal) m['pref:goal'] = +p.goal;
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
   return m;
@@ -108,6 +110,7 @@ function setItem(key, v) {
     case 'card': list('my'); break;
     case 'exq': list('exq'); break;
     case 'myq': list('myq'); break;
+    case 'quiz': list('qz'); break;
     case 'conf': S.conf = map(S.conf, v); break;
     case 'srs': S.srs = map(S.srs, v); break;
     case 'pref': if (v !== undefined) S.prefs[id] = v; else if (id === 'timer') S.prefs.timer = 'on'; break;   // 'on' is never stored

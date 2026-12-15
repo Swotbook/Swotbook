@@ -17,6 +17,7 @@ import { renderPrefs, initSettings } from './views/settings.js';
 import { renderCloud, initCloud } from './views/cloud.js';
 import { renderNext, initFocus } from './views/focus.js';
 import { startCloud } from './sync/cloud.js';
+import { initXP } from './xp.js';
 
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); topicOpts(); renderCloud(); animateCounts(); });
 
@@ -29,6 +30,7 @@ initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
+initXP();
 renderWelcome();
 go(h0, false);
 connect().catch(() => {});
