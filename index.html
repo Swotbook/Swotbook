@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a clean black-and-white study app with one mint accent, and has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision timetable that plans the week, and a list of every feature. Data stays on the device.">
+<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a plain, calm study app: a sidebar of sections on a laptop and a tab bar on a phone, with one green accent colour, and it has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision timetable that plans the week, and a list of every feature. Data stays on the device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -38,36 +38,41 @@
 <body>
 <div class="stripe" id="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
 
-<header class="band"><div class="wrap top">
-  <div>
-    <h1>Swotbook</h1>
+<div class="app">
+<header class="side">
+  <div class="brand">
+    <div class="logo"><img src="img/icon.svg" alt="" width="26" height="26"><h1>Swotbook</h1></div>
     <p id="today">Free A level revision for AQA, Edexcel and OCR</p>
     <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
+  <nav class="nav" aria-label="Sections"><div class="navrow" role="tablist" aria-label="Sections">
+    <span class="navind" aria-hidden="true"></span>
+    <button type="button" role="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span class="full">Today</span></button>
+    <button type="button" role="tab" data-go="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg><span class="full">Flashcards</span><span class="short">Cards</span></button>
+    <button type="button" role="tab" data-go="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="full">Questions</span></button>
+    <button type="button" role="tab" data-go="subjects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="full">Subjects</span></button>
+    <button type="button" role="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="full">Timetable</span></button>
+    <button type="button" role="tab" data-go="homework"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="full">Homework</span></button>
+    <button type="button" role="tab" data-go="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2M9.5 2.5h5"/></svg><span class="full">Exams</span></button>
+    <button type="button" role="tab" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg><span class="full">Progress</span></button>
+  </div>
+  <button type="button" class="nav-more" data-more aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="18.5" cy="12" r="1.25"/></svg><span>More</span></button>
+  </nav>
+  <div class="side-foot">
   <div class="kpis">
     <div class="kpi kring" id="kRing" role="img" aria-label="XP today"><span id="kRingSvg"></span><div><div class="big" id="kXP" data-count="kXP">0 XP</div><small id="kXPSub">of 100 today</small></div></div>
     <div class="kpi kstreak" id="kStreakBox"><div class="big"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/></svg><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
     <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
   </div>
   <div class="hacts">
-    <button type="button" class="hicon" id="featBtn" aria-label="Everything Swotbook can do" title="Everything Swotbook can do (?)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+    <button type="button" class="hicon" id="featBtn" aria-label="Everything Swotbook can do" title="Everything Swotbook can do (?)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="lbl">All features</span></button>
     <!-- gear: Feather Icons (MIT licence) -->
-    <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
   </div>
-</div></header>
+  </div>
+</header>
 
-<nav class="nav"><div class="wrap navrow" role="tablist" aria-label="Sections">
-  <span class="navind" aria-hidden="true"></span>
-  <button type="button" role="tab" data-go="today">Today</button>
-  <button type="button" role="tab" data-go="cards">Flashcards</button>
-  <button type="button" role="tab" data-go="questions">Questions</button>
-  <button type="button" role="tab" data-go="subjects">Subjects</button>
-  <button type="button" role="tab" data-go="plan">Timetable</button>
-  <button type="button" role="tab" data-go="homework">Homework</button>
-  <button type="button" role="tab" data-go="exams">Exams</button>
-  <button type="button" role="tab" data-go="progress">Progress</button>
-</div></nav>
-
+<div class="main-col">
 <main>
 <!-- WELCOME (first visit, and changing subjects from Settings) -->
 <section class="band pane" id="p-welcome" role="tabpanel" hidden><div class="wrap" id="wlc"></div></section>
@@ -114,16 +119,6 @@
     <div>
       <h2>Find a card</h2>
       <div class="panel"><input type="search" id="fcFind" placeholder="Search every question and answer" aria-label="Search your flashcards" autocomplete="off" spellcheck="false"><div id="fcRes" aria-live="polite"></div></div>
-      <h2 class="gap">How it works</h2>
-      <div class="panel">
-        <ol class="steps">
-          <li><b>Remember before you look.</b> Type your answer first. Pulling it out of your memory is what makes it stick.</li>
-          <li><b>Rate yourself honestly.</b> Forgot brings a card back today, Hard soon, Got it in a few days and Easy later still. Each good review spaces it out further.</li>
-          <li><b>A little every day.</b> Clear what’s due, then add a few new cards. Choose how many new cards a day in Settings.</li>
-          <li><b>Mix it up.</b> Quizzes test the same cards as multiple choice, and blurting (on any topic in Subjects) checks what you can recall with no prompts at all.</li>
-        </ol>
-        <p class="note">Keyboard: Enter shows the answer, then 1 to 4 rates it.</p>
-      </div>
     </div>
     <div>
       <h2>Your trickiest cards</h2>
@@ -149,7 +144,7 @@
     </div>
     <aside>
       <h2>Command words</h2>
-      <div class="panel" id="cwBox"><p class="note" style="margin:0 0 12px">The first word of a question tells you what the examiner wants.</p><dl class="cw" id="cwList"></dl></div>
+      <div class="panel" id="cwBox"><dl class="cw" id="cwList"></dl></div>
       <h2 class="gap">Real past papers</h2>
       <div class="panel" id="qbPast"></div>
     </aside>
@@ -166,7 +161,7 @@
     <div class="tt-g"><span class="lab" id="ttOffL">Days you revise</span><div class="seg days" role="group" aria-labelledby="ttOffL" id="ttOff"></div></div>
   </div>
   <div class="tt-week" id="ttWeek"></div>
-  <p class="note">Sessions have a 10 minute break between them. Changing your free time remakes the week. A session ticks itself off when you log revision on that topic, for example with the focus timer.</p>
+  <p class="note">Sessions tick themselves off when you log revision on that topic.</p>
 </div></section>
 
 <!-- SUBJECTS -->
@@ -293,7 +288,7 @@
     <h3>Appearance</h3>
     <div class="lrow"><span class="lab" id="lThemeL">Theme</span><div class="seg" role="group" aria-labelledby="lThemeL" id="lTheme"><button type="button" data-v="auto">Match device</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
     <div class="lrow"><span class="lab" id="lAccentL">Accent colour</span><div class="swatches" role="group" aria-labelledby="lAccentL" id="lAccent"></div></div>
-    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter">Simple</button></div></div>
+    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="inter">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button></div></div>
     <div class="lrow"><span class="lab" id="lSizeL">Text size</span><div class="seg" role="group" aria-labelledby="lSizeL" id="lSize"><button type="button" data-v="s">Smaller</button><button type="button" data-v="m">Default</button><button type="button" data-v="l">Larger</button><button type="button" data-v="xl">Largest</button></div></div>
     <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations and confetti</label></div>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="lReset">Back to the default look</button></div>
@@ -352,6 +347,19 @@
   <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="#" target="_blank" rel="noopener">Suggest a feature</a></p>
   <p class="status" id="status" role="status"></p>
 </div></footer>
+</div>
+</div>
+<dialog class="sheet more" id="moreSheet" aria-labelledby="moreTitle">
+  <div class="sh-top"><div class="sh-head"><h2 id="moreTitle">More</h2><button type="button" class="hicon" id="moreClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <ul class="more-list">
+    <li><button type="button" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</button></li>
+    <li><button type="button" data-go="homework"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Homework</button></li>
+    <li><button type="button" data-go="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2M9.5 2.5h5"/></svg>Exams</button></li>
+    <li><button type="button" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg>Progress</button></li>
+    <li><button type="button" data-go="prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>Settings</button></li>
+    <li><button type="button" data-more-feat><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Everything Swotbook can do</button></li>
+  </ul>
+</dialog>
 <dialog class="sheet" id="featSheet" aria-labelledby="featTitle">
   <div class="sh-top">
     <div class="sh-head"><h2 id="featTitle">Everything Swotbook can do</h2><button type="button" class="hicon" id="featClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>

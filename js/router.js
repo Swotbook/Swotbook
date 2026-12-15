@@ -20,6 +20,7 @@ export function go(t, push) {
   const lit = navs.reduce((x, f) => f(x), t);
   document.querySelectorAll('.navrow [data-go]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === lit));
   document.querySelectorAll('.hicon[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === lit));
+  document.querySelector('.nav-more')?.classList.toggle('on', !['today', 'cards', 'questions', 'subjects'].includes(lit));   // phones: the open section is under More
   moveTabIndicator(first);
   if (first || was !== t) enterPane($('p-' + t));
   first = false;

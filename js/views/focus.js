@@ -5,7 +5,7 @@
    offers that instead.
    The focus timer counts down, keeps going when you switch tabs or reload (it is kept in this
    browser), and adds itself to the week chart when it ends. */
-import { $, esc, iso, parseISO, addDays, T0, dayDiff } from '../util.js';
+import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset } from '../util.js';
 import { SUBJ, KEYS, ALL_TOPICS, topicRef } from '../course.js';
 import { S, refresh, setStatus, topicLabel, putPrefs } from '../store.js';
 import { deck, isDue, isNew } from '../srs.js';
@@ -87,7 +87,7 @@ function chime() {
 }
 
 let iv = 0, nIdx = 0, done = null, cur = null, armed = 0, title = '';
-const navH = () => document.querySelector('.nav')?.offsetHeight || 0;
+const navH = topOffset;
 const name = (k, id) => (topicRef(id) && topicLabel(id)) || SUBJ[k]?.name || 'Revision';
 
 export function startFocus(k, topic, mins) {

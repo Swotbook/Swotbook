@@ -103,6 +103,14 @@ export function initFeatures() {
     const b = e.target.closest('[data-feat]'); if (!b) return;
     d.close(); const to = b.dataset.feat; (AT[to] || (() => go(to)))();
   });
+  /* phones: More holds the sections that don't fit in the tab bar, Settings and this list */
+  const m = $('moreSheet');
+  document.querySelector('.nav-more').addEventListener('click', () => m.showModal());
+  $('moreClose').addEventListener('click', () => m.close());
+  m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('[data-go]')) m.close();
+    else if (e.target.closest('[data-more-feat]')) { m.close(); openFeatures(); }
+  });
   document.addEventListener('keydown', e => {
     const typing = e.target.closest?.('input,textarea,select,[contenteditable]'), k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); d.open ? d.close() : openFeatures(); }

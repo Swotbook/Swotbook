@@ -1,5 +1,7 @@
 /* Small shared helpers: DOM lookup, escaping and local dates. */
 export const $ = id => document.getElementById(id);
+/* how much of the top of the window a stuck bar covers: the section tabs now sit in a sidebar or along the bottom, so normally none */
+export const topOffset = () => { const n = document.querySelector('.nav'); return n && getComputedStyle(n).position === 'sticky' ? n.offsetHeight : 0; };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pad = n => String(n).padStart(2, '0');

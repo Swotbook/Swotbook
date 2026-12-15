@@ -6,7 +6,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 
 **Features**
 - Pick your subjects, exam boards and exam year on the first visit.
-- Eight sections: Today, Flashcards, Questions, Subjects, Timetable, Homework, Exams and Progress. Settings and the feature list are the two buttons at the top right.
+- Eight sections: Today, Flashcards, Questions, Subjects, Timetable, Homework, Exams and Progress. On a laptop they are a sidebar, with today's XP, streak and exam countdown, the feature list and Settings at its foot. On a phone the first four are a tab bar along the bottom and the rest, with Settings, are under More; the feature list and Settings are also the two buttons at the top right.
 - Everything Swotbook can do: the grid button (or ? or Ctrl K) opens a searchable list of every feature, each a button that goes straight to it, with the keyboard shortcuts. A dot on the button marks new features until you open it.
 - Flashcards: today's review across all your subjects, each subject's deck with how much you've learned, a search over every card, your trickiest cards (the ones you forget most) in one review, and your own cards.
 - Questions: every exam question for your subjects in one list, filtered by subject, topic, length and whether you've tried it or scored under 60%, with a random pick, your best mark on each, what the command words mean, and links to real past papers.
@@ -23,7 +23,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
 - In the copy that runs inside Claude, three extra buttons use Claude on the student's own Claude account, with no API key anywhere: Make cards with Claude (from pasted notes or photos of them, into the import preview to check), Explain this on a flashcard, and Mark it with Claude on an exam answer (Claude ticks the mark scheme points it would credit, with a reason for each; the student decides). They are hidden everywhere else.
 - Works offline once opened, and installs as an app (web app manifest) on Android, Chrome and Edge, or from Safari's Add to Home Screen.
-- Appearance settings: light, dark or match the device (inside Claude it follows Claude's theme), seven accent colours for the Next up panel, three heading fonts, four text sizes, and a switch to turn off animations and confetti. The choice is applied before the page draws, so there is no flash.
+- Appearance settings: light, dark or match the device (inside Claude it follows Claude's theme), seven accent colours (used for the main button on each screen, the open section and progress), three heading fonts (Inter by default), four text sizes, and a switch to turn off animations and confetti. The choice is applied before the page draws, so there is no flash.
 - Backup and restore as text, to move progress between devices.
 
 **How it's built:** static HTML, CSS and JavaScript modules, with no build step. It is hosted on GitHub Pages.
@@ -34,7 +34,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/views/quiz.js`: quiz rounds and the weak-spot check; wrong answers are other cards' answers from the same topic, matched by length.
 - `js/ai.js`: the Claude features, through the Claude artifact runtime's `sample` capability. Nothing here works outside Claude, and no key is stored or sent.
 - `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
-- `js/look.js`: the Appearance settings, saved in `prefs.look`. `js/look-boot.js`, loaded at the top of `index.html`, applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines at the end of `css/style.css`.
+- `js/look.js`: the Appearance settings, saved in `prefs.look`. `js/look-boot.js`, loaded at the top of `index.html`, applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines in `css/style.css`. The last block of that file, "app shell & system", is the current design: the sidebar and phone tab bar, the accent (`--tint`), buttons, switches and type.
 - `js/views/flashcards.js`, `js/views/questionbank.js` and `js/views/timetable.js`: the Flashcards, Questions and Timetable tabs. The timetable is kept in `prefs.plan`; a session counts as done when revision on its topic is logged that day.
 - `js/views/features.js`: the list of everything Swotbook can do, and its keyboard shortcuts.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.

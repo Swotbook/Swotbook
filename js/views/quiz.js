@@ -9,7 +9,7 @@
    spread across your subjects and papers. A right answer rates the topic amber and a wrong one red;
    "Not learned yet" leaves it unrated, and Next up passes over it for now (S.prefs.later). A rating
    you've set yourself is never changed, and the check doesn't touch flashcard scheduling. */
-import { $, esc, uid, iso, addDays, today, T0 } from '../util.js';
+import { $, esc, uid, iso, addDays, today, T0, topOffset } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { deck, allCards, isNew, isDue, schedule, rr, buildQueue } from '../srs.js';
@@ -124,7 +124,7 @@ function next() {
 }
 
 /* a new question starts at the top of the card, below the sticky tabs */
-function toTop() { const y = $('qzBox').getBoundingClientRect().top + scrollY - (document.querySelector('.nav')?.offsetHeight || 0) - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); }
+function toTop() { const y = $('qzBox').getBoundingClientRect().top + scrollY - topOffset() - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); }
 /* the check's results: each topic with the rating it was given */
 function checkEnd() {
   const n = Q.list.length, z = Q.z, ids = Q.list.map(it => it.c.topic), by = v => ids.filter(id => Q.rated[id] === v);

@@ -5,13 +5,14 @@
 import { $ } from './util.js';
 import { S, putPrefs } from './store.js';
 
-export const LOOK = {theme:'auto', accent:'mint', font:'grotesk', size:'m', motion:'on'};
-const ACCENTS = [['mint', 'Mint', '#b8f5d0'], ['sky', 'Sky', '#c3e4ff'], ['lilac', 'Lilac', '#dcd4ff'], ['peach', 'Peach', '#ffd6bf'], ['lemon', 'Lemon', '#f3ec9a'], ['rose', 'Rose', '#ffcfe1'], ['grey', 'Grey', '#e6e6e8']];
+export const LOOK = {theme:'auto', accent:'mint', font:'inter', size:'m', motion:'on'};
+const ACCENTS = [['mint', 'Green', '#13804b'], ['sky', 'Blue', '#1d63d8'], ['lilac', 'Violet', '#6d3fd6'], ['peach', 'Orange', '#c2410c'], ['lemon', 'Gold', '#a16207'], ['rose', 'Pink', '#be185d'], ['grey', 'Graphite', '#3f3f46']];
 const ZOOM = {s:.92, m:1, l:1.1, xl:1.2};
 const FONT_CSS = {serif:'https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap'};
 const GROUPS = [['lTheme', 'theme'], ['lAccent', 'accent'], ['lFont', 'font'], ['lSize', 'size']];
 const sys = matchMedia('(prefers-color-scheme: dark)');
-const cur = () => ({...LOOK, ...(S.prefs.look || {})});
+/* looks saved before version 2 had Grotesk headings as the default, not as a choice */
+const cur = () => { const s = S.prefs.look || {}, o = {...LOOK, ...s}; if (!s.v && o.font === 'grotesk') o.font = 'inter'; return o; };
 
 export function applyLook() {
   const o = cur(), r = document.documentElement, host = r.dataset.theme;
@@ -32,13 +33,13 @@ export function renderLook() {
   $('lMotion').checked = o.motion !== 'off';
 }
 
-function set(k, v) { S.prefs.look = {...cur(), [k]:v}; putPrefs(); applyLook(); renderLook(); }
+function set(k, v) { S.prefs.look = {...cur(), [k]:v, v:2}; putPrefs(); applyLook(); renderLook(); }
 
 export function initLook() {
   $('lAccent').innerHTML = ACCENTS.map(([v, name, c]) => `<button type="button" data-v="${v}" style="--sw:${c}" aria-label="${name}" title="${name}"></button>`).join('');
   for (const [id, k] of GROUPS) $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) set(k, b.dataset.v); });
   $('lMotion').addEventListener('change', e => set('motion', e.target.checked ? 'on' : 'off'));
-  $('lReset').addEventListener('click', () => { S.prefs.look = {...LOOK}; putPrefs(); applyLook(); renderLook(); });
+  $('lReset').addEventListener('click', () => { S.prefs.look = {...LOOK, v:2}; putPrefs(); applyLook(); renderLook(); });
   sys.addEventListener('change', applyLook);
   new MutationObserver(applyLook).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
   applyLook(); renderLook();

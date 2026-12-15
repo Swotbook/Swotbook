@@ -1,6 +1,6 @@
 /* Exam questions, one at a time: see the marks and the time allowed, start the clock, write your
    answer on the answer lines, then mark it against the mark scheme the way an examiner would. */
-import { $, esc, T0, uid } from '../util.js';
+import { $, esc, T0, uid, topOffset } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, put, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
@@ -20,7 +20,7 @@ const para = t => esc(t).replace(/\n/g, '<br>');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const stop = () => { clearInterval(ticker); ticker = 0; };
 /* the tab bar is sticky, so scrolling stops below it */
-const navH = () => document.querySelector('.nav')?.offsetHeight || 0;
+const navH = topOffset;
 /* after the answer or the mark: back up to the top of the question, never further down */
 const toTop = () => { const y = $('xBox').getBoundingClientRect().top + scrollY - navH() - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); };
 
@@ -178,8 +178,8 @@ export function initExam() {
   });
   setNavFor(t => t === 'exam' ? X?.from || 'subjects' : t);
   const box = $('xBox'), nav = document.querySelector('.nav');
-  /* the clock sticks just below the tab bar, whose height changes with the screen width */
-  if (nav && 'ResizeObserver' in window) new ResizeObserver(() => box.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
+  /* the clock sticks to the top of the window, below any bar stuck there */
+  if (nav && 'ResizeObserver' in window) new ResizeObserver(() => box.style.setProperty('--navh', topOffset() + 'px')).observe(nav);
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !X) return;
     /* these redraw the card: keep keyboard focus on the button just used */

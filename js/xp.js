@@ -169,7 +169,7 @@ const onScreen = el => { const r = el?.getBoundingClientRect(); return !!r && r.
 /* call after saving something that earned XP, with xpNow() from just before, and the button pressed */
 export function gain(b, at) {
   const s = summary(), n = s.total - b.total;
-  renderXPHeader(s); animateCounts(document.querySelector('header.band'));
+  renderXPHeader(s); animateCounts(document.querySelector('.side .kpis'));
   if (n <= 0) return;
   floatXP(n, at);
   const g = goal(), msgs = [];
