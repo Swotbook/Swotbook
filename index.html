@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Level revision</title>
+<meta name="description" content="My A Level revision planner for Maths, Physics and Geography: flashcards with spaced repetition, topic confidence, homework, exam countdowns and revision hours.">
+<meta name="theme-color" content="#0d1f47">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Revision">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Level revision">
+<meta property="og:title" content="A Level revision">
+<meta property="og:description" content="Flashcards, topic confidence, homework and exam countdowns for A Level Maths, Physics and Geography.">
+<meta property="og:url" content="https://fhawkey.github.io/my-dashboard/">
+<meta property="og:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The A Level revision dashboard: hours revised this week, homework to do and days to the next exam.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Level revision">
+<meta name="twitter:description" content="Flashcards, topic confidence, homework and exam countdowns for A Level Maths, Physics and Geography.">
+<meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
+<meta name="claude:search" content="A revision planner for A Level Maths (Edexcel), Physics (AQA) and Geography (Edexcel), organised into Today, Subjects, Homework, Exams, Progress and Settings. Review spaced-repetition flashcards with typed recall, blurt topics, rate confidence on every spec topic, log revision on a weekly hours chart, tick off homework, count down to each exam paper and track past paper scores. A deep blue student planner and study log with an importer for homework lists from a school homework app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>A Level revision</h1>
+    <p id="today">Maths · Physics · Geography</p>
+    <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
+  </div>
+  <div class="kpis">
+    <div class="kpi kring" id="kRing" role="img" aria-label="Hours revised in the last 7 days"><span id="kRingSvg"></span><div><div class="big" id="kWeek" data-count="kWeek">0h</div><small id="kWeekSub">last 7 days</small></div></div>
+    <div class="kpi"><div class="big" id="kHw" data-count="kHw">0</div><small>homework to do</small></div>
+    <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
+  </div>
+</div></header>
+
+<nav class="nav"><div class="wrap navrow" role="tablist" aria-label="Sections">
+  <span class="navind" aria-hidden="true"></span>
+  <button type="button" role="tab" data-go="today">Today</button>
+  <button type="button" role="tab" data-go="subjects">Subjects</button>
+  <button type="button" role="tab" data-go="homework">Homework</button>
+  <button type="button" role="tab" data-go="exams">Exams</button>
+  <button type="button" role="tab" data-go="progress">Progress</button>
+  <button type="button" role="tab" data-go="prefs">Settings</button>
+</div></nav>
+
+<main>
+<!-- TODAY -->
+<section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
+  <div class="cards3">
+    <div class="panel"><h3>1. Flashcards</h3><div id="tCards"></div></div>
+    <div class="panel"><h3>2. Homework due</h3><ul class="hw" id="dueSoon"></ul><div class="row" style="margin-top:14px"><button type="button" class="ghost x" data-go="homework">All homework</button></div></div>
+    <div class="panel"><h3>3. Next exam</h3><div id="nextExam"></div></div>
+  </div>
+  <div class="grid">
+    <div>
+      <h2 id="weekTitle">This week</h2>
+      <div class="panel">
+        <div class="week" id="week"></div>
+        <div class="daylab" id="daylab"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div>
+      <h2>Log revision</h2>
+      <form id="fSess" class="panel">
+        <label class="full">Subject<select id="sSubj"></select></label>
+        <label class="full">Topic<select id="sTopic"></select></label>
+        <label>Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
+        <label>Date<input id="sDate" type="date" required></label>
+        <label class="full">Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
+        <label class="full">Marks, for past papers (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
+        <button type="submit">Log session</button>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<!-- SUBJECTS -->
+<section class="band pane" id="p-subjects" role="tabpanel" hidden><div class="wrap">
+  <div class="secthead"><h2>Subjects</h2><div class="seg" role="group" aria-label="Subject" id="lTabs"></div></div>
+  <div class="subbar" id="subbar"></div>
+  <div class="learn">
+    <div class="tlist" id="lList"></div>
+    <div><label class="lsel">Topic<select id="lSel"></select></label><div class="tdetail" id="lDetail"></div></div>
+  </div>
+</div></section>
+
+<!-- STUDY SESSION (opened from Today or Subjects) -->
+<section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap">
+  <div id="lSess" class="study">
+    <div class="sbar"><button type="button" class="ghost x" id="sEnd">End session</button><div class="prog"><i id="sProg"></i></div><span class="note" id="sLeft" style="margin:0;white-space:nowrap"></span></div>
+    <div class="flip" id="sFlip">
+      <div class="fcard" id="sCard">
+        <div class="qcard face front" id="sFront">
+          <div class="chip" id="sChip"></div>
+          <p class="q" id="sQ"></p>
+          <div id="sType"><label>Your answer, from memory<textarea id="sIn" rows="3" placeholder="Type what you remember, then press Enter"></textarea></label></div>
+          <button type="button" id="sReveal" style="margin-top:12px">Show answer</button>
+        </div>
+        <div class="qcard face back" id="sAns" inert>
+          <div class="chip" id="sChip2"></div>
+          <p class="qback" id="sQ2"></p>
+          <p class="yours" id="sYours"></p>
+          <p class="a" id="sA"></p>
+          <p class="note" style="margin:16px 0 8px">How well did you know it?</p>
+          <div class="rate">
+            <button type="button" class="r1" id="r1" data-g="1">Forgot<small></small></button>
+            <button type="button" class="r2" id="r2" data-g="2">Hard<small></small></button>
+            <button type="button" class="r3" id="r3" data-g="3">Got it<small></small></button>
+            <button type="button" class="r4" id="r4" data-g="4">Easy<small></small></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Keyboard: Enter shows the answer, then 1 to 4 to rate.</p>
+  </div>
+  <div id="lDone" class="study" hidden>
+    <div class="qcard">
+      <h2 id="dTitle"></h2>
+      <div id="dWeak"></div>
+      <div class="row" style="margin-top:16px"><button type="button" id="dLog">Add to chart</button><button type="button" class="ghost" id="dBack">Done</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- HOMEWORK -->
+<section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
+  <div class="secthead"><h2>Homework</h2>
+    <div class="seg" role="group" aria-label="Show" id="hwSeg">
+      <button type="button" data-f="todo" aria-pressed="true">To do</button>
+      <button type="button" data-f="done" aria-pressed="false">Done</button>
+    </div></div>
+  <div class="row hwtools">
+    <button type="button" id="hwAddBtn" aria-expanded="false" aria-controls="fHw">+ Add homework</button>
+    <button type="button" class="ghost" id="hwImpBtn" aria-expanded="false" aria-controls="impBox">Satchel import</button>
+  </div>
+  <form id="fHw" class="panel drawer" hidden>
+    <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
+    <label>Subject<select id="hSubj"></select></label>
+    <label>Due<input id="hDue" type="date" required></label>
+    <div class="row"><button type="submit">Add</button><button type="button" class="ghost" data-close="fHw">Close</button></div>
+  </form>
+  <div id="impBox" class="panel drawer" hidden>
+    <p class="note" style="margin:0 0 10px">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
+    <textarea id="impText" class="code" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;Geography – Coastal case study notes – due tomorrow"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="impParse">Preview</button>
+      <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
+      <button type="button" class="ghost" data-close="impBox">Close</button>
+    </div>
+    <div id="impPrev"></div>
+  </div>
+  <div id="hwList"></div>
+</div></section>
+
+<!-- EXAMS -->
+<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow">
+  <div class="secthead"><h2>Exams, summer 2028</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
+  <ol class="exl" id="exList"></ol>
+  <div id="exMissing"></div>
+  <p class="note" id="exNote"></p>
+</div></section>
+
+<!-- PROGRESS -->
+<section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">
+  <h2>Progress</h2>
+  <div class="stats" id="stats"></div>
+  <h2>Confidence by subject</h2>
+  <div class="panel" id="confAll" style="margin-bottom:28px"></div>
+  <div class="cols">
+    <div>
+      <h2>Recent sessions</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Past paper scores</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
+      <p class="note">Log a past paper on Today with its marks (e.g. 62/100). Grade boundaries change every year, so compare with the board's published boundaries.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- SETTINGS -->
+<section class="band pane" id="p-prefs" role="tabpanel" hidden><div class="wrap narrow">
+  <h2>Settings</h2>
+  <div class="panel">
+    <div class="slide">
+      <div class="sl-head"><label for="setTarget">Weekly revision target</label><output id="tgOut" for="setTarget">12h</output></div>
+      <input type="range" id="setTarget" min="0" max="30" step="1" value="12">
+      <div class="ticks" aria-hidden="true"><span>0h</span><span>10h</span><span>20h</span><span>30h</span></div>
+    </div>
+    <div class="slide">
+      <div class="sl-head"><label for="newPer">New flashcards per day</label><output id="npOut" for="newPer">15</output></div>
+      <input type="range" id="newPer" min="0" max="4" step="1" value="2">
+      <div class="ticks snap"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
+    </div>
+    <p class="note">Exam dates are set in Exams. Your Physics and Geography options are set on each topic in Subjects.</p>
+  </div>
+  <h2 style="margin-top:28px">Sync across devices</h2>
+  <div class="panel" id="cloudBox"></div>
+  <h2 style="margin-top:28px">Backup</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Copy everything as text to keep a backup, or paste one back to restore it.</p>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
+    <textarea id="bkText" class="code" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
+  </div>
+</div></section>
+<div class="band" style="padding-top:0"><div class="wrap"><p class="status" id="status">Saved in this browser.</p></div></div>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

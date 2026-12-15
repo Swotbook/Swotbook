@@ -1,0 +1,29 @@
+/* Tabs. Each tab is a section with id p-<name>; the URL hash remembers the open tab. */
+import { $ } from './util.js';
+import { enterPane, moveTabIndicator } from './motion.js';
+
+export const TABS = ['today', 'subjects', 'study', 'homework', 'exams', 'progress', 'prefs'];
+const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
+let guard = t => t, navFor = t => t, first = true;
+export const setGuard = f => { guard = f; };      // lets the study session redirect or end itself
+export const setNavFor = f => { navFor = f; };    // which tab button lights up for hidden panes
+
+export function go(t, push) {
+  t = OLD[t] || t;
+  t = guard(TABS.includes(t) ? t : 'today');
+  const was = TABS.find(x => !$('p-' + x).hidden);
+  TABS.forEach(x => { $('p-' + x).hidden = x !== t; });
+  const lit = navFor(t);
+  document.querySelectorAll('.navrow [data-go]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === lit));
+  moveTabIndicator(first);
+  if (first || was !== t) enterPane($('p-' + t));
+  first = false;
+  if (push !== false && t !== 'study') { try { history.replaceState(null, '', '#' + t); } catch (_) {} }
+  window.scrollTo({top:0});
+}
+export function initRouter() {
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  window.addEventListener('hashchange', () => go(location.hash.slice(1), false));
+  window.addEventListener('resize', () => moveTabIndicator(true));
+  document.fonts?.ready.then(() => moveTabIndicator(true));
+}
