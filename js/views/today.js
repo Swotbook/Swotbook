@@ -7,6 +7,7 @@ import { weekSums, nextExam, examList, weekTarget } from '../derive.js';
 import { forget, confetti, reduced } from '../motion.js';
 import { renderXPHeader, xpNow, gain } from '../xp.js';
 import { startSession } from './study.js';
+import { startQuiz, quizCards } from './quiz.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -33,7 +34,9 @@ export function renderHeader() {
 
 export function renderToday() {
   const q = queueSize('mix'), n = q.due + q.nw;
-  $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : allCards().length ? 'All caught up for today.' : 'No built-in cards for your subjects yet. Add your own on any topic in Subjects.'}</p><div class="row">${n || allCards().length ? `<button type="button" id="tStart" ${n ? '' : 'disabled'}>${n ? 'Start review' : 'Done for today'}</button>` : ''}<button type="button" class="ghost x" data-go="subjects">Browse topics</button></div>`;
+  const any = allCards().length, qz = quizCards('mix') >= 4;
+  $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : any ? `All caught up for today.${qz ? ' A quick quiz keeps it fresh.' : ''}` : 'No built-in cards for your subjects yet. Add your own on any topic in Subjects.'}</p>
+    <div class="row">${n ? '<button type="button" id="tStart">Start review</button>' : ''}${qz ? `<button type="button" id="tQuiz" class="${n ? 'ghost' : ''}">Quick quiz</button>` : ''}${!any ? '<button type="button" class="ghost x" data-go="subjects">Browse topics</button>' : ''}</div>`;
   const L = S.hw.filter(h => !h.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
   $('dueSoon').innerHTML = L.length ? L.map(h => {
     const n = dayDiff(h.due), cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '', when = n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : fmtDay(h.due);
@@ -62,7 +65,7 @@ export function tickDone(li, box) {
 export function logSession(s) { s = {id:uid(), date:T0(), at:Date.now(), ...s}; S.sess.push(s); put('s-' + s.id, s); return s; }
 
 export function initToday() {
-  $('tCards').addEventListener('click', e => { if (e.target.id === 'tStart') startSession('mix', 'today'); });
+  $('tCards').addEventListener('click', e => { if (e.target.id === 'tStart') startSession('mix', 'today'); else if (e.target.id === 'tQuiz') startQuiz('mix', 'today'); });
   $('dueSoon').addEventListener('change', e => {
     const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return;
     const b = xpNow(); h.done = true; h.dd = T0(); put('h-' + h.id, h); gain(b, e.target); tickDone(li, e.target);

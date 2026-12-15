@@ -710,3 +710,37 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 }
 @media(max-width:600px){header.band .kpi small{white-space:nowrap}}
 @media(max-width:360px){header.band #kRingSvg{display:none}header.band .kpis{column-gap:18px}}
+
+/* ===== quiz ===== */
+.quiz{max-width:760px;margin:0 auto}
+.qzbar .qzn{margin:0;white-space:nowrap}
+.qzrun{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:var(--pill);background:var(--card2);font-size:14px;font-weight:700;white-space:nowrap}
+.qzrun .ico{width:16px;height:16px;color:hsl(221 20% 68%)}
+.qzrun.hot{background:color-mix(in srgb,var(--amb) 28%,#fff)}
+.qzrun.hot .ico{color:var(--amb)}
+.qz .q{margin-bottom:18px}
+.qzopts{display:grid;gap:10px}
+.qzopts button,.qzopts button:hover{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:500;line-height:1.4;text-align:left;white-space:normal;filter:none}
+.qzopts button:not([aria-disabled]):hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.qzopts .k{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--line);border-radius:50%;font-size:14px;font-weight:700;color:var(--mut)}
+.qzopts .k svg{width:18px;height:18px}
+.qzopts button.right{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 13%,#fff)}
+.qzopts button.right .k{border-color:var(--grn);background:var(--grn);color:#fff}
+.qzopts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,#fff)}
+.qzopts button.wrong .k{border-color:var(--red);background:var(--red);color:#fff}
+.qzopts button.dim{color:var(--mut)}
+.qzopts button[aria-disabled]{cursor:default}
+.qzfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;min-height:48px;margin-top:16px}
+.qzfb{margin:0;flex:1 1 260px;font-size:16px}
+.qzfoot .note{margin:0}
+@media(prefers-reduced-motion:no-preference){
+  .qzopts button.right{animation:pop .35s cubic-bezier(.2,.7,.3,1.4)}
+  .qzopts button.wrong{animation:nope .35s ease}
+}
+@keyframes pop{50%{transform:scale(1.02)}}
+@keyframes nope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.qzend{text-align:left}
+.qzeye{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
+.qzend h2{font-size:clamp(34px,5vw,48px);margin-bottom:6px}
+.qzend .meta{margin:0 0 18px;color:var(--mut)}
+.qzend h4{margin-top:8px}

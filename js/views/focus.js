@@ -13,6 +13,7 @@ import { bankReady, loadBank, questionsFor, bestOf, clock } from '../questions.j
 import { confetti, reduced } from '../motion.js';
 import { go } from '../router.js';
 import { startSession } from './study.js';
+import { startQuiz } from './quiz.js';
 import { openQuestion } from './exam.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
@@ -161,7 +162,7 @@ export function renderNext() {
   }
   const L = suggestions(); if (!L.length) { box.hidden = true; return; }
   const s = cur = L[nIdx % L.length], k = s.k;
-  const cards = deck(s.id).cards.filter(c => isDue(c) || isNew(c)).length;
+  const all = deck(s.id).cards, cards = all.filter(c => isDue(c) || isNew(c)).length;
   let q = null;
   if (bankReady(k)) { const qs = questionsFor(s.id), r = x => { const b = bestOf(x.id); return b ? b.s / b.m : -1; }; q = qs.find(x => !bestOf(x.id)) || qs.slice().sort((a, b) => r(a) - r(b))[0] || null; }
   else loadBank(k).then(() => { if (bankReady(k) && !F && !done && cur === s) renderNext(); });
@@ -169,7 +170,7 @@ export function renderNext() {
   box.innerHTML = `<div class="nx-main"><p class="nx-eye">Next up</p>
     <h3><button type="button" class="nx-topic" data-nx="open">${esc(topicLabel(s.id))}</button></h3>
     <p class="nx-why"><span class="sw"></span>${[SUBJ[k].name, ...s.why].map(esc).join(' · ')}</p></div>
-    <div class="nx-acts"><button type="button" data-nx="focus">Focus for ${focusMins()} min</button>${cards ? '<button type="button" class="ghost" data-nx="cards">Flashcards</button>' : ''}${q ? `<button type="button" class="ghost" data-nx="exam" data-q="${esc(q.id)}">Exam question</button>` : ''}${L.length > 1 ? '<button type="button" class="ghost nx-skip" data-nx="skip">Something else</button>' : ''}</div>`;
+    <div class="nx-acts"><button type="button" data-nx="focus">Focus for ${focusMins()} min</button>${all.length >= 3 ? '<button type="button" class="ghost" data-nx="quiz">Quiz</button>' : ''}${cards ? '<button type="button" class="ghost" data-nx="cards">Flashcards</button>' : ''}${q ? `<button type="button" class="ghost" data-nx="exam" data-q="${esc(q.id)}">Exam question</button>` : ''}${L.length > 1 ? '<button type="button" class="ghost nx-skip" data-nx="skip">Something else</button>' : ''}</div>`;
 }
 
 export function initFocus() {
@@ -179,6 +180,7 @@ export function initFocus() {
     if (a === 'open') { openTopic(topic); go('subjects'); }
     else if (a === 'focus' && cur) startFocus(cur.k, cur.id);
     else if (a === 'cards' && cur) startSession('t:' + cur.id, 'today');
+    else if (a === 'quiz' && cur) startQuiz('t:' + cur.id, 'today');
     else if (a === 'exam') openQuestion(b.dataset.q);
     else if (a === 'skip') { nIdx++; renderNext(); $('nextBox').querySelector('[data-nx=skip]')?.focus(); }
     else if (a === 'pause') { pause(); $('nextBox').querySelector('[data-nx=pause]')?.focus(); }

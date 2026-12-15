@@ -4,6 +4,7 @@ import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, topicRef } from '../course.js';
 import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
+import { startQuiz, quizCards } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
@@ -28,7 +29,7 @@ export function renderSubjects() {
   $('subbar').innerHTML = `<div><h3>${S1.name} <span style="font:400 14px Inter,sans-serif;color:var(--mut)">${S1.board}</span></h3><p style="margin-top:6px">${esc(SP.sum || '')}</p>
     <div class="meter" aria-hidden="true">${meter(c)}</div>
     <div class="mstat">Confidence: ${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</div></div>
-    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button><span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div>`;
+    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button>${quizCards(lSubj) >= 4 ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}<span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div>`;
   $('lList').innerHTML = S1.papers.map(p => `<h4>${esc(p.p)}</h4>` + p.ids.map((id, i) => {
     const cs = deck(id).cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, r = S.conf[id] || 0;
     return `<button type="button" data-lt="${id}" aria-current="${id === lTopic}"><span class="dot ${CONF[r][1]}" title="${r ? CONF[r][0] : 'Not rated'}"></span><span>${esc(label(lSubj, p.t[i]))}<span class="sr">, ${r ? CONF[r][0].toLowerCase() : 'not rated'}</span></span><em>${du ? `<span class="ag">${du} due</span> · ` : ''}${cs.length ? ln + '/' + cs.length : ''}</em><span class="mini"><i style="width:${cs.length ? ln / cs.length * 100 : 0}%"></i></span></button>`;
@@ -72,7 +73,7 @@ export function renderDetail() {
     ${d.choices ? `<div class="opt">Your option<select data-choice="${esc(lSubj + '-' + d.r.t)}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}</div>
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
   <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
-    <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button><button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
+    <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button>${cs.length >= 3 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}<button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
   ${examBlock()}
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(c.a)}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>
   <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details></div>`;
@@ -85,7 +86,7 @@ export function initSubjects() {
   $('lTabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) openTopic(SUBJ[b.dataset.l].papers[0].ids[0]); });
   $('lList').addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (b) openTopic(b.dataset.lt); });
   $('lSel').addEventListener('change', e => openTopic(e.target.value));
-  $('subbar').addEventListener('click', e => { if (e.target.id === 'subStudy') startSession(lSubj, 'subjects'); });
+  $('subbar').addEventListener('click', e => { if (e.target.id === 'subStudy') startSession(lSubj, 'subjects'); else if (e.target.id === 'subQuiz') startQuiz(lSubj, 'subjects'); });
   const D = $('lDetail');
   D.addEventListener('change', e => { const s = e.target.closest('[data-choice]'); if (!s) return; S.prefs.choice = {...S.prefs.choice, [s.dataset.choice]:s.value}; putPrefs(); redraw(); });
   D.addEventListener('input', e => { if (e.target.id === 'bText' && blurt) blurt.text = e.target.value; });
@@ -93,6 +94,7 @@ export function initSubjects() {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
     if (cf) { const v = +cf.dataset.cf; S.conf = {...S.conf, [lTopic]:v}; if (!v) delete S.conf[lTopic]; putConf(); redraw(); }
     else if (id === 'tStudy') startSession('t:' + lTopic, 'subjects');
+    else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);
     else if (id === 'tBlurt') { blurt = {topic:lTopic, stage:'write', text:''}; renderDetail(); $('bText')?.focus(); }
     else if (id === 'bCheck') { blurt.stage = 'check'; renderDetail(); }

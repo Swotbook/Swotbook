@@ -9,7 +9,7 @@ const FILES = [
   'js/questions.js', 'js/data/questions-maths.js', 'js/data/questions-physics.js', 'js/data/questions-geography.js',
   'js/sync/items.js', 'js/sync/cloud.js',
   'js/views/today.js', 'js/views/subjects.js', 'js/views/study.js', 'js/views/homework.js', 'js/views/importer.js',
-  'js/views/exams.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js', 'js/views/welcome.js', 'js/views/exam.js', 'js/views/focus.js', 'js/xp.js',
+  'js/views/exams.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js', 'js/views/welcome.js', 'js/views/exam.js', 'js/views/focus.js', 'js/views/quiz.js', 'js/xp.js',
   'img/icon.svg', 'img/apple-touch-icon.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable.png', 'manifest.json'
 ];
 /* other sites whose files are worth keeping: the pinned Supabase library and the fonts */

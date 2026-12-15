@@ -2,7 +2,7 @@
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
 
-export const TABS = ['welcome', 'today', 'subjects', 'study', 'exam', 'homework', 'exams', 'progress', 'prefs'];
+export const TABS = ['welcome', 'today', 'subjects', 'study', 'exam', 'quiz', 'homework', 'exams', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
 const guards = [], navs = []; let gate = t => t, first = true;
 export const setGuard = f => { guards.push(f); };   // lets a study session or exam question redirect or end itself
@@ -20,7 +20,7 @@ export function go(t, push) {
   moveTabIndicator(first);
   if (first || was !== t) enterPane($('p-' + t));
   first = false;
-  if (push !== false && t !== 'study' && t !== 'exam' && t !== 'welcome') { try { history.replaceState(null, '', '#' + t); } catch (_) {} }
+  if (push !== false && !['study', 'exam', 'quiz', 'welcome'].includes(t)) { try { history.replaceState(null, '', '#' + t); } catch (_) {} }
   window.scrollTo({top:0});
 }
 export function initRouter() {

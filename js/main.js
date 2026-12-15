@@ -10,6 +10,7 @@ import { renderHeader, renderToday, topicOpts, initToday } from './views/today.j
 import { renderSubjects, initSubjects } from './views/subjects.js';
 import { initStudy } from './views/study.js';
 import { initExam } from './views/exam.js';
+import { initQuiz } from './views/quiz.js';
 import { renderHw, initHomework } from './views/homework.js';
 import { renderExams, initExams } from './views/exams.js';
 import { renderProgress, initProgress } from './views/progress.js';
@@ -26,7 +27,7 @@ setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initHomework(); initExams(); initProgress(); initSettings(); initCloud(); initFocus();
+initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initHomework(); initExams(); initProgress(); initSettings(); initCloud(); initFocus();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
