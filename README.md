@@ -7,7 +7,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 **Features**
 - Pick your subjects, exam boards and exam year on the first visit.
 - Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
-- Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover Maths (every board), Physics (most topics on every board) and Edexcel Geography.
+- Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover all six subjects: about 1,400 cards written for Edexcel Maths, AQA Physics, Chemistry, Biology and Psychology, and Edexcel Geography, and matched to the other boards' topics.
 - Timed exam questions for Maths, Physics and Edexcel Geography, marked against a mark scheme point by point (or by level for extended answers). The built-in questions are written for this site in the style of the real papers; students can add real questions and mark schemes from past papers, saved on their device only.
 - Next up on Today: one suggested topic, picked from your ratings, your nearest exam, this week's balance, flashcards due and what you haven't touched for a while.
 - A focus timer (15 to 60 minutes) that keeps running when you switch tabs or reload, and adds itself to the weekly chart when it ends.
@@ -19,7 +19,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 
 **How it's built:** static HTML, CSS and JavaScript modules, with no build step. It is hosted on GitHub Pages.
 - `js/boards.js`: subjects, boards, topic lists, papers and links.
-- `js/data/`: built-in flashcard decks and exam question banks. Only add cards or questions to the end of a list, because saved progress is linked to each one's position.
+- `js/data/`: built-in flashcard decks and exam question banks. Only add cards or questions to the end of a list, because saved progress is linked to each one's position. Each deck's `alias` lends its cards to other boards' topics that are split differently (`js/course.js` resolves it).
 - `js/questions.js` and `js/views/exam.js`: timing, answer checking and marking for exam questions.
 - `js/views/focus.js`: the Next up suggestion and the focus timer (kept in this browser under `swotbook-focus`).
 - `js/views/quiz.js`: quiz rounds; wrong answers are other cards' answers from the same topic, matched by length.

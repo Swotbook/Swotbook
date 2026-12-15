@@ -1,6 +1,6 @@
 /* Subjects tab: topic list, topic detail, confidence, blurting, exam questions and your own cards. */
 import { $, esc, uid, T0, fmtDay } from '../util.js';
-import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, topicRef } from '../course.js';
+import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, HOME, BASE, topicRef } from '../course.js';
 import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
@@ -72,7 +72,8 @@ export function renderDetail() {
   <div class="block"><h4>What the spec covers</h4><p class="spec">${esc(d.spec) || `See the topic in your <a href="${esc(SPECS[lSubj]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[lSubj].board)} specification</a>.`}</p>
     ${d.choices ? `<div class="opt">Your option<select data-choice="${esc(lSubj + '-' + d.r.t)}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}</div>
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
-  <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
+  <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : d.choices && !d.variant ? 'Choose your option above to see its cards, or add your own below.' : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
+    ${!HOME[lSubj] && BASE[lSubj] && cs.some(c => !c.mine) ? `<p class="note" style="margin:-6px 0 12px">These cards come from our ${esc(BASE[lSubj])} ${esc(SUBJ[lSubj].name)} deck, matched to this topic. Check your spec for anything they don't cover.</p>` : ''}
     <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button>${cs.length >= 3 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}<button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
   ${examBlock()}
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(c.a)}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>

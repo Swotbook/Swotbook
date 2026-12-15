@@ -7,15 +7,19 @@ import { S } from './store.js';
 export function deck(id) {
   const r = topicRef(id), L = LEARN[id] || {};
   let spec = HOME[r.k] ? L.s || '' : '', cards = [], variant = '', choices = null;
-  if (L.v && HOME[r.k]) {
-    choices = Object.keys(L.v); variant = S.prefs.choice?.[r.k + '-' + r.t] || '';
-    const V = L.v[variant];
+  const pick = V => { choices = Object.keys(V); variant = S.prefs.choice?.[r.k + '-' + r.t] || ''; return V[variant]; };
+  const lent = x => (x || []).map(([q, a, cid]) => ({id:cid, q, a}));
+  if (L.xv) cards = lent(pick(L.xv));
+  else if (L.x) cards = lent(L.x);
+  else if (L.v && HOME[r.k]) {
+    const V = pick(L.v);
     if (V) { spec = V.s || ''; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
   } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}));
   cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
-export const allCards = k => (k ? [k] : KEYS).flatMap(s => SUBJ[s].papers.flatMap(p => p.ids.flatMap(id => deck(id).cards)));
+/* every card in your subjects, once each (a card lent to two topics counts once) */
+export const allCards = k => { const seen = new Set(); return (k ? [k] : KEYS).flatMap(s => SUBJ[s].papers.flatMap(p => p.ids.flatMap(id => deck(id).cards))).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
 export const learned = c => (S.srs[c.id]?.i || 0) >= 3;

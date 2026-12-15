@@ -1,7 +1,8 @@
 /* Every subject and exam board a student can pick.
    Topic lists follow each board's specification. A topic is a name, or [name, id] where id points at a
    built-in flashcard deck written for another board that covers the same content (A level Maths content
-   is the same on every board; most Physics content is shared too).
+   is the same on every board; most Physics content is shared too). Where topics are split differently,
+   the deck files' `alias` lends cards to other boards' topics instead.
    Boards marked home:true are the ones the built-in decks were written for, so their "what the spec covers"
    text is shown. Paper details: check them against your board's specification. */
 
@@ -77,7 +78,7 @@ export const CATALOGUE = {
   }},
 
   ch:{name:'Chemistry', boards:{
-    aqa:{label:'AQA', code:'7405',
+    aqa:{label:'AQA', code:'7405', home:true,
       spec:AQA + 'chemistry/a-level/chemistry-7405', past:PAST.aqa, pmt:PMT + 'chemistry-revision/a-level-aqa/',
       groups:[
         {p:'Physical chemistry', d:'Papers 1 and 2', t:['Atomic structure', 'Amount of substance', 'Bonding', 'Energetics', 'Kinetics', 'Chemical equilibria, Le Chatelier and Kc', 'Oxidation, reduction and redox equations', 'Thermodynamics', 'Rate equations', 'Equilibrium constant Kp', 'Electrode potentials and cells', 'Acids and bases']},
@@ -106,7 +107,7 @@ export const CATALOGUE = {
   }},
 
   bi:{name:'Biology', boards:{
-    aqa:{label:'AQA', code:'7402',
+    aqa:{label:'AQA', code:'7402', home:true,
       spec:AQA + 'biology/a-level/biology-7402', past:PAST.aqa, pmt:PMT + 'biology-revision/a-level-aqa/',
       groups:[
         {p:'Paper 1 · Topics 1–4', d:'2h', t:['Biological molecules', 'Cell structure', 'Transport across cell membranes', 'Cell recognition and the immune system', 'Gas exchange', 'Digestion and absorption', 'Mass transport', 'DNA, genes and protein synthesis', 'Genetic diversity and adaptation', 'Biodiversity and classification']},
@@ -171,7 +172,7 @@ export const CATALOGUE = {
   }},
 
   ps:{name:'Psychology', boards:{
-    aqa:{label:'AQA', code:'7182',
+    aqa:{label:'AQA', code:'7182', home:true,
       spec:AQA + 'psychology/a-level/psychology-7182', past:PAST.aqa, pmt:PMT + 'psychology-revision/a-level-aqa/',
       sum:'Three 2-hour papers, each 96 marks and one third of the A level. The specification was updated for teaching from September 2025: Paper 1 now includes clinical psychology.',
       groups:[
