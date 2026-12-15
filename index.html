@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a clean black-and-white study app with one mint accent, and has a dark theme and appearance settings for accent colour, fonts and text size. Data stays on the device.">
+<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a clean black-and-white study app with one mint accent, and has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision timetable that plans the week, and a list of every feature. Data stays on the device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -49,16 +49,23 @@
     <div class="kpi kstreak" id="kStreakBox"><div class="big"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/></svg><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
     <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
   </div>
+  <div class="hacts">
+    <button type="button" class="hicon" id="featBtn" aria-label="Everything Swotbook can do" title="Everything Swotbook can do (?)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+    <!-- gear: Feather Icons (MIT licence) -->
+    <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
 </div></header>
 
 <nav class="nav"><div class="wrap navrow" role="tablist" aria-label="Sections">
   <span class="navind" aria-hidden="true"></span>
   <button type="button" role="tab" data-go="today">Today</button>
+  <button type="button" role="tab" data-go="cards">Flashcards</button>
+  <button type="button" role="tab" data-go="questions">Questions</button>
   <button type="button" role="tab" data-go="subjects">Subjects</button>
+  <button type="button" role="tab" data-go="plan">Timetable</button>
   <button type="button" role="tab" data-go="homework">Homework</button>
   <button type="button" role="tab" data-go="exams">Exams</button>
   <button type="button" role="tab" data-go="progress">Progress</button>
-  <button type="button" role="tab" data-go="prefs">Settings</button>
 </div></nav>
 
 <main>
@@ -68,6 +75,7 @@
 <!-- TODAY -->
 <section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
   <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
+  <div class="panel tt-today" id="tPlan" hidden></div>
   <div class="cards3">
     <div class="panel fill-card" id="tCardsBox"><h3>Flashcards today</h3><div id="tCards"></div></div>
     <div class="panel"><h3>Homework due</h3><ul class="hw" id="dueSoon"></ul><div class="row" style="margin-top:14px"><button type="button" class="ghost x" data-go="homework">All homework</button></div></div>
@@ -95,6 +103,70 @@
       </form>
     </div>
   </div>
+</div></section>
+
+<!-- FLASHCARDS -->
+<section class="band pane" id="p-cards" role="tabpanel" hidden><div class="wrap">
+  <div class="secthead"><h2>Flashcards</h2><span class="h2n" id="fcCount"></span></div>
+  <div class="panel fc-top" id="fcTop"></div>
+  <div class="fc-subs" id="fcSubs"></div>
+  <div class="cols">
+    <div>
+      <h2>Find a card</h2>
+      <div class="panel"><input type="search" id="fcFind" placeholder="Search every question and answer" aria-label="Search your flashcards" autocomplete="off" spellcheck="false"><div id="fcRes" aria-live="polite"></div></div>
+      <h2 class="gap">How it works</h2>
+      <div class="panel">
+        <ol class="steps">
+          <li><b>Remember before you look.</b> Type your answer first. Pulling it out of your memory is what makes it stick.</li>
+          <li><b>Rate yourself honestly.</b> Forgot brings a card back today, Hard soon, Got it in a few days and Easy later still. Each good review spaces it out further.</li>
+          <li><b>A little every day.</b> Clear what’s due, then add a few new cards. Choose how many new cards a day in Settings.</li>
+          <li><b>Mix it up.</b> Quizzes test the same cards as multiple choice, and blurting (on any topic in Subjects) checks what you can recall with no prompts at all.</li>
+        </ol>
+        <p class="note">Keyboard: Enter shows the answer, then 1 to 4 rates it.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Your trickiest cards</h2>
+      <div class="panel" id="fcHard"></div>
+      <h2 class="gap">Your own cards</h2>
+      <div class="panel" id="fcMine"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- EXAM QUESTIONS -->
+<section class="band pane" id="p-questions" role="tabpanel" hidden><div class="wrap">
+  <div class="secthead"><h2>Exam questions</h2><button type="button" id="qbRand">Random question</button></div>
+  <dl class="panel nums" id="qbStats"></dl>
+  <div class="qb-grid">
+    <div>
+      <div class="panel qb-filters">
+        <div class="seg" role="group" aria-label="Subject" id="qbSubj"></div>
+        <label class="qb-topic">Topic<select id="qbTopic"></select></label>
+        <div class="qb-row"><div class="seg" role="group" aria-label="Marks" id="qbLen"></div><div class="seg" role="group" aria-label="Show" id="qbSt"></div></div>
+      </div>
+      <div id="qbList"></div>
+    </div>
+    <aside>
+      <h2>Command words</h2>
+      <div class="panel" id="cwBox"><p class="note" style="margin:0 0 12px">The first word of a question tells you what the examiner wants.</p><dl class="cw" id="cwList"></dl></div>
+      <h2 class="gap">Real past papers</h2>
+      <div class="panel" id="qbPast"></div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- TIMETABLE -->
+<section class="band pane" id="p-plan" role="tabpanel" hidden><div class="wrap">
+  <div class="secthead"><div><h2>Revision timetable</h2><p class="note" id="ttSum"></p></div><div class="row"><button type="button" id="ttMake">Make my timetable</button><button type="button" class="ghost" id="ttIcs" hidden>Add to calendar</button></div></div>
+  <div class="panel tt-set">
+    <div class="tt-f"><label>School days<select id="ttWk"></select></label><label>From<input type="time" id="ttWkAt" step="900"></label></div>
+    <div class="tt-f"><label>Weekends<select id="ttWe"></select></label><label>From<input type="time" id="ttWeAt" step="900"></label></div>
+    <div class="tt-g"><span class="lab" id="ttLenL">Each session</span><div class="seg" role="group" aria-labelledby="ttLenL" id="ttLen"></div></div>
+    <div class="tt-g"><span class="lab" id="ttOffL">Days you revise</span><div class="seg days" role="group" aria-labelledby="ttOffL" id="ttOff"></div></div>
+  </div>
+  <div class="tt-week" id="ttWeek"></div>
+  <p class="note">Sessions have a 10 minute break between them. Changing your free time remakes the week. A session ticks itself off when you log revision on that topic, for example with the focus timer.</p>
 </div></section>
 
 <!-- SUBJECTS -->
@@ -280,6 +352,15 @@
   <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="#" target="_blank" rel="noopener">Suggest a feature</a></p>
   <p class="status" id="status" role="status"></p>
 </div></footer>
+<dialog class="sheet" id="featSheet" aria-labelledby="featTitle">
+  <div class="sh-top">
+    <div class="sh-head"><h2 id="featTitle">Everything Swotbook can do</h2><button type="button" class="hicon" id="featClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <input type="search" id="featFind" placeholder="Find a feature" aria-label="Find a feature" autocomplete="off" spellcheck="false">
+  </div>
+  <div id="featList"></div>
+  <h3>Keyboard shortcuts</h3>
+  <dl class="keys" id="featKeys"></dl>
+</dialog>
 <button type="button" class="fpill" id="focusPill" hidden><i aria-hidden="true"></i><b></b><span></span></button>
 
 <script type="module" src="js/main.js"></script>

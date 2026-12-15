@@ -87,7 +87,7 @@ function endSession() {
 export function initStudy() {
   /* the study pane only opens with a session or its summary; leaving it ends the session */
   setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study') ss = null; return t; });
-  setNavFor(t => t === 'study' ? (lastSum?.from === 'subjects' ? 'subjects' : 'today') : t);
+  setNavFor(t => t === 'study' ? lastSum?.from || 'today' : t);
   $('sReveal').addEventListener('click', reveal);
   $('sExplain').addEventListener('click', explainCard);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (ss) fitCard(); }); ro.observe($('sFront')); ro.observe($('sAns')); }

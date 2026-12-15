@@ -24,11 +24,13 @@ const navH = () => document.querySelector('.nav')?.offsetHeight || 0;
 /* after the answer or the mark: back up to the top of the question, never further down */
 const toTop = () => { const y = $('xBox').getBoundingClientRect().top + scrollY - navH() - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); };
 
-export async function openQuestion(qid) {
+/* from: the tab to go back to ('subjects' goes back to the question's topic) */
+export async function openQuestion(qid, from) {
   const topic = topicOf(qid), r = topic && topicRef(topic); if (!r) return;
   await loadBank(r.k);
   const q = findQuestion(qid); if (!q) return;
-  stop(); X = {q, state:'intro', text:''};
+  const back = from || X?.from || 'subjects';
+  stop(); X = {q, state:'intro', text:'', from:back};
   go('exam'); render();
 }
 const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x => x.id === X.q.id); return {n:i + 1, of:list.length, next:list[i + 1] || null}; };
@@ -47,7 +49,7 @@ function render() {
       <p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. When time runs out it’s pens down, then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>
       <div class="seg" role="group" aria-label="Timer">${MODES.map(([v, l]) => `<button type="button" data-tm="${v}" aria-pressed="${mode() === v}">${l}</button>`).join('')}</div>
       <ul class="xtips">${q.k === 'ma' ? '<li>Type powers as x^2 and roots as sqrt(x). Show your working: most of the marks are for method.</li>' : ''}<li>Write in full sentences and use the key terms. Each mark needs its own point.</li></ul>
-      <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">Back to topic</button></div>
+      <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">${backLabel()}</button></div>
     </article>`;
     $('xStart').focus({preventScroll:true});
   } else if (X.state === 'write') {
@@ -90,7 +92,7 @@ function render() {
       <p class="meta">${dur(a.t)}${a.lim ? (a.o ? `, ${dur(a.o)} over time` : ', in time') : ', untimed'} · ${tries > 1 ? `attempt ${tries}` : 'first attempt'}</p>
       <div class="block"><h4>How confident are you on ${esc(topicLabel(q.topic))} now?</h4>
         <div class="conf" role="group" aria-label="Confidence">${[[1, 'Red', 'r1'], [2, 'Amber', 'r2'], [3, 'Green', 'r3']].map(([v, l, c]) => `<button type="button" data-xcf="${v}" aria-pressed="${cur === v}"><span class="dot ${c}"></span>${l}${v === sug && cur !== v ? '<em class="sugg">suggested</em>' : ''}</button>`).join('')}</div></div>
-      <div class="row">${next ? `<button type="button" data-xq="${esc(next.id)}">Next question</button>` : ''}<button type="button" class="${next ? 'ghost' : ''}" id="xBack">Back to topic</button>
+      <div class="row">${next ? `<button type="button" data-xq="${esc(next.id)}">Next question</button>` : ''}<button type="button" class="${next ? 'ghost' : ''}" id="xBack">${backLabel()}</button>
         <button type="button" class="ghost" id="xLog" ${X.logged ? 'disabled' : ''}>${X.logged ? 'Added to your chart' : `Add ${Math.max(1, Math.round(a.t / 60))} min to your chart`}</button></div>
     </article>`;
     if (pct >= 80 && !X.cheered) { X.cheered = true; confetti($('xBig'), 16); }
@@ -160,7 +162,8 @@ function save() {
   const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); gain(b, $('xSave'));
   X.saved = a; X.state = 'done'; refresh(); render(); toTop();
 }
-function leave() { const t = X.q.topic; stop(); X = null; openTopic(t); go('subjects'); }
+const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to timetable'})[X.from] || 'Back';
+function leave() { const t = X.q.topic, f = X.from; stop(); X = null; if (f === 'subjects') openTopic(t); go(f); }
 
 export function initExam() {
   /* the exam pane only opens with a question; leaving it mid-answer asks first */
@@ -173,7 +176,7 @@ export function initExam() {
     }
     return t;
   });
-  setNavFor(t => t === 'exam' ? 'subjects' : t);
+  setNavFor(t => t === 'exam' ? X?.from || 'subjects' : t);
   const box = $('xBox'), nav = document.querySelector('.nav');
   /* the clock sticks just below the tab bar, whose height changes with the screen width */
   if (nav && 'ResizeObserver' in window) new ResizeObserver(() => box.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
@@ -183,7 +186,7 @@ export function initExam() {
     const keep = ['tm', 'lm', 'xcf'].find(k => b.dataset[k] != null);
     if (keep) queueMicrotask(() => box.querySelector(`[data-${keep}="${b.dataset[keep]}"]`)?.focus({preventScroll:true}));
     if (b.dataset.tm) { S.prefs.timer = b.dataset.tm; putPrefs(); render(); }
-    else if (b.dataset.xq) openQuestion(b.dataset.xq);
+    else if (b.dataset.xq) openQuestion(b.dataset.xq, X.from);
     else if (b.dataset.lm) { X.lmark = +b.dataset.lm; render(); }
     else if (b.dataset.xcf) { S.conf = {...S.conf, [X.q.topic]:+b.dataset.xcf}; putConf(); refresh(); render(); }
     else if (b.id === 'xStart') { X.state = 'write'; X.limit = timeFor(X.q.k, X.q.m, mode()); X.start = Date.now(); render(); }
@@ -193,7 +196,7 @@ export function initExam() {
     else if (b.id === 'xAI') aiMark();
     else if (b.id === 'xMore') { X.over = true; $('xIn').readOnly = false; $('xPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; $('xIn').focus(); tick(); }
     else if (b.id === 'xSave') save();
-    else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:''}; render(); }
+    else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:'', from:X.from}; render(); }
     else if (b.id === 'xLog') { const a = X.saved; logSession({subj:a.k, topic:a.topic, mins:Math.max(1, Math.round(a.t / 60)), kind:'Exam questions', src:'exam'}); X.logged = true; refresh(); render(); }
   });
   box.addEventListener('change', e => {

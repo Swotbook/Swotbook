@@ -129,6 +129,9 @@ async function aiCards() {
 }
 
 export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; blurt = null; renderSubjects(); renderDetail(); }
+/* from Flashcards and Questions: the topic opens with the importer (or the add-a-question form) open */
+export const currentTopic = () => lTopic;
+export function openImport(id) { if (!imp.text) imp = blank(); else imp.open = true; openTopic(id); }
 const redraw = () => { refresh(); renderDetail(); };
 
 export function initSubjects() {
@@ -182,7 +185,7 @@ export function initSubjects() {
       document.querySelectorAll('[data-bi]').forEach(x => { const c = cs[+x.dataset.bi]; if (x.checked) got++; else m[c.id] = {i:0, e:2.5, r:0, l:0, ...(m[c.id] || {}), i:0, d:T0()}; });
       S.srs = m; putSrs(); blurt = {...blurt, stage:'done', got, of:cs.length}; redraw();
     }
-    else if (t.dataset.xq) openQuestion(t.dataset.xq);
+    else if (t.dataset.xq) openQuestion(t.dataset.xq, 'subjects');
     else if (t.dataset.qdel) { const qid = t.dataset.qdel; if (!confirm('Delete this question and its saved marks?')) return; S.myq = S.myq.filter(x => x.id !== qid); put('q-' + qid, null); S.exq.filter(a => a.q === 'u:' + qid).forEach(a => put('x-' + a.id, null)); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); redraw(); }
     else if (t.dataset.cdel) { const cid = t.dataset.cdel; S.my = S.my.filter(x => x.id !== cid); put('c-' + cid, null); redraw(); }
   });

@@ -37,10 +37,11 @@ function touched() {
 const lastCard = cs => cs.reduce((b, c) => { const s = S.srs[c.id]; if (!s?.d) return b; const r = iso(addDays(parseISO(s.d), -(s.i || 0))); return r > b ? r : b; }, '');
 const CW = {1:[6, 'rated red'], 2:[4, 'rated amber'], 0:[3, 'not started yet'], 3:[0, '']};
 
-export function suggestions() {
+/* off: days from now, for the timetable, which weighs each day as it will look then */
+export function suggestions(off = 0) {
   if (!KEYS.length) return [];
   const t = touched(), w = weekSums(), soon = {};
-  for (const e of examList()) if (e.d) { const n = dayDiff(e.d); if (n >= 0 && !(soon[e.k]?.n <= n)) soon[e.k] = {n, p:e.p.split(':')[0]}; }
+  for (const e of examList()) if (e.d) { const n = dayDiff(e.d) - off; if (n >= 0 && !(soon[e.k]?.n <= n)) soon[e.k] = {n, p:e.p.split(':')[0]}; }
   const first = Object.keys(soon).sort((a, b) => soon[a].n - soon[b].n)[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
   return ALL_TOPICS.map((id, order) => {
@@ -53,7 +54,7 @@ export function suggestions() {
     if (k === low) add(1.5, 'least revised this week');
     if (due) add(Math.min(2, due / 4), `${plural(due, 'flashcard')} due`);
     const last = [t[id] || '', lastCard(cs)].sort().pop();
-    if (last) { const n = -dayDiff(last); if (n <= 1) add(-5, ''); else if (n <= 3) add(-2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
+    if (last) { const n = off - dayDiff(last); if (n <= 1) add(-5, ''); else if (n <= 3) add(-2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
     return {id, k, order, score:why.reduce((a, [n]) => a + n, 0), why:why.filter(([n, s]) => s && n > .5).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1])};
   }).sort((a, b) => b.score - a.score || a.order - b.order);
 }
@@ -89,8 +90,8 @@ let iv = 0, nIdx = 0, done = null, cur = null, armed = 0, title = '';
 const navH = () => document.querySelector('.nav')?.offsetHeight || 0;
 const name = (k, id) => (topicRef(id) && topicLabel(id)) || SUBJ[k]?.name || 'Revision';
 
-export function startFocus(k, topic) {
-  F = {k, topic, mins:focusMins(), start:Date.now(), day:T0(), paused:null, away:0}; done = null;
+export function startFocus(k, topic, mins) {
+  F = {k, topic, mins:+mins || focusMins(), start:Date.now(), day:T0(), paused:null, away:0}; done = null;
   saveF(); unlockAudio(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(k, topic)}.`);
 }
 function run() { clearInterval(iv); iv = F ? setInterval(tick, 500) : 0; tick(); }
@@ -192,7 +193,7 @@ export function initFocus() {
     else if (a === 'focus' && cur) startFocus(cur.k, cur.id);
     else if (a === 'cards' && cur) startSession('t:' + cur.id, 'today');
     else if (a === 'quiz' && cur) startQuiz('t:' + cur.id, 'today');
-    else if (a === 'exam') openQuestion(b.dataset.q);
+    else if (a === 'exam') openQuestion(b.dataset.q, 'today');
     else if (a === 'skip') { nIdx++; renderNext(); $('nextBox').querySelector('[data-nx=skip]')?.focus(); }
     else if (a === 'pause') { pause(); $('nextBox').querySelector('[data-nx=pause]')?.focus(); }
     else if (a === 'finish') finish(false);

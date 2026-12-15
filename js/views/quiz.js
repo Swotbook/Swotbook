@@ -188,7 +188,7 @@ function leave() { const to = Q?.from || 'today'; go(to); }
 export function initQuiz() {
   /* the quiz pane only opens with a round; leaving it ends the round (answers so far are kept) */
   setGuard(t => { if (t === 'quiz' && !Q) return 'today'; if (t !== 'quiz' && Q) { Q = null; refresh(); } return t; });
-  setNavFor(t => t === 'quiz' ? (Q?.from === 'subjects' ? 'subjects' : 'today') : t);
+  setNavFor(t => t === 'quiz' ? Q?.from || 'today' : t);
   const box = $('qzBox');
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !Q) return;

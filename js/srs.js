@@ -35,8 +35,11 @@ export function rr(list, key) {
   while (out.length < list.length) { const q = g[ks[i++ % ks.length]]; if (q.length) out.push(q.shift()); }
   return out;
 }
-/* sc: 'mix', a subject key, or 't:<topic id>' */
+/* the cards you forget most: forgotten at least once, most often first, then the lowest ease */
+export const hardest = () => allCards().filter(c => S.srs[c.id]?.l > 0).sort((a, b) => S.srs[b.id].l - S.srs[a.id].l || S.srs[a.id].e - S.srs[b.id].e);
+/* sc: 'mix', a subject key, 't:<topic id>', or 'hard' (your 20 trickiest cards, due or not) */
 export function buildQueue(sc) {
+  if (sc === 'hard') return hardest().slice(0, 20);
   const topic = sc.startsWith('t:') ? sc.slice(2) : null, pool = topic ? deck(topic).cards : allCards(sc === 'mix' ? null : sc);
   let due = pool.filter(isDue).sort((a, b) => S.srs[a.id].d.localeCompare(S.srs[b.id].d)), nw = pool.filter(isNew);
   if (!topic) {

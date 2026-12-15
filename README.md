@@ -6,6 +6,11 @@ A free revision planner for UK A level students. It runs entirely in the browser
 
 **Features**
 - Pick your subjects, exam boards and exam year on the first visit.
+- Eight sections: Today, Flashcards, Questions, Subjects, Timetable, Homework, Exams and Progress. Settings and the feature list are the two buttons at the top right.
+- Everything Swotbook can do: the grid button (or ? or Ctrl K) opens a searchable list of every feature, each a button that goes straight to it, with the keyboard shortcuts. A dot on the button marks new features until you open it.
+- Flashcards: today's review across all your subjects, each subject's deck with how much you've learned, a search over every card, your trickiest cards (the ones you forget most) in one review, and your own cards.
+- Questions: every exam question for your subjects in one list, filtered by subject, topic, length and whether you've tried it or scored under 60%, with a random pick, your best mark on each, what the command words mean, and links to real past papers.
+- A revision timetable: set your free time on school days and at weekends, how long each session is and which days you revise, and it plans the next seven days from the same things Next up weighs (weakest topics, nearest exams, least revised), with subjects taking turns and exam days marked. Start a session with the focus timer, tick it off (that logs it, with its XP), or add the week to your calendar as an .ics file. Today shows today's sessions.
 - A weak-spot check to start: 12 quick multiple-choice questions, one from each of 12 topics across your subjects. Each answer rates its topic red or amber, or leaves it for later if you haven't learned it yet, so Next up and your flashcards start where you need them most. It can be run again for one subject from Subjects.
 - Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
 - Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover all six subjects: about 1,400 cards written for Edexcel Maths, AQA Physics, Chemistry, Biology and Psychology, and Edexcel Geography, and matched to the other boards' topics.
@@ -30,6 +35,8 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/ai.js`: the Claude features, through the Claude artifact runtime's `sample` capability. Nothing here works outside Claude, and no key is stored or sent.
 - `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
 - `js/look.js`: the Appearance settings, saved in `prefs.look`. `js/look-boot.js`, loaded at the top of `index.html`, applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines at the end of `css/style.css`.
+- `js/views/flashcards.js`, `js/views/questionbank.js` and `js/views/timetable.js`: the Flashcards, Questions and Timetable tabs. The timetable is kept in `prefs.plan`; a session counts as done when revision on its topic is logged that day.
+- `js/views/features.js`: the list of everything Swotbook can do, and its keyboard shortcuts.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 

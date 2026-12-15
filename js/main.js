@@ -21,15 +21,19 @@ import { startCloud } from './sync/cloud.js';
 import { initXP } from './xp.js';
 import { initAI } from './ai.js';
 import { applyLook, initLook, renderLook } from './look.js';
+import { renderCards, initCards } from './views/flashcards.js';
+import { renderQs, initQs } from './views/questionbank.js';
+import { renderPlan, initPlan } from './views/timetable.js';
+import { renderFeatBtn, initFeatures } from './views/features.js';
 
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderPlan(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initFocus();
+initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initFocus(); initCards(); initQs(); initPlan(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
