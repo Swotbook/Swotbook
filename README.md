@@ -29,7 +29,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/views/quiz.js`: quiz rounds and the weak-spot check; wrong answers are other cards' answers from the same topic, matched by length.
 - `js/ai.js`: the Claude features, through the Claude artifact runtime's `sample` capability. Nothing here works outside Claude, and no key is stored or sent.
 - `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
-- `js/look.js`: the Appearance settings, saved in `prefs.look`. A short script at the top of `index.html` applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines at the end of `css/style.css`.
+- `js/look.js`: the Appearance settings, saved in `prefs.look`. `js/look-boot.js`, loaded at the top of `index.html`, applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines at the end of `css/style.css`.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 
