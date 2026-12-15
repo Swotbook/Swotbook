@@ -1,5 +1,5 @@
 /* A flashcard session: type an answer, reveal, rate yourself; then a summary. */
-import { $, esc, T0 } from '../util.js';
+import { $, esc, T0, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, putSrs, putStats, refresh, label, topicLabel } from '../store.js';
 import { buildQueue, schedule, isNew, dayStat, ivl } from '../srs.js';
@@ -7,6 +7,8 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { openTopic } from './subjects.js';
 import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
+import { xpNow, gain } from '../xp.js';
+import { explain, aiMsg } from '../ai.js';
 
 let ss = null, lastSum = null;
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -21,8 +23,21 @@ export function startSession(sc, from) {
 const hung = t => { const m = /^["'“‘«]/.exec(t); return m ? `<span class="hang">${esc(m[0])}</span>${esc(t.slice(1))}` : esc(t); };
 /* the card's height follows whichever face is showing */
 const fitCard = () => { const f = $(ss?.rev ? 'sAns' : 'sFront'); $('sCard').style.height = f.offsetHeight + 'px'; };
+/* Explain this (Claude copy only): streams a short explanation under the answer */
+let exCtl = null;
+async function explainCard() {
+  const c = ss?.q[0]; if (!c || !ss.rev) return;
+  if (exCtl) { exCtl.abort(); return; }
+  const ctl = exCtl = new AbortController(), b = $('sExplain'), out = $('sExp'), here = () => ss?.q[0] === c && ss.rev;
+  b.textContent = 'Stop'; out.hidden = false; out.textContent = 'Thinking…';
+  try { await explain({subject:SUBJ[c.k].name, topic:topicLabel(c.topic), q:c.q, a:c.a, typed:ss.typed, signal:ctl.signal, onText:({text}) => { if (here()) out.textContent = text; }}); }
+  catch (e) { if (here()) { const m = aiMsg(e); out.textContent = [e.text, m].filter(Boolean).join('\n\n'); out.hidden = !out.textContent; } }
+  finally { if (exCtl === ctl) { exCtl = null; b.textContent = 'Explain this'; } }
+}
+
 function renderCard() {
   const c = ss.q[0], flip = $('sFlip');
+  exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
   $('sProg').style.setProperty('--k', (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total);
   $('sLeft').textContent = ss.q.length + ' left';
   $('sChip').innerHTML = $('sChip2').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
@@ -46,14 +61,15 @@ function renderCard() {
 function reveal() { if (!ss || ss.rev) return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
 function rate(g) {
   if (!ss || !ss.rev) return;
-  const c = ss.q.shift(), wasNew = isNew(c);
+  const c = ss.q.shift(), wasNew = isNew(c), b = xpNow();
   if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
   S.srs = {...S.srs, [c.id]:schedule(c, g)};
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
-  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats();
+  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, $('r' + g));
+  emit('card-rated', {g});
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
   ss.topics[c.topic] = (ss.topics[c.topic] || 0) + 1;
-  if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3, ss.q.length), 0, c); }
+  if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3 + Math.floor(Math.random() * 3), ss.q.length), 0, c); }
   ss.rev = false; ss.typed = '';
   if (ss.q.length) renderCard(); else endSession();
 }
@@ -66,14 +82,17 @@ function endSession() {
   $('dTitle').textContent = ss.n ? `${ss.n} cards, ${Math.round(ss.ok / ss.n * 100)}% remembered first time` : 'Session ended';
   $('dWeak').innerHTML = weak.length ? '<h4 style="margin-top:18px">Look at these again</h4><ul class="clist">' + weak.map(([id, n]) => { const r = topicRef(id); return `<li><button type="button" class="ghost x" data-open="${id}">${esc(SUBJ[r.k].name)} · ${esc(label(r.k, r.t))}</button><em>${n} forgotten</em></li>`; }).join('') + '</ul><p class="note">Blurt these topics, then try a few exam questions on them.</p>' : '<p class="note">No cards forgotten. Nice work.</p>';
   $('dLog').disabled = !top; $('dLog').textContent = top ? `Add ${mins} min to your revision chart` : 'Add to chart';
+  const n = ss.n, pct = n ? Math.round(ss.ok / n * 100) : 0;
   ss = null; view('done'); refresh();
+  emit('cards-done', {n, pct});
 }
 
 export function initStudy() {
   /* the study pane only opens with a session or its summary; leaving it ends the session */
   setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study') ss = null; return t; });
-  setNavFor(t => t === 'study' ? (lastSum?.from === 'subjects' ? 'subjects' : 'today') : t);
+  setNavFor(t => t === 'study' ? lastSum?.from || 'today' : t);
   $('sReveal').addEventListener('click', reveal);
+  $('sExplain').addEventListener('click', explainCard);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (ss) fitCard(); }); ro.observe($('sFront')); ro.observe($('sAns')); }
   $('sIn').addEventListener('input', e => { if (ss) ss.typed = e.target.value; });
   $('sIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reveal(); } });
@@ -87,7 +106,7 @@ export function initStudy() {
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
   $('dLog').addEventListener('click', () => {
     if (!lastSum?.topic || lastSum.logged) return;
-    logSession({subj:topicRef(lastSum.topic).k, topic:lastSum.topic, mins:lastSum.mins, kind:'Flashcards'});
+    logSession({subj:topicRef(lastSum.topic).k, topic:lastSum.topic, mins:lastSum.mins, kind:'Flashcards', src:'cards'});
     lastSum.logged = true; $('dLog').disabled = true; $('dLog').textContent = 'Added to your chart'; refresh();
   });
   $('dWeak').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; view('sess'); go('subjects'); openTopic(b.dataset.open); });

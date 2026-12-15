@@ -1,11 +1,15 @@
-/* Import homework from Satchel One: pasted text (one task per line) or a calendar (.ics) file. */
+/* Import homework from any school app (Satchel One, Google Classroom, Teams, Class Charts...):
+   pasted text or a calendar (.ics) file. A line with only a date or class name on it
+   belongs to the task next to it, which is how Classroom and Teams lists paste. */
 import { $, esc, iso, addDays, today, uid } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, put, refresh } from '../store.js';
 
 const MON = {jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11};
 const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-export function guessSubj(s) { s = s.toLowerCase(); if (/\b(math|maths|mathematics|further|stats|statistics|mechanics|pure)\b/.test(s)) return 'ma'; if (/\bphys/.test(s)) return 'ph'; if (/\bgeog/.test(s)) return 'ge'; return ''; }
+const GUESS = [['ma', /\b(math|maths|mathematics|further|stats|statistics|mechanics|pure)\b/], ['ph', /\bphys/], ['ch', /\bchem/], ['bi', /\bbio/], ['ge', /\bgeog/], ['ps', /\bpsych/]];
+/* only guesses one of the subjects you take */
+export function guessSubj(s) { s = s.toLowerCase(); return GUESS.find(([k, r]) => KEYS.includes(k) && r.test(s))?.[0] || ''; }
 export function guessDate(s) {
   const t = today(), l = s.toLowerCase(); let m;
   if (/\btoday\b/.test(l)) return {d:iso(t), r:/\btoday\b/i};
@@ -17,21 +21,42 @@ export function guessDate(s) {
   if (m = l.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/)) { const n = (WD.indexOf(m[1]) - t.getDay() + 7) % 7 || 7; return {d:iso(addDays(t, n)), r:new RegExp(m[0], 'i')}; }
   return null;
 }
+const NOISE = /^(assigned|posted|turned in|handed in|done|completed|marked|graded|returned|view (all|work|details)|no due date|missing|see all|to-?do|upcoming|overdue|this week|next week|later|earlier|class comments?|add class comment|\d+ points?|points?:?.*|\d+\s*\/\s*\d+)$/i;
+const SUBJWORDS = /\b(a[\s-]?level\s+)?(further\s+)?(mathematics|maths|math|physics|chemistry|biology|geography|psychology|statistics|mechanics)\b/gi;
+function clean(line, g) {
+  let t = line; if (g) t = t.replace(g.r, '');
+  return t.replace(/\b(at\s+)?\d{1,2}[:.]\d{2}\s*(am|pm)?\b/gi, '').replace(/\b\d{1,2}\s*(am|pm)\b/gi, '')
+    .replace(/\b(due|set|deadline|by)\b:?/gi, '').replace(/\b(mon|tues?|wed|thu|thurs|fri|sat|sun)(day|nesday|rsday|urday)?\b\.?/gi, '')
+    .replace(SUBJWORDS, '').replace(/\b(y(ear)?\s*)?1[23]\s*[a-z]{0,3}\b/gi, '').replace(/\b(class|group|set)\s*\w{0,3}\b/gi, '')
+    .replace(/^[\s\-–—:|•·,()\/]+|[\s\-–—:|•·,()\/]+$/g, '').replace(/\s{2,}/g, ' ');
+}
+/* one task per line, or a title followed (or preceded) by its own date and class lines */
+export function parseText(text) {
+  const out = []; let held = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/\t+/g, ' – ').trim();
+    if (line.length < 2 || NOISE.test(line)) continue;
+    const g = guessDate(line), subj = guessSubj(line), title = clean(line, g);
+    const last = out[out.length - 1];
+    if (title.length < 3) {
+      /* a date or class line: give it to the task above if that still needs it, otherwise keep it for the next one */
+      if (last && ((g && !last.due) || (subj && !last.subj)) && !(g && last.due) ) { if (g) last.due = g.d; if (subj && !last.subj) last.subj = subj; }
+      else { if (g) held.due = g.d; if (subj) held.subj = subj; }
+      continue;
+    }
+    out.push({title, subj:subj || held.subj || '', due:g ? g.d : held.due || ''}); held = {};
+  }
+  const week = iso(addDays(today(), 7));
+  return out.map(x => ({...x, subj:x.subj || KEYS[0], due:x.due || week}));
+}
 let pending = [];
 function previewLines(items) {
   pending = items.filter(x => x.title);
   if (!pending.length) { $('impPrev').innerHTML = '<p class="note">No tasks found. Put one task on each line.</p>'; return; }
-  $('impPrev').innerHTML = `<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Task</th><th>Subject</th><th>Due</th></tr></thead><tbody>${pending.map((p, i) => `<tr data-i="${i}"><td><input data-k="title" value="${esc(p.title)}"></td><td><select data-k="subj">${KEYS.map(k => `<option value="${k}" ${p.subj === k ? 'selected' : ''}>${SUBJ[k].name}</option>`).join('')}</select></td><td><input type="date" data-k="due" value="${esc(p.due)}"></td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:10px"><button type="button" id="impAdd">Add ${pending.length} task${pending.length > 1 ? 's' : ''}</button><span class="note" style="margin:0">Check subjects and dates first.</span></div>`;
+  $('impPrev').innerHTML = `<div class="scroll" style="margin-top:14px"><table class="stack imp"><thead><tr><th>Task</th><th>Subject</th><th>Due</th></tr></thead><tbody>${pending.map((p, i) => `<tr data-i="${i}"><td data-l="Task"><input data-k="title" value="${esc(p.title)}"></td><td data-l="Subject"><select data-k="subj">${KEYS.map(k => `<option value="${k}" ${p.subj === k ? 'selected' : ''}>${SUBJ[k].name}</option>`).join('')}</select></td><td data-l="Due"><input type="date" data-k="due" value="${esc(p.due)}"></td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:10px"><button type="button" id="impAdd">Add ${pending.length} task${pending.length > 1 ? 's' : ''}</button><span class="note" style="margin:0">Check subjects and dates first.</span></div>`;
 }
 export function initImporter() {
-  $('impParse').addEventListener('click', () => {
-    const lines = $('impText').value.split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 2);
-    previewLines(lines.map(line => {
-      const g = guessDate(line); let title = line; if (g) title = title.replace(g.r, '');
-      title = title.replace(/\b(due|set|deadline)\b:?/gi, '').replace(/\b(mon|tues?|wed|thu|thurs|fri|sat|sun)(day|nesday|rsday|urday)?\b\.?/gi, '').replace(/\b(a[\s-]?level\s+)?(mathematics|maths|math|physics|geography)\b/i, '').replace(/^[\s\-–—:|•·,]+|[\s\-–—:|•·,]+$/g, '').replace(/\s{2,}/g, ' ');
-      return {title:title || line, subj:guessSubj(line) || 'ma', due:g ? g.d : iso(addDays(today(), 7))};
-    }));
-  });
+  $('impParse').addEventListener('click', () => previewLines(parseText($('impText').value)));
   $('impFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return; const txt = (await f.text()).replace(/\r?\n[ \t]/g, '');
     const ev = txt.split('BEGIN:VEVENT').slice(1).concat(txt.split('BEGIN:VTODO').slice(1));
@@ -39,7 +64,7 @@ export function initImporter() {
       const g = k => (b.match(new RegExp('^' + k + '[^:\\n]*:(.*)$', 'm')) || [])[1] || '';
       const sum = g('SUMMARY').replace(/\\,/g, ',').replace(/\\n/g, ' ').trim(), dt = (g('DUE') || g('DTSTART')).trim();
       const due = /^\d{8}/.test(dt) ? dt.slice(0, 4) + '-' + dt.slice(4, 6) + '-' + dt.slice(6, 8) : iso(addDays(today(), 7));
-      return {title:sum, subj:guessSubj(sum + ' ' + g('DESCRIPTION') + ' ' + g('CATEGORIES')) || 'ma', due};
+      return {title:sum, subj:guessSubj(sum + ' ' + g('DESCRIPTION') + ' ' + g('CATEGORIES')) || KEYS[0], due};
     }).filter(x => x.due >= iso(addDays(today(), -30))));
     e.target.value = '';
   });
@@ -49,7 +74,7 @@ export function initImporter() {
     for (const p of pending) {
       if (!p.title || !p.due) continue;
       if (S.hw.some(h => h.title.toLowerCase() === p.title.toLowerCase() && h.due === p.due)) continue;
-      const h = {id:uid(), subj:p.subj, title:p.title.slice(0, 200), due:p.due, done:false, src:'Satchel One'}; S.hw.push(h); put('h-' + h.id, h); n++;
+      const h = {id:uid(), subj:p.subj, title:p.title.slice(0, 200), due:p.due, done:false, src:'Import'}; S.hw.push(h); put('h-' + h.id, h); n++;
     }
     pending = []; $('impPrev').innerHTML = `<p class="note">Added ${n} task${n === 1 ? '' : 's'}.</p>`; $('impText').value = ''; refresh();
   });

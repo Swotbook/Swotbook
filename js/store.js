@@ -4,8 +4,9 @@ import { $, T0 } from './util.js';
 import { topicRef } from './course.js';
 
 const LS = 'alevel-revision-v1';
-const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; return p; };
-const fromObj = o => ({hw:o.hw || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs)});
+const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}, course:null, year:0, timer:'on'}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; p.course = p.course && typeof p.course === 'object' ? {...p.course} : null; return p; };
+/* exq: your exam question attempts · myq: questions you added from real papers · qz: quiz rounds */
+const fromObj = o => ({hw:o.hw || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs), exq:o.exq || [], myq:o.myq || [], qz:o.qz || []});
 
 export const S = fromObj({});
 export function replaceS(o) { const n = fromObj(o); for (const k of Object.keys(n)) S[k] = n[k]; }
@@ -21,6 +22,11 @@ export const onRefresh = f => listeners.push(f);
 export const refresh = () => listeners.forEach(f => f());
 export const setStatus = t => { $('status').textContent = t; };
 
+/* after saved data is swapped in (restore, or the Claude copy loading), the course may need reloading first */
+let afterReplace = () => refresh();
+export const setAfterReplace = f => { afterReplace = f; };
+export const reloaded = () => afterReplace();
+
 /* topic names depend on the options you chose */
 export const label = (k, t) => S.prefs.choice?.[k + '-' + t] || t;
 export const topicLabel = id => { const r = topicRef(id); return r ? label(r.k, r.t) : ''; };
@@ -28,10 +34,12 @@ export const topicLabel = id => { const r = topicRef(id); return r ? label(r.k, 
 /* ---------- account sync ---------- */
 let col = null, loaded = false;
 const chains = {}, timers = {};
-export function put(docId, body) {
+export function put(docId, body) { putMany([[docId, body]]); }
+/* several docs at once: one save in this browser, then each one online */
+export function putMany(pairs) {
   saveLocal();
   if (!col || !loaded) return;
-  chains[docId] = (chains[docId] || Promise.resolve())
+  for (const [docId, body] of pairs) chains[docId] = (chains[docId] || Promise.resolve())
     .then(() => body === null ? col.doc(docId).delete() : col.doc(docId).set(body))
     .catch(e => setStatus(e && e.code === 'quota_exceeded' ? 'Storage is full: delete old sessions to keep saving online.' : 'Couldn’t save online just now; kept in this browser.'));
 }
@@ -42,7 +50,18 @@ export const putStats = () => later('stats', () => ({days:S.stats.days}), 1000);
 export const putPrefs = () => put('prefs', JSON.parse(JSON.stringify(S.prefs)));
 export function putAll() {
   S.hw.forEach(h => put('h-' + h.id, h)); S.sess.forEach(s => put('s-' + s.id, s)); S.my.forEach(c => put('c-' + c.id, c));
+  S.exq.forEach(x => put('x-' + x.id, x)); S.myq.forEach(q => put('q-' + q.id, q)); S.qz.forEach(z => put('z-' + z.id, z));
   put('conf', {map:S.conf}); put('known', {map:S.known}); put('srs', {map:S.srs}); put('stats', {days:S.stats.days}); putPrefs();
+}
+
+/* data saved before you could choose subjects belongs to the original three: keep it working */
+export function adoptLegacy(legacy) {
+  if (S.prefs.course) return false;
+  const has = S.hw.length || S.sess.length || S.my.length || Object.keys(S.conf).length || Object.keys(S.srs).length || Object.keys(S.prefs.exams).length;
+  if (!has) return false;
+  S.prefs.course = {...legacy};
+  if (!S.prefs.year) { const ys = Object.values(S.prefs.exams).map(e => +String(e.d || '').slice(0, 4)).filter(Boolean); S.prefs.year = ys.length ? Math.max(...ys) : 2028; }
+  saveLocal(); return true;
 }
 
 /* the first flashcard version stored known/again flags: turn them into schedule entries once */
@@ -64,19 +83,20 @@ export async function connect() {
   col.onSnapshot(snap => {
     if (snap.metadata.fromCache && !loaded) return;
     const first = !loaded; loaded = true; clearTimeout(timer);
-    const hasLocal = S.hw.length || S.sess.length || S.my.length || Object.keys(S.conf).length || Object.keys(S.srs).length;
+    const hasLocal = S.hw.length || S.sess.length || S.my.length || S.exq.length || S.myq.length || S.qz.length || Object.keys(S.conf).length || Object.keys(S.srs).length;
     if (first && snap.empty && hasLocal) putAll();
     else if (!snap.empty) {
-      const o = {hw:[], sess:[], my:[]};
+      const o = {hw:[], sess:[], my:[], exq:[], myq:[], qz:[]};
       for (const d of snap.docs) {
         const v = d.data(); if (!v) continue; const id = d.id;
         if (id.startsWith('h-')) o.hw.push({...v}); else if (id.startsWith('s-')) o.sess.push({...v}); else if (id.startsWith('c-')) o.my.push({...v});
+        else if (id.startsWith('x-')) o.exq.push({...v}); else if (id.startsWith('q-')) o.myq.push({...v}); else if (id.startsWith('z-')) o.qz.push({...v});
         else if (id === 'conf') o.conf = {...(v.map || {})}; else if (id === 'known') o.known = {...(v.map || {})}; else if (id === 'srs') o.srs = {...(v.map || {})};
         else if (id === 'stats') o.stats = {days:{...(v.days || {})}}; else if (id === 'prefs') o.prefs = v;
       }
       replaceS(o); migrateKnown();
     }
     setStatus('Saved to your account. Open this page on any device to see the same data.');
-    saveLocal(); refresh();
+    saveLocal(); reloaded();
   }, () => { clearTimeout(timer); setStatus('Online saving unavailable; saved in this browser only.'); });
 }

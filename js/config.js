@@ -1,6 +1,13 @@
-/* Cloud sync settings (Supabase). Leave both empty to keep everything on this device only.
-   Paste the Project URL and the anon / publishable key from Supabase > Project Settings > API.
-   The anon key is meant to be public: Row Level Security stops anyone reading your data.
-   NEVER put the service_role / secret key here. */
+/* Site settings.
+
+   FEEDBACK_URL: where "Suggest a feature" goes. A GitHub "new issue" page works for anyone with a
+   GitHub account; a Google Form link works for everyone.
+
+   Accounts (sign in and sync, with Supabase) are OFF until the two values below are filled in. Then a
+   "Sign in" button appears: students can create a free account with an email and password, or get a
+   sign-in link by email, and their progress backs up and syncs between their devices. Without an account
+   everything still saves on the device. How to set it up: supabase/SETUP.md.
+   Only ever paste the anon / publishable key, NEVER the service_role / secret key: this repo is public. */
+export const FEEDBACK_URL = 'https://github.com/fhawkey/my-dashboard/issues/new?title=Feature%20idea%3A%20';
 export const SUPABASE_URL = '';
 export const SUPABASE_ANON_KEY = '';

@@ -186,3 +186,29 @@ export default {
     ["How should you reference sources?","Use one consistent system (e.g. Harvard) and list your sources in a bibliography."],
     ["What belongs in the appendices?","Raw data and recording sheets. Key analysis belongs in the main text."]]}
 };
+
+/* AQA (7037) and OCR (H481) topics that overlap with the Edexcel topics above, by board.
+   Each entry lists Edexcel topic ids, or [id, [card numbers], option] to lend only some of a topic's cards;
+   {v:{...}} gives one list per option. */
+const COAST = ["ge-landscape-systems", null, "Coastal landscapes and change"], GLACIER = ["ge-landscape-systems", null, "Glaciated landscapes and change"];
+export const alias = {
+ aqa:{
+  "ge-water-and-carbon-cycles":[["ge-the-water-cycle-and-water-insecurity", [0, 1, 2, 8, 9]], ["ge-the-carbon-cycle-and-energy-security", [0, 1, 2, 6, 7, 9]]],
+  "ge-your-landscape-option-coasts-glaciers-or-hot-deserts":{v:{"Coastal systems and landscapes":[COAST], "Glacial systems and landscapes":[GLACIER]}},
+  "ge-hazards-or-ecosystems-under-stress":{v:{"Hazards":["ge-tectonic-processes-and-hazards"]}},
+  "ge-global-systems-and-global-governance":[["ge-globalisation", [0, 1, 2, 3, 5, 7, 8]], ["ge-superpowers", [3]]],
+  "ge-changing-places":[["ge-shaping-places", [0, 4, 5], "Diverse places"], ["ge-shaping-places", [5, 6, 7], "Regenerating places"]],
+  "ge-your-option-urban-population-or-resource-security":{v:{"Resource security":[["ge-the-water-cycle-and-water-insecurity", [3, 5, 6, 7]], ["ge-the-carbon-cycle-and-energy-security", [3, 4, 5, 8]]]}}},
+ ocr:{
+  "ge-landscape-systems-coastal-glaciated-or-dryland":{v:{"Coastal landscapes":[COAST], "Glaciated landscapes":[GLACIER]}},
+  "ge-earth-s-life-support-systems":[["ge-the-water-cycle-and-water-insecurity", [0, 1, 2, 8]], ["ge-the-carbon-cycle-and-energy-security", [0, 1, 2, 7, 9]]],
+  "ge-changing-spaces-making-places":[["ge-shaping-places", [0, 2, 4, 5], "Diverse places"], ["ge-shaping-places", [5, 6], "Regenerating places"]],
+  "ge-global-connections-trade-or-migration":{v:{
+    "Trade in the contemporary world":[["ge-globalisation", [0, 1, 2, 4, 7, 9]]],
+    "Global migration":[["ge-globalisation", [8]], ["ge-global-development-and-connections", [5, 6, 7], "Migration, identity and sovereignty"]]}},
+  "ge-global-connections-human-rights-or-power-and-borders":{v:{
+    "Human rights":[["ge-global-development-and-connections", [0, 1, 3, 4, 5, 6, 8, 9], "Health, human rights and intervention"]],
+    "Power and borders":[["ge-global-development-and-connections", [0, 1, 2, 4, 8, 9], "Migration, identity and sovereignty"]]}},
+  "ge-first-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]]}},
+  "ge-second-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]]}}}
+};

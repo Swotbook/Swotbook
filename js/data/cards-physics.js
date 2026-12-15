@@ -234,3 +234,18 @@ export default {
      ["Truth table of a NAND gate?","The output is 0 only when all inputs are 1; otherwise it is 1."],
      ["Minimum sampling rate for digitising a signal?","At least twice the highest frequency in the signal."]]}}}
 };
+
+/* Edexcel (9PH0) and OCR (H556) topics that cover AQA content but are split differently, by board.
+   (Most of their topics point straight at these decks in boards.js.) Each entry lists AQA topic ids,
+   or [id, [card numbers], option] to lend only some of a topic's cards. */
+export const alias = {
+ edexcel:{
+  "ph-further-mechanics":[["ph-mechanics-and-materials", [0, 1]], ["ph-periodic-motion-6-1", [0, 1]]],
+  "ph-materials":[["ph-mechanics-and-materials", [4, 5, 6, 7, 9]]],
+  "ph-space":[["ph-option-topic", [2, 3, 4, 6, 8], "Astrophysics"]]},
+ ocr:{
+  "ph-materials":[["ph-mechanics-and-materials", [4, 5, 6, 7]]],
+  "ph-newton-s-laws-and-momentum":[["ph-mechanics-and-materials", [0, 1, 9]]],
+  "ph-astrophysics-and-cosmology":[["ph-option-topic", [2, 3, 4, 6, 7, 8], "Astrophysics"]],
+  "ph-medical-imaging":[["ph-option-topic", [5, 6, 8, 9], "Medical physics"]]}
+};

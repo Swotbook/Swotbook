@@ -107,10 +107,32 @@ export async function sync() {
   }
 }
 
-export async function signIn(email) {
+async function ready() {
   if (!sb) await connect();
   if (!sb) throw new Error('No internet connection');
-  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin + location.pathname, shouldCreateUser:true}});
+}
+const back = () => location.origin + location.pathname;
+/* a sign-in link by email: no password needed (also the way back in if you forget your password) */
+export async function signIn(email) {
+  await ready();
+  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:back(), shouldCreateUser:true}});
+  if (error) throw error;
+}
+export async function signInPassword(email, password) {
+  await ready();
+  const {error} = await sb.auth.signInWithPassword({email, password});
+  if (error) throw error;
+}
+/* returns {confirm:true} when the project asks new accounts to confirm their email first */
+export async function signUp(email, password) {
+  await ready();
+  const {data, error} = await sb.auth.signUp({email, password, options:{emailRedirectTo:back()}});
+  if (error) throw error;
+  return {confirm:!data.session};
+}
+export async function setPassword(password) {
+  if (!sb || !user) throw new Error('Sign in first');
+  const {error} = await sb.auth.updateUser({password});
   if (error) throw error;
 }
 export async function signOut() {

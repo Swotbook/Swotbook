@@ -5,24 +5,26 @@ import { S, putPrefs, refresh } from '../store.js';
 import { examList, nextExam } from '../derive.js';
 
 let exEdit = null;
+const yr = () => +S.prefs.year || new Date().getFullYear() + 1;
 const parts = e => { const [a, b] = e.p.split(': '); return {name:`${SUBJ[e.k].name} ${a}`, paper:a, sub:b || ''}; };
 
 function editor(L) {
   return KEYS.map(k => `<li class="exg"><h4><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</h4>` + L.filter(e => e.k === k).map(e => {
     const n = parts(e);
     return `<div class="exe"><span class="lab">${esc(n.paper)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</span>
-      <span class="dpick ${e.d ? '' : 'empty'}" data-ph="Pick a date"><input type="date" data-exd="${e.id}" value="${esc(e.d || '')}" min="2027-09-01" max="2028-07-31" aria-label="${esc(n.name)} date"></span>
+      <span class="dpick ${e.d ? '' : 'empty'}" data-ph="Pick a date"><input type="date" data-exd="${e.id}" value="${esc(e.d || '')}" min="${yr() - 1}-09-01" max="${yr()}-07-31" aria-label="${esc(n.name)} date"></span>
       <span class="ampm" role="group" aria-label="${esc(n.name)} session">${['AM', 'PM'].map(v => `<button type="button" data-exs="${e.id}" data-v="${v}" aria-pressed="${e.s === v}">${v}</button>`).join('')}</span></div>`;
   }).join('') + '</li>').join('');
 }
 
 export function renderExams() {
-  const L = examList(), dated = L.filter(e => e.d), set = dated.length, editing = exEdit ?? set === 0, nx = nextExam();
+  const L = examList(), dated = L.filter(e => e.d), set = dated.length, editing = exEdit ?? set === 0, nx = nextExam(), todo = L.length - set;
+  $('exTitle').textContent = `Exams, summer ${yr()}`;
   $('exEdit').textContent = editing ? 'Done' : 'Edit dates'; $('exEdit').hidden = set === 0 && exEdit === null;
   $('exList').className = editing ? 'exedit' : 'exl';
   if (editing) {
     $('exList').innerHTML = editor(L); $('exMissing').innerHTML = '';
-    $('exNote').textContent = 'Copy the dates from your school’s exam timetable. They save as you type.';
+    $('exNote').textContent = 'Copy the dates from your board’s or school’s exam timetable. They save as you type.';
     return;
   }
   $('exList').innerHTML = dated.map(e => {
@@ -34,7 +36,7 @@ export function renderExams() {
       <span class="left">${left}</span></li>`;
   }).join('');
   const miss = KEYS.map(k => [k, L.filter(e => e.k === k && !e.d)]).filter(([, m]) => m.length);
-  $('exMissing').innerHTML = miss.length ? `<div class="panel missing"><div><b>${9 - set} paper${9 - set === 1 ? '' : 's'} still need${9 - set === 1 ? 's' : ''} a date</b>
+  $('exMissing').innerHTML = miss.length ? `<div class="panel missing"><div><b>${todo} paper${todo === 1 ? "" : "s"} still need${todo === 1 ? "s" : ""} a date</b>
     <p>${miss.map(([k, m]) => `<span><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}: ${m.map(e => esc(parts(e).paper)).join(', ')}</span>`).join('')}</p></div>
     <button type="button" class="ghost x" id="exAdd">Add dates</button></div>` : '';
   $('exNote').textContent = '';
