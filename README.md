@@ -16,6 +16,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Quick quizzes: rounds of 10 multiple-choice questions made from the flashcards, with runs of right answers worth more XP. A miss goes into that day's flashcard review. Start one from Today, a subject, a topic or Next up.
 - XP for every kind of revision, with a daily goal, levels, a streak (with rest days earned every 7 days in a row) and 22 badges. Progress shows your level, a 15-week calendar and the badges.
 - Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
+- In the copy that runs inside Claude, three extra buttons use Claude on the student's own Claude account, with no API key anywhere: Make cards with Claude (from pasted notes or photos of them, into the import preview to check), Explain this on a flashcard, and Mark it with Claude on an exam answer (Claude ticks the mark scheme points it would credit, with a reason for each; the student decides). They are hidden everywhere else.
 - Works offline once opened, and installs as an app (web app manifest) on Android, Chrome and Edge, or from Safari's Add to Home Screen.
 - Backup and restore as text, to move progress between devices.
 
@@ -25,6 +26,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/questions.js` and `js/views/exam.js`: timing, answer checking and marking for exam questions.
 - `js/views/focus.js`: the Next up suggestion and the focus timer (kept in this browser under `swotbook-focus`).
 - `js/views/quiz.js`: quiz rounds and the weak-spot check; wrong answers are other cards' answers from the same topic, matched by length.
+- `js/ai.js`: the Claude features, through the Claude artifact runtime's `sample` capability. Nothing here works outside Claude, and no key is stored or sent.
 - `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.

@@ -1,5 +1,5 @@
 /* Starts the page: wires up each tab, draws everything, then connects saved data. */
-import { S, onRefresh, migrateKnown, connect, setAfterReplace } from './store.js';
+import { S, onRefresh, migrateKnown, connect, setAfterReplace, refresh } from './store.js';
 import { KEYS } from './course.js';
 import { go, initRouter, setGate } from './router.js';
 import { applyCourse } from './setup.js';
@@ -19,6 +19,7 @@ import { renderCloud, initCloud } from './views/cloud.js';
 import { renderNext, initFocus } from './views/focus.js';
 import { startCloud } from './sync/cloud.js';
 import { initXP } from './xp.js';
+import { initAI } from './ai.js';
 
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); topicOpts(); renderCloud(); animateCounts(); });
 
@@ -35,6 +36,7 @@ initXP();
 renderWelcome();
 go(h0, false);
 connect().catch(() => {});
+initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});
 /* a sign-in link opened in a tab that was already showing the site: reload so it can be read */
 window.addEventListener('hashchange', () => { if (/access_token=|error_description=/.test(location.hash)) location.reload(); });

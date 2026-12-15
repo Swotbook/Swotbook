@@ -10,6 +10,7 @@ import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
 import { openTopic } from './subjects.js';
 import { xpNow, gain } from '../xp.js';
+import { markAnswer, aiMsg } from '../ai.js';
 
 /* X: the open question. state: intro → write → mark → done */
 let X = null, ticker = 0;
@@ -69,9 +70,11 @@ function render() {
         <section><h4>Your answer</h4>${X.text.trim() ? `<div class="yourans">${esc(X.text)}</div>` : '<p class="empty">You didn’t write anything this time.</p>'}
           <p class="note">${dur(X.spent)}${X.limit ? (over ? `, ${dur(over)} over time` : ', in time') : ', untimed'}</p></section>
         <section><h4>Mark scheme</h4>
-          <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : 'Ticked points are where your wording seems to match. Check every point the way an examiner would: you decide.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
-          <ul class="ms">${q.ms.map((p, i) => `<li class="${X.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${X.ticks[i] ? 'checked' : ''}><span class="code">${esc(p[0])}</span><span>${para(p[1])}</span>${X.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
+          ${X.text.trim() ? `<div class="xai ai-only"><button type="button" class="ghost" id="xAI">${X.aiBusy ? 'Stop' : X.ai ? 'Mark again with Claude' : 'Mark it with Claude'}</button><span class="note" role="status">${esc(X.aiMsg || '')}</span></div>` : ''}
+          <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : X.ai ? '' : 'Ticked points are where your wording seems to match. Check every point the way an examiner would: you decide.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
+          <ul class="ms">${q.ms.map((p, i) => `<li class="${X.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${X.ticks[i] ? 'checked' : ''}><span class="code">${esc(p[0])}</span><span>${para(p[1])}${X.ai?.why[i] ? `<small class="aiwhy">Claude: ${esc(X.ai.why[i])}</small>` : ''}</span>${X.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
           ${lv ? levels(q) : ''}
+          ${X.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${esc(X.ai.feedback)}</p>` : ''}
           <div class="total"><span>Your mark</span><b id="xScore">${scoreOf(q, X.ticks, X.lmark)}</b><span>out of ${q.m}</span></div>
           ${q.model ? `<details class="model"><summary>Model answer</summary><p>${para(q.model)}</p></details>` : ''}
           ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${esc(q.tip)}</p>` : ''}
@@ -132,6 +135,25 @@ function finish() {
   X.sugg = X.q.ms.map(p => spotted(p, X.text)); X.ticks = [...X.sugg]; X.level = null; X.lmark = null;
   X.state = 'mark'; render(); toTop();
 }
+/* Mark it with Claude (Claude copy only): Claude ticks the points it would credit, with a reason for each,
+   and picks a level for extended answers. The student still decides: everything stays editable. */
+let xCtl = null;
+async function aiMark() {
+  if (xCtl) { xCtl.abort(); return; }
+  const me = X, q = X.q, ctl = xCtl = new AbortController();
+  X.aiBusy = true; X.aiMsg = 'Claude is marking your answer. This can take a minute.'; render();
+  try {
+    const r = await markAnswer({subject:SUBJ[q.k]?.name || '', q, answer:X.text, signal:ctl.signal});
+    if (X !== me || X.state !== 'mark') return;
+    const why = [], ticks = q.ms.map(() => false);
+    for (const p of Array.isArray(r?.points) ? r.points : []) { const i = +p?.i; if (Number.isInteger(i) && i >= 0 && i < q.ms.length) { ticks[i] = p.ok === true; why[i] = String(p.why || '').slice(0, 240); } }
+    X.ticks = ticks; X.ai = {why, feedback:String(r?.feedback || '').slice(0, 900)};
+    const L = Number(r?.level);
+    if (q.lv && Number.isInteger(L) && L >= -1 && L < q.lv.length) { X.level = L; const [lo, hi] = L < 0 ? [0, 0] : [q.lv[L][1], q.lv[L][2]]; X.lmark = Math.min(hi, Math.max(lo, Math.round(Number(r.mark) || lo))); }
+    X.aiMsg = 'Claude has ticked the points it would give. You decide: change anything you disagree with.';
+  } catch (e) { if (X === me) X.aiMsg = aiMsg(e); }
+  finally { if (xCtl === ctl) xCtl = null; if (X === me) { X.aiBusy = false; if (X.state === 'mark') render(); } }
+}
 function save() {
   const q = X.q, s = scoreOf(q, X.ticks, X.lmark);
   const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000)};
@@ -168,6 +190,7 @@ export function initExam() {
     else if (b.id === 'xBack') leave();
     else if (b.id === 'xQuit') { if (!X.text.trim() && !$('xIn').value.trim() || confirm('Leave this question? Your answer won’t be saved.')) leave(); }
     else if (b.id === 'xDone' || b.id === 'xMark') finish();
+    else if (b.id === 'xAI') aiMark();
     else if (b.id === 'xMore') { X.over = true; $('xIn').readOnly = false; $('xPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; $('xIn').focus(); tick(); }
     else if (b.id === 'xSave') save();
     else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:''}; render(); }

@@ -8,6 +8,7 @@ import { openTopic } from './subjects.js';
 import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
 import { xpNow, gain } from '../xp.js';
+import { explain, aiMsg } from '../ai.js';
 
 let ss = null, lastSum = null;
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -22,8 +23,21 @@ export function startSession(sc, from) {
 const hung = t => { const m = /^["'“‘«]/.exec(t); return m ? `<span class="hang">${esc(m[0])}</span>${esc(t.slice(1))}` : esc(t); };
 /* the card's height follows whichever face is showing */
 const fitCard = () => { const f = $(ss?.rev ? 'sAns' : 'sFront'); $('sCard').style.height = f.offsetHeight + 'px'; };
+/* Explain this (Claude copy only): streams a short explanation under the answer */
+let exCtl = null;
+async function explainCard() {
+  const c = ss?.q[0]; if (!c || !ss.rev) return;
+  if (exCtl) { exCtl.abort(); return; }
+  const ctl = exCtl = new AbortController(), b = $('sExplain'), out = $('sExp'), here = () => ss?.q[0] === c && ss.rev;
+  b.textContent = 'Stop'; out.hidden = false; out.textContent = 'Thinking…';
+  try { await explain({subject:SUBJ[c.k].name, topic:topicLabel(c.topic), q:c.q, a:c.a, typed:ss.typed, signal:ctl.signal, onText:({text}) => { if (here()) out.textContent = text; }}); }
+  catch (e) { if (here()) { const m = aiMsg(e); out.textContent = [e.text, m].filter(Boolean).join('\n\n'); out.hidden = !out.textContent; } }
+  finally { if (exCtl === ctl) { exCtl = null; b.textContent = 'Explain this'; } }
+}
+
 function renderCard() {
   const c = ss.q[0], flip = $('sFlip');
+  exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
   $('sProg').style.setProperty('--k', (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total);
   $('sLeft').textContent = ss.q.length + ' left';
   $('sChip').innerHTML = $('sChip2').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
@@ -75,6 +89,7 @@ export function initStudy() {
   setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study') ss = null; return t; });
   setNavFor(t => t === 'study' ? (lastSum?.from === 'subjects' ? 'subjects' : 'today') : t);
   $('sReveal').addEventListener('click', reveal);
+  $('sExplain').addEventListener('click', explainCard);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (ss) fitCard(); }); ro.observe($('sFront')); ro.observe($('sAns')); }
   $('sIn').addEventListener('input', e => { if (ss) ss.typed = e.target.value; });
   $('sIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reveal(); } });

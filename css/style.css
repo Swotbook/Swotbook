@@ -212,6 +212,20 @@ label.ci-swap{flex:none;flex-direction:row;align-items:center;gap:8px;font-size:
 .ci-list li.dup label{cursor:default;opacity:.6}
 .ci-list li:has(input:not(:checked):not(:disabled)) label>span{opacity:.55;text-decoration:line-through;text-decoration-thickness:1px}
 .ci-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;font-size:15px}
+/* Claude features: only shown in the copy that runs inside Claude */
+body:not(.ai) .ai-only,body:not(.ai-img) .ai-img-only{display:none!important}
+.ci-ai{margin-top:10px;align-items:center}
+.ci-ai .note{margin:0;flex:1 1 200px}
+label.filebtn{position:relative;flex:none;flex-direction:row;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:var(--pill);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+label.filebtn:hover{border-color:var(--ink)}
+label.filebtn:focus-within{outline:3px solid var(--ma);outline-offset:2px}
+label.filebtn input{position:absolute;inset:0;width:100%;min-height:0;padding:0;opacity:0;cursor:pointer}
+.sx{margin-top:12px}
+.sxp{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15px;line-height:1.5;white-space:pre-wrap;text-align:left}
+.xai{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
+.xai .note{margin:0;flex:1 1 220px}
+.ms .aiwhy{display:block;margin-top:3px;font-size:13px;color:var(--mut)}
+.aifb{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15px}
 .chk label{flex-direction:row;align-items:flex-start;gap:12px;color:var(--ink);font-size:15px}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--grn)}
 .ag{color:var(--amb-t)}

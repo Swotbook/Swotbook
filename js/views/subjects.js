@@ -10,6 +10,7 @@ import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
 import { toast } from '../xp.js';
+import { makeCards, aiMsg, imgMax, imgTypes } from '../ai.js';
 
 let lSubj = '', lTopic = '', blurt = null;
 /* after the subjects change: start on the first topic of the first subject */
@@ -69,7 +70,8 @@ function examBlock() {
 
 /* importing a pasted set of cards into the open topic; lastImp lets the last import be undone */
 const IMP_MAX = 200;
-let imp = {text:'', swap:false, off:new Set(), open:false}, impTimer = 0, lastImp = null;
+let imp = {text:'', swap:false, off:new Set(), open:false, pics:[], msg:'', ai:''}, impTimer = 0, lastImp = null, aiRun = null;
+const blank = () => ({text:'', swap:false, off:new Set(), open:true, pics:[], msg:'', ai:''});
 function impParse() {
   const {cards, sep} = parseCards(imp.text), seen = new Set(deck(lTopic).cards.map(c => norm(c.q)));
   const list = cards.slice(0, IMP_MAX).map(c => {
@@ -83,7 +85,7 @@ function ciPreview() {
   const {total, sep, list} = impParse();
   if (!total) return '<p class="note">No cards found yet. Put a tab, a dash, a colon or an equals sign between each question and its answer, one card per line.</p>';
   const n = list.filter((c, i) => !c.dup && !imp.off.has(i)).length, dups = list.filter(c => c.dup).length;
-  return `<div class="ci-sum"><p><b>${total} card${total === 1 ? '' : 's'} found</b>, split at ${esc(sep)}.${total > IMP_MAX ? ` Only the first ${IMP_MAX} are added at a time.` : ''}${dups ? ` ${dups} ${dups === 1 ? 'is' : 'are'} already in this topic.` : ''}</p>
+  return `<div class="ci-sum"><p><b>${total} card${total === 1 ? '' : 's'} ${imp.ai === imp.text ? 'made by Claude' : 'found'}</b>${imp.ai === imp.text ? '. Check them before you add them' : `, split at ${esc(sep)}`}.${total > IMP_MAX ? ` Only the first ${IMP_MAX} are added at a time.` : ''}${dups ? ` ${dups} ${dups === 1 ? 'is' : 'are'} already in this topic.` : ''}</p>
       <label class="ci-swap"><input type="checkbox" id="ciSwap" ${imp.swap ? 'checked' : ''}> Swap questions and answers</label></div>
     <ol class="ci-list">${list.map((c, i) => `<li${c.dup ? ' class="dup"' : ''}><label><input type="checkbox" data-imp="${i}" ${c.dup ? 'disabled' : imp.off.has(i) ? '' : 'checked'}><span><b>${esc(c.q)}</b><span>${esc(c.a)}</span>${c.dup ? '<em>Already in this topic</em>' : ''}</span></label></li>`).join('')}</ol>
     <button type="button" id="ciAdd" ${n ? '' : 'disabled'}>Add ${n} card${n === 1 ? '' : 's'}</button>`;
@@ -104,9 +106,26 @@ export function renderDetail() {
   <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details>
   <details id="ciBox"${imp.open ? ' open' : ''}><summary>Import a set of cards</summary>
     <p class="note" style="margin:0 0 10px">Paste from Quizlet, Anki, a spreadsheet or your notes: one card per line, with the question and answer split by a tab, a dash, a colon or an equals sign. Q: and A: lines work too.</p>
-    <textarea id="ciText" rows="6" aria-label="Cards to import" placeholder="Osmosis – movement of water to a lower water potential&#10;Q: What is a buffer?&#10;A: A solution that resists changes in pH">${esc(imp.text)}</textarea>
+    <p class="note ai-only" style="margin:0 0 10px">Or paste your notes${imgMax ? ', or add photos of them,' : ''} and press Make cards with Claude.</p>
+    <textarea id="ciText" rows="6" aria-label="Cards or notes to import" placeholder="Osmosis – movement of water to a lower water potential&#10;Q: What is a buffer?&#10;A: A solution that resists changes in pH">${esc(imp.text)}</textarea>
+    <div class="row ci-ai ai-only"><button type="button" class="ghost" id="ciAI">${aiRun ? 'Stop' : 'Make cards with Claude'}</button>${imgMax ? `<label class="filebtn ai-img-only">${imp.pics.length ? `${imp.pics.length} photo${imp.pics.length === 1 ? '' : 's'}` : 'Add photos'}<input type="file" id="ciPic" accept="${imgTypes.join(',')}" multiple></label>` : ''}<span class="note" id="ciMsg" role="status">${esc(imp.msg)}</span></div>
     <div id="ciPrev" aria-live="polite">${ciPreview()}</div>
   </details></div>`;
+}
+
+/* Claude turns the notes in the box (and any photos) into cards, which replace the notes in the preview */
+async function aiCards() {
+  if (aiRun) { aiRun.abort(); return; }
+  const notes = imp.text.trim(), pics = imp.pics, topic = lTopic, d = deck(topic);
+  if (!notes && !pics.length) { imp.msg = 'Paste some notes first.'; $('ciMsg').textContent = imp.msg; return; }
+  aiRun = new AbortController(); imp.msg = 'Claude is reading your notes. This can take up to a minute.'; renderDetail();
+  try {
+    const cards = await makeCards({subject:SUBJ[lSubj].name, board:SUBJ[lSubj].board, topic:topicLabel(topic), spec:d.spec, notes, images:pics, signal:aiRun.signal});
+    if (lTopic !== topic) return;
+    if (!cards.length) imp.msg = 'No cards came back. Try more notes, or a clearer photo.';
+    else { imp.text = imp.ai = cards.map(c => c.q.replace(/\t/g, ' ') + '\t' + c.a.replace(/\t/g, ' ')).join('\n'); imp.pics = []; imp.off = new Set(); imp.msg = ''; lastImp = null; }
+  } catch (e) { imp.msg = aiMsg(e); }
+  finally { aiRun = null; if (lTopic === topic) renderDetail(); }
 }
 
 export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; blurt = null; renderSubjects(); renderDetail(); }
@@ -120,6 +139,7 @@ export function initSubjects() {
   const D = $('lDetail');
   D.addEventListener('change', e => {
     const t = e.target;
+    if (t.id === 'ciPic') { imp.pics = [...t.files].slice(0, imgMax || 1); imp.msg = imp.pics.length ? 'Press Make cards with Claude when you’re ready.' : ''; renderDetail(); $('ciAI')?.focus(); return; }
     if (t.id === 'ciSwap') { imp.swap = t.checked; $('ciPrev').innerHTML = ciPreview(); return; }
     if (t.dataset.imp) {
       t.checked ? imp.off.delete(+t.dataset.imp) : imp.off.add(+t.dataset.imp);
@@ -146,9 +166,10 @@ export function initSubjects() {
       const add = impParse().list.filter((c, i) => !c.dup && !imp.off.has(i)).map(c => ({id:uid(), topic:lTopic, q:c.q, a:c.a}));
       if (!add.length) return;
       S.my.push(...add); putMany(add.map(c => ['c-' + c.id, c]));
-      imp = {text:'', swap:false, off:new Set(), open:true}; lastImp = {topic:lTopic, ids:add.map(c => c.id)};
+      imp = blank(); lastImp = {topic:lTopic, ids:add.map(c => c.id)};
       redraw(); toast(`Added ${add.length} card${add.length === 1 ? '' : 's'} to ${topicLabel(lTopic)}`, 'cards');
     }
+    else if (id === 'ciAI') aiCards();
     else if (id === 'ciUndo' && lastImp) {
       const gone = new Set(lastImp.ids); lastImp = null;
       S.my = S.my.filter(c => !gone.has(c.id)); putMany([...gone].map(c => ['c-' + c, null])); redraw();
