@@ -1,19 +1,20 @@
 /* Today's "Next up" card and the focus timer.
    Next up suggests one topic to revise. It weighs how you rated each topic, how soon that subject's
    first exam is, which subject has had least time this week, flashcards due, and how long it is
-   since you last touched the topic.
+   since you last touched the topic. Until you've done (or skipped) the weak-spot check, the card
+   offers that instead.
    The focus timer counts down, keeps going when you switch tabs or reload (it is kept in this
    browser), and adds itself to the week chart when it ends. */
 import { $, esc, iso, parseISO, addDays, T0, dayDiff } from '../util.js';
 import { SUBJ, KEYS, ALL_TOPICS, topicRef } from '../course.js';
-import { S, refresh, setStatus, topicLabel } from '../store.js';
+import { S, refresh, setStatus, topicLabel, putPrefs } from '../store.js';
 import { deck, isDue, isNew } from '../srs.js';
 import { weekSums, examList } from '../derive.js';
 import { bankReady, loadBank, questionsFor, bestOf, clock } from '../questions.js';
 import { confetti, reduced } from '../motion.js';
 import { go } from '../router.js';
 import { startSession } from './study.js';
-import { startQuiz } from './quiz.js';
+import { startQuiz, startCheck, checkTopics } from './quiz.js';
 import { openQuestion } from './exam.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
@@ -45,7 +46,7 @@ export function suggestions() {
   return ALL_TOPICS.map((id, order) => {
     const k = topicRef(id).k, cs = deck(id).cards, due = cs.filter(isDue).length, why = [];
     const add = (n, s) => { if (n) why.push([n, s]); };
-    add(...(CW[S.conf[id]] || CW[0]));
+    add(...(S.conf[id] ? CW[S.conf[id]] : S.prefs.later?.[id] ? [0, ''] : CW[0]));   // not learned yet: wait
     const x = soon[k];
     if (x && x.n <= 60) add(3 - x.n / 20 + (k === first ? 1 : 0), `${x.p} ${inDays(x.n)}`);
     else if (k === first) add(1, 'your first exam');
@@ -160,6 +161,14 @@ export function renderNext() {
       <div class="nx-acts"><button type="button" data-nx="again">Start again</button><button type="button" class="ghost" data-nx="next">Next topic</button></div>`;
     return;
   }
+  const ck = S.prefs.diag ? 0 : Math.min(12, checkTopics().length);
+  if (ck >= 4) {
+    box.style.setProperty('--c', 'var(--amb)'); box.dataset.state = 'check';
+    box.innerHTML = `<div class="nx-main"><p class="nx-eye">Start here</p><h3>Find your weak spots</h3>
+      <p class="nx-why">${ck} quick questions across your subjects, about ${Math.max(2, Math.round(ck / 4))} minutes. Each one rates a topic for you, so Next up and your flashcards start where you need them most.</p></div>
+      <div class="nx-acts"><button type="button" data-nx="check">Start the check</button><button type="button" class="nx-skip" data-nx="nocheck">Not now</button></div>`;
+    return;
+  }
   const L = suggestions(); if (!L.length) { box.hidden = true; return; }
   const s = cur = L[nIdx % L.length], k = s.k;
   const all = deck(s.id).cards, cards = all.filter(c => isDue(c) || isNew(c)).length;
@@ -177,6 +186,8 @@ export function initFocus() {
   $('nextBox').addEventListener('click', e => {
     const b = e.target.closest('[data-nx]'); if (!b) return;
     const a = b.dataset.nx, topic = F?.topic || done?.topic || cur?.id, k = F?.k || done?.k || cur?.k;
+    if (a === 'check') { startCheck('mix', 'today'); return; }
+    if (a === 'nocheck') { S.prefs.diag = 'skip'; putPrefs(); renderNext(); $('nextBox').querySelector('button')?.focus(); return; }
     if (a === 'open') { openTopic(topic); go('subjects'); }
     else if (a === 'focus' && cur) startFocus(cur.k, cur.id);
     else if (a === 'cards' && cur) startSession('t:' + cur.id, 'today');
