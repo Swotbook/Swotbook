@@ -4,6 +4,7 @@ import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, topicRef } from '../course.js';
 import { S, put, putConf, putSrs, putPrefs, refresh, label } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
+import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
 
@@ -14,8 +15,12 @@ const meter = c => '<span class="mfill">' + [3, 2, 1].map(r => `<i style="width:
 export const confCounts = ids => { const c = [0, 0, 0, 0]; ids.forEach(id => c[S.conf[id] || 0]++); return c; };
 export { meter };
 
+/* the focus timer button on a topic; hidden while a timer is running */
+const focusBtn = () => focusOn() ? '' : `<button type="button" class="ghost x" id="tFocus">Focus for ${focusMins()} min</button>`;
+
 export function renderSubjects() {
   resetSubjects(); if (!lSubj) return;
+  if ($('tFocusSlot')) $('tFocusSlot').innerHTML = focusBtn();
   $('lTabs').innerHTML = KEYS.map(k => `<button type="button" data-l="${k}" aria-pressed="${k === lSubj}">${SUBJ[k].name}</button>`).join('');
   $('p-subjects').style.setProperty('--c', `var(--${lSubj})`);
   const S1 = SUBJ[lSubj], SP = SPECS[lSubj] || {}, ids = S1.papers.flatMap(p => p.ids), c = confCounts(ids);
@@ -62,7 +67,7 @@ function examBlock() {
 export function renderDetail() {
   if (!lTopic || !topicRef(lTopic)) return;
   const d = deck(lTopic), cs = d.cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length, r = S.conf[lTopic] || 0;
-  $('lDetail').innerHTML = `<h3>${esc(label(lSubj, d.r.t))}</h3><p class="meta">${esc(d.r.paper)} · ${esc(d.r.pd)}</p>
+  $('lDetail').innerHTML = `<header class="dhead"><div><h3>${esc(label(lSubj, d.r.t))}</h3><p class="meta">${esc(d.r.paper)} · ${esc(d.r.pd)}</p></div><span id="tFocusSlot">${focusBtn()}</span></header>
   <div class="block"><h4>What the spec covers</h4><p class="spec">${esc(d.spec) || `See the topic in your <a href="${esc(SPECS[lSubj]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[lSubj].board)} specification</a>.`}</p>
     ${d.choices ? `<div class="opt">Your option<select data-choice="${esc(lSubj + '-' + d.r.t)}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}</div>
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
@@ -88,6 +93,7 @@ export function initSubjects() {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
     if (cf) { const v = +cf.dataset.cf; S.conf = {...S.conf, [lTopic]:v}; if (!v) delete S.conf[lTopic]; putConf(); redraw(); }
     else if (id === 'tStudy') startSession('t:' + lTopic, 'subjects');
+    else if (id === 'tFocus') startFocus(lSubj, lTopic);
     else if (id === 'tBlurt') { blurt = {topic:lTopic, stage:'write', text:''}; renderDetail(); $('bText')?.focus(); }
     else if (id === 'bCheck') { blurt.stage = 'check'; renderDetail(); }
     else if (id === 'bCancel') { blurt = null; renderDetail(); }

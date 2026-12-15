@@ -10,6 +10,7 @@
 <link rel="canonical" href="https://fhawkey.github.io/my-dashboard/">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Swotbook">
 <meta name="application-name" content="Swotbook">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +40,7 @@
 <header class="band"><div class="wrap top">
   <div>
     <h1>Swotbook</h1>
-    <p id="today">Free revision planner for AQA, Edexcel and OCR</p>
+    <p id="today">Free A level revision for AQA, Edexcel and OCR</p>
     <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
   <div class="kpis">
@@ -65,6 +66,7 @@
 
 <!-- TODAY -->
 <section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
+  <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
   <div class="cards3">
     <div class="panel fill-card" id="tCardsBox"><h3>Flashcards today</h3><div id="tCards"></div></div>
     <div class="panel"><h3>Homework due</h3><ul class="hw" id="dueSoon"></ul><div class="row" style="margin-top:14px"><button type="button" class="ghost x" data-go="homework">All homework</button></div></div>
@@ -194,7 +196,7 @@
   <div class="cols">
     <div>
       <h2>Recent sessions</h2>
-      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
+      <div class="scroll"><table class="stack sess"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
     </div>
     <div>
       <h2>Past paper scores</h2>
@@ -216,9 +218,14 @@
     <div class="slide">
       <div class="sl-head"><label for="newPer">New flashcards per day</label><output id="npOut" for="newPer">15</output></div>
       <input type="range" id="newPer" min="0" max="4" step="1" value="2">
-      <div class="ticks snap"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
+      <div class="ticks snap" id="npTicks"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
     </div>
-    <p class="note">Exam dates are set in Exams. Where a topic has options, choose yours on the topic in Subjects.</p>
+    <div class="slide">
+      <div class="sl-head"><label for="focusLen">Focus timer</label><output id="fmOut" for="focusLen">25 min</output></div>
+      <input type="range" id="focusLen" min="0" max="5" step="1" value="2">
+      <div class="ticks snap" id="fmTicks"><button type="button" data-fm="0" tabindex="-1">15</button><button type="button" data-fm="1" tabindex="-1">20</button><button type="button" data-fm="2" tabindex="-1">25</button><button type="button" data-fm="3" tabindex="-1">30</button><button type="button" data-fm="4" tabindex="-1">45</button><button type="button" data-fm="5" tabindex="-1">60</button></div>
+    </div>
+    <p class="note">The focus timer is on Today, under Next up, and on every topic in Subjects. Exam dates are set in Exams. Where a topic has options, choose yours on the topic in Subjects.</p>
   </div>
   <h2 style="margin-top:28px">Your subjects</h2>
   <div class="panel">
@@ -227,6 +234,11 @@
   </div>
   <div id="syncSec" hidden><h2 style="margin-top:28px">Sync across devices</h2>
   <div class="panel" id="cloudBox"></div></div>
+  <div id="installSec" hidden><h2 style="margin-top:28px">Get the app</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0" id="installNote"></p>
+    <div class="row" style="margin-top:10px"><button type="button" id="installBtn" hidden>Install Swotbook</button></div>
+  </div></div>
   <h2 style="margin-top:28px">Backup</h2>
   <div class="panel">
     <p class="note" style="margin-top:0">Your progress is saved on this device only, in this browser. To move it to another phone or laptop, or to keep it safe, copy a backup and paste it back there.</p>
@@ -245,6 +257,7 @@
   <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="#" target="_blank" rel="noopener">Suggest a feature</a></p>
   <p class="status" id="status" role="status"></p>
 </div></footer>
+<button type="button" class="fpill" id="focusPill" hidden><i aria-hidden="true"></i><b></b><span></span></button>
 
 <script type="module" src="js/main.js"></script>
 </body>

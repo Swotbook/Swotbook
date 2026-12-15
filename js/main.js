@@ -15,16 +15,17 @@ import { renderExams, initExams } from './views/exams.js';
 import { renderProgress, initProgress } from './views/progress.js';
 import { renderPrefs, initSettings } from './views/settings.js';
 import { renderCloud, initCloud } from './views/cloud.js';
+import { renderNext, initFocus } from './views/focus.js';
 import { startCloud } from './sync/cloud.js';
 
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initHomework(); initExams(); initProgress(); initSettings(); initCloud();
+initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initHomework(); initExams(); initProgress(); initSettings(); initCloud(); initFocus();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();

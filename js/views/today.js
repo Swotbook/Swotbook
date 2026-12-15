@@ -23,8 +23,10 @@ function setRing(pct, met) {
   if (!box.firstChild) { box.innerHTML = ring(0, 'hdr'); requestAnimationFrame(() => requestAnimationFrame(() => setRing(pct, met))); return; }
   const v = box.querySelector('.val'); v.style.setProperty('--p', Math.max(0, Math.min(100, pct)).toFixed(1)); box.firstChild.classList.toggle('met', !!met);
 }
+/* on a phone the date is short (Tue 15 Dec) so it and your subjects fit on one ruled line */
+const narrow = matchMedia('(max-width: 600px)');
 export function renderHeader() {
-  $('today').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (KEYS.length ? ' · ' + KEYS.map(k => SUBJ[k].name).join(', ') : '');
+  $('today').textContent = new Date().toLocaleDateString('en-GB', narrow.matches ? {weekday:'short', day:'numeric', month:'short'} : {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (KEYS.length ? ' · ' + KEYS.map(k => SUBJ[k].name).join(', ') : '');
   $('stripe').innerHTML = (KEYS.length ? KEYS : ['ma', 'ph', 'ge']).map(k => `<i style="--c:var(--${k})"></i>`).join('');
   $('stripe').style.gridTemplateColumns = `repeat(${Math.max(1, KEYS.length || 3)},1fr)`;
   const w = weekSums(), target = weekTarget(), pct = target ? w.all / 60 / target * 100 : 0;
@@ -51,7 +53,7 @@ export function renderToday() {
   $('nextExamBox').classList.toggle('on', !!nx); $('nextExamBox').style.setProperty('--c', nx ? `var(--${nx.k})` : '');
   $('nextExam').innerHTML = nx ? `<div class="big" data-count="tExam">${dayDiff(nx.d)}</div><p class="sub">days until ${SUBJ[nx.k].name} ${esc(nx.p)}, ${fmtDay(nx.d)}${nx.s ? ' ' + nx.s : ''}</p><div class="row"><button type="button" class="ghost x" data-go="exams">All exams</button></div>`
     : '<p class="sub" style="margin-top:0">No exam dates yet. Add them from your school timetable.</p><div class="row"><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>';
-  const w = weekSums(), tot = w.per.map(o => o.ma + o.ph + o.ge), max = Math.max(60, ...tot), target = weekTarget();
+  const w = weekSums(), tot = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...tot), target = weekTarget();
   $('week').innerHTML = w.per.map((o, i) => `<div class="day" title="${fmtDay(w.days[i])}: ${hrs(tot[i])}">${KEYS.map(k => o[k] ? `<i style="--c:var(--${k});height:${o[k] / max * 86}%"></i>` : '').join('')}${tot[i] ? `<b style="bottom:${tot[i] / max * 86}%">${hrs(tot[i])}</b>` : ''}</div>`).join('');
   $('daylab').innerHTML = w.days.map((d, i) => `<span class="${i === 6 ? 'today' : ''}">${i === 6 ? 'Today' : parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</span>`).join('');
   $('legend').innerHTML = KEYS.map(k => `<span style="--c:var(--${k})">${SUBJ[k].name} ${hrs(w.sum[k])}</span>`).join('');
@@ -83,4 +85,5 @@ export function initToday() {
     logSession(s); $('sScore').value = ''; refresh(); setStatus(`Logged ${s.mins} min of ${SUBJ[s.subj].name}.`);
   });
   $('sDate').value = T0();
+  narrow.addEventListener('change', () => { if (KEYS.length) renderHeader(); });
 }

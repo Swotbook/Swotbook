@@ -41,6 +41,7 @@ function itemsOf() {
   if (p.course) m['pref:course'] = p.course;
   if (p.year) m['pref:year'] = +p.year;
   if (p.timer && p.timer !== 'on') m['pref:timer'] = p.timer;
+  if (p.focusMins) m['pref:focusMins'] = +p.focusMins;
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
   return m;

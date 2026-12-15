@@ -9,14 +9,17 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Every specification topic, with a red/amber/green confidence rating and links to the specification, past papers and topic questions.
 - Spaced-repetition flashcards with typed recall, blurting, and your own cards. Built-in decks cover Maths (every board), Physics (most topics on every board) and Edexcel Geography.
 - Timed exam questions for Maths, Physics and Edexcel Geography, marked against a mark scheme point by point (or by level for extended answers). The built-in questions are written for this site in the style of the real papers; students can add real questions and mark schemes from past papers, saved on their device only.
+- Next up on Today: one suggested topic, picked from your ratings, your nearest exam, this week's balance, flashcards due and what you haven't touched for a while.
+- A focus timer (15 to 60 minutes) that keeps running when you switch tabs or reload, and adds itself to the weekly chart when it ends.
 - Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
-- Works offline once opened, and can be added to the Home Screen.
+- Works offline once opened, and installs as an app (web app manifest) on Android, Chrome and Edge, or from Safari's Add to Home Screen.
 - Backup and restore as text, to move progress between devices.
 
 **How it's built:** static HTML, CSS and JavaScript modules, with no build step. It is hosted on GitHub Pages.
 - `js/boards.js`: subjects, boards, topic lists, papers and links.
 - `js/data/`: built-in flashcard decks and exam question banks. Only add cards or questions to the end of a list, because saved progress is linked to each one's position.
 - `js/questions.js` and `js/views/exam.js`: timing, answer checking and marking for exam questions.
+- `js/views/focus.js`: the Next up suggestion and the focus timer (kept in this browser under `swotbook-focus`).
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 
 Topic lists and paper details follow each board's specification, but students should always check their own specification and exam timetable.

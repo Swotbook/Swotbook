@@ -20,7 +20,7 @@ export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
 export const learned = c => (S.srs[c.id]?.i || 0) >= 3;
 export const dayStat = d => S.stats.days?.[d] || {n:0, ok:0, nw:0};
-export const newLeft = () => Math.max(0, (+S.prefs.newPerDay || 15) - dayStat(T0()).nw);
+export const newLeft = () => Math.max(0, (+S.prefs.newPerDay || 15) - (+dayStat(T0()).nw || 0));
 const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 
 /* round-robin so subjects (or topics) alternate */

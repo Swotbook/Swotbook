@@ -41,11 +41,12 @@ export function renderWelcome() {
   const W = $('wlc');
   if (step === 'intro') {
     W.innerHTML = `<div class="hello"><div class="hello-text">
-      <h2 tabindex="-1">Revise for your A levels, one topic at a time</h2>
+      <h2 tabindex="-1">Revise for your A&nbsp;levels, one topic at a time</h2>
       <ul class="three">
         <li><b>Flashcards</b> that come back just before you’d forget them.</li>
         <li><b>Every topic on your spec</b>, rated red, amber or green, so you know what to revise next.</li>
-        <li><b>Homework, revision hours</b> and a countdown to each exam, in one place.</li>
+        <li><b>Timed exam questions</b> you mark against a mark scheme, so you learn where the marks go.</li>
+        <li><b>Homework, a focus timer</b> and a countdown to each exam, in one place.</li>
       </ul>
       <button type="button" class="big-btn" id="wStart">Get started</button>
       <p class="privacy">Free, with no sign-up. Your progress is saved on this device only.</p></div>${ART}</div>`;
