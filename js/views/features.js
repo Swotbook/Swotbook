@@ -13,7 +13,7 @@ import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 
-const VERSION = 4;   // raise when new features are worth a dot on the button
+const VERSION = 5;   // raise when new features are worth a dot on the button
 const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
@@ -53,7 +53,7 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
-    ['Study buddy', 'Pip cheers you on, reacts to every quiz answer and flashcard, and suggests what to do next. Tap Pip by your stats for an idea or a tip.', 'buddy'],
+    ['Study buddy', 'Pip lives in the bottom corner, cheers you on and reacts to every quiz answer and flashcard. Tap Pip for a one-card quiz, what to do next, or how you’re doing, worked out from your own revision.', 'buddy'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],

@@ -10,7 +10,7 @@ import { applyCourse } from '../setup.js';
 import { reduced } from '../motion.js';
 import { configured, cloud, onCloud } from '../sync/cloud.js';
 import { FEEDBACK_URL } from '../config.js';
-import { PIP_SVG } from './buddy.js';
+import { mountPips } from '../pip.js';
 
 let step = 'intro', draft = {}, year = 0, editing = false;
 
@@ -51,7 +51,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
       </div>
     </div>
   </div>
-  <div class="mk-pip"><span class="mk-say">Nice! 3 in a row</span><span class="bd" data-mood="happy">${PIP_SVG}</span></div>
+  <div class="mk-pip"><span class="mk-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
 </div>`;
 
 const FEATS = [
@@ -60,7 +60,7 @@ const FEATS = [
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A timetable that plans itself', 'Say when you’re free and it plans your week around your exams and the topics that need it most.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
-  ['pip', 'Pip, your study buddy', 'Pip cheers your right answers, keeps you going on the wrong ones and nudges you when cards are due.'],
+  ['pip', 'Pip, your study buddy', 'Pip peeks up from the corner, cheers your right answers and keeps you going on the wrong ones. Tap Pip for a quick quiz, or to see how you’re doing.'],
 ];
 const FAQ = () => {
   const subj = SUBJECT_ORDER.map(k => `<li><b>${esc(CATALOGUE[k].name)}</b>: ${Object.values(CATALOGUE[k].boards).map(B => esc(B.label)).join(', ')}</li>`).join('');
@@ -110,7 +110,7 @@ function intro() {
   <section class="lp-sec" id="lp-features"><div class="lp-in">
     <p class="lp-eye">Features</p>
     <h2>Everything you need to revise, in one place</h2>
-    <div class="lp-grid">${FEATS.map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi${k === 'pip' ? ' pip' : ''}">${k === 'pip' ? `<span class="bd" data-mood="hi">${PIP_SVG}</span>` : ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    <div class="lp-grid">${FEATS.map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi${k === 'pip' ? ' pip' : ''}">${k === 'pip' ? '<span class="pip-slot" data-pip="smile" data-fidgets="wave,glance,hop"></span>' : ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
   </div></section>
 
   <section class="lp-sec lp-how" id="lp-how"><div class="lp-in">
@@ -167,7 +167,7 @@ function warnings() {
 
 export function renderWelcome() {
   const W = $('wlc');
-  if (step === 'intro') { W.innerHTML = intro(); return; }
+  if (step === 'intro') { W.innerHTML = intro(); mountPips(W); return; }
   const n = Object.keys(draft).length, w = warnings();
   W.innerHTML = `${top()}<div class="lp-in"><div class="picker">
     ${editing ? '' : '<button type="button" class="lp-back" id="wBack">Back</button>'}

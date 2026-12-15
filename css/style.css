@@ -1085,128 +1085,99 @@ dialog.sheet{border-radius:14px}
 .xlist button:not(.ghost):hover,.tt-blocks li>.x:not(.ghost):hover{background:var(--card2);filter:none}
 .fhint{border-radius:var(--r-sm);background:var(--acc);color:var(--on-acc)}
 
-/* ===== Pip, the study buddy (js/views/buddy.js) =====
-   A soft version of the accent colour with near-black features, so the face reads in both themes.
-   data-mood shows one set of eyes and one mouth: idle, hi (waves), happy, cheer (jumps), think, wow, sleepy. */
-.bd{--bd-body:color-mix(in srgb,var(--tint) 58%,#fff);--bd-dark:color-mix(in srgb,var(--tint) 78%,#000);--bd-ink:#14211a}
-html[data-look=dark] .bd{--bd-body:var(--tint);--bd-dark:color-mix(in srgb,var(--tint) 68%,#000)}
-.bd-svg{display:block;width:100%;height:100%;overflow:visible}
-.bd-body{fill:var(--bd-body)}
-.bd-foot,.bd-tuft path{fill:var(--bd-dark)}
-.bd-arm{fill:none;stroke:var(--bd-body);stroke-width:9;stroke-linecap:round}
-.bd-belly{fill:#fff;opacity:.28}
-.bd-cheek{fill:#ff7a93;opacity:.45}
-.bd-white,.bd-glint{fill:#fff}
-.bd-pupils circle:not(.bd-glint),.bd-m-open path:first-child,.bd-m-o{fill:var(--bd-ink)}
-.bd-tongue{fill:#ff7a93}
-.bd-happy,.bd-sleep,.bd-m-smile,.bd-m-flat{fill:none;stroke:var(--bd-ink);stroke-width:3.4;stroke-linecap:round}
-.bd-spark path{fill:#f5b301}
-.bd-z text{fill:var(--mut);font:700 15px Inter,system-ui,sans-serif}
-.bd-arm.l{transform-box:view-box;transform-origin:25px 66px}
-.bd-arm.r{transform-box:view-box;transform-origin:95px 66px}
-.bd-tuft{transform-box:view-box;transform-origin:60px 18px}
-.bd-open{transform-box:view-box;transform-origin:60px 58px}
-.bd-jump{transform-box:view-box;transform-origin:60px 112px}
-.bd-spark path,.bd-z text{transform-box:fill-box;transform-origin:center}
-.bd-pupils{transition:transform .25s ease-out}
-/* moods */
-.bd .bd-happy,.bd .bd-sleep,.bd .bd-m-open,.bd .bd-m-o,.bd .bd-m-flat,.bd .bd-spark,.bd .bd-z{display:none}
-.bd:is([data-mood=happy],[data-mood=cheer]) .bd-open,.bd[data-mood=sleepy] .bd-open{display:none}
-.bd:is([data-mood=happy],[data-mood=cheer]) .bd-happy,.bd[data-mood=sleepy] :is(.bd-sleep,.bd-z){display:inline}
-.bd:is([data-mood=hi],[data-mood=happy],[data-mood=cheer],[data-mood=think],[data-mood=wow],[data-mood=sleepy]) .bd-m-smile{display:none}
-.bd:is([data-mood=hi],[data-mood=happy],[data-mood=cheer]) .bd-m-open,.bd:is([data-mood=think],[data-mood=wow]) .bd-m-o,.bd[data-mood=sleepy] .bd-m-flat{display:inline}
-.bd[data-mood=cheer] .bd-spark{display:inline}
-.bd[data-mood=think] .bd-pupils{transform:translate(-2.5px,-3px)}
-.bd[data-mood=hi] .bd-arm.r,.bd[data-mood=cheer] .bd-arm.r{transform:rotate(-125deg)}
-.bd[data-mood=cheer] .bd-arm.l{transform:rotate(125deg)}
-/* the pop-up: bottom right, above the focus timer and, on a phone, above the tab bar */
-.buddy{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
-.buddy>*{pointer-events:auto}
-.bd-big,.bd-big:hover{flex:none;width:92px;height:92px;min-height:0;padding:0;border:0;border-radius:50%;background:none;filter:none;cursor:pointer}
-.bd-bubble{position:relative;width:max-content;max-width:min(320px,calc(100vw - 150px));margin-bottom:44px;padding:12px 40px 12px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0 / .14);font-size:15px;line-height:1.45;transform-origin:100% 80%}
-.bd-bubble::after{content:"";position:absolute;right:-7px;bottom:18px;width:12px;height:12px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(-45deg)}
-.bd-text p{margin:0}
-.bd-text p+p{margin-top:6px}
-.bd-text b{font-weight:600}
-.bd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.bd-acts:empty{display:none}
-.bd-x,.bd-x:hover{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--mut);filter:none}
-.bd-x:hover{background:var(--card2);color:var(--ink)}
-.bd-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-body:has(.fpill:not([hidden])) .buddy{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px)}
-/* the small Pip by your stats: tap it for an idea */
-.bd-mini,.bd-mini:hover{flex:none;width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:50%;background:none;filter:none;cursor:pointer}
-.side .kpis{position:relative}
-.side #buddyMini{position:absolute;top:7px;right:7px}
-body.bd-out #buddyMini{visibility:hidden}
+/* ===== Pip, the study buddy: the body (js/pip.js) and its home in the corner (js/views/buddy.js) =====
+   A soft version of the accent colour, lit from the top left, with near-black features so the face reads in both themes. */
+.pip{display:block;width:100%;height:100%;overflow:visible;--pip-body:color-mix(in srgb,var(--tint) 56%,#fff);--pip-hi:color-mix(in srgb,var(--tint) 20%,#fff);--pip-shade:color-mix(in srgb,var(--tint) 88%,#000);--pip-dark:color-mix(in srgb,var(--tint) 74%,#000);--pip-ink:#17181c}
+html[data-look=dark] .pip{--pip-body:var(--tint);--pip-hi:color-mix(in srgb,var(--tint) 50%,#fff);--pip-shade:color-mix(in srgb,var(--tint) 58%,#000);--pip-dark:color-mix(in srgb,var(--tint) 58%,#000)}
+.pip-shadow{fill:rgb(0 0 0 / .14)}
+html[data-look=dark] .pip-shadow{fill:rgb(0 0 0 / .42)}
+.pip-foot,.pip-tuft path{fill:var(--pip-dark)}
+.pip-arm{fill:none;stroke:color-mix(in srgb,var(--pip-body) 78%,var(--pip-shade));stroke-width:9;stroke-linecap:round}
+.pip-belly{fill:#fff;opacity:.2}
+.pip-gloss{fill:#fff;opacity:.4}
+.pip-cheek{fill:#ff7a93}
+.pip-white,.pip-glint{fill:#fff}
+.pip-iris{fill:var(--pip-ink)}
+.pip-lid,.pip-brow{fill:none;stroke:var(--pip-ink);stroke-linecap:round}
+.pip-lid{stroke-width:3.2}
+.pip-brow{stroke-width:2.6;opacity:.92}
+.pip-mouth{fill:#4a1d27;stroke:var(--pip-ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pip-tongue{fill:#ff8a9e}
+.pip-p path,.pip-p circle{fill:#f5b301}
+.pip-heart path{fill:#ff5f7e}
+.pip-sweat path{fill:#a6d8ff;stroke:#3b8fd0;stroke-width:1.2}
+.pip-bang :is(path,circle){fill:#f5a000;stroke:var(--pip-ink);stroke-width:1.3}
+.pip-p text{font:800 19px/1 Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.pip-ask text{fill:#f5a000;stroke:var(--pip-ink);stroke-width:1.2;paint-order:stroke}
+.pip-z text{fill:var(--mut);font-size:15px;font-weight:700}
+/* home: the bottom right corner, peeking over the edge of the screen (over the tab bar on a phone, or over the focus timer).
+   The stage clips Pip at its bottom edge only, so Pip can sink out of sight and still jump high. */
+.pip-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:0;z-index:25;width:92px;pointer-events:none}
+.pip-me,.pip-me:hover{position:relative;display:block;width:92px;height:68px;min-height:0;padding:0;border:0;border-radius:14px 14px 0 0;background:none;filter:none;box-shadow:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.pip-me:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pip-stage{position:absolute;left:0;bottom:0;width:92px;height:92px;pointer-events:none;clip-path:polygon(-400% -500%,500% -500%,500% 100%,-400% 100%)}
+.pip-me .pip-all{pointer-events:visiblePainted}
+body.setup .pip-dock{display:none}
+body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px));right:max(26px,env(safe-area-inset-right))}
+/* what Pip says, above Pip */
+.pip-bub{position:absolute;right:0;bottom:104px;width:min(340px,calc(100vw - 28px));padding:14px 16px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgb(0 0 0 / .16),0 2px 6px rgb(0 0 0 / .06);font-size:15px;line-height:1.45;pointer-events:auto;transform-origin:calc(100% - 42px) calc(100% + 30px)}
+.pip-bub::after{content:"";position:absolute;right:40px;bottom:-7px;width:12px;height:12px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.pip-in{max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;margin:-4px;padding:4px}
+.pip-x,.pip-x:hover{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--mut);filter:none;box-shadow:none}
+.pip-x:hover{background:var(--card2);color:var(--ink)}
+.pip-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pip-line{margin:0;padding-right:26px}
+.pip-line+.pip-line{margin-top:6px;padding-right:0}
+.pip-line b{font-weight:650}
+.pip-ghost{color:transparent}
+.pip-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pip-acts:empty{display:none}
+.pip-menu{display:grid;gap:6px;margin-top:12px}
+.pip-menu button,.pip-menu button:hover{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;text-align:left;filter:none}
+.pip-menu button:hover{background:var(--card2)}
+.pip-menu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--tint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pip-card{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--card2)}
+.pip-chip{margin:0 0 6px;color:var(--mut);font-size:13px}
+.pip-q{margin:0;font-weight:600}
+.pip-a{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.pip-facts{display:grid;gap:9px;margin:10px 0 0;padding:0;list-style:none}
+.pip-facts li{position:relative;padding-left:16px}
+.pip-facts li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--tint)}
+.pip-facts b{font-weight:650}
+.pip-ask{display:flex;gap:8px;margin-top:12px}
+.pip-ask input{flex:1;min-width:0}
+.pip-ans{margin:10px 0 0;white-space:pre-wrap}
+.pip-cele{margin:8px 0 0;font-weight:600}
 @media(max-width:899.98px){
-  .buddy{right:max(10px,env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-end;gap:0}
-  .bd-big,.bd-big:hover{width:76px;height:76px}
-  .bd-bubble{max-width:calc(100vw - 20px);margin:0 2px 2px 0;transform-origin:85% 100%}
-  .bd-bubble::after{right:30px;bottom:-7px;transform:rotate(45deg)}
-  body:has(.fpill:not([hidden])) .buddy{bottom:calc(122px + env(safe-area-inset-bottom))}
-  body.bd-out .toasts{top:max(12px,env(safe-area-inset-top));bottom:auto}
-  .side .kpis{grid-template-columns:auto minmax(0,1fr) auto}
-  .side #buddyMini{position:static;grid-column:3;grid-row:1;align-self:center;width:42px;height:42px}
+  .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:calc(61px + env(safe-area-inset-bottom));width:72px}
+  .pip-me,.pip-me:hover{width:72px;height:54px}
+  .pip-stage{width:72px;height:72px}
+  .pip-bub{bottom:84px;width:calc(100vw - 16px)}
+  .pip-bub::after{right:30px}
+  .pip-in{max-height:calc(100dvh - 230px)}
+  body:has(.fpill:not([hidden])) .pip-dock{bottom:calc(120px + env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}
+  body.pip-open .toasts{top:max(12px,env(safe-area-inset-top));bottom:auto}
 }
-@media(prefers-reduced-motion:no-preference){
-  .buddy.in .bd-big{animation:bd-pop .6s cubic-bezier(.34,1.56,.64,1) both}
-  .buddy.in .bd-bubble{animation:bd-say .32s .16s cubic-bezier(.2,.7,.3,1) both}
-  .buddy .bd-bubble.again{animation:bd-say .25s cubic-bezier(.2,.7,.3,1) both}
-  .buddy.out .bd-big{animation:bd-dive .3s ease-in both}
-  .buddy.out .bd-bubble{animation:bd-hush .2s ease-in both}
-  .bd .bd-open{animation:bd-blink 5s infinite}
-  .bd-big .bd-jump{animation:bd-bob 2.8s ease-in-out infinite}
-  .bd .bd-tuft{animation:bd-sway 3.6s ease-in-out infinite}
-  .bd[data-mood=hi] .bd-arm.r{animation:bd-wave .42s ease-in-out 6 alternate}
-  .bd[data-mood=cheer] .bd-jump{animation:bd-jump .7s cubic-bezier(.3,.7,.4,1) 2}
-  .bd.hop .bd-jump{animation:bd-jump .6s cubic-bezier(.3,.7,.4,1)}
-  .bd[data-mood=cheer] .bd-spark path{animation:bd-twinkle 1.1s ease-in-out infinite}
-  .bd[data-mood=cheer] .bd-spark g:nth-child(2) path{animation-delay:.35s}
-  .bd[data-mood=cheer] .bd-spark g:nth-child(3) path{animation-delay:.7s}
-  .bd[data-mood=sleepy] .bd-z text{animation:bd-float 2.6s ease-in-out infinite}
-  .bd[data-mood=sleepy] .bd-z text+text{animation-delay:1.3s}
-}
-@keyframes bd-pop{from{transform:translateY(115%) scale(.6);opacity:0}}
-@keyframes bd-say{from{transform:translateY(6px) scale(.92);opacity:0}}
-@keyframes bd-dive{to{transform:translateY(120%) scale(.7);opacity:0}}
-@keyframes bd-hush{to{transform:scale(.96);opacity:0}}
-@keyframes bd-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-@keyframes bd-bob{50%{transform:translateY(-3px)}}
-@keyframes bd-sway{50%{transform:rotate(10deg)}}
-@keyframes bd-wave{from{transform:rotate(-105deg)}to{transform:rotate(-145deg)}}
-@keyframes bd-jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.06,.9)}45%{transform:translateY(-16px) scale(.96,1.05)}80%{transform:translateY(0) scale(1.04,.94)}}
-@keyframes bd-twinkle{50%{transform:scale(.4);opacity:.3}}
-@keyframes bd-float{0%{transform:translateY(4px);opacity:0}40%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
-
-/* ---------- Pip in a quiz or flashcard session: at the end of the bar, reacting to every answer ---------- */
-.bd-m-wob{fill:none;stroke:var(--bd-ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.bd-drop{fill:#9fd3ff;stroke:#3b8fd0;stroke-width:1.4}
-.bd .bd-m-wob,.bd .bd-drop{display:none}
-.bd[data-mood=oops] .bd-m-smile{display:none}
-.bd[data-mood=oops] :is(.bd-m-wob,.bd-drop){display:inline}
-.bd[data-mood=oops] .bd-pupils{transform:translate(-1.5px,2.5px)}
+/* in a quiz or a flashcard session: a small Pip at the end of the bar, reacting to every answer */
 .coach{position:relative;flex:none;width:46px;height:46px;margin:-8px 0}
-.bd-coach{display:block;width:100%;height:100%}
 .coach-say{position:absolute;right:calc(100% + 4px);top:50%;z-index:3;height:32px;margin-top:-18px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgb(0 0 0 / .12);font:600 14px/30px Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transform-origin:100% 50%}
 .coach-say::after{content:"";position:absolute;right:-6px;top:10px;width:10px;height:10px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
 .coach-say.on{opacity:1}
-body.bd-out .coach{visibility:hidden}
-body:has(#p-quiz:not([hidden]) .coach:not([hidden])) #buddyMini,body:has(#p-study:not([hidden]) #lSess:not([hidden]) .coach:not([hidden])) #buddyMini{visibility:hidden}
 @media(max-width:599.98px){
   .qzrun .w{display:none}
   .sbar{gap:10px}
   .coach{width:42px;height:42px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .bd-coach .bd-jump{animation:bd-bob 2.8s ease-in-out infinite}
-  .bd[data-mood=oops] .bd-jump{animation:bd-wobble .5s ease-in-out}
-  .bd[data-mood=oops] .bd-drop{animation:bd-drip 1.6s ease-in both}
-  .coach-say.on{animation:bd-tell .28s cubic-bezier(.34,1.56,.64,1)}
+  .pip-bub.in{animation:pip-in .36s cubic-bezier(.2,.9,.3,1.2) both}
+  .pip-bub.again{animation:pip-again .3s cubic-bezier(.2,.9,.3,1.2)}
+  .pip-bub.out{animation:pip-out .18s ease-in both}
+  .coach-say.on{animation:pip-tell .28s cubic-bezier(.34,1.56,.64,1)}
 }
-@keyframes bd-wobble{20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
-@keyframes bd-drip{0%{opacity:0;transform:translateY(-3px)}25%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(5px)}}
-@keyframes bd-tell{from{opacity:0;transform:translateX(8px) scale(.85)}}
+@keyframes pip-in{from{opacity:0;transform:translateY(12px) scale(.86)}}
+@keyframes pip-again{from{transform:scale(.97)}}
+@keyframes pip-out{to{opacity:0;transform:translateY(8px) scale(.94)}}
+@keyframes pip-tell{from{opacity:0;transform:translateX(8px) scale(.85)}}
 
 /* ---------- the intro page (first visit): its own top bar, a headline with the app beside it, then features,
    how it works, questions and a footer ---------- */
@@ -1267,7 +1238,7 @@ body.setup .side{display:none}
 .mk-opts .ok{border-color:var(--grn-t);background:color-mix(in srgb,var(--grn-t) 9%,var(--card));font-weight:600}
 .mk-opts .ok svg{width:14px;height:14px;fill:none;stroke:var(--grn-t);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .mk-pip{position:absolute;right:-10px;bottom:-4px;display:flex;align-items:flex-end;gap:0}
-.mk-pip .bd{width:88px;height:88px;flex:none}
+.mk-pip .pip-slot{display:block;width:88px;height:88px;flex:none}
 .mk-say{position:relative;margin:0 2px 50px 0;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0 / .12);font-weight:600;font-size:14px;white-space:nowrap}
 .mk-say::after{content:"";position:absolute;right:-6px;bottom:12px;width:10px;height:10px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
 /* what's included */
@@ -1288,7 +1259,7 @@ body.setup .side{display:none}
 .lp-fi{display:grid;place-items:center;width:44px;height:44px;margin-bottom:18px;border-radius:10px;background:var(--mint);color:var(--acc-ink)}
 .lp-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .lp-fi.pip{background:none;overflow:visible}
-.lp-fi.pip .bd{width:56px;height:56px;flex:none}
+.lp-fi.pip .pip-slot{display:block;width:56px;height:56px;flex:none}
 .lp-feat h3{margin:0 0 8px;font-size:19px;line-height:1.25}
 .lp-feat p,.lp-steps p{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
 .lp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:0;padding:0;list-style:none;counter-reset:st}
@@ -1346,14 +1317,13 @@ body.setup .side{display:none}
   .mk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk-tiles>.mk-goal{display:none}
   .mk-pip{right:-4px}
-  .mk-pip .bd{width:72px;height:72px}
+  .mk-pip .pip-slot{width:72px;height:72px}
   .mk-say{margin-bottom:40px;font-size:13px}
   .lp-card{grid-template-columns:minmax(0,1fr);padding:22px}
   .lp-foot nav{margin-left:0}
 }
 @media(prefers-reduced-motion:no-preference){
-  .lp-shot .bd .bd-jump{animation:bd-bob 2.8s ease-in-out infinite}
-  .lp-shot .mk-say{animation:bd-say .5s .6s cubic-bezier(.34,1.56,.64,1) both}
+  .lp-shot .mk-say{animation:pip-in .5s .6s cubic-bezier(.34,1.56,.64,1) both}
 }
 
 /* ---------- the account sheet: sign in, create an account, a sign-in link, change password ---------- */

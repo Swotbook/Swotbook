@@ -59,13 +59,18 @@ function renderCard() {
   fitCard();
 }
 function reveal() { if (!ss || ss.rev) return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
-function rate(g) {
-  if (!ss || !ss.rev) return;
-  const c = ss.q.shift(), wasNew = isNew(c), b = xpNow();
-  if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
+/* saves one rating of a flashcard: its next review, today's numbers and the XP (Pip's "Quiz me" uses it too) */
+export function recordReview(c, g, at) {
+  const wasNew = isNew(c), b = xpNow();
   S.srs = {...S.srs, [c.id]:schedule(c, g)};
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
-  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, $('r' + g));
+  S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, at);
+}
+function rate(g) {
+  if (!ss || !ss.rev) return;
+  const c = ss.q.shift();
+  if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
+  recordReview(c, g, $('r' + g));
   emit('card-rated', {g});
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
   ss.topics[c.topic] = (ss.topics[c.topic] || 0) + 1;

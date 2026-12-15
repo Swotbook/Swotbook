@@ -1,69 +1,38 @@
-/* Pip, the study buddy: a small character that pops up from the corner to cheer you on (daily goal,
-   level, streak, badges, a run of right answers, a finished session or timer) and to give you a nudge
-   when something is due. Tap Pip, by your stats or when it pops up, for a suggestion or a study tip.
-   - Other parts of the app report moments with emit() in util.js: a 'swot' event on document.
-   - XP celebrations reach Pip through setSpeaker() in xp.js and appear in Pip's bubble, not a toast.
-   - Settings > Appearance turns Pip off (S.prefs.buddy = 'off'); the toasts then come back.
-   - What Pip has already said today is kept on this device only (localStorage 'swotbook-buddy').
-   - In a quiz or a flashcard session a small Pip sits in the bar at the top and reacts to every answer
-     (quiz-answer and card-rated events), so the big one doesn't pop up for each.
-   - With animations off, Pip still appears and speaks, but doesn't move. */
-import { $, esc, dayDiff, T0 } from '../util.js';
-import { S, putPrefs, topicLabel } from '../store.js';
+/* Pip, the study buddy. Pip lives in the bottom corner of the screen (above the tab bar on a phone, or on top of
+   the focus timer while it runs), peeking over the edge: blinking, glancing about, following the pointer, and
+   dozing off if you leave the page alone for a while. Pip jumps up to say something worth saying: hello and the
+   most useful thing to do first, a celebration (daily goal, level, streak, badge), the end of a round or a timer.
+   Tap Pip for a menu:
+   - Quiz me: one flashcard in the bubble, due cards first. Your answer counts as a review.
+   - What should I do next?: the most useful thing to do now, with a button to start it.
+   - How am I doing?: facts worked out from your own data: this week against last, memory by subject, topics still
+     red for your next exam, days revised, cards due, quiz accuracy, a subject left alone.
+   - Ask me a question (only in the copy that runs inside Claude): a quick answer from Claude.
+   In a quiz or a flashcard session Pip leaves the corner; a small Pip at the end of the bar reacts to every answer.
+   The body and its animation are in js/pip.js. Moments reach Pip as 'swot' events (emit() in util.js), and XP
+   celebrations through setSpeaker() in xp.js. Settings > Appearance turns Pip off (S.prefs.buddy = 'off'); the
+   toasts then come back. What Pip has said today is kept on this device only (localStorage 'swotbook-buddy'). */
+import { $, esc, dayDiff, T0, iso, addDays, today, parseISO } from '../util.js';
+import { S, putPrefs, topicLabel, refresh } from '../store.js';
 import { SUBJ, KEYS } from '../course.js';
 import { go, onEnter } from '../router.js';
 import { nextExam } from '../derive.js';
 import { reduced } from '../motion.js';
-import { summary, setSpeaker } from '../xp.js';
-import { queueSize } from '../srs.js';
-import { startSession } from './study.js';
+import { summary, setSpeaker, fmt } from '../xp.js';
+import { queueSize, allCards, deck, isDue, isNew, hardest, ivl } from '../srs.js';
+import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
 import { todayPlan } from './timetable.js';
+import { makePip } from '../pip.js';
+import { askPip, aiMsg } from '../ai.js';
 
-/* drawn on a 120 x 120 grid; the moods (data-mood) show and hide the eyes and mouths in style.css */
-const star = 'M0-7 1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8Z';
-export const PIP_SVG = `<svg class="bd-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-<g class="bd-spark"><g transform="translate(14 34)"><path d="${star}"/></g><g transform="translate(106 28)"><path d="${star}"/></g><g transform="translate(97 7) scale(.65)"><path d="${star}"/></g></g>
-<g class="bd-z"><text x="92" y="36">z</text><text x="101" y="22">z</text></g>
-<g class="bd-jump">
-<ellipse class="bd-foot" cx="45" cy="106" rx="11" ry="6"/><ellipse class="bd-foot" cx="75" cy="106" rx="11" ry="6"/>
-<path class="bd-arm l" d="M25 66q-12 4-12 16"/><path class="bd-arm r" d="M95 66q12 4 12 16"/>
-<g class="bd-tuft"><path d="M60 18C58 10 62 4 70 3C69 10 65 14 60 18Z"/><path d="M60 18C57 12 53 10 48 11C50 15 55 17 60 18Z"/></g>
-<path class="bd-body" d="M60 16C84 16 99 35 101 62C103 90 89 106 60 106C31 106 17 90 19 62C21 35 36 16 60 16Z"/>
-<ellipse class="bd-belly" cx="60" cy="86" rx="24" ry="14"/>
-<ellipse class="bd-cheek" cx="35" cy="72" rx="6.5" ry="3.8"/><ellipse class="bd-cheek" cx="85" cy="72" rx="6.5" ry="3.8"/>
-<g class="bd-open"><ellipse class="bd-white" cx="46" cy="58" rx="9.5" ry="11"/><ellipse class="bd-white" cx="74" cy="58" rx="9.5" ry="11"/>
-<g class="bd-pupils"><circle cx="47" cy="60" r="5.4"/><circle cx="75" cy="60" r="5.4"/><circle class="bd-glint" cx="49.2" cy="57.6" r="1.8"/><circle class="bd-glint" cx="77.2" cy="57.6" r="1.8"/></g></g>
-<path class="bd-happy" d="M38 61q8-10 16 0M66 61q8-10 16 0"/>
-<path class="bd-sleep" d="M39 59q7 5 14 0M67 59q7 5 14 0"/>
-<path class="bd-m-smile" d="M52 75q8 7 16 0"/>
-<g class="bd-m-open"><path d="M49 72q11 16 22 0z"/><path class="bd-tongue" d="M55 79q5 5 10 0q-5-2-10 0z"/></g>
-<ellipse class="bd-m-o" cx="60" cy="77" rx="4.6" ry="5.6"/>
-<path class="bd-m-flat" d="M54 77q6 2 12 0"/>
-<path class="bd-m-wob" d="M50 78q5-4.5 10 0t10 0"/>
-<path class="bd-drop" d="M100 27c-2.6 4.2-4.6 7-4.6 9.4a4.6 4.6 0 0 0 9.2 0c0-2.4-2-5.2-4.6-9.4z"/>
-</g></svg>`;
-const SVG = PIP_SVG;
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-
-/* short, true and useful: how memory and exams actually work */
-const TIPS = [
-  'Testing yourself beats rereading. Close the book, write down everything you remember, then check.',
-  'Spread it out. Three 20-minute goes over a week stick better than one hour tonight.',
-  'Mix your topics. Switching between them feels harder, and that’s why it works.',
-  'Explain it out loud as if to a Year 9. The bits you stumble on are the bits to revise.',
-  'Mark past paper answers against the mark scheme. Examiners reward the exact points it lists.',
-  'The first word of an exam question tells you what to do. “Explain” needs a reason, so use “because”.',
-  'Put your phone in another room. Even face down on the desk, it pulls at your attention.',
-  'Work for 25 minutes, then take 5 away from the screen. Your focus resets.',
-  'Start with the topic you’ve been avoiding. It’s usually the one worth the most marks.',
-  'Sleep is when memories stick. Revising late into the night costs more than it gains.',
-  'Draw it. A diagram next to your notes gives your memory two ways in.',
-  'Highlighting feels productive but barely helps. Turn your notes into questions instead.',
-  'Getting it wrong while practising is good: the correction is what you remember.',
-  'A ten-minute walk before revising wakes your brain up.',
-  'Read the examiner’s report for your paper. It lists the mistakes most students make.',
+const MENU = [
+  ['quiz', 'Quiz me', '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.8 10.2a2.2 2.2 0 1 1 3.1 2c-.6.3-.9.8-.9 1.4v.3M12 16.7v.1"/>'],
+  ['next', 'What should I do next?', '<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>'],
+  ['stats', 'How am I doing?', '<path d="M5 20v-7M12 20V5M19 20v-10"/>'],
+  ['ask', 'Ask me a question', '<path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.4A7.5 7.5 0 1 1 20 12.5Z"/>'],
 ];
 /* what the small Pip in a quiz or flashcard session says: short, so it fits beside it */
 const SAY = {
@@ -76,6 +45,14 @@ const SAY = {
   4:['Easy!', 'Brilliant!', 'Nailed it!', 'Too easy!'],
 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const when = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + 's'}`;
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const hm = m => { m = Math.round(m); const h = Math.round(m / 6) / 10; return m < 60 ? `${m} min` : `${h} hour${h === 1 ? '' : 's'}`; };
+const ago = n => iso(addDays(today(), -n));
 
 const BK = 'swotbook-buddy';
 let mem = {};
@@ -85,186 +62,471 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
-/* a dialog is open, a timed exam question is running, or you're typing: nudges can wait */
-const busy = () => !!document.querySelector('dialog[open]') || (!$('p-exam').hidden && !$('xBox').querySelector('.xres'))
-  || !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select');
+const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden);
+const examOn = () => !$('p-exam').hidden && !$('xBox').querySelector('.xres');
+/* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
+const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
+/* a dialog is open, a timed exam question is running, or you're typing: a hello can wait */
+const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select');
 
-let box, big, bubble, live, mini, shown = null, queue = [], timer = 0, outT = 0, idea = 0;
-const when = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* how far down Pip sits, in Pip units: out of sight, peeking (eyes over the edge), curious, standing */
+const Y = {hide:134, peek:50, hover:31, up:0};
+let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
+let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false;
 
-function setMood(el, mood) {
-  if (!el) return;
-  el.dataset.mood = ''; void el.getBoundingClientRect();   // restart the mood's animation if it's the same one again
-  el.dataset.mood = mood || 'idle';
-  if (mood === 'think' || mood === 'oops') el.querySelector('.bd-pupils').style.transform = '';
+/* ---------- where Pip is ---------- */
+function setPos(p, how) {
+  if (p === pos) return;
+  pos = p; dock.dataset.pos = p;
+  clearTimeout(hideT);
+  if (p === 'hide') hideT = setTimeout(() => { if (pos === 'hide') dock.hidden = true; }, 800);
+  else dock.hidden = false;
+  rig.place(Y[p], how);
 }
-function hop(el) {
-  if (!el || reduced()) return;
-  el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop');
+/* called whenever the screen changes: out of the way, or back in the corner */
+function place() {
+  if (!dock || !ready) return;
+  if (!canShow()) { if (cur) close(true); setPos('hide'); return; }
+  if (pos !== 'hide') { if (!cur && queue.length) flush(); return; }
+  if (queue.length) return flush();
+  setPos('peek');
+  if (!reduced()) { rig.feel('curious', 1500); setTimeout(() => { if (pos === 'peek' && !cur) rig.do('glance'); }, 500); }
+}
+/* now and then, while peeking: duck down and pop back up, or have a look around */
+function idlePeek() {
+  clearTimeout(peekT);
+  peekT = setTimeout(() => {
+    if (pos === 'peek' && !cur && !rig.asleep && !document.hidden && !reduced()) {
+      const r = Math.random();
+      if (r < .4) { rig.place(Y.peek + 20); setTimeout(() => { if (pos === 'peek' && !cur) rig.place(Y.peek, 'hop'); }, 1100); }
+      else if (r < .8) { rig.place(Y.hover); rig.feel('curious', 1900).do('glance'); setTimeout(() => { if (pos === 'peek' && !cur) rig.place(Y.peek); }, 2000); }
+      else rig.do('shake');
+    }
+    idlePeek();
+  }, rnd(18000, 36000));
 }
 
-/* m: {t: a bold first line, d: the rest, lines: [more lines], mood, acts: [[label, fn, main]], prio, ttl}
-   prio: 1 a nudge or tip, 2 a moment (a round done), 3 a celebration (goal, level, badge) */
-function say(m) {
-  if (!buddyOn() || setupScreen() || !box) return false;
-  const p = m.prio ?? 1;
-  if (shown && p < shown.prio) { if (p >= 2 && queue.length < 2) queue.push(m); return true; }
-  show(m); return true;
-}
+/* ---------- the bubble ---------- */
+/* m: {t: a bold first line, d: the rest of it, lines: more lines, html: anything else (a card, a list),
+       acts: [[label, fn, main]] (fn returns true to keep the bubble open), mood, act: what Pip does (or a list),
+       prio: 1 a nudge, 2 a moment, 3 a celebration, ttl, mode: 'say', or menu/quiz/stats/next/ask while you use those,
+       mine: you opened it, so the first control gets the focus} */
 function show(m) {
-  const fresh = box.hidden || box.classList.contains('out');
-  shown = {...m, prio:m.prio ?? 1};
-  clearTimeout(timer); clearTimeout(outT);
-  const lines = [...(m.d ? [m.d] : []), ...(m.lines || [])];
-  bubble.querySelector('.bd-text').innerHTML = (m.t ? `<p><b>${esc(m.t)}</b>${lines.length ? ' ' + esc(lines[0]) : ''}</p>` : `<p>${esc(lines[0] || '')}</p>`)
-    + lines.slice(1).map(l => `<p>${esc(l)}</p>`).join('');
-  bubble.querySelector('.bd-acts').innerHTML = (m.acts || []).map(([l, , main], i) => `<button type="button" class="x${main ? '' : ' ghost'}" data-a="${i}">${esc(l)}</button>`).join('');
-  live.textContent = [m.t, ...lines].filter(Boolean).join(' ');
-  setMood(big, m.mood);
-  if (fresh) {
-    box.hidden = false; box.classList.remove('out', 'in'); void box.offsetWidth; box.classList.add('in');
-    document.body.classList.add('bd-out');
-  } else { hop(big); bubble.classList.remove('again'); void bubble.offsetWidth; bubble.classList.add('again'); }
-  arm(m.ttl ?? (m.acts?.length ? 12000 : 6000));
+  if (!dock || !canShow()) return false;
+  clearTimeout(timer); stopType();
+  if (m.mode !== 'ask') { askCtl?.abort(); askCtl = null; }
+  const fresh = !cur;
+  cur = {...m, mode:m.mode || 'say', prio:m.prio ?? 1};
+  const paras = [[m.t || '', m.d || ''], ...(m.lines || []).map(l => ['', l])].filter(([a, b]) => a || b);
+  inner.innerHTML = paras.map(() => '<p class="pip-line"><b></b><span></span></p>').join('') + (m.html || '') + '<div class="pip-acts"></div>';
+  const segs = [];
+  inner.querySelectorAll('.pip-line').forEach((p, i) => { const [a, b] = paras[i]; segs.push([p.firstChild, a], [p.lastChild, (a && b ? ' ' : '') + b]); });
+  setActs(m.acts);
+  bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open');
+  if (!reduced()) { bub.classList.remove('in', 'again', 'out'); void bub.offsetWidth; bub.classList.add(fresh ? 'in' : 'again'); }
+  rig.poke(); rig.feel(m.mood || 'smile');
+  /* from the corner Pip jumps up first, then does the rest once it has landed */
+  const acts = [].concat(m.act || []), moves = () => acts.forEach(a => rig.do(a));
+  if (pos === 'up') moves(); else { setPos('up', 'hop'); if (acts.length) setTimeout(() => { if (cur) moves(); }, 620); }
+  type(segs);
+  live.textContent = paras.map(p => p.filter(Boolean).join(' ')).join(' ') + (m.say ? ' ' + m.say : '');
+  if (m.mine) setTimeout(() => { if (cur?.mode === m.mode) inner.querySelector('input,[data-m],.pip-acts button')?.focus({preventScroll:true}); }, 40);
+  arm(m.ttl ?? (cur.mode === 'say' ? (m.acts?.length ? 12000 : 6500) + 35 * live.textContent.length : 45000));
+  return true;
 }
-function arm(ms) { clearTimeout(timer); timer = setTimeout(hide, ms); }
-export function hideBuddy() { hide(); }
-/* the feature list's "Study buddy" button */
-export function summonBuddy() { if (buddyOn()) { hop(mini); tap(true); } }
-function hide() {
-  clearTimeout(timer);
-  if (!box || box.hidden || box.classList.contains('out')) return;
-  shown = null;
-  const done = () => {
-    box.hidden = true; box.classList.remove('in', 'out'); document.body.classList.remove('bd-out');
-    if (queue.length) outT = setTimeout(() => { const m = queue.shift(); if (m) say(m); }, 450);
+function setActs(list) {
+  cur.acts = list || [];
+  inner.querySelector('.pip-acts').innerHTML = cur.acts.map(([l, , main], i) => `<button type="button" class="x${main ? '' : ' ghost'}" data-a="${i}">${esc(l)}</button>`).join('');
+}
+/* Pip's first line again, typed out as Pip says it */
+function line(text, mood) {
+  const p = inner.querySelector('.pip-line'); if (!p) return;
+  p.innerHTML = '<b></b><span></span>';
+  type([[p.lastChild, text]]);
+  if (mood) rig.feel(mood);
+  live.textContent = text;
+}
+/* the words appear as Pip says them; the whole text is laid out from the start, so nothing jumps */
+function type(segs) {
+  stopType();
+  const total = segs.reduce((a, x) => a + x[1].length, 0);
+  const fill = k => { let left = k; for (const [el, s] of segs) { const n = clamp(left, 0, s.length); el.innerHTML = n >= s.length ? esc(s) : `${esc(s.slice(0, n))}<span class="pip-ghost">${esc(s.slice(n))}</span>`; left -= s.length; } };
+  if (reduced() || !total) return fill(total);
+  const per = clamp(1000 / total, 8, 22), t0 = performance.now();
+  let at = -1;
+  typed = {fill, total};
+  rig.talk(total * per + 120);
+  const tick = () => {
+    const k = Math.min(total, Math.floor((performance.now() - t0) / per) + 1);
+    if (k !== at) { at = k; fill(k); }
+    if (k < total) typing = requestAnimationFrame(tick); else { typing = 0; typed = null; }
   };
-  if (reduced()) return done();
-  box.classList.remove('in'); box.classList.add('out'); outT = setTimeout(done, 300);
+  fill(0); typing = requestAnimationFrame(tick);
+}
+function stopType(finish) {
+  if (typing) cancelAnimationFrame(typing);
+  if (typed && finish) { typed.fill(typed.total); rig.talk(0); }
+  typing = 0; typed = null;
+}
+function arm(ms) { clearTimeout(timer); timer = setTimeout(() => close(), ms); }
+function close(quick) {
+  clearTimeout(timer); stopType(); askCtl?.abort(); askCtl = null; qz = null;
+  if (!cur) return;
+  const back = bub.contains(document.activeElement);
+  cur = null;
+  me.setAttribute('aria-expanded', 'false'); document.body.classList.remove('pip-open');
+  if (quick || reduced()) bub.hidden = true;
+  else { bub.classList.remove('in', 'again'); bub.classList.add('out'); setTimeout(() => { if (!cur) bub.hidden = true; bub.classList.remove('out'); }, 180); }
+  rig.talk(0).feel('idle');
+  if (canShow()) setPos('peek');
+  if (back && !dock.hidden) me.focus({preventScroll:true});
+  if (queue.length) setTimeout(flush, 700);
+}
+function flush() { if (!cur && canShow()) { const m = queue.shift(); if (m) show(m); } }
+export function hideBuddy() { close(); }
+
+/* something Pip wants to say by itself */
+function say(m) {
+  if (!buddyOn() || !dock) return false;
+  const p = m.prio ?? 1;
+  if (!canShow()) { if (p >= 2) { queue.push(m); queue.splice(0, queue.length - 3); } return p >= 2; }
+  if (cur && cur.mode !== 'say') {
+    /* you're using Pip: a celebration joins in below, anything else waits */
+    if (p === 3) {
+      const at = inner.querySelector('.pip-acts');
+      for (const l of [m.t, ...(m.lines || [])].filter(Boolean)) at.insertAdjacentHTML('beforebegin', `<p class="pip-cele">${esc(l)}</p>`);
+      rig.feel('cheer', 1600); for (const a of [].concat(m.act || [])) rig.do(a);
+      live.textContent = [m.t, ...(m.lines || [])].filter(Boolean).join(' ');
+    } else if (p >= 2) queue.push(m);
+    return true;
+  }
+  if (cur && p < cur.prio) { if (p >= 2) queue.push(m); return true; }
+  return show(m);
+}
+
+/* ---------- the menu ---------- */
+const back = () => { menu(true); return true; };
+function menu(mine) {
+  qz = null;
+  const q = queueSize('mix'), n = q.due + q.nw, ask = document.body.classList.contains('ai');
+  show({mode:'menu', mine, mood:'smile', t:pick(['What shall we do?', 'Hello! What do you fancy?', 'Need a hand?']),
+    d:n ? `${plural(n, 'flashcard')} ${n === 1 ? 'is' : 'are'} waiting for you today.` : '',
+    html:`<div class="pip-menu">${MENU.filter(([k]) => k !== 'ask' || ask).map(([k, l, i]) => `<button type="button" data-m="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${l}</span></button>`).join('')}</div>`});
+}
+function choose(k) {
+  if (k === 'quiz') quizMe(true);
+  else if (k === 'next') nextView(true, 0);
+  else if (k === 'stats') statsView(true, 0);
+  else if (k === 'ask') askView();
+}
+
+/* ---------- Quiz me: one card, right here ---------- */
+function pickCard() {
+  const all = allCards().filter(c => c.q && c.a), one = L => { const f = L.filter(c => c.id !== mem.lastQ); return (f.length ? f : L)[Math.floor(Math.random() * (f.length || L.length))]; };
+  let L = all.filter(isDue); if (L.length) return {c:one(L), kind:'due'};
+  L = hardest().filter(c => c.q && c.a).slice(0, 12); if (L.length) return {c:one(L), kind:'hard'};
+  L = all.filter(c => !isNew(c)); if (L.length) return {c:one(L), kind:'seen'};
+  L = all.filter(isNew); if (L.length) return {c:one(L), kind:'nw'};
+  return null;
+}
+function quizMe(mine) {
+  const p = pickCard();
+  if (!p) return show({mode:'quiz', mine, mood:'think', t:'No flashcards here yet.', d:'Add some of your own on a topic’s page, and I’ll quiz you on them.', acts:[['Back', back]]});
+  qz = p; mem.lastQ = p.c.id; keep();
+  const c = p.c, lead = {due:'This one’s due today.', hard:'One you’ve found tricky.', seen:'Do you still know this one?', nw:'Here’s a new one.'}[p.kind];
+  show({mode:'quiz', mine, mood:'curious', t:lead, say:c.q,
+    html:`<div class="pip-card" style="--c:var(--${c.k})"><p class="pip-chip">${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</p><p class="pip-q">${esc(c.q)}</p><p class="pip-a" hidden>${esc(c.a)}</p></div>`,
+    acts:[['Show answer', reveal, 1], ['Skip', () => { quizMe(true); return true; }], ['Back', back]]});
+  rig.see(inner.querySelector('.pip-card'), 2600);
+}
+function reveal() {
+  if (!qz) return true;
+  const a = inner.querySelector('.pip-a'), kb = bub.contains(document.activeElement);
+  a.hidden = false;
+  setActs([['Got it', () => rate(true), 1], ['Not yet', () => rate(false)]]);
+  rig.feel('wow', 650).see(a, 2000);
+  live.textContent = 'Answer: ' + qz.c.a + '. Did you get it?';
+  if (kb) inner.querySelector('.pip-acts button')?.focus({preventScroll:true});
+  return true;
+}
+function rate(ok) {
+  if (!qz) return true;
+  const {c, kind} = qz, at = inner.querySelector('.pip-acts button'), counts = kind === 'due' || kind === 'nw';
+  qz = null;
+  let text;
+  if (ok) {
+    if (counts) { recordReview(c, 3, at); text = `Nice! You’ll see it again in ${ivl(S.srs[c.id]?.i || 1)}.`; }
+    else text = pick(['Nice, it stuck!', 'You know that one.', 'Spot on. That one’s yours.']);
+    rig.feel('happy', 1700).do('hop').do('sparkle');
+  } else {
+    recordReview(c, 1, at);
+    text = 'No worries. It’ll come back later today, and that’s how it sticks.';
+    rig.feel('oops', 1300).do('nod');
+  }
+  refresh();
+  line(text);
+  setActs([['Another', () => { quizMe(true); return true; }, 1], ['Done', () => {}]]);
+  if (bub.contains(document.activeElement) || document.activeElement === document.body) inner.querySelector('.pip-acts button')?.focus({preventScroll:true});
+  arm(45000);
+  return true;
+}
+
+/* ---------- What should I do next? ---------- */
+function ideas() {
+  if (!KEYS.length) return [];
+  const out = [], s = summary(), h = new Date().getHours();
+  if (s.st.n >= 2 && !s.st.on && h >= 18) out.push({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
+  const nx = nextExam(), dn = nx ? dayDiff(nx.d) : 99;
+  if (nx && dn <= 14) out.push({t:`${SUBJ[nx.k].name} ${nx.p.split(':')[0]} is ${when(dn)}.`, d:'Timed exam questions are the best practice now.', mood:'wow', acts:[['Exam questions', () => go('questions'), 1]]});
+  const q = queueSize('mix'), n = q.due + q.nw;
+  if (n) out.push({t:`${plural(n, 'flashcard')} to review today.`, d:`That’s about ${Math.max(1, Math.round(n / 5))} min.`, mood:'smile', acts:[['Start review', () => startSession('mix', 'today'), 1]]});
+  const nb = todayPlan().find(b => !b.done);
+  if (nb && !focusOn()) out.push({t:`Next on your timetable: ${topicLabel(nb.t)}.`, d:nb.at ? `At ${nb.at}, for ${nb.m} min.` : `${nb.m} min.`, mood:'smile', acts:[['Start it', () => { startFocus(nb.k, nb.t, nb.m); go('today'); }, 1]]});
+  const sg = suggestions()[0];
+  if (sg && !focusOn()) out.push({t:`How about ${topicLabel(sg.id)}?`, d:sg.why.length ? cap(sg.why.join(', ')) + '.' : '', mood:'curious', acts:[[`Focus for ${focusMins()} min`, () => { startFocus(sg.k, sg.id, focusMins()); go('today'); }, 1]]});
+  return out;
+}
+function nextView(mine, i) {
+  const list = ideas();
+  if (!list.length) return show({mode:'next', mine, mood:'smile', t:'Nothing urgent right now.', d:'A quick quiz keeps it all fresh.', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1], ['Back', back]]});
+  const m = list[i % list.length];
+  show({...m, mode:'next', mine, acts:[...m.acts, ...(list.length > 1 ? [['Something else', () => { nextView(true, i + 1); return true; }]] : []), ['Back', back]]});
+}
+
+/* ---------- How am I doing? Facts from your own data, the most telling first ---------- */
+const paperNo = p => /\d+/.exec(p)?.[0];
+const paperIds = e => { const n = paperNo(e.p); return n ? [...new Set(SUBJ[e.k].papers.filter(g => paperNo(g.p) === n).flatMap(g => g.ids))] : []; };
+const canReview = id => deck(id).cards.some(c => isDue(c) || isNew(c));
+const reviseTopic = id => { const k = id.split('-')[0]; return [`Revise ${topicLabel(id)}`, () => { if (canReview(id)) startSession('t:' + id, 'today'); else { startFocus(SUBJ[k] ? k : KEYS[0], id, focusMins()); go('today'); } }]; };
+function insights() {
+  if (!KEYS.length) return [];
+  const out = [], s = summary(), days = S.stats.days || {}, cards = allCards(), name = k => esc(SUBJ[k].name);
+  const minsIn = (a, b) => S.sess.reduce((t, x) => { const d = -dayDiff(x.date); return d >= a && d <= b ? t + (+x.mins || 0) : t; }, 0);
+  const cardsIn = (a, b) => { let n = 0; for (let i = a; i <= b; i++) n += +days[ago(i)]?.n || 0; return n; };
+  /* this week against last week */
+  const mw = minsIn(0, 6), ml = minsIn(7, 13), cw = cardsIn(0, 6), cl = cardsIn(7, 13);
+  if (mw || ml) out.push(mw > ml ? {score:62, mood:'proud', html:`You’ve logged <b>${hm(mw)}</b> of revision this week${ml ? `, <b>${hm(mw - ml)} more</b> than last week` : ''}.`}
+    : !mw ? {score:44, html:`No revision logged yet this week. Last week you did <b>${hm(ml)}</b>.`}
+    : {score:50, html:`<b>${hm(mw)}</b> of revision logged this week, against <b>${hm(ml)}</b> last week.`});
+  const q = queueSize('mix');
+  if (cw || cl) out.push({score:cw ? 56 : 38, mood:cw > cl && cl ? 'proud' : undefined,
+    html:cw ? `You’ve reviewed <b>${plural(cw, 'flashcard')}</b> this week${cl ? cw > cl ? `, up from <b>${cl}</b> last week` : ` (<b>${cl}</b> last week)` : ''}.` : `No flashcards yet this week. Last week you did <b>${cl}</b>.`,
+    act:q.due + q.nw ? ['Review now', () => startSession('mix', 'today')] : null});
+  /* days revised in the last fortnight, and the streak */
+  let d14 = 0; for (let i = 0; i < 14; i++) if (s.m[ago(i)] > 0) d14++;
+  if (d14) out.push({score:d14 >= 10 ? 66 : 48, mood:d14 >= 10 ? 'proud' : undefined, html:`You’ve revised on <b>${d14} of the last 14 days</b>${s.st.n >= 2 ? `, and you’re on a <b>${s.st.n}-day streak</b>` : ''}.`});
+  /* memory by subject: how often a card that came up was remembered */
+  const per = {}; for (const c of cards) { const x = S.srs[c.id]; if (x) { const m = per[c.k] ||= {k:c.k, r:0, l:0}; m.r += x.r || 0; m.l += x.l || 0; } }
+  const memo = Object.values(per).filter(x => x.r >= 8).map(x => ({...x, p:pct(x.r - x.l, x.r)})).sort((a, b) => b.p - a.p);
+  if (memo.length >= 2 && memo[0].p - memo.at(-1).p >= 5) {
+    const hi = memo[0], lo = memo.at(-1), more = queueSize(lo.k);
+    out.push({score:64, html:`Your memory is strongest in <b>${name(hi.k)}</b> (<b>${hi.p}%</b> of cards remembered when they came up) and weakest in <b>${name(lo.k)}</b> (<b>${lo.p}%</b>).`,
+      act:[`Practise ${SUBJ[lo.k].name}`, () => more.due + more.nw ? startSession(lo.k, 'today') : startQuiz(lo.k, 'today')]});
+  } else if (memo.length) out.push({score:50, html:`When your ${name(memo[0].k)} flashcards come up, you remember <b>${memo[0].p}%</b> of them.`});
+  /* topic ratings */
+  const conf = KEYS.map(k => { const ids = [...new Set(SUBJ[k].papers.flatMap(p => p.ids))], c = {k, red:ids.filter(id => S.conf[id] === 1), green:ids.filter(id => S.conf[id] === 3).length, all:ids.length}; return c; });
+  const G = conf.reduce((a, c) => a + c.green, 0), R = conf.reduce((a, c) => a + c.red.length, 0), A = conf.reduce((a, c) => a + c.all, 0);
+  if (G + R) {
+    const w = [...conf].sort((a, b) => b.red.length - a.red.length)[0];
+    const where = R === 1 ? ` (${esc(topicLabel(w.red[0]))})` : w.red.length === R ? `, all in ${name(w.k)}` : w.red.length > R / 2 ? `, most of them in ${name(w.k)}` : '';
+    out.push({score:R ? 57 : 45, mood:G > R * 2 ? 'proud' : undefined, html:`<b>${G} of your ${A} topics</b> ${G === 1 ? 'is' : 'are'} green${R ? `, and <b>${R}</b> ${R === 1 ? 'is' : 'are'} still red${where}` : ''}.`, act:R ? reviseTopic(w.red[0]) : null});
+  }
+  /* the next exam, and what's still red on it */
+  const nx = nextExam();
+  if (nx) {
+    const dn = dayDiff(nx.d), ids = paperIds(nx), red = ids.filter(id => S.conf[id] === 1), unr = ids.filter(id => !S.conf[id]);
+    const tail = !ids.length ? '' : red.length ? ` <b>${plural(red.length, 'topic')}</b> on it ${red.length === 1 ? 'is' : 'are'} still red${red.length <= 2 ? `: ${red.map(id => esc(topicLabel(id))).join(' and ')}` : ''}.`
+      : unr.length ? ` You haven’t rated <b>${plural(unr.length, 'topic')}</b> on it yet.` : ' None of its topics are red.';
+    out.push({score:dn <= 30 ? 72 : 46, mood:dn <= 14 ? 'wow' : undefined, html:`<b>${name(nx.k)} ${esc(nx.p.split(':')[0])}</b> is ${when(dn)}.${tail}`,
+      act:red.length ? reviseTopic(red[0]) : dn <= 21 ? ['Exam questions', () => go('questions')] : null});
+  }
+  /* cards due today and tomorrow */
+  const tom = iso(addDays(today(), 1)), dt = cards.filter(c => S.srs[c.id]?.d === tom).length;
+  if (q.due) out.push({score:60, html:`<b>${plural(q.due, 'flashcard')}</b> ${q.due === 1 ? 'is' : 'are'} due today${dt ? `, and <b>${dt}</b> more tomorrow` : ''}.`, act:['Review now', () => startSession('mix', 'today')]});
+  else if (dt) out.push({score:40, html:`Nothing’s due today. <b>${plural(dt, 'flashcard')}</b> ${dt === 1 ? 'comes' : 'come'} back tomorrow.`});
+  /* quiz accuracy, this fortnight against the one before */
+  const rounds = (a, b) => S.qz.filter(z => z.n && z.sc !== 'check' && -dayDiff(z.d) >= a && -dayDiff(z.d) <= b);
+  const acc = L => pct(L.reduce((t, z) => t + (+z.ok || 0), 0), L.reduce((t, z) => t + (+z.n || 0), 0)), r1 = rounds(0, 13), r2 = rounds(14, 27);
+  if (r1.length >= 2) {
+    const a1 = acc(r1), a2 = r2.length >= 2 ? acc(r2) : null;
+    out.push({score:54, mood:a2 != null && a1 > a2 ? 'proud' : undefined, html:`Your quiz accuracy over the last fortnight is <b>${a1}%</b>, across <b>${r1.length} rounds</b>${a2 == null || a1 === a2 ? '' : a1 > a2 ? `, up from <b>${a2}%</b>` : `, down from <b>${a2}%</b>`}.`});
+  }
+  /* a subject left alone: the last day you logged it, reviewed one of its cards or quizzed on it */
+  if (KEYS.length > 1) {
+    const lastBy = {}, saw = (k, d) => { if (k in SUBJ && d && !(lastBy[k] >= d)) lastBy[k] = d; };
+    for (const x of S.sess) saw(x.subj, x.date);
+    for (const z of S.qz) saw(z.sc, z.d);
+    for (const c of cards) { const x = S.srs[c.id]; if (x?.d) saw(c.k, iso(addDays(parseISO(x.d), -(x.i || 0)))); }
+    const seen = KEYS.filter(k => lastBy[k]), k = KEYS.slice().sort((a, b) => (lastBy[a] || '').localeCompare(lastBy[b] || ''))[0];
+    const gap = lastBy[k] ? -dayDiff(lastBy[k]) : null, more = queueSize(k), go2 = [`Quiz on ${SUBJ[k].name}`, () => more.due ? startSession(k, 'today') : startQuiz(k, 'today')];
+    if (gap == null && seen.length) out.push({score:55, html:`You haven’t revised any <b>${name(k)}</b> here yet.`, act:go2});
+    else if (gap >= 6 && seen.some(o => o !== k && -dayDiff(lastBy[o]) <= 2)) out.push({score:63, mood:'think', html:`You haven’t revised <b>${name(k)}</b> for <b>${gap} days</b>.`, act:go2});
+  }
+  /* exam answers this month */
+  const xs = S.exq.filter(a => +a.m && -dayDiff(a.d) <= 30);
+  if (xs.length >= 2) out.push({score:47, html:`Your exam answers this month average <b>${pct(xs.reduce((t, a) => t + (+a.s || 0), 0), xs.reduce((t, a) => t + (+a.m || 0), 0))}%</b> of the marks, over <b>${plural(xs.length, 'question')}</b>.`});
+  if (s.total) out.push({score:30, html:`You’re on <b>level ${s.lv}</b>, <b>${fmt(s.to - s.total)} XP</b> from level ${s.lv + 1}.`});
+  return out.sort((a, b) => b.score - a.score);
+}
+function statsView(mine, from) {
+  const all = insights();
+  if (!all.length) return show({mode:'stats', mine, mood:'curious', t:'I don’t know much about you yet.', d:'Do a quick quiz or some flashcards, and I’ll tell you how it’s going.', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1], ['Back', back]]});
+  const page = all.slice(from, from + 3), act = page.find(f => f.act)?.act, more = from + 3 < all.length;
+  show({mode:'stats', mine, mood:page.find(f => f.mood)?.mood || 'smile', t:from ? 'And there’s more:' : 'Here’s what I’ve noticed.',
+    say:page.map(f => f.html.replace(/<[^>]+>/g, '')).join(' '),
+    html:`<ul class="pip-facts">${page.map(f => `<li>${f.html}</li>`).join('')}</ul>`,
+    acts:[...(act ? [[act[0], act[1], 1]] : []), ...(more ? [['More', () => { statsView(true, from + 3); return true; }]] : []), ['Back', back]]});
+}
+
+/* ---------- Ask me (the copy inside Claude only) ---------- */
+function askView() {
+  show({mode:'ask', mood:'curious', t:'Ask me about anything you’re revising.', d:'I’ll keep it short.',
+    html:'<form class="pip-ask"><label class="sr" for="pipAsk">Your question</label><input id="pipAsk" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button type="submit" class="x">Ask</button></form><p class="pip-ans" hidden></p>',
+    acts:[['Back', back]]});
+  setTimeout(() => $('pipAsk')?.focus({preventScroll:true}), 60);
+}
+async function ask(text) {
+  askCtl?.abort();
+  const ctl = askCtl = new AbortController(), out = inner.querySelector('.pip-ans'), mine = () => askCtl === ctl && cur?.mode === 'ask';
+  out.hidden = false; out.textContent = 'Thinking…'; rig.feel('think').do('ask'); arm(120000);
+  let said = 0;
+  try {
+    await askPip({question:text, subjects:KEYS.map(k => `${SUBJ[k].name} (${SUBJ[k].board})`).join(', '), signal:ctl.signal,
+      onText:({text:t}) => { if (!mine()) return; out.textContent = t; if (t.length > said + 24) { said = t.length; rig.feel('smile').talk(700); } }});
+    if (mine()) { rig.feel('happy', 1500).do('nod'); live.textContent = out.textContent; }
+  } catch (e) {
+    if (mine()) { const m = aiMsg(e); out.textContent = m; out.hidden = !m; rig.feel('oops', 1500); }
+  } finally { if (askCtl === ctl) askCtl = null; }
+}
+
+/* ---------- tapping Pip ---------- */
+function tap(e) {
+  if (!canShow()) return;
+  const now = Date.now();
+  taps = taps.filter(t => now - t < 1500); taps.push(now);
+  rig.poke();
+  if (taps.length >= 6) { taps = []; return show({mode:'say', t:'Whoa…', d:'Everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
+  if (taps.length >= 3) return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800});
+  if (cur && cur.mode !== 'say') return close();
+  menu(true);
+}
+export function summonBuddy() { if (!buddyOn()) return; place(); menu(true); }
+
+/* ---------- the first visit of the day: hello, and the most useful thing to do ---------- */
+function greet() {
+  if (!buddyOn() || !dock || !canShow() || busy() || $('p-today').hidden || cur || document.hidden) return;
+  if (!mem.intro) {
+    mem.intro = 1; mem.greet = T0(); keep();
+    return say({t:'Hi, I’m Pip!', d:'I live down here. Tap me any time for a quick quiz, what to do next, or how you’re doing.', mood:'hi', act:'wave', prio:2, ttl:16000,
+      acts:[['Show me', () => { menu(true); return true; }, 1], ['Later', () => {}]]});
+  }
+  const h = new Date().getHours();
+  if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s late.', d:'Sleep is when today’s revision sticks. A good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
+  if (!onceToday('greet')) return;
+  const first = ideas()[0], hi = h < 12 ? 'Morning!' : h < 17 ? 'Afternoon!' : 'Evening!';
+  say(first ? {...first, t:hi, d:`${first.t} ${first.d}`.trim(), mood:'hi', act:'wave'} : {t:hi, d:'Tap me when you fancy a quick quiz.', mood:'hi', act:'wave'});
 }
 
 /* ---------- the small Pip in a quiz or flashcard session ---------- */
 let coachQ = null, coachS = null;
 function makeCoach() {
   const el = document.createElement('span'); el.className = 'coach'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<span class="coach-say"></span><span class="bd bd-coach" data-mood="idle">${SVG}</span>`;
-  const c = {el, pip:el.querySelector('.bd-coach'), say:el.querySelector('.coach-say'), t:0};
-  c.pip.addEventListener('animationend', e => { if (e.animationName === 'bd-jump') c.pip.classList.remove('hop'); });
-  return c;
+  el.innerHTML = '<span class="coach-say"></span>';
+  const r = makePip({fidgets:['glance', 'blink', 'tilt']}); el.append(r.el);
+  return {el, rig:r, say:el.firstChild, t:0};
 }
-/* a face, a hop (or a wobble) and a word or two, then back to watching */
-function cheer(c, mood, text) {
+/* a face, a move and a word or two, then back to watching */
+function cheer(c, mood, text, ...acts) {
   if (!c || !buddyOn()) return;
-  setMood(c.pip, mood);
-  if (mood === 'happy') hop(c.pip);
+  c.rig.feel(mood, 1900); acts.forEach(a => c.rig.do(a));
   c.say.textContent = text; c.say.classList.remove('on'); void c.say.offsetWidth; c.say.classList.add('on');
   clearTimeout(c.t); c.t = setTimeout(() => calm(c), 2600);
 }
-function calm(c) { clearTimeout(c.t); c.say.classList.remove('on'); setMood(c.pip, 'idle'); }
-
-/* ---------- what Pip suggests: the most useful thing first ---------- */
-function ideas() {
-  if (!KEYS.length) return [];
-  const out = [], s = summary(), h = new Date().getHours();
-  if (s.st.n >= 2 && !s.st.on && h >= 18) out.push({t:`Keep your ${s.st.n}-day streak.`, d:'It ends at midnight, and a quick quiz is enough.', mood:'think', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
-  const nx = nextExam(), dn = nx ? dayDiff(nx.d) : 99;
-  if (nx && dn <= 14) out.push({t:`${SUBJ[nx.k].name} ${nx.p.split(':')[0]} is ${when(dn)}.`, d:'Timed exam questions are the best practice now.', mood:'wow', acts:[['Exam questions', () => go('questions'), 1]]});
-  const q = queueSize('mix'), n = q.due + q.nw;
-  if (n) out.push({t:`${n} flashcard${n === 1 ? '' : 's'} to review today.`, d:`That’s about ${Math.max(1, Math.round(n / 5))} min.`, mood:'hi', acts:[['Start review', () => startSession('mix', 'today'), 1]]});
-  const nb = todayPlan().find(b => !b.done);
-  if (nb && !focusOn()) out.push({t:`Next on your timetable: ${topicLabel(nb.t)}.`, d:nb.at ? `At ${nb.at}, for ${nb.m} min.` : `${nb.m} min.`, mood:'hi', acts:[['Start it', () => { startFocus(nb.k, nb.t, nb.m); go('today'); }, 1]]});
-  const sg = suggestions()[0];
-  if (sg && !focusOn()) out.push({t:`How about ${topicLabel(sg.id)}?`, d:sg.why.length ? cap(sg.why.join(', ')) + '.' : '', mood:'think', acts:[[`Focus for ${focusMins()} min`, () => { startFocus(sg.k, sg.id, focusMins()); go('today'); }, 1]]});
-  return out;
-}
-function tip() {
-  const i = (+mem.tip || 0) % TIPS.length; mem.tip = i + 1; keep();
-  return {t:'Tip:', d:TIPS[i], mood:'think', acts:[['Another tip', () => { show(tip()); return true; }]]};
-}
-/* a tap on Pip: the first time, the most useful thing; each tap after that, the next idea, then tips */
-function tap(fromMini) {
-  if (!buddyOn()) return;
-  if (fromMini || !shown) idea = 0;
-  const list = ideas(), m = idea < list.length ? list[idea] : tip();
-  idea++;
-  show({...m, prio:1, ttl:14000});
-}
-
-/* the first visit of the day: hello, and the most useful thing to do */
-function greet() {
-  if (!buddyOn() || !box || setupScreen() || busy() || $('p-today').hidden || shown) return;
-  if (!mem.intro) {
-    mem.intro = 1; mem.greet = T0(); keep();
-    return say({t:'Hi, I’m Pip!', d:'I’ll cheer you on and give you a nudge when something’s due. Tap me any time for a tip.', mood:'hi', prio:2, ttl:15000,
-      acts:[['Give me a tip', () => { show(tip()); return true; }, 1], ['Thanks', () => {}]]});
-  }
-  const h = new Date().getHours();
-  if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s late.', d:'Sleep is when today’s revision sticks. A good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
-  if (!onceToday('greet')) return;
-  const first = ideas()[0], hi = h < 12 ? 'Morning!' : h < 17 ? 'Afternoon!' : 'Evening!';
-  say(first ? {...first, t:hi, d:`${first.t} ${first.d}`.trim(), mood:first.mood === 'think' ? 'think' : 'hi'} : {t:hi, d:'Ready when you are.', mood:'hi'});
-}
+function calm(c) { clearTimeout(c.t); c.say.classList.remove('on'); c.rig.feel('idle'); }
+const liveCoach = () => !$('p-quiz').hidden && $('qzBox').querySelector('.qzbar') ? coachQ : !$('p-study').hidden && !$('lSess').hidden ? coachS : null;
 
 /* ---------- moments the rest of the app reports ---------- */
 function react(e) {
   const m = e.detail || {};
   if (!buddyOn()) return;
   if (m.kind === 'quiz-answer') {
-    if (m.right) cheer(coachQ, !m.check && m.run >= 5 && m.run % 5 === 0 ? 'cheer' : 'happy', !m.check && m.run >= 3 ? `${m.run} in a row!` : pick(SAY.right));
-    else if (m.check) cheer(coachQ, 'think', pick(SAY.check));
-    else cheer(coachQ, 'oops', pick(SAY.wrong));
+    if (m.right && !m.check && m.run >= 10 && m.run % 5 === 0) cheer(coachQ, 'cheer', `${m.run} in a row!`, 'flip', 'sparkle');
+    else if (m.right && !m.check && m.run >= 5 && m.run % 5 === 0) cheer(coachQ, 'cheer', `${m.run} in a row!`, 'jump', 'sparkle');
+    else if (m.right) cheer(coachQ, 'happy', !m.check && m.run >= 3 ? `${m.run} in a row!` : pick(SAY.right), 'hop');
+    else if (m.check) cheer(coachQ, 'think', pick(SAY.check), 'nod');
+    else cheer(coachQ, 'oops', pick(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'card-rated') {
-    cheer(coachS, {1:'oops', 2:'think', 3:'happy', 4:'cheer'}[m.g], pick(SAY[m.g]));
+    const r = {1:['oops', 'wobble', 'sweat'], 2:['think', 'nod'], 3:['happy', 'hop'], 4:['cheer', 'jump', 'sparkle']}[m.g];
+    if (r) cheer(coachS, r[0], pick(SAY[m.g]), ...r.slice(1));
   } else if (m.kind === 'quiz-end') {
-    if (m.check) say({t:'Thanks!', d:'Next up now knows where to start.', mood:'happy', prio:2});
-    else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', d:`${m.n} out of ${m.n}.`, mood:'cheer', prio:2});
-    else if (m.n >= 5 && m.ok / m.n >= .7) say({t:'Nice round.', d:`${m.ok} out of ${m.n}. The ones you missed come back sooner.`, mood:'happy', prio:2});
-    else if (m.n >= 5) say({t:'Tough round.', d:'The ones you missed come back sooner, and that’s how they stick.', mood:'think', prio:2});
+    if (m.check) say({t:'Thanks!', d:'Now I know where to start you.', mood:'happy', act:'hop', prio:2});
+    else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', d:`${m.n} out of ${m.n}.`, mood:'cheer', act:['flip', 'sparkle'], prio:2});
+    else if (m.n >= 5 && m.ok / m.n >= .7) say({t:'Nice round.', d:`${m.ok} out of ${m.n}. The ones you missed come back sooner.`, mood:'happy', act:'hop', prio:2});
+    else if (m.n >= 5) say({t:'Tough round.', d:'The ones you missed come back sooner, and that’s how they stick.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'cards-done') {
-    if (m.n >= 5) say(m.pct >= 80 ? {t:`${m.n} cards done.`, d:`${m.pct}% right first time. Your memory’s in good shape.`, mood:'happy', prio:2}
-      : {t:`${m.n} cards done.`, d:'The tricky ones will come back soon, so they stick.', mood:'happy', prio:2});
+    if (m.n >= 5) say(m.pct >= 80 ? {t:`${m.n} cards done.`, d:`${m.pct}% right first time. Your memory’s in good shape.`, mood:'happy', act:['hop', 'sparkle'], prio:2}
+      : {t:`${m.n} cards done.`, d:'The tricky ones will come back soon, so they stick.', mood:'smile', act:'nod', prio:2});
   } else if (m.kind === 'exam-marked') {
-    say(m.pct >= 70 ? {t:`${m.pct}%.`, d:'That’s a strong answer.', mood:'cheer', prio:2}
-      : m.pct >= 40 ? {t:`${m.pct}%.`, d:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'happy', prio:2}
-      : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'think', prio:2});
+    say(m.pct >= 70 ? {t:`${m.pct}%.`, d:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2}
+      : m.pct >= 40 ? {t:`${m.pct}%.`, d:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'smile', act:'nod', prio:2}
+      : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'focus-done') {
-    if (m.full) say({t:`${m.mins} minutes of focus.`, d:'Take a five-minute break away from the screen.', mood:'cheer', prio:2});
+    if (m.full) say({t:`${m.mins} minutes of focus.`, d:'Take a five-minute break away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
   } else if (m.kind === 'plan-tick') {
     const p = todayPlan(), n = p.filter(b => b.done).length, nb = p.find(b => !b.done);
     if (!p.length) return;
-    if (!nb) say({t:'That’s today’s timetable done!', d:'Enjoy the rest of your day.', mood:'cheer', prio:2});
-    else say({t:`${n} of ${p.length} done today.`, d:`Next: ${topicLabel(nb.t)}.`, mood:'happy', prio:1, ttl:4500});
-  }
-}
-
-/* the pupils follow the mouse, a little */
-let raf = 0, px = 0, py = 0;
-function look() {
-  raf = 0;
-  for (const el of [big, mini, coachQ?.pip, coachS?.pip]) {
-    if (!el || el.dataset.mood === 'think' || el.dataset.mood === 'oops') continue;
-    const r = el.getBoundingClientRect(); if (!r.width) continue;
-    const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .48), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260) * 2.8;
-    el.querySelector('.bd-pupils').style.transform = `translate(${(dx / d * k).toFixed(2)}px,${(dy / d * k).toFixed(2)}px)`;
+    if (!nb) say({t:'That’s today’s timetable done!', d:'Enjoy the rest of your day.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
+    else say({t:`${n} of ${p.length} done today.`, d:`Next: ${topicLabel(nb.t)}.`, mood:'happy', act:'hop', prio:1, ttl:4500});
   }
 }
 
 export function renderBuddy() {
-  if (!box) return;
+  if (!dock) return;
   const on = buddyOn();
-  mini.hidden = coachQ.el.hidden = coachS.el.hidden = !on; $('lBuddy').checked = on;
-  if (!on) hide();
+  coachQ.el.hidden = coachS.el.hidden = !on; $('lBuddy').checked = on;
+  if (!on) { close(true); setPos('hide'); }
+  place();
 }
 
 export function initBuddy() {
-  mini = $('buddyMini'); mini.innerHTML = SVG; setMood(mini, 'idle');
-  box = document.createElement('div'); box.className = 'buddy'; box.hidden = true;
-  box.innerHTML = `<div class="bd-bubble"><div class="bd-text"></div><div class="bd-acts"></div><button type="button" class="bd-x" aria-label="Close">${X}</button></div>
-    <button type="button" class="bd bd-big" data-mood="idle" aria-label="Pip, your study buddy: tap for another idea">${SVG}</button>`;
+  dock = document.createElement('div'); dock.className = 'pip-dock'; dock.hidden = true;
+  dock.innerHTML = `<section class="pip-bub" aria-label="Pip" hidden><button type="button" class="pip-x" aria-label="Close">${X}</button><div class="pip-in"></div></section>
+    <button type="button" class="pip-me" aria-label="Pip, your study buddy" aria-expanded="false"><span class="pip-stage"></span></button>`;
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
-  document.body.append(box, live);
-  big = box.querySelector('.bd-big'); bubble = box.querySelector('.bd-bubble');
+  document.body.append(dock, live);
+  bub = dock.querySelector('.pip-bub'); inner = dock.querySelector('.pip-in'); me = dock.querySelector('.pip-me');
+  rig = makePip({doze:true, y:Y.hide, fidgets:['glance', 'blink', 'tilt', 'shake']});
+  dock.querySelector('.pip-stage').append(rig.el);
+
+  /* tapping: a squash while pressed, then the menu (or a tickle, if you keep tapping) */
+  me.addEventListener('pointerdown', e => { if (e.button > 0 || !canShow()) return; pressed = true; rig.poke(); rig.squeeze(true).feel('squish'); });
+  const unpress = () => { if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle'); };
+  me.addEventListener('pointerup', unpress); me.addEventListener('pointercancel', unpress);
+  me.addEventListener('click', tap);
+  /* the mouse over Pip: a curious look up */
+  me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } });
+  me.addEventListener('pointerleave', () => {
+    unpress(); clearTimeout(hoverT);
+    hoverT = setTimeout(() => { if (pos === 'hover' && !cur) { setPos('peek'); if (!rig.asleep) rig.feel('idle'); } }, 400);
+  });
+  bub.addEventListener('click', e => {
+    if (typed) stopType(true);
+    const b = e.target.closest('button'); if (!b || !cur) return;
+    if (b.classList.contains('pip-x')) return close();
+    if (b.dataset.m) return choose(b.dataset.m);
+    const a = cur.acts?.[+b.dataset.a]; if (!a) return;
+    if (a[1](b) !== true) close();
+  });
+  bub.addEventListener('submit', e => { e.preventDefault(); const v = $('pipAsk')?.value.trim(); if (v) ask(v); });
+  /* it waits while you're reading it */
+  bub.addEventListener('pointerenter', () => clearTimeout(timer));
+  bub.addEventListener('pointerleave', () => { if (cur) arm(cur.mode === 'say' ? 4000 : 45000); });
+  bub.addEventListener('focusin', () => clearTimeout(timer));
+  bub.addEventListener('focusout', e => { if (cur && !dock.contains(e.relatedTarget)) arm(cur.mode === 'say' ? 4000 : 45000); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && !document.querySelector('dialog[open]')) close(); });
+  /* a click elsewhere closes the menu and what you opened from it */
+  document.addEventListener('pointerdown', e => { if (cur && cur.mode !== 'say' && !dock.contains(e.target)) close(); }, true);
+
   /* the session coaches: the flashcard bar stays put; the quiz redraws its bar, so Pip moves into each new one */
   coachS = makeCoach(); coachQ = makeCoach();
   $('lSess').querySelector('.sbar').append(coachS.el);
@@ -273,33 +535,33 @@ export function initBuddy() {
     if (bar && coachQ.el.parentNode !== bar) bar.append(coachQ.el);
     if (!$('qzNext')) calm(coachQ);
   }).observe($('qzBox'), {childList:true});
+  $('sIn').addEventListener('input', () => coachS.rig.see($('sIn'), 1500));
+  new MutationObserver(() => { if ($('sFlip').classList.contains('flipped')) coachS.rig.see($('sA'), 1600); }).observe($('sFlip'), {attributes:true, attributeFilter:['class']});
 
-  mini.addEventListener('click', () => { hop(mini); tap(true); });
-  big.addEventListener('click', () => tap(false));
-  for (const el of [big, mini]) el.addEventListener('animationend', e => { if (e.animationName === 'bd-jump') el.classList.remove('hop'); });
-  bubble.querySelector('.bd-x').addEventListener('click', hide);
-  bubble.querySelector('.bd-acts').addEventListener('click', e => {
-    const b = e.target.closest('[data-a]'), a = shown?.acts?.[+b?.dataset.a]; if (!a) return;
-    if (a[1]() !== true) hide();
-  });
-  /* it waits while you're reading it */
-  box.addEventListener('pointerenter', () => clearTimeout(timer));
-  box.addEventListener('pointerleave', () => { if (shown) arm(4000); });
-  box.addEventListener('focusin', () => clearTimeout(timer));
-  box.addEventListener('focusout', e => { if (shown && !box.contains(e.relatedTarget)) arm(4000); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && shown && !document.querySelector('dialog[open]')) hide(); });
-  document.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || reduced() || !buddyOn()) return;
-    px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look);
-  }, {passive:true});
+  /* out of the way during a session, a timed question or the setup screen, and back in the corner after */
+  const later = () => { clearTimeout(placeT); placeT = setTimeout(place, 60); };
+  const mo = new MutationObserver(later);
+  for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
+  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true});
+  mo.observe(document.body, {attributes:true, attributeFilter:['class']});
+
   document.addEventListener('swot', react);
-  setSpeaker(msgs => buddyOn() && !setupScreen() && say({lines:msgs.slice(0, 3).map(([, t]) => t), mood:msgs.some(([k]) => k !== 'streak' && k !== 'rest') ? 'cheer' : 'happy', prio:3, ttl:7000}));
+  setSpeaker(msgs => {
+    if (!buddyOn() || setupScreen()) return false;
+    const ks = msgs.map(([k]) => k), move = ks.includes('level') ? 'flip' : ks.some(k => k !== 'streak' && k !== 'rest') ? 'jump' : 'hop';
+    /* in a session the toast says it, and the small Pip celebrates */
+    if (!canShow()) { const c = liveCoach(); if (c) c.rig.feel('cheer', 1700).do(move).do('sparkle'); return false; }
+    const [first, ...more] = msgs.slice(0, 3).map(([, t]) => t);
+    return say({t:first, lines:more, mood:'cheer', act:[move, 'sparkle'], prio:3, ttl:8000});
+  });
   $('lBuddy').addEventListener('change', e => {
     S.prefs.buddy = e.target.checked ? 'on' : 'off'; putPrefs(); renderBuddy();
-    if (e.target.checked) show({t:'Hello again!', d:'Tap me any time for a tip.', mood:'hi', ttl:5000});
+    if (e.target.checked) setTimeout(() => say({t:'Hello again!', d:'Tap me any time.', mood:'hi', act:'wave', ttl:5000}), 500);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(greet, 900); });
-  onEnter('today', () => setTimeout(greet, 700));
+  onEnter('today', () => setTimeout(greet, 900));
   renderBuddy();
-  setTimeout(greet, 1600);
+  idlePeek();
+  setTimeout(() => { ready = true; place(); }, 1200);
+  setTimeout(greet, 2400);
 }
