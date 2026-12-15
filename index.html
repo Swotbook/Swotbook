@@ -30,9 +30,9 @@
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a plain, calm study app: a sidebar of sections on a laptop and a tab bar on a phone, with one green accent colour, and it has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision timetable that plans the week, a list of every feature, and a study buddy called Pip that pops up to cheer you on and suggest what to do next. Data stays on the device.">
+<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a plain, calm study app with serif headings: a sidebar of sections on a laptop and a tab bar on a phone, with one green accent colour, and it has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision timetable that plans the week, a list of every feature, and a study buddy called Pip that pops up to cheer you on, reacts to every quiz answer and flashcard, and suggests what to do next. The first visit opens on an intro page with an app preview, features, how it works and common questions. Progress saves on the device, and an optional free account (email and password) backs it up and syncs it between devices when accounts are set up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -66,6 +66,7 @@
     <button type="button" class="bd bd-mini" id="buddyMini" aria-label="Pip, your study buddy: tap for a tip" title="Pip, your study buddy" hidden></button>
   </div>
   <div class="hacts">
+    <button type="button" class="hicon" id="acctBtn" data-acc="signin" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Sign in</span></button>
     <button type="button" class="hicon" id="featBtn" aria-label="Everything Swotbook can do" title="Everything Swotbook can do (?)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="lbl">All features</span></button>
     <!-- gear: Feather Icons (MIT licence) -->
     <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
@@ -289,7 +290,7 @@
     <h3>Appearance</h3>
     <div class="lrow"><span class="lab" id="lThemeL">Theme</span><div class="seg" role="group" aria-labelledby="lThemeL" id="lTheme"><button type="button" data-v="auto">Match device</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
     <div class="lrow"><span class="lab" id="lAccentL">Accent colour</span><div class="swatches" role="group" aria-labelledby="lAccentL" id="lAccent"></div></div>
-    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="inter">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button></div></div>
+    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter" style="font-family:Inter,system-ui,sans-serif">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button></div></div>
     <div class="lrow"><span class="lab" id="lSizeL">Text size</span><div class="seg" role="group" aria-labelledby="lSizeL" id="lSize"><button type="button" data-v="s">Smaller</button><button type="button" data-v="m">Default</button><button type="button" data-v="l">Larger</button><button type="button" data-v="xl">Largest</button></div></div>
     <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations and confetti</label></div>
     <div class="lrow"><span class="lab">Study buddy</span><label class="lchk"><input type="checkbox" id="lBuddy" checked> Pip pops up to cheer you on and suggest what to do</label></div>
@@ -324,7 +325,7 @@
     <ul class="mysubj" id="mySubj"></ul>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="subChange">Change subjects</button></div>
   </div>
-  <div id="syncSec" hidden><h2 style="margin-top:28px">Sync across devices</h2>
+  <div id="syncSec" hidden><h2 style="margin-top:28px">Account and sync</h2>
   <div class="panel" id="cloudBox"></div></div>
   <div id="installSec" hidden><h2 style="margin-top:28px">Get the app</h2>
   <div class="panel">

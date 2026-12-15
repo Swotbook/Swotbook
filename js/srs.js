@@ -37,11 +37,24 @@ export function rr(list, key) {
 }
 /* the cards you forget most: forgotten at least once, most often first, then the lowest ease */
 export const hardest = () => allCards().filter(c => S.srs[c.id]?.l > 0).sort((a, b) => S.srs[b.id].l - S.srs[a.id].l || S.srs[a.id].e - S.srs[b.id].e);
-/* sc: 'mix', a subject key, 't:<topic id>', or 'hard' (your 20 trickiest cards, due or not) */
+/* a fair shuffle (Fisher-Yates), in place */
+export const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* the card the last session opened on, so the next one never opens on it again (this device only) */
+const FK = 'swotbook-first';
+const lastFirst = () => { try { return localStorage.getItem(FK) || ''; } catch (e) { return ''; } };
+const setFirst = id => { try { localStorage.setItem(FK, id); } catch (e) {} };
+/* sc: 'mix', a subject key, 't:<topic id>', or 'hard' (your 20 trickiest cards, due or not).
+   Cards come in a fresh random order each time. New cards from red topics still come before amber,
+   unrated and green ones (shuffled within each), and subjects (or topics) still take turns. */
 export function buildQueue(sc) {
-  if (sc === 'hard') return hardest().slice(0, 20);
+  const out = sc === 'hard' ? shuffle(hardest().slice(0, 20)) : mixed(sc);
+  if (out.length > 1 && out[0].id === lastFirst()) { const j = 1 + Math.floor(Math.random() * (out.length - 1)); [out[0], out[j]] = [out[j], out[0]]; }
+  if (out[0]) setFirst(out[0].id);
+  return out;
+}
+function mixed(sc) {
   const topic = sc.startsWith('t:') ? sc.slice(2) : null, pool = topic ? deck(topic).cards : allCards(sc === 'mix' ? null : sc);
-  let due = pool.filter(isDue).sort((a, b) => S.srs[a.id].d.localeCompare(S.srs[b.id].d)), nw = pool.filter(isNew);
+  let due = shuffle(pool.filter(isDue)), nw = shuffle(pool.filter(isNew));
   if (!topic) {
     nw = nw.map((c, i) => [c, i]).sort((a, b) => prio(a[0].topic) - prio(b[0].topic) || a[1] - b[1]).map(x => x[0]);
     if (sc === 'mix') nw = rr(nw, c => c.k);

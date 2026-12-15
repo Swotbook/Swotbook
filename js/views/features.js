@@ -10,8 +10,10 @@ import { startCheck, checkTopics } from './quiz.js';
 import { openImport, currentTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
 import { buddyOn, summonBuddy } from './buddy.js';
+import { configured, cloud } from '../sync/cloud.js';
+import { openAccount } from './account.js';
 
-const VERSION = 3;   // raise when new features are worth a dot on the button
+const VERSION = 4;   // raise when new features are worth a dot on the button
 const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
@@ -51,7 +53,7 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
-    ['Study buddy', 'Pip pops up to cheer you on and suggest what to do next. Tap Pip by your stats for an idea or a tip.', 'buddy'],
+    ['Study buddy', 'Pip cheers you on, reacts to every quiz answer and flashcard, and suggests what to do next. Tap Pip by your stats for an idea or a tip.', 'buddy'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],
@@ -59,7 +61,8 @@ const LIST = () => [
   ['Your data', [
     ['Works offline', 'Opens with no internet once you’ve visited, and installs like an app.', 'prefs', web],
     ['Backup', 'Copy your progress to move it to another phone or laptop.', 'backup'],
-    ['No account', 'Nothing to sign up for. Your progress stays in this browser.', '', web],
+    ['Account and sync', 'Sign in to back up your progress and carry on from your phone, laptop or a school computer.', 'account', () => configured],
+    ['No account', 'Nothing to sign up for. Your progress stays in this browser.', '', () => web() && !configured],
   ]],
 ];
 const builtIn = () => Math.round(allCards().filter(c => !c.mine).length / 10) * 10;
@@ -75,6 +78,7 @@ const AT = {
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },
   buddy: () => buddyOn() ? summonBuddy() : AT.look(),
+  account: () => openAccount(cloud.email ? 'account' : 'signin'),
   goals: () => { go('prefs'); reveal($('goalSet')?.closest('.panel')); },
   mysubj: () => { go('prefs'); reveal($('mySubj')?.closest('.panel')); },
   backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.panel')); },

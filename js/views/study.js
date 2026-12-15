@@ -66,9 +66,10 @@ function rate(g) {
   S.srs = {...S.srs, [c.id]:schedule(c, g)};
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
   S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, $('r' + g));
+  emit('card-rated', {g});
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
   ss.topics[c.topic] = (ss.topics[c.topic] || 0) + 1;
-  if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3, ss.q.length), 0, c); }
+  if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3 + Math.floor(Math.random() * 3), ss.q.length), 0, c); }
   ss.rev = false; ss.typed = '';
   if (ss.q.length) renderCard(); else endSession();
 }

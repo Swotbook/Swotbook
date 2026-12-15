@@ -5,6 +5,8 @@
    - XP celebrations reach Pip through setSpeaker() in xp.js and appear in Pip's bubble, not a toast.
    - Settings > Appearance turns Pip off (S.prefs.buddy = 'off'); the toasts then come back.
    - What Pip has already said today is kept on this device only (localStorage 'swotbook-buddy').
+   - In a quiz or a flashcard session a small Pip sits in the bar at the top and reacts to every answer
+     (quiz-answer and card-rated events), so the big one doesn't pop up for each.
    - With animations off, Pip still appears and speaks, but doesn't move. */
 import { $, esc, dayDiff, T0 } from '../util.js';
 import { S, putPrefs, topicLabel } from '../store.js';
@@ -21,7 +23,7 @@ import { todayPlan } from './timetable.js';
 
 /* drawn on a 120 x 120 grid; the moods (data-mood) show and hide the eyes and mouths in style.css */
 const star = 'M0-7 1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8Z';
-const SVG = `<svg class="bd-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+export const PIP_SVG = `<svg class="bd-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
 <g class="bd-spark"><g transform="translate(14 34)"><path d="${star}"/></g><g transform="translate(106 28)"><path d="${star}"/></g><g transform="translate(97 7) scale(.65)"><path d="${star}"/></g></g>
 <g class="bd-z"><text x="92" y="36">z</text><text x="101" y="22">z</text></g>
 <g class="bd-jump">
@@ -39,7 +41,10 @@ const SVG = `<svg class="bd-svg" viewBox="0 0 120 120" aria-hidden="true" focusa
 <g class="bd-m-open"><path d="M49 72q11 16 22 0z"/><path class="bd-tongue" d="M55 79q5 5 10 0q-5-2-10 0z"/></g>
 <ellipse class="bd-m-o" cx="60" cy="77" rx="4.6" ry="5.6"/>
 <path class="bd-m-flat" d="M54 77q6 2 12 0"/>
+<path class="bd-m-wob" d="M50 78q5-4.5 10 0t10 0"/>
+<path class="bd-drop" d="M100 27c-2.6 4.2-4.6 7-4.6 9.4a4.6 4.6 0 0 0 9.2 0c0-2.4-2-5.2-4.6-9.4z"/>
 </g></svg>`;
+const SVG = PIP_SVG;
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 /* short, true and useful: how memory and exams actually work */
@@ -60,7 +65,17 @@ const TIPS = [
   'A ten-minute walk before revising wakes your brain up.',
   'Read the examiner’s report for your paper. It lists the mistakes most students make.',
 ];
-const RUNS = {3:['Three in a row!', 'Right answers are worth 3 XP each now.'], 5:['Five in a row!', 'Keep it going.'], 10:['Ten in a row!', 'That topic is sinking in.']};
+/* what the small Pip in a quiz or flashcard session says: short, so it fits beside it */
+const SAY = {
+  right:['Nice!', 'Yes!', 'Spot on!', 'Correct!', 'Good one!', 'You know it!'],
+  wrong:['Not quite.', 'Not this time.', 'You’ll get it.', 'Next one’s yours.'],
+  check:['Good to know.', 'That’s fine.', 'Noted!'],
+  1:['It’ll come back.', 'Still learning.', 'See it again soon.'],
+  2:['Getting there.', 'Nearly there.', 'Keep going.'],
+  3:['Nice!', 'Got it!', 'Good one!', 'Yes!'],
+  4:['Easy!', 'Brilliant!', 'Nailed it!', 'Too easy!'],
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const BK = 'swotbook-buddy';
 let mem = {};
@@ -82,7 +97,7 @@ function setMood(el, mood) {
   if (!el) return;
   el.dataset.mood = ''; void el.getBoundingClientRect();   // restart the mood's animation if it's the same one again
   el.dataset.mood = mood || 'idle';
-  if (mood === 'think') el.querySelector('.bd-pupils').style.transform = '';
+  if (mood === 'think' || mood === 'oops') el.querySelector('.bd-pupils').style.transform = '';
 }
 function hop(el) {
   if (!el || reduced()) return;
@@ -128,6 +143,25 @@ function hide() {
   if (reduced()) return done();
   box.classList.remove('in'); box.classList.add('out'); outT = setTimeout(done, 300);
 }
+
+/* ---------- the small Pip in a quiz or flashcard session ---------- */
+let coachQ = null, coachS = null;
+function makeCoach() {
+  const el = document.createElement('span'); el.className = 'coach'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="coach-say"></span><span class="bd bd-coach" data-mood="idle">${SVG}</span>`;
+  const c = {el, pip:el.querySelector('.bd-coach'), say:el.querySelector('.coach-say'), t:0};
+  c.pip.addEventListener('animationend', e => { if (e.animationName === 'bd-jump') c.pip.classList.remove('hop'); });
+  return c;
+}
+/* a face, a hop (or a wobble) and a word or two, then back to watching */
+function cheer(c, mood, text) {
+  if (!c || !buddyOn()) return;
+  setMood(c.pip, mood);
+  if (mood === 'happy') hop(c.pip);
+  c.say.textContent = text; c.say.classList.remove('on'); void c.say.offsetWidth; c.say.classList.add('on');
+  clearTimeout(c.t); c.t = setTimeout(() => calm(c), 2600);
+}
+function calm(c) { clearTimeout(c.t); c.say.classList.remove('on'); setMood(c.pip, 'idle'); }
 
 /* ---------- what Pip suggests: the most useful thing first ---------- */
 function ideas() {
@@ -177,7 +211,11 @@ function react(e) {
   const m = e.detail || {};
   if (!buddyOn()) return;
   if (m.kind === 'quiz-answer') {
-    if (m.right && !m.check && RUNS[m.run]) say({t:RUNS[m.run][0], d:RUNS[m.run][1], mood:m.run >= 5 ? 'cheer' : 'happy', prio:1, ttl:3500});
+    if (m.right) cheer(coachQ, !m.check && m.run >= 5 && m.run % 5 === 0 ? 'cheer' : 'happy', !m.check && m.run >= 3 ? `${m.run} in a row!` : pick(SAY.right));
+    else if (m.check) cheer(coachQ, 'think', pick(SAY.check));
+    else cheer(coachQ, 'oops', pick(SAY.wrong));
+  } else if (m.kind === 'card-rated') {
+    cheer(coachS, {1:'oops', 2:'think', 3:'happy', 4:'cheer'}[m.g], pick(SAY[m.g]));
   } else if (m.kind === 'quiz-end') {
     if (m.check) say({t:'Thanks!', d:'Next up now knows where to start.', mood:'happy', prio:2});
     else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', d:`${m.n} out of ${m.n}.`, mood:'cheer', prio:2});
@@ -204,8 +242,8 @@ function react(e) {
 let raf = 0, px = 0, py = 0;
 function look() {
   raf = 0;
-  for (const el of [big, mini]) {
-    if (!el || el.dataset.mood === 'think') continue;
+  for (const el of [big, mini, coachQ?.pip, coachS?.pip]) {
+    if (!el || el.dataset.mood === 'think' || el.dataset.mood === 'oops') continue;
     const r = el.getBoundingClientRect(); if (!r.width) continue;
     const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .48), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260) * 2.8;
     el.querySelector('.bd-pupils').style.transform = `translate(${(dx / d * k).toFixed(2)}px,${(dy / d * k).toFixed(2)}px)`;
@@ -215,7 +253,7 @@ function look() {
 export function renderBuddy() {
   if (!box) return;
   const on = buddyOn();
-  mini.hidden = !on; $('lBuddy').checked = on;
+  mini.hidden = coachQ.el.hidden = coachS.el.hidden = !on; $('lBuddy').checked = on;
   if (!on) hide();
 }
 
@@ -227,6 +265,14 @@ export function initBuddy() {
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
   document.body.append(box, live);
   big = box.querySelector('.bd-big'); bubble = box.querySelector('.bd-bubble');
+  /* the session coaches: the flashcard bar stays put; the quiz redraws its bar, so Pip moves into each new one */
+  coachS = makeCoach(); coachQ = makeCoach();
+  $('lSess').querySelector('.sbar').append(coachS.el);
+  new MutationObserver(() => {
+    const bar = $('qzBox').querySelector('.qzbar');
+    if (bar && coachQ.el.parentNode !== bar) bar.append(coachQ.el);
+    if (!$('qzNext')) calm(coachQ);
+  }).observe($('qzBox'), {childList:true});
 
   mini.addEventListener('click', () => { hop(mini); tap(true); });
   big.addEventListener('click', () => tap(false));

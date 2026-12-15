@@ -12,7 +12,7 @@
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
-import { deck, allCards, isNew, isDue, schedule, rr, buildQueue } from '../srs.js';
+import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
 import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
@@ -23,7 +23,6 @@ const N = 10;
 /* Q: the round. list: [{c, opts, right}] · i: question shown · picked: the answer chosen (null before)
    · run: right answers in a row · z: the saved round (made on the first answer) */
 let Q = null, pools = {};
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.\s]+$/, '');
 const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
@@ -111,7 +110,7 @@ function answer(o) {
   put('z-' + z.id, z);
   render();
   gain(b, $('qzOpts')?.children[o]);
-  emit('quiz-answer', {right, run:Q.run, check:Q.check});
+  emit('quiz-answer', {right, run:Q.run, check:Q.check, nl});
 }
 function next() {
   if (!Q || Q.picked == null) return;
@@ -163,7 +162,7 @@ function render() {
   const it = Q.list[Q.i], c = it.c, done = Q.picked != null, n = Q.list.length, right = done && Q.picked === it.right;
   box.style.setProperty('--c', `var(--${c.k})`);
   box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x" id="qzEnd">End ${Q.check ? 'check' : 'quiz'}</button><div class="prog"><i style="--k:${(Q.i + (done ? 1 : 0)) / n}"></i></div>
-      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run} in a row</span><span class="note qzn">${Q.i + 1} of ${n}</span></div>
+      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run}<span class="w"> in a row</span></span><span class="note qzn">${Q.i + 1} of ${n}</span></div>
     <div class="qcard qz">
       <div class="chip"><span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</span></div>
       <p class="q" id="qzQ">${esc(c.q)}</p>

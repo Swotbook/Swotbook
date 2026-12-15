@@ -1,6 +1,8 @@
-# Turning on sync between your iPhone and iPad
+# Turning on accounts: sign in and sync between devices
 
-This takes about 10 minutes and is free. You only do it once.
+This takes about 10 minutes and is free. You only do it once. Afterwards a **Sign in** button appears on the site,
+and anyone can create a free account (email and password, or a sign-in link by email) to back up their progress
+and use it on their phone and laptop.
 Supabase sometimes renames buttons, so a label may be slightly different from what's written here.
 
 ## 1. Create a Supabase project
@@ -32,6 +34,8 @@ To check: click **Table Editor** in the sidebar, then `items`. It should say **R
    `https://YOUR-USERNAME.github.io/YOUR-REPO/`
 3. Under **Redirect URLs**, click **Add URL**, paste the same address, and click **Save**.
 4. Email sign-in is on by default. To check, go to **Authentication**, then **Sign In / Providers** (or **Providers**), then **Email**. **Enable Email provider** should be on.
+5. On the same page, **Confirm email** is on by default: a new account gets an email with a link to click before it can sign in. Leave it on (it stops people signing up with someone else's email), or turn it off so new accounts can sign in straight away.
+6. Supabase's built-in email only sends a few emails an hour. That's fine for you and some friends. If lots of people sign up, add your own email service under **Authentication**, then **Emails**, then **SMTP Settings**.
 
 If your site's address is different (check it under **Settings**, then **Pages** in the GitHub repo), use your address in both places. Keep the `/` on the end.
 
@@ -54,18 +58,11 @@ The anon key is designed to be public. It only lets someone use the site as a si
 
 ## 5. Sign in on each device
 
-1. Open the site, go to **Settings**, then **Sync across devices**, enter your email and tap **Send sign-in link**.
-2. Open the email **on that same device** and tap the link. The site opens signed in, and the label under the date shows **Synced**.
-3. Do the same on your other device.
+1. Open the site and tap **Sign in** (top right of the intro page, or in the sidebar; on a phone it's the person icon at the top).
+2. Tap **Create a free account**, enter your email and a password (at least 8 characters), and tap **Create account**.
+   If **Confirm email** is on, open the email Supabase sends and tap the link, on the same device.
+3. The label under the date shows **Synced**. Everything already on that device is added to your account.
+4. On your other device, open the site, tap **Sign in** and use the same email and password. Your subjects and progress download.
 
-Notes:
-- If you added the site to your Home Screen, that counts as a separate browser on iPhone and iPad. Sign in from inside it, and open the email link while the Home Screen app is closed if it doesn't pick it up. Signing in through Safari first and then adding to the Home Screen also works.
-- The free plan only sends a few sign-in emails per hour. If one doesn't arrive, wait a bit and check your junk folder.
-- Free projects pause after about a week with no use. If sync says **Sync error** after a long break, open supabase.com and click **Restore project**.
-
-## How sync behaves
-
-- Everything still saves on the device first, so the site works with no internet. Changes upload when you're back online.
-- Each homework task, session, card, rating, exam date and setting syncs separately. If you change the same thing on both devices, the most recent change wins.
-- The first time you sign in, everything already on the device is uploaded. If the cloud already has the same item, you keep the most recent copy. Data from before sync existed has no date, so the cloud copy is kept unless the device's flashcard has more reviews.
-- **Copy backup** and **Restore** in Settings still work. Restoring replaces everything and then syncs to your other devices.
+Forgot the password? On the sign-in screen tap **Forgot your password? Get a sign-in link**. Once you're in,
+change it from the account screen (tap **Account** in the sidebar).
