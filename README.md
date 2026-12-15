@@ -18,6 +18,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - Homework list that can import a pasted list from Satchel One, Google Classroom, Teams or Class Charts, or a calendar file, a weekly revision-hours chart, exam countdowns and past paper scores.
 - In the copy that runs inside Claude, three extra buttons use Claude on the student's own Claude account, with no API key anywhere: Make cards with Claude (from pasted notes or photos of them, into the import preview to check), Explain this on a flashcard, and Mark it with Claude on an exam answer (Claude ticks the mark scheme points it would credit, with a reason for each; the student decides). They are hidden everywhere else.
 - Works offline once opened, and installs as an app (web app manifest) on Android, Chrome and Edge, or from Safari's Add to Home Screen.
+- Appearance settings: light, dark or match the device (inside Claude it follows Claude's theme), seven accent colours for the Next up panel, three heading fonts, four text sizes, and a switch to turn off animations and confetti. The choice is applied before the page draws, so there is no flash.
 - Backup and restore as text, to move progress between devices.
 
 **How it's built:** static HTML, CSS and JavaScript modules, with no build step. It is hosted on GitHub Pages.
@@ -28,6 +29,7 @@ A free revision planner for UK A level students. It runs entirely in the browser
 - `js/views/quiz.js`: quiz rounds and the weak-spot check; wrong answers are other cards' answers from the same topic, matched by length.
 - `js/ai.js`: the Claude features, through the Claude artifact runtime's `sample` capability. Nothing here works outside Claude, and no key is stored or sent.
 - `js/parsecards.js`: turns pasted text into cards. It finds the separator most lines share (tab, dash, colon, equals and so on), reads Q:/A: lines, and cleans up Anki's HTML.
+- `js/look.js`: the Appearance settings, saved in `prefs.look`. A short script at the top of `index.html` applies the saved look before first paint. Colours are CSS variables, so the dark theme and each accent are a few lines at the end of `css/style.css`.
 - `js/xp.js`: XP, levels, the streak and badges. All of it is worked out from saved revision, so it syncs with it; the only extra data is quiz rounds.
 - `js/config.js`: the "Suggest a feature" link. Cloud sync is off. The optional Supabase sync code is in `js/sync/`; see `supabase/SETUP.md`.
 

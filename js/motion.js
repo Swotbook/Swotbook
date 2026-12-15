@@ -1,6 +1,6 @@
 /* Small motion helpers. Everything here does nothing when the device asks for reduced motion. */
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-export const reduced = () => mq.matches;
+export const reduced = () => mq.matches || document.documentElement.dataset.motion === 'off';   // or turned off in Settings
 const ease = t => 1 - Math.pow(1 - t, 3);
 
 /* ---------- numbers that count up ----------
