@@ -34,7 +34,7 @@ export function questionsFor(id) {
   const r = topicRef(id); if (!r) return [];
   const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '';
   const built = (banks[r.k]?.[id] || []).map((x, i) => ({...x, id:'q:' + id + ':' + i}))
-    .filter(x => !x.v || (HOME[r.k] && (!variant || x.v === variant)));
+    .filter(x => !x.x && (!x.v || (HOME[r.k] && (!variant || x.v === variant))));   // x: retired
   const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
 }

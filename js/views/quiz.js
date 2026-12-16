@@ -42,14 +42,21 @@ function pickCards(sc) {
   if (!topic) L = rr(L.slice(0, N * 4), sc === 'mix' ? c => c.k : c => c.topic);
   return L.slice(0, N);
 }
-/* three wrong answers: same topic first, then the same subject, closest in length (with a little chance) */
+/* the answer as an option: a practice question's short answer, otherwise the card's answer */
+const ans = c => c.s || c.a;
+/* three wrong answers. A practice question brings its own (the usual slips); otherwise
+   same topic first, then the same subject, closest in length (with a little chance) */
 function optionsFor(c) {
-  const pool = pools[c.k] ||= allCards(c.k).filter(x => x.a), used = new Set([norm(c.a)]), out = [];
-  const take = list => { for (const x of list) { const k = norm(x.a); if (used.has(k)) continue; used.add(k); out.push(x.a); if (out.length === 3) return; } };
-  take(pool.filter(x => x.id !== c.id).map(x => [x, (x.topic === c.topic ? 0 : 1e4) + Math.abs(x.a.length - c.a.length) * (1 + Math.random() * .6)]).sort((a, b) => a[1] - b[1]).map(x => x[0]));
-  if (out.length < 3) take(shuffle(allCards().filter(x => x.k !== c.k && x.a)));   // too few cards in this subject: borrow
-  const opts = shuffle([c.a, ...out]);
-  return {opts, right:opts.indexOf(c.a)};
+  const a = ans(c), used = new Set([norm(a)]), out = [];
+  const take = list => { for (const x of list) { const k = norm(x); if (!k || used.has(k)) continue; used.add(k); out.push(x); if (out.length === 3) return; } };
+  if (c.w) take(shuffle([...c.w]));
+  if (out.length < 3) {
+    const pool = pools[c.k] ||= allCards(c.k).filter(x => x.a);
+    take(pool.filter(x => x.id !== c.id && !!x.s === !!c.s).map(x => [ans(x), (x.topic === c.topic ? 0 : 1e4) + Math.abs(ans(x).length - a.length) * (1 + Math.random() * .6)]).sort((p, q) => p[1] - q[1]).map(x => x[0]));
+  }
+  if (out.length < 3) take(shuffle(allCards().filter(x => x.k !== c.k && x.a && !x.s)).map(ans));   // too few cards in this subject: borrow
+  const opts = shuffle([a, ...out]);
+  return {opts, right:opts.indexOf(a)};
 }
 
 export function startQuiz(sc, from) {
@@ -73,7 +80,7 @@ export function checkTopics(sc = 'mix') {
 }
 /* a built-in card from the topic, short enough to read quickly */
 function checkCard(id) {
-  const cs = deck(id).cards.filter(c => !c.mine && c.q && c.a), short = cs.filter(c => c.a.length <= 140 && c.q.length <= 180), L = short.length ? short : cs;
+  const cs = deck(id).cards.filter(c => !c.mine && c.q && c.a), short = cs.filter(c => ans(c).length <= 140 && c.q.length <= 180), L = short.length ? short : cs;
   return L[Math.floor(Math.random() * L.length)];
 }
 export function startCheck(sc = 'mix', from) {
@@ -171,6 +178,7 @@ function render() {
         return `<button type="button" data-o="${j}" class="${st}"${done ? ' aria-disabled="true"' : ''}><span class="k">${st === 'right' ? TICK : st === 'wrong' ? CROSS : j + 1}</span><span>${esc(o)}</span>${st === 'right' ? '<span class="sr"> (right answer)</span>' : st === 'wrong' ? '<span class="sr"> (your answer)</span>' : ''}</button>`;
       }).join('')}</div>
       ${Q.check && !done ? '<button type="button" class="ghost qznl" id="qzNL">Not learned yet</button>' : ''}
+      ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${esc(c.a)}</p></div>` : ''}
       <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : Q.check ? checkFB(c, right) : right ? `<b>Right.</b> ${Q.run >= 3 ? `${Q.run} in a row, 3 XP each.` : Q.run === 2 ? 'One more in a row for 3 XP each.' : ''}` : '<b>Not this one.</b> The right answer is ticked. It’s now in today’s flashcards.'}</p>
         ${done ? `<button type="button" id="qzNext">${Q.i + 1 < n ? 'Next' : 'See results'}</button>` : `<span class="note">${Q.check ? 'Keys 1 to 4 answer, N if you haven’t learned it yet.' : 'Keys 1 to 4 also answer.'}</span>`}</div>
     </div>`;

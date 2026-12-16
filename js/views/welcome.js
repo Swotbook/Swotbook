@@ -60,7 +60,7 @@ const FEATS = [
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
-  ['pip', 'Pip, your study buddy', 'Pip peeks up from the corner, cheers your right answers and keeps you going on the wrong ones. Tap Pip for a quick quiz, or to see how you’re doing.'],
+  ['pip', 'A study buddy that grows up', 'Pip peeks up from the corner, cheers your right answers and keeps you going on the wrong ones. Pick Pip, Biscuit the cat or Fig the dragon, and watch them grow from a baby as you revise.'],
 ];
 const FAQ = () => {
   const subj = SUBJECT_ORDER.map(k => `<li><b>${esc(CATALOGUE[k].name)}</b>: ${Object.values(CATALOGUE[k].boards).map(B => esc(B.label)).join(', ')}</li>`).join('');

@@ -1,6 +1,6 @@
 /* Sounds: short, quiet and made on the spot with the Web Audio API, so there are no files to load.
    sfx(name) plays one: right and wrong answers, a card flipping, a tick, a level or goal, the focus timer's bell,
-   and Pip's squeaks, landings and pops. ambient(kind) plays a steady bed of rain, brown noise or a fire while the
+   and the study buddy's squeaks, landings, pops, parachute and jetpack. ambient(kind) plays a steady bed of rain, brown noise or a fire while the
    focus timer runs. Nothing plays until you've clicked or pressed a key on the page (browsers
    don't allow it before), while the page is hidden, or with sounds turned off in Settings (S.prefs.sound = 'off'). */
 import { S } from './store.js';
@@ -50,6 +50,8 @@ const SOUNDS = {
   lift:() => tone(380, 920, 0, .16, .07, 'triangle'),
   whoosh:() => { noise(0, .32, .16, 700, .5); noise(.08, .3, .1, 1400, .5); },
   land:() => { tone(170, 70, 0, .14, .22); noise(0, .05, .1, 600, 1); },
+  chute:() => { noise(0, .22, .2, 480, .7); tone(210, 150, .02, .2, .1); },
+  jet:() => { noise(0, .45, .12, 260, .6); noise(.3, 1.1, .1, 380, .5); tone(90, 140, .05, 1.1, .05, 'sawtooth'); },
   bonk:() => { tone(240, 90, 0, .22, .22); tone(600, 420, .04, .3, .04, 'triangle'); },
   giggle:() => [0, .11, .22].forEach((t, i) => tone(950 + i * 120, 1300 + i * 120, t, .07, .06, 'triangle')),
   goal:() => [N.C5, N.E5, N.G5].forEach((f, i) => tone(f, f, i * .09, .22, .1, 'triangle')),

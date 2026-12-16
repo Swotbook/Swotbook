@@ -9,7 +9,7 @@ import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { examList } from '../derive.js';
 import { onEnter, go } from '../router.js';
-import { queueSize } from '../srs.js';
+import { queueSize, allCards } from '../srs.js';
 import { EV, evOn, evEnd, evName, evWhen, dayKind } from '../events.js';
 import { block, done, planDays, hasPlan, makePlan, renderPlan } from './timetable.js';
 import { startSession } from './study.js';
@@ -91,7 +91,7 @@ function agenda(I) {
     const q = queueSize('mix'), t = q.due && q.nw ? `${plural(q.due, 'flashcard')} due and ${q.nw} new today.` : q.due ? `${plural(q.due, 'flashcard')} due today.` : `${plural(q.nw, 'new flashcard')} to learn today.`;
     if (q.due + q.nw) cards = `<p class="cal-cards">${t}<button type="button" class="ghost x" data-cst>Review now</button></p>`;
   }
-  else if (n > 0) { const c = Object.values(S.srs).filter(x => x?.d === ds).length; if (c) cards = `<p class="cal-cards">${plural(c, 'flashcard')} come${c === 1 ? 's' : ''} back for review.</p>`; }
+  else if (n > 0) { const c = allCards().filter(x => S.srs[x.id]?.d === ds).length; if (c) cards = `<p class="cal-cards">${plural(c, 'flashcard')} come${c === 1 ? 's' : ''} back for review.</p>`; }
   const any = items.length || plan || done_ || cards;
   $('calDay').innerHTML = `<div class="cal-agh"><h3 id="calDayT">${esc(long(ds))}</h3><span>${rel}</span></div>
     ${items.length ? `<ul class="cal-list">${items.join('')}</ul>` : ''}${plan}${done_}${cards}${any ? '' : '<p class="cal-none">Nothing on this day.</p>'}`;

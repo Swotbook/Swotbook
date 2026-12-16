@@ -6,7 +6,10 @@
    makePip() returns a rig (its methods are below); js/views/buddy.js decides what Pip feels, does and says.
    mountPips() fills the [data-pip] slots on the intro page. One animation frame drives every Pip on the page:
    about 20 frames a second while nothing much is moving, and none while no Pip is on screen.
-   With reduced motion, Pip still changes expression but holds still. */
+   With reduced motion, Pip still changes expression but holds still.
+   There are three buddies (PETS: Pip the sprout, Biscuit the cat and Fig the dragon) on one rig: the same face and
+   springs, with their own ears, horns, tail or wings. Each grows up through STAGES (baby to wise), smaller with
+   bigger eyes when young. Flung about, a buddy can open a parachute or strap on a jetpack (gear()). */
 import { reduced } from './motion.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -59,15 +62,16 @@ const draw = p => `<defs>
 <clipPath id="${p}l"><path/></clipPath><clipPath id="${p}r"><path/></clipPath><clipPath id="${p}m"><path/></clipPath>
 </defs>
 <ellipse class="pip-shadow" cx="60" cy="113" rx="27" ry="4.6"/>
-<g class="pip-all"><g class="pip-bod">
+<g class="pip-all"><g class="pip-chute" display="none">${CHUTE}</g><g class="pip-bod">
+<g class="pip-back"></g><g class="pip-jet" display="none">${JET}</g>
 <ellipse class="pip-foot" cx="45" cy="107" rx="11" ry="6"/><ellipse class="pip-foot" cx="75" cy="107" rx="11" ry="6"/>
 <path class="pip-arm" d="M25 66q-13 4-13.5 17.5"/><path class="pip-arm" d="M95 66q13 4 13.5 17.5"/>
-<g class="pip-tuft"><path d="M60 18C58 10 62 4 70 3C69 10 65 14 60 18Z"/><path d="M60 18C57 12 53 10 48 11C50 15 55 17 60 18Z"/></g>
+<g class="pip-tuft"></g>
 <path class="pip-skin" fill="url(#${p}b)" d="M60 16C84 16 99 35 101 62C103 90 89 106 60 106C31 106 17 90 19 62C21 35 36 16 60 16Z"/>
-<ellipse class="pip-belly" cx="60" cy="88" rx="24" ry="13"/>
+<ellipse class="pip-belly" cx="60" cy="88" rx="24" ry="13"/><g class="pip-mark"></g>
 <ellipse class="pip-gloss" cx="41" cy="33" rx="12" ry="6.5" transform="rotate(-30 41 33)"/>
 <g class="pip-wear pip-low"></g><g class="pip-wear pip-hat"></g>
-<g class="pip-face">
+<g class="pip-face"><g class="pip-snout"></g>
 <ellipse class="pip-cheek" cx="33" cy="73" rx="7" ry="4.2"/><ellipse class="pip-cheek" cx="87" cy="73" rx="7" ry="4.2"/>
 ${['l', 'r'].map(s => `<path class="pip-white"/><g clip-path="url(#${p}${s})"><g class="pip-eye"><circle class="pip-iris" r="5.6"/><circle class="pip-glint" cx="2.1" cy="-2.3" r="1.9"/><circle class="pip-glint" cx="-1.9" cy="2" r=".9"/></g></g><path class="pip-lid"/>`).join('')}
 <path class="pip-brow"/><path class="pip-brow"/>
@@ -83,6 +87,41 @@ export const OUTFITS = {
   beanie:{name:'Woolly hat', lv:6, at:'hat', tuft:false, d:'<path class="w-bl" d="M31 29C31 3 89 3 89 29Z"/><rect class="w-bl w-rib" x="28" y="24" width="64" height="10" rx="5"/><circle class="w-wh" cx="60" cy="5" r="6.5"/>'},
   crown:{name:'Crown', lv:8, at:'hat', tuft:false, d:'<path class="w-gd" d="M38 25 41 6l10 10 9-14 9 14 10-10 3 19Z"/><rect class="w-gd" x="37" y="22" width="46" height="6" rx="2"/><circle class="w-rd" cx="60" cy="25" r="2.2"/>'},
 };
+/* ---------- the buddies: what each draws behind the body (back), on top of the head (top), on the body (mark)
+   and around the mouth (snout). A part with data-px/py swings about that point: ears twitch, tails swish, wings flap */
+const mir = d => d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g, (_, x, y) => `${Math.round((120 - x) * 100) / 100} ${y}`);
+const EAR = 'M24 44C22 28 22 16 27 7C36 10 46 16 53 23Z', EARIN = 'M29 34C28 26 28 19 30.5 13.5C36 16.5 41 20 45.5 24Z';
+const WING = 'M31 55C22 40 10 35 3 38C7 42 7 47 5 51C10 51 13 55 12 60C17 58 22 61 25 66Z', HORN = 'M45 24C42 16 42 9 45 3C48 9 51 14 55 19Z';
+export const PETS = {
+  pip:{name:'Pip', kind:'sprout', hideTop:true,
+    top:'<path d="M60 18C58 10 62 4 70 3C69 10 65 14 60 18Z"/><path d="M60 18C57 12 53 10 48 11C50 15 55 17 60 18Z"/>'},
+  cat:{name:'Biscuit', kind:'cat', ears:true,
+    top:[EAR, mir(EAR)].map((d, i) => `<g class="pip-ear" data-px="${i ? 82 : 38}" data-py="32"><path class="pip-earo" d="${d}"/><path class="pip-eari" d="${i ? mir(EARIN) : EARIN}"/></g>`).join(''),
+    back:'<g class="pip-tail" data-px="90" data-py="98" data-amp="9"><path class="pip-tailc" d="M90 98C107 101 114 88 110 76C108 70 110 64 115 63"/></g>',
+    mark:'<path class="pip-stripe" d="M60 17.5Q62.6 24 60 31Q57.4 24 60 17.5Z"/><path class="pip-stripe" d="M49.5 20Q52.8 25 51.4 30.5Q48 25.5 49.5 20Z"/><path class="pip-stripe" d="M70.5 20Q67.2 25 68.6 30.5Q72 25.5 70.5 20Z"/>',
+    snout:'<ellipse class="pip-muzzle" cx="60" cy="77" rx="13.5" ry="9"/><path class="pip-nose" d="M56.4 69.4Q60 68.3 63.6 69.4Q61.7 72.9 60 73.1Q58.3 72.9 56.4 69.4Z"/><path class="pip-whisk" d="M27 73 13 70M27 77H12M27 81 14 85M93 73 107 70M93 77H108M93 81 106 85"/>'},
+  dragon:{name:'Fig', kind:'dragon',
+    top:`<path class="pip-horn" d="${HORN}"/><path class="pip-horn" d="${mir(HORN)}"/>`,
+    back:[WING, mir(WING)].map((d, i) => `<g class="pip-wing" data-px="${i ? 89 : 31}" data-py="58"><path d="${d}"/></g>`).join('') +
+      '<g class="pip-tail" data-px="88" data-py="99" data-amp="5"><path class="pip-tailc" d="M88 99C104 104 112 98 114 87"/><path class="pip-spade" d="M114 89 108 86.5 115.5 75 120.5 87.5Z"/></g>',
+    mark:'<path class="pip-plate" d="M41 83Q60 88 79 83M38.5 90.5Q60 96.5 81.5 90.5"/><circle class="pip-spot" cx="37" cy="37" r="3.2"/><circle class="pip-spot" cx="45" cy="28.5" r="2.1"/><circle class="pip-spot" cx="83" cy="37" r="3.2"/>',
+    snout:'<circle class="pip-nostril" cx="56" cy="69.5" r="1.2"/><circle class="pip-nostril" cx="64" cy="69.5" r="1.2"/>'},
+};
+/* growing up: each stage starts at a number of growth points (js/views/buddy.js counts them). sc is the size,
+   es the eyes (a baby's are bigger for its size), top the ears, horns, tuft and tail, brow how strong the brows are */
+export const STAGES = [
+  {id:'baby', name:'Baby', at:0, sc:.7, es:1.2, top:.55, brow:.4},
+  {id:'kid', name:'Little one', at:3, sc:.8, es:1.11, top:.72, brow:.65},
+  {id:'teen', name:'Teen', at:10, sc:.9, es:1.04, top:.88, brow:.85},
+  {id:'grown', name:'Grown-up', at:25, sc:1, es:1, top:1, brow:.92},
+  {id:'wise', name:'Wise', at:50, sc:1, es:.97, top:1.12, brow:1, star:true},
+];
+/* the parachute (above the head, on strings) and the jetpack (two tanks behind the body) */
+const CHUTE = `<path class="ch-ln" d="M10 -20 25 60M34 -17 33 52M86 -17 87 52M110 -20 95 60"/>
+<path class="ch-a" d="M60 -60C30 -60 8 -46 8 -20Q21 -27 34 -17C35 -38 47 -57 60 -60Z"/><path class="ch-b" d="M60 -60C47 -57 35 -38 34 -17Q47 -25 60 -17Q73 -25 86 -17C85 -38 73 -57 60 -60Z"/><path class="ch-a" d="M60 -60C90 -60 112 -46 112 -20Q99 -27 86 -17C85 -38 73 -57 60 -60Z"/>`;
+const JET = [16, 104].map(c => `<g class="jet-fl" data-px="${c}"><path class="jf1" d="M${c - 7} 92Q${c} 126 ${c + 7} 92Z"/><path class="jf2" d="M${c - 4} 92Q${c} 114 ${c + 4} 92Z"/></g>`).join('') +
+  [7, 95].map(x => `<rect class="jet-can" x="${x}" y="48" width="18" height="41" rx="9"/><rect class="jet-band" x="${x}" y="60" width="18" height="5"/><path class="jet-noz" d="M${x + 2} 86h14l-2.5 7h-9Z"/>`).join('');
+
 /* an eye: two cubics, the top one hu above the middle line and the bottom one hl below it; equal and opposite, it's shut */
 const eye = (cx, cy, w, hu, hl) => { const a = r2(cx - w), b = r2(cx + w), y = r2(cy), t = r2(cy - K * hu), u = r2(cy + K * hl); return `M${a} ${y}C${a} ${t} ${b} ${t} ${b} ${y}C${b} ${u} ${a} ${u} ${a} ${y}Z`; };
 const lidLine = (cx, cy, w, hu) => { const a = r2(cx - w), b = r2(cx + w), y = r2(cy), t = r2(cy - K * hu); return `M${a} ${y}C${a} ${t} ${b} ${t} ${b} ${y}`; };
@@ -139,7 +178,8 @@ class Rig {
     const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
     this.n = {wear:{hat:q('.pip-hat'), specs:q('.pip-specs'), low:q('.pip-low')}, all:q('.pip-all'), bod:q('.pip-bod'), shadow:q('.pip-shadow'), arms:qa('.pip-arm'), tuft:q('.pip-tuft'), face:q('.pip-face'),
       cheeks:qa('.pip-cheek'), whites:qa('.pip-white'), clips:[q(`#${p}l path`), q(`#${p}r path`)], eyes:qa('.pip-eye'), lids:qa('.pip-lid'),
-      brows:qa('.pip-brow'), mouth:q('.pip-mouth'), mclip:q(`#${p}m path`), tongue:q('.pip-tongue'), fx:q('.pip-fx')};
+      brows:qa('.pip-brow'), mouth:q('.pip-mouth'), mclip:q(`#${p}m path`), tongue:q('.pip-tongue'), fx:q('.pip-fx'),
+      back:q('.pip-back'), mark:q('.pip-mark'), snout:q('.pip-snout'), chute:q('.pip-chute'), jet:q('.pip-jet'), flames:qa('.jet-fl').map(e => Object.assign(e, {_px:+e.dataset.px})), ears:[], tails:[], wings:[]};
     const now = performance.now();
     this.mood = this.base = MOODS[o.mood] ? o.mood : 'idle'; this.until = 0;
     const M = MOODS[this.mood];
@@ -149,7 +189,8 @@ class Rig {
       aL:sp(M.aL, 230, 15), aR:sp(M.aR, 230, 15), tu:sp(0, 150, 5),
       o:sp(M.o, 260, 26), s:sp(M.s, 240, 24), cl:sp(M.cl, 300, 28), pu:sp(M.pu, 220, 22), sm:sp(M.sm, 220, 22), mo:sp(M.mo, 320, 24),
       rd:sp(M.rd, 240, 24), wd:sp(M.wd, 220, 22), bL:sp(M.bL, 240, 24), bR:sp(M.bR, 240, 24), bt:sp(M.bt, 240, 24), bl:sp(M.bl, 120, 18),
-      gx:sp(0, 650, 44), gy:sp(0, 650, 44), sw:sp(0, 55, 3.4)};
+      gx:sp(0, 650, 44), gy:sp(0, 650, 44), sw:sp(0, 55, 3.4),
+      tl:sp(0, 120, 14), ck:sp(0, 150, 10), jk:sp(0, 260, 20), th:sp(0, 400, 30), gs:sp(1, 90, 9)};
     this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 30]; this.flapTo = 0;
     this.blinks = []; this.blinkAt = now + rnd(1200, 3500); this.bk = 0;
     this.wander = [0, 0]; this.sacAt = now + rnd(600, 2000); this.glance = null; this.tilt = 0;
@@ -158,7 +199,8 @@ class Rig {
     this.look = null; this.lookTo = 0; this.lp = null; this.rect = null;
     this.asleep = false; this.slept = 0; this.zAt = 0;
     this.jobs = []; this.parts = []; this.vis = true; this.calm = false; this.still = false;
-    this.outfit = null; if (o.wear) this.wear(o.wear);
+    this.chuteOn = this.jetOn = false; this.twitch = null; this.twAt = now + rnd(2500, 7000);
+    this.outfit = null; this.species(o.species); this.grow(o.stage ?? 3, true); if (o.wear) this.wear(o.wear);
     rigs.add(this); watch(this); this.paint(now, true); kick();
   }
 
@@ -220,15 +262,50 @@ class Rig {
   flap(ms) { this.flapTo = ms ? performance.now() + ms : 0; return this.touch(); }
   carry(vx) { this.s.sw.t = reduced() ? 0 : clamp(-vx * .022, -65, 65); return this.touch(); }
   /* back on the ground after a fall at v Pip units a second: a squash, and the tuft and arms follow through */
-  thud(v) { this.lift = false; this.held = null; this.flapTo = 0; this.s.sw.t = 0; if (reduced()) return this.touch(); this.jv = v; this.land(); return this.touch(); }
+  thud(v) { this.lift = false; this.held = null; this.flapTo = 0; this.s.sw.t = 0; this.s.tl.t = 0; if (reduced()) return this.touch(); this.jv = v; this.land(); return this.touch(); }
   /* an outfit from OUTFITS (or none) */
   wear(id) {
     const w = OUTFITS[id] || null, n = this.n.wear;
     this.outfit = w ? id : null;
     for (const k in n) n[k].innerHTML = w && w.at === k ? w.d : '';
-    this.n.tuft.style.display = w && !w.tuft ? 'none' : '';
+    this.n.tuft.style.display = w && !w.tuft && PETS[this.pet].hideTop ? 'none' : '';
     return this.touch();
   }
+  /* which buddy this is: a key of PETS */
+  species(k) {
+    const id = PETS[k] ? k : 'pip', P = PETS[id], n = this.n, parts = s => [...this.el.querySelectorAll(s)].map(e => Object.assign(e, {_px:+e.dataset.px, _py:+e.dataset.py, _amp:+e.dataset.amp || 0}));
+    this.pet = id; this.el.setAttribute('class', 'pip sp-' + id);
+    n.back.innerHTML = P.back || ''; n.tuft.innerHTML = P.top; n.snout.innerHTML = P.snout || '';
+    n.mark.innerHTML = (P.mark || '') + (this.st?.star ? `<path class="pip-badge" d="${STAR}" transform="translate(60 89) scale(1.1)"/>` : '');
+    n.ears = parts('.pip-ear'); n.tails = parts('.pip-tail'); n.wings = parts('.pip-wing');
+    if (this.outfit !== undefined) this.wear(this.outfit);
+    return this.touch();
+  }
+  /* how grown up: an index into STAGES. Growing (not at the start) is a little boing */
+  grow(i, snap) {
+    i = clamp(Math.round(+i || 0), 0, STAGES.length - 1);
+    const was = this.stage; this.stage = i; this.st = STAGES[i]; this.sc = this.st.sc;
+    this.low = (1 - this.sc) * 55;      // a smaller buddy's eyes sit lower: how much further up it has to come to peek
+    this.s.gs.t = this.sc; if (snap || reduced()) { this.s.gs.x = this.sc; this.s.gs.v = 0; } else if (was != null && i > was) this.s.gs.v += 2.2;
+    for (const b of this.n.brows) b.setAttribute('opacity', this.st.brow);
+    if (was !== i) this.species(this.pet);
+    return this.touch();
+  }
+  /* 'chute' (a parachute), 'jet' (a jetpack) or null to put it away */
+  gear(k) {
+    const s = this.s;
+    this.chuteOn = k === 'chute'; this.jetOn = k === 'jet';
+    s.ck.t = this.chuteOn ? 1 : 0; s.jk.t = this.jetOn ? 1 : 0;
+    if (this.chuteOn) { s.ck.x = Math.max(s.ck.x, .08); s.ck.v += 2; }
+    if (!this.jetOn) s.th.t = 0;
+    if (reduced()) for (const q of [s.ck, s.jk, s.th]) { q.x = q.t; q.v = 0; }
+    this.lift = !!k || !!this.held;
+    return this.touch();
+  }
+  /* the jetpack's flames, 0 to 1 */
+  thrust(v) { this.s.th.t = this.jetOn ? clamp(v, 0, 1.2) : 0; return this.touch(); }
+  /* leaning in flight, in degrees: into the turn on a jetpack, swinging under a parachute */
+  fly(deg) { this.s.tl.t = reduced() ? 0 : clamp(deg, -35, 35); return this.touch(); }
   /* wake up: with a start after a proper nap */
   poke() {
     if (!this.asleep) return this;
@@ -280,8 +357,10 @@ class Rig {
     if (this.air) { const f = clamp(this.jv * .085, -28, 45); aL += f; aR -= f; }
     if (this.lift) { const f = clamp(s.sw.v * .05, -25, 25); aL = Math.max(aL, 62) + f; aR = Math.min(aR, -62) + f; }
     if (now < this.flapTo) { const f = Math.sin(now / 42); aL = 75 + 45 * f; aR = -75 - 45 * f; }
+    if (this.chuteOn) { aL = 128 + 5 * Math.sin(now / 320); aR = -128 - 5 * Math.sin(now / 320 + 1); }      // holding the strings
+    else if (this.jetOn) { const f = 7 * Math.sin(now / 95); aL = 36 + f; aR = -36 + f; }
     s.aL.t = aL; s.aR.t = aR; s.ln.t = ln; s.tu.t = ln * .5;
-    s.sq.t = this.lift ? -.09 : this.press ? .2 : this.air ? -clamp(Math.abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
+    s.sq.t = this.chuteOn || this.jetOn ? -.04 : this.lift ? -.09 : this.press ? .2 : this.air ? -clamp(Math.abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
     s.dz.t = this.asleep ? 7 : 0;
   }
   /* where the eyes want to be */
@@ -302,7 +381,7 @@ class Rig {
   }
   toward(p) {
     const r = this.rect; if (!r || !r.height) return [0, 0];
-    const u = r.height / 120, x = r.left + (60 + this.s.bx.x) * u, y = r.top + (57 + this.s.by.x + this.s.dz.x + this.jy) * u;
+    const u = r.height / 120, x = r.left + (60 + this.s.bx.x) * u, y = r.top + (112 - 55 * this.s.gs.x + this.s.by.x + this.s.dz.x + this.jy) * u;
     const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 200);
     return [dx / d * k, dy / d * k];
   }
@@ -322,6 +401,7 @@ class Rig {
       if (!this.until && !this.asleep && !this.air && this.mood === this.base && now > this.talkTo) this.fidget(now);
     }
     if (now >= this.blinkAt) { this.blink(now); this.blinkAt = now + rnd(2200, 5800); }
+    if (this.n.ears.length && now >= this.twAt) { this.twitch = {i:Math.random() < .5 ? 0 : 1, t0:now}; this.twAt = now + rnd(3000, 9000); }
     if (this.pend && now >= this.pend.at) this.launch(now);
     this.targets(now);
     const g = this.gaze(now); s.gx.t = g[0]; s.gy.t = g[1];
@@ -338,7 +418,7 @@ class Rig {
       for (const t0 of this.blinks) { const t = now - t0; if (t >= 0) b = Math.max(b, t < 70 ? ease(t / 70) : t < 110 ? 1 : 1 - ease((t - 110) / 120)); }
     }
     this.bk = b;
-    this.calm = e < .08 && !this.held && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
+    this.calm = e < .08 && !this.held && !this.chuteOn && !this.jetOn && !(this.twitch && now - this.twitch.t0 < 260) && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
     this.still = false;
   }
   paint(now, rest) {
@@ -349,29 +429,66 @@ class Rig {
     const fl = this.flip ? -360 * ease(clamp((now - this.flip.t0) / this.flip.dur, 0, 1)) : 0;
     const x = s.bx.x, y = s.by.x + s.dz.x;
     const sw = Math.abs(s.sw.x) > .05 ? ` rotate(${r2(s.sw.x)} ${r2(this.piv[0])} ${r2(this.piv[1])})` : '';
-    put(n.all, 'transform', `translate(${r2(x)} ${r2(y + this.jy)})${sw}`);
+    const tl = Math.abs(s.tl.x) > .05 ? ` rotate(${r2(s.tl.x)} 60 ${s.ck.x > .3 ? -30 : 64})` : '';   // under a parachute it swings from the canopy
+    const gs = Math.max(.3, s.gs.x), size = Math.abs(gs - 1) > .002 ? ` translate(60 112) scale(${r3(gs)}) translate(-60 -112)` : '';
+    put(n.all, 'transform', `translate(${r2(x)} ${r2(y + this.jy)})${sw}${tl}${size}`);
     put(n.bod, 'transform', `${fl ? `rotate(${r2(fl)} 60 64) ` : ''}rotate(${r2(s.ln.x)} 60 104) translate(60 110) scale(${r3(sx)} ${r3(sy)}) translate(-60 -110)`);
     const up = clamp(-this.jy / 70, 0, 1);
-    put(n.shadow, 'transform', `translate(${r2(x + 60)} ${r2(y + 113)}) scale(${r3((1 - .5 * up) * sx)} 1) translate(-60 -113)`);
+    put(n.shadow, 'transform', `translate(${r2(x + 60)} ${r2(y + 113)}) scale(${r3((1 - .5 * up) * sx * gs)} 1) translate(-60 -113)`);
     put(n.shadow, 'opacity', this.lift ? 0 : r2(1 - .65 * up));
     put(n.arms[0], 'transform', `rotate(${r2(s.aL.x)} 25 66)`);
     put(n.arms[1], 'transform', `rotate(${r2(s.aR.x)} 95 66)`);
-    put(n.tuft, 'transform', `rotate(${r2(s.tu.x + (rest ? 0 : 4 * Math.sin(t * 1.9 + 1)))} 60 18)`);
+    /* the tuft sways; ears flop with it and twitch now and then; horns barely move; tails swish (faster when happy); wings breathe, and flap in flight */
+    const ts = this.st.top, grown = (px, py) => ts !== 1 ? ` translate(${px} ${py}) scale(${ts}) translate(${-px} ${-py})` : '';
+    if (this.pet === 'pip') put(n.tuft, 'transform', `rotate(${r2(s.tu.x + (rest ? 0 : 4 * Math.sin(t * 1.9 + 1)))} 60 18)${grown(60, 18)}`);
+    else put(n.tuft, 'transform', `rotate(${r2(s.tu.x * (n.ears.length ? .12 : .15))} 60 26)${grown(60, 26)}`);
+    n.ears.forEach((e, i) => {
+      const tw = this.twitch && this.twitch.i === i ? Math.sin(Math.PI * clamp((now - this.twitch.t0) / 240, 0, 1)) * 16 : 0;
+      put(e, 'transform', `rotate(${r2((i ? -1 : 1) * (s.tu.x * .3 - tw))} ${e._px} ${e._py})`);
+    });
+    const glad = ['happy', 'cheer', 'love', 'giggle'].includes(this.mood);
+    for (const e of n.tails) {
+      const a = rest ? 0 : e._amp * (glad ? 1.6 : 1) * Math.sin(t * (glad ? 7 : 1.7)) + s.tu.x * .25;
+      put(e, 'transform', `rotate(${r2(a)} ${e._px} ${e._py})${grown(e._px, e._py)}`);
+    }
+    const flap = now < this.flapTo || this.air;
+    n.wings.forEach((e, i) => {
+      const f = rest ? 1 : flap ? .4 + .6 * Math.abs(Math.sin(now / 55)) : this.jetOn ? .72 : 1 + .06 * Math.sin(t * 2.3 + i);
+      put(e, 'transform', `translate(${e._px} ${e._py}) scale(${r3(f * ts)} ${r3(ts)}) translate(${-e._px} ${-e._py})`);
+    });
+    /* the parachute pops open from a bundle and breathes as it falls; the jetpack swings into place, its flames flicker */
+    const ck = clamp(s.ck.x, 0, 1.3), jk = clamp(s.jk.x, 0, 1.2), th = clamp(s.th.x, 0, 1.3);
+    put(n.chute, 'display', ck > .02 || this.chuteOn ? 'inline' : 'none');
+    if (ck > .02 || this.chuteOn) {
+      const b = rest ? 1 : 1 + .035 * Math.sin(t * 5.5);
+      put(n.chute, 'transform', `translate(60 50) scale(${r3(Math.max(.02, ck))} ${r3(Math.max(.02, ck * b))}) translate(-60 -50)`);
+      put(n.chute, 'opacity', r2(clamp(ck * 2.5, 0, 1)));
+    }
+    put(n.jet, 'display', jk > .02 || this.jetOn ? 'inline' : 'none');
+    if (jk > .02 || this.jetOn) {
+      put(n.jet, 'transform', `translate(60 70) scale(${r3(Math.max(.02, jk))}) translate(-60 -70)`);
+      put(n.jet, 'opacity', r2(clamp(jk * 2, 0, 1)));
+      for (const e of n.flames) {
+        const f = th < .02 ? 0 : th * (rest ? 1 : .75 + .5 * Math.random());
+        put(e, 'display', f ? 'inline' : 'none');
+        if (f) put(e, 'transform', `translate(${e._px} 92) scale(${r3(.8 + .25 * th)} ${r3(f)}) translate(${-e._px} -92)`);
+      }
+    }
     /* the face slides a little towards where Pip is looking, so the head seems to turn */
     const gx = clamp(s.gx.x, -1.2, 1.2), gy = clamp(s.gy.x, -1.2, 1.2);
     put(n.face, 'transform', `translate(${r2(gx * 2.4)} ${r2(gy * 1.8 + s.nod.x)})`);
     /* eyes: U and L are the upper and lower halves; a happy squint pushes the lower lid up until the eye is a ^;
        a blink brings both lids to a line just below the middle (c), so a shut eye is a gentle curve */
-    const op = Math.max(.12, s.o.x), sq = clamp(s.s.x, 0, 1), b = Math.max(this.bk, clamp(s.cl.x, 0, 1));
-    const U0 = 11 * op, U = U0 * (1 - .5 * sq), L = 11 + (-.5 * U0 - 11) * sq, c = L > 0 ? .35 * L : L;
-    const hu = U + (-c - U) * b, hl = L + (c - L) * b, w = 9.2 + 3.5 * Math.max(0, op - 1);
+    const op = Math.max(.12, s.o.x), sq = clamp(s.s.x, 0, 1), b = Math.max(this.bk, clamp(s.cl.x, 0, 1)), es = this.st.es;
+    const U0 = 11 * op * es, U = U0 * (1 - .5 * sq), L = 11 * es + (-.5 * U0 - 11 * es) * sq, c = L > 0 ? .35 * L : L;
+    const hu = U + (-c - U) * b, hl = L + (c - L) * b, w = (9.2 + 3.5 * Math.max(0, op - 1)) * es;
     const lid = r2(Math.max(clamp((.45 - (hu + hl) / 22) / .3, 0, 1), clamp((.8 - hu / 11) / .4, 0, 1) * .85));
     for (let i = 0; i < 2; i++) {
       const cx = i ? 74 : 46, d = eye(cx, 57, w, hu, hl);
       put(n.whites[i], 'd', d); put(n.clips[i], 'd', d);
       put(n.lids[i], 'd', lidLine(cx, 57, w, hu)); put(n.lids[i], 'opacity', lid);
-      put(n.eyes[i], 'transform', `translate(${r2(cx + gx * 2.9)} ${r2(58.2 + gy * 3.4)}) scale(${r3(s.pu.x)})`);
-      const side = i ? 1 : -1, raise = i ? s.bR.x : s.bL.x, y0 = 40.5 - 3.4 * raise - 3.5 * Math.max(0, op - 1), yi = y0 - 2.8 * s.bt.x, yo = y0 + 1.2 * s.bt.x;
+      put(n.eyes[i], 'transform', `translate(${r2(cx + gx * 2.9)} ${r2(58.2 + gy * 3.4)}) scale(${r3(s.pu.x * es)})`);
+      const side = i ? 1 : -1, raise = i ? s.bR.x : s.bL.x, y0 = 40.5 - 3.4 * raise - 3.5 * Math.max(0, op - 1) - (es - 1) * 12, yi = y0 - 2.8 * s.bt.x, yo = y0 + 1.2 * s.bt.x;
       put(n.brows[i], 'd', `M${r2(60 + side * 21)} ${r2(yo)}Q${r2(60 + side * 13.5)} ${r2(Math.min(yi, yo) - 2.4)} ${r2(60 + side * 6.5)} ${r2(yi)}`);
     }
     /* mouth: the corners rise with a smile; opening drops the lower lip; round pulls it into an O */
@@ -428,8 +545,17 @@ class Rig {
 
 /* o: {mood, y (how far down Pip sits, see place), follow (the eyes follow the pointer; default yes),
        doze (may nod off), fidget (glances, tilts and the like now and then; default yes), fidgets (which ones),
-       wear (an outfit from OUTFITS)} */
+       wear (an outfit from OUTFITS), species (a key of PETS; default pip), stage (an index into STAGES; default grown-up)} */
 export function makePip(o) { listen(); return new Rig(o); }
+/* a still drawing of a buddy, as SVG markup: for pictures in a menu */
+export function portrait(o = {}) {
+  const r = new Rig({...o, follow:false, fidget:false}), now = performance.now(), s = r.s;
+  r.targets(now);
+  for (const k in s) { s[k].x = s[k].t; s[k].v = 0; }
+  const g = MOODS[r.mood].g || [0, 0]; s.gx.x = g[0]; s.gy.x = g[1];
+  r.paint(now, true);
+  const html = r.el.outerHTML; r.destroy(); return html;
+}
 
 /* fills each empty [data-pip="mood"] slot in root with a Pip; data-fidgets="hop,glance" picks what it does now and then */
 export function mountPips(root) {

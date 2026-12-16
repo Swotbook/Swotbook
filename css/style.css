@@ -661,6 +661,9 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 .qzopts button.wrong .k{border-color:var(--red);background:var(--red);color:#fff}
 .qzopts button.dim{color:var(--mut)}
 .qzopts button[aria-disabled]{cursor:default}
+.qzwork{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--c,var(--line));background:var(--card2);border-radius:0 var(--r-sm) var(--r-sm) 0}
+.qzwork b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.qzwork p{margin:4px 0 0;font-size:15px;line-height:1.5}
 .qzfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;min-height:48px;margin-top:16px}
 .qzfb{margin:0;flex:1 1 260px;font-size:16px}
 .qzfoot .note{margin:0}
@@ -1153,6 +1156,38 @@ html[data-look=dark] .pip-shadow{fill:rgb(0 0 0 / .42)}
 .pip-wear .w-band{fill:none;stroke:var(--pip-ink);stroke-width:5}.pip-wear .w-cup{fill:#e0484e;stroke-width:2.4}
 .pip-wear .w-kn{stroke-width:1.6}
 .pip-z text{fill:var(--mut);font-size:15px;font-weight:700}
+/* the other buddies: Biscuit the cat and Fig the dragon keep their own colours whatever the accent */
+.pip.sp-cat{--pip-body:#f2a65a;--pip-hi:#ffe2bd;--pip-shade:#c0692a;--pip-dark:#ad5d27}
+html[data-look=dark] .pip.sp-cat{--pip-body:#e5944a;--pip-hi:#ffd6a3;--pip-shade:#86461a;--pip-dark:#8c4a1d}
+.pip.sp-dragon{--pip-body:#9f86e8;--pip-hi:#e6dcff;--pip-shade:#5a3eaa;--pip-dark:#4d3596}
+html[data-look=dark] .pip.sp-dragon{--pip-body:#8d72dc;--pip-hi:#d3c4ff;--pip-shade:#432d86;--pip-dark:#3f2b80}
+.pip-earo,.pip-wing path{fill:var(--pip-dark)}
+.pip-tuft .pip-eari{fill:#f4a3b4}
+.pip-tailc{fill:none;stroke:var(--pip-dark);stroke-width:9;stroke-linecap:round}
+.sp-dragon .pip-tailc{stroke-width:8}
+.pip-spade{fill:var(--pip-dark)}
+.pip-stripe{fill:var(--pip-dark);opacity:.5}
+.pip-muzzle{fill:#fff;opacity:.6}
+.pip-nose{fill:#f08aa0;stroke:var(--pip-ink);stroke-width:1;stroke-linejoin:round}
+.pip-whisk{fill:none;stroke:var(--pip-ink);stroke-width:1.3;stroke-linecap:round;opacity:.5}
+.sp-cat .pip-belly{fill:#fff6ea;opacity:.5}
+.sp-dragon .pip-belly{fill:#ffe9b8;opacity:.6}
+.pip-tuft .pip-horn{fill:#f6e3b4}
+.pip-plate{fill:none;stroke:var(--pip-shade);stroke-width:1.6;stroke-linecap:round;opacity:.45}
+.pip-spot{fill:var(--pip-hi);opacity:.55}
+.pip-nostril{fill:var(--pip-ink);opacity:.55}
+.pip-badge{fill:#f4c542;stroke:var(--pip-ink);stroke-width:1.4;stroke-linejoin:round}
+/* the parachute and the jetpack */
+.pip-chute .ch-ln{fill:none;stroke:var(--pip-ink);stroke-width:1.1;opacity:.5}
+.pip-chute .ch-a,.pip-chute .ch-b{stroke:var(--pip-ink);stroke-width:1.8;stroke-linejoin:round}
+.pip-chute .ch-a{fill:#ef5b4c}.pip-chute .ch-b{fill:#fff4dc}
+.pip-jet .jet-can{fill:#aeb8c7;stroke:var(--pip-ink);stroke-width:1.8}
+.pip-jet .jet-band{fill:#ef5b4c}
+.pip-jet .jet-noz{fill:#5d6675;stroke:var(--pip-ink);stroke-width:1.6;stroke-linejoin:round}
+.pip-jet .jf1{fill:#ff9a1f}.pip-jet .jf2{fill:#ffe36b}
+.pip-puff{position:fixed;z-index:24;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:rgb(190 192 200 / .7);pointer-events:none;animation:pip-puff .7s ease-out forwards}
+html[data-look=dark] .pip-puff{background:rgb(120 124 135 / .6)}
+@keyframes pip-puff{from{transform:scale(.45);opacity:.9}to{transform:translateY(24px) scale(2);opacity:0}}
 /* home: the bottom right corner, peeking over the edge of the screen (over the tab bar on a phone, or over the focus timer).
    The stage clips Pip at its bottom edge only, so Pip can sink out of sight and still jump high. */
 .pip-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:0;z-index:25;width:92px;pointer-events:none;transform:translate(var(--dx,0px),var(--dy,0px))}
@@ -1203,6 +1238,25 @@ body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inse
 .pip-ask input{flex:1;min-width:0}
 .pip-ans{margin:10px 0 0;white-space:pre-wrap}
 .pip-cele{margin:8px 0 0;font-weight:600}
+/* Choose your buddy: the stages of growing up (the ones still to come as silhouettes), a bar to the next, and the buddies */
+.pip-por{display:block}
+.pip-por .pip{width:100%;height:100%}
+.pip-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:12px 0 0;padding:0;list-style:none}
+.pip-stages li{display:grid;justify-items:center;gap:2px;min-width:0;padding:4px 0 5px;border-radius:10px;color:var(--mut);font-size:11px;font-weight:600;text-align:center;line-height:1.2}
+.pip-stages .pip-por{width:52px;height:52px}
+.pip-stages li.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--tint)}
+.pip-stages li.lock .pip{filter:brightness(0);opacity:.16}
+html[data-look=dark] .pip-stages li.lock .pip{filter:brightness(0) invert(1);opacity:.14}
+.pip-gbar{height:7px;margin:10px 2px 0;border-radius:99px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.pip-gbar i{display:block;height:100%;border-radius:inherit;background:var(--tint)}
+.pip-how{margin:8px 0 0;color:var(--mut);font-size:13px;line-height:1.4}
+.pip-sub{margin:14px 0 0;font-weight:650;font-size:14px}
+.pip-pets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.pip-pet,.pip-pet:hover{display:grid;justify-items:center;gap:1px;min-height:0;padding:6px 4px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:650;line-height:1.25;filter:none}
+.pip-pet:hover{background:var(--card2)}
+.pip-pet.on{border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint)}
+.pip-pet .pip-por{width:64px;height:64px}
+.pip-pet small{font-size:12px;font-weight:500;color:var(--mut)}
 @media(max-width:899.98px){
   .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:calc(61px + env(safe-area-inset-bottom));width:72px}
   .pip-me,.pip-me:hover{width:72px;height:54px}

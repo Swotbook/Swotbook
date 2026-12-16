@@ -2,7 +2,8 @@
    mark schemes (they are not copied from real papers). M = method mark, A = accuracy mark (needs the
    method), B = a mark on its own. The third item in a point spots it in a typed answer: patterns are
    checked against the answer in lower case with the spaces taken out, and x² typed as x^2.
-   Keys are topic ids. Only ever ADD questions to the end of a list: saved marks follow each position. */
+   Keys are topic ids. Only ever ADD questions to the end of a list: saved marks follow each position.
+   x:1 retires a question (it no longer shows) without moving the ones after it. */
 export default {
  "ma-proof":[
   {m:3, q:"Prove that the sum of any three consecutive integers is divisible by 3.", ms:[
@@ -23,7 +24,14 @@ export default {
     ["A1", "Finds the value: 1681 for n = 40 (or 1763 for n = 41)", /1681|1763/],
     ["A1", "Shows it factorises (1681 = 41 × 41, or 1763 = 41 × 43), so it is not prime and the statement is false", /41\*41|41\^2|41\*43|43\*41/]],
    model:"Take n = 40: 40² + 40 + 41 = 1600 + 40 + 41 = 1681 = 41 × 41.\n1681 is not prime, so the statement is false.",
-   tip:"A single counter-example is enough, but you must show that the number is not prime by writing its factors."}],
+   tip:"A single counter-example is enough, but you must show that the number is not prime by writing its factors."},
+  {m:4, q:"Prove that n³ − n is divisible by 6 for every integer n.", ms:[
+    ["M1", "Factorises: n³ − n = n(n² − 1) = (n − 1)n(n + 1)", /\(n-1\)n\(n\+1\)|n\(n-1\)\(n\+1\)|n\(n\+1\)\(n-1\)|\(n-1\)\(n\+1\)n/],
+    ["M1", "Recognises the product of three consecutive integers", /consecutive/],
+    ["A1", "At least one of them is even and one of them is a multiple of 3", /^(?=.*(even|multiple of 2|divisible by 2))(?=.*(multiple of 3|divisible by 3))/],
+    ["A1", "Concludes the product is divisible by 2 × 3 = 6", /divisible by 6|multiple of 6|2\*3/]],
+   model:"n³ − n = n(n² − 1) = (n − 1)n(n + 1), the product of three consecutive integers.\nAmong any three consecutive integers at least one is even and exactly one is a multiple of 3.\nSo the product is divisible by 2 × 3 = 6, and n³ − n is divisible by 6 for every integer n.",
+   tip:"Factorise first: a product is much easier to reason about than a difference."}],
 
  "ma-algebra-and-functions":[
   {m:5, q:"f(x) = 2x³ − 5x² − 4x + 3\n(a) Use the factor theorem to show that (x − 3) is a factor of f(x).\n(b) Hence factorise f(x) completely.", ms:[
@@ -48,7 +56,14 @@ export default {
     ["M1", "(c) fg(x) = 2(x² − 1) + 3 = 2x² + 1 and sets it equal to 9", /2x\^?2\+1|2\(x\^?2-1\)\+3/],
     ["A1", "(c) x = 2 or x = −2", /±2|\+-2|x=2.*x=-2|x=-2.*x=2/]],
    model:"(a) f(−2) = −1, g(−1) = (−1)² − 1 = 0, so gf(−2) = 0.\n(b) y = 2x + 3, so x = (y − 3)/2 and f⁻¹(x) = (x − 3)/2.\n(c) fg(x) = 2(x² − 1) + 3 = 2x² + 1 = 9, so x² = 4 and x = ±2.",
-   tip:"fg(x) means do g first, then f. Check the order before you substitute."}],
+   tip:"fg(x) means do g first, then f. Check the order before you substitute."},
+  {m:4, q:"f(x) = x² − 4x + 7\n(a) Write f(x) in the form (x − a)² + b.\n(b) Hence state the minimum value of f(x) and the value of x at which it occurs.", ms:[
+    ["B1", "(a) a = 2: (x − 2)²", /\(x-2\)\^?2/],
+    ["B1", "(a) b = 3: (x − 2)² + 3", /\(x-2\)\^?2\+3/],
+    ["B1", "(b) Minimum value 3", /min.{0,25}\b3\b|f\(x\)>=3/],
+    ["B1", "(b) When x = 2", /x=2\b/]],
+   model:"(a) x² − 4x + 7 = (x − 2)² − 4 + 7 = (x − 2)² + 3\n(b) (x − 2)² ≥ 0, so the minimum value is 3, when x = 2.",
+   tip:"Halve the coefficient of x to get a, then subtract a² to balance."}],
 
  "ma-coordinate-geometry":[
   {m:3, q:"The circle C has equation x² + y² − 6x + 4y − 12 = 0.\nFind the coordinates of the centre of C and its radius.", ms:[
@@ -70,7 +85,14 @@ export default {
     ["A1", "(a) y = −2x + 2", /y=-2x\+2|y=2-2x/],
     ["B1", "(b) (1, 0)", /\(1,0\)/]],
    model:"(a) m = (−8 − 4)/(5 + 1) = −12/6 = −2.\ny − 4 = −2(x + 1), so y = −2x + 2.\n(b) y = 0 gives x = 1, so (1, 0).",
-   tip:"Subtracting a negative trips people up: 5 − (−1) = 6."}],
+   tip:"Subtracting a negative trips people up: 5 − (−1) = 6."},
+  {m:4, q:"The points A(2, 5) and B(6, −3) are given.\nFind an equation of the perpendicular bisector of AB in the form ax + by + c = 0, where a, b and c are integers.", ms:[
+    ["B1", "Midpoint of AB is (4, 1)", /\(4,1\)/],
+    ["M1", "Gradient of AB is −2, so the perpendicular gradient is ½", /1\/2|0\.5/],
+    ["M1", "Uses y − 1 = ½(x − 4)", /y-1=/],
+    ["A1", "x − 2y − 2 = 0", /x-2y-2=0|-x\+2y\+2=0/]],
+   model:"Midpoint of AB = ((2 + 6)/2, (5 − 3)/2) = (4, 1)\nGradient of AB = (−3 − 5)/(6 − 2) = −2, so the perpendicular gradient is ½\ny − 1 = ½(x − 4) → 2y − 2 = x − 4 → x − 2y − 2 = 0",
+   tip:"A perpendicular bisector needs two things: the midpoint, and the negative reciprocal gradient."}],
 
  "ma-sequences-and-series":[
   {m:4, q:"An arithmetic series has first term 7 and common difference 4.\n(a) Find the 20th term.\n(b) Find the sum of the first 20 terms.", ms:[
@@ -94,7 +116,14 @@ export default {
     ["A1", "−192x and 240x²", /^(?=.*-192x)(?=.*240x\^?2)/],
     ["A1", "−160x³", /-160x\^?3/]],
    model:"(2 − x)⁶ = 2⁶ + ⁶C₁2⁵(−x) + ⁶C₂2⁴(−x)² + ⁶C₃2³(−x)³ + …\n= 64 − 192x + 240x² − 160x³ + …",
-   tip:"Keep the minus sign inside the bracket: (−x)³ is negative, so the x³ term is −160x³."}],
+   tip:"Keep the minus sign inside the bracket: (−x)³ is negative, so the x³ term is −160x³."},
+  {m:4, q:"A geometric series has first term 6 and sum to infinity 15.\n(a) Find the common ratio.\n(b) Find the sum of the first 5 terms, giving your answer to 3 significant figures.", ms:[
+    ["M1", "(a) Uses a/(1 − r): 6/(1 − r) = 15", /6\/\(1-r\)=15|15\(1-r\)=6|1-r=0\.4/],
+    ["A1", "(a) r = 0.6", /r=0\.6|r=3\/5/],
+    ["M1", "(b) Uses Sₙ = a(1 − rⁿ)/(1 − r) with n = 5", /0\.6\^?5|1-0\.6\^5|\(1-r\^?5\)/],
+    ["A1", "(b) 13.8", /13\.8/]],
+   model:"(a) 6/(1 − r) = 15 → 1 − r = 0.4 → r = 0.6\n(b) S₅ = 6(1 − 0.6⁵)/(1 − 0.6) = 15 × 0.92224 = 13.8",
+   tip:"The sum to infinity only exists because |r| < 1: check your r fits before using it."}],
 
  "ma-trigonometry":[
   {m:5, q:"Solve, for 0 ≤ θ < 360°, the equation 2sin²θ + 3cos θ = 3.", ms:[
@@ -118,7 +147,15 @@ export default {
     ["M1", "(c) Segment = sector − ½r²sin θ (triangle area 29.8…)", /sin\(?1\.2|29\.8/],
     ["A1", "(c) 8.57 cm²", /8\.57/]],
    model:"(a) s = rθ = 8 × 1.2 = 9.6 cm\n(b) A = ½r²θ = ½ × 64 × 1.2 = 38.4 cm²\n(c) Triangle = ½ × 64 × sin 1.2 = 29.83 cm²\nSegment = 38.4 − 29.83 = 8.57 cm²",
-   tip:"Your calculator must be in radians for sin 1.2."}],
+   tip:"Your calculator must be in radians for sin 1.2."},
+  {m:5, q:"(a) Write 5cos x − 12sin x in the form R cos(x + α), where R > 0 and 0 < α < 90°. Give α to 1 decimal place.\n(b) Hence find the maximum value of 5cos x − 12sin x and the smallest positive value of x at which it occurs.", ms:[
+    ["B1", "(a) R = 13", /r=13|13cos/],
+    ["M1", "(a) tan α = 12/5", /12\/5/],
+    ["A1", "(a) α = 67.4°", /67\.4/],
+    ["B1", "(b) Maximum value 13", /max.{0,25}13/],
+    ["B1", "(b) When x + 67.4° = 360°, so x = 292.6°", /292\.6/]],
+   model:"(a) R cos α = 5 and R sin α = 12. R = √(5² + 12²) = 13. tan α = 12/5, so α = 67.4°.\n5cos x − 12sin x = 13cos(x + 67.4°)\n(b) The maximum is 13, when cos(x + 67.4°) = 1, i.e. x + 67.4° = 360°, so x = 292.6°.",
+   tip:"Expand R cos(x + α) and match the cos x and sin x terms: it stops sign mistakes."}],
 
  "ma-exponentials-and-logarithms":[
   {m:4, q:"Solve the equation 3²ˣ − 10(3ˣ) + 9 = 0.", ms:[
@@ -142,7 +179,14 @@ export default {
     ["M1", "(c) Sets e^(−0.15t) = 1/3 and takes ln: t = ln 3 / 0.15", /ln\(?1\/3|ln\(?3|ln\(?0\.33/],
     ["A1", "(c) 7.3 years", /7\.3\b|7\.32/]],
    model:"(a) t = 0: V = £18 000\n(b) V = 18 000e^(−0.6) = £9879\n(c) 18 000e^(−0.15t) = 6000\ne^(−0.15t) = 1/3\n−0.15t = ln(1/3), so t = ln 3 / 0.15 = 7.3 years",
-   tip:"Give the answer in the context and to the accuracy asked: “7.3 years”."}],
+   tip:"Give the answer in the context and to the accuracy asked: “7.3 years”."},
+  {m:4, q:"Solve 3ˣ⁺² = 5²ˣ, giving your answer to 3 significant figures.", ms:[
+    ["M1", "Takes logs of both sides: (x + 2) ln 3 = 2x ln 5", /\(x\+2\)(ln|log) ?3/],
+    ["M1", "Collects the x terms: x(2 ln 5 − ln 3) = 2 ln 3", /x\(2(ln|log) ?5-(ln|log) ?3\)|x\((ln|log) ?25-(ln|log) ?3\)|2x(ln|log) ?5-x(ln|log) ?3/],
+    ["A1", "x = 2 ln 3/(2 ln 5 − ln 3) (or equivalent)", /2(ln|log) ?3\/|(ln|log) ?9\//],
+    ["A1", "x = 1.04", /1\.04/]],
+   model:"(x + 2) ln 3 = 2x ln 5\nx ln 3 + 2 ln 3 = 2x ln 5\nx(2 ln 5 − ln 3) = 2 ln 3\nx = 2 ln 3/(2 ln 5 − ln 3) = 1.04",
+   tip:"Put brackets round x + 2 when you bring it down: the whole power multiplies ln 3."}],
 
  "ma-differentiation":[
   {m:4, q:"Given that y = 4x³ − 6/x² + 5√x, find dy/dx.", ms:[
@@ -167,7 +211,15 @@ export default {
     ["M1", "Finds y = 3 and uses y − 3 = m(x − 2)", /y-3=/],
     ["A1", "y = 5x − 7", /y=5x-7/]],
    model:"At x = 2, y = 8 − 6 + 1 = 3.\ndy/dx = 4x − 3 = 5 at x = 2.\ny − 3 = 5(x − 2), so y = 5x − 7.",
-   tip:"You need the y-coordinate as well as the gradient. Find it from the curve's equation."}],
+   tip:"You need the y-coordinate as well as the gradient. Find it from the curve's equation."},
+  {m:5, q:"The curve C has equation y = x ln x, x > 0.\nFind the exact coordinates of the stationary point of C and show that it is a minimum.", ms:[
+    ["M1", "Product rule: dy/dx = ln x + 1", /lnx\+1|1\+lnx/],
+    ["A1", "ln x = −1, so x = e⁻¹", /x=e\^?-1|x=1\/e/],
+    ["A1", "y = −e⁻¹", /y=-e\^?-1|y=-1\/e|=-e\^?-1|=-1\/e/],
+    ["M1", "d²y/dx² = 1/x", /1\/x/],
+    ["A1", "d²y/dx² = e > 0 at x = 1/e, so it is a minimum", /min/]],
+   model:"dy/dx = 1 × ln x + x × 1/x = ln x + 1\nln x + 1 = 0 → x = e⁻¹, and y = e⁻¹ ln e⁻¹ = −e⁻¹. Stationary point (1/e, −1/e).\nd²y/dx² = 1/x = e > 0 at x = 1/e, so it is a minimum.",
+   tip:"“Exact” means leave e in the answer: no decimals."}],
 
  "ma-integration":[
   {m:4, q:"Find ∫ (6x² − 4/x³ + 3) dx.", ms:[
@@ -191,7 +243,14 @@ export default {
     ["A1", "½xe^(2x) − ∫ ½e^(2x) dx", /1\/2xe\^\(?2x|0\.5xe\^\(?2x|xe\^\(?2x\)?\/2/],
     ["A1", "½xe^(2x) − ¼e^(2x) + c", /1\/4e\^\(?2x|0\.25e\^\(?2x|e\^\(?2x\)?\/4/]],
    model:"u = x, dv/dx = e^(2x), so du/dx = 1 and v = ½e^(2x).\n∫ x e^(2x) dx = ½xe^(2x) − ∫ ½e^(2x) dx = ½xe^(2x) − ¼e^(2x) + c",
-   tip:"Choose u to be the part that gets simpler when differentiated (here x)."}],
+   tip:"Choose u to be the part that gets simpler when differentiated (here x)."},
+  {m:4, q:"Use the substitution u = 1 + x² to find the exact value of ∫ x(1 + x²)³ dx between x = 0 and x = 1.", ms:[
+    ["M1", "du/dx = 2x, so x dx = ½ du", /du=2xdx|du\/dx=2x|1\/2du/],
+    ["M1", "Integrates ½u³ to u⁴/8", /u\^?4\/8|1\/8u\^?4/],
+    ["M1", "Uses limits u = 1 to u = 2 (or back-substitutes)", /\b16\b|2\^?4/],
+    ["A1", "15/8", /15\/8|1\.875/]],
+   model:"u = 1 + x², du = 2x dx. When x = 0, u = 1; when x = 1, u = 2.\n∫ x(1 + x²)³ dx = ∫ ½u³ du = [u⁴/8] from 1 to 2 = 16/8 − 1/8 = 15/8",
+   tip:"Change the limits to u values so you don't have to substitute back."}],
 
  "ma-numerical-methods":[
   {m:3, q:"Show that the equation x³ − 3x − 5 = 0 has a root between x = 2 and x = 3.", ms:[
@@ -212,7 +271,15 @@ export default {
     ["M1", "x₁ = 2 − f(2)/f′(2)", /2-\(?-3\)?\/9|2\+3\/9|2\+1\/3/],
     ["A1", "x₁ = 2.333 (7/3)", /2\.33|7\/3/]],
    model:"f′(x) = 3x² − 3, so f′(2) = 9, and f(2) = −3.\nx₁ = 2 − (−3)/9 = 2 + 1/3 = 2.333",
-   tip:"Write the formula with numbers in it before you evaluate it. The method mark needs it."}],
+   tip:"Write the formula with numbers in it before you evaluate it. The method mark needs it."},
+  {m:5, q:"(a) Use the trapezium rule with 4 strips of equal width to estimate ∫ ln x dx between x = 1 and x = 3. Give your answer to 3 decimal places.\n(b) State, with a reason, whether your answer is an overestimate or an underestimate.", ms:[
+    ["B1", "(a) y-values 0, 0.4055, 0.6931, 0.9163, 1.0986", /0\.405|0\.693|0\.916/],
+    ["M1", "(a) Uses ½ × 0.5 × [0 + 1.0986 + 2(0.4055 + 0.6931 + 0.9163)]", /0\.25|1\/2\*0\.5|h\/2/],
+    ["A1", "(a) 1.282", /1\.282/],
+    ["B1", "(b) Underestimate", /under/],
+    ["B1", "(b) The curve is concave (bends downwards), so the trapezium tops lie below it", /concave|bends down|below the curve|chord.{0,30}below/]],
+   model:"(a) h = 0.5. y-values: ln 1 = 0, ln 1.5 = 0.4055, ln 2 = 0.6931, ln 2.5 = 0.9163, ln 3 = 1.0986\n½ × 0.5 × [0 + 1.0986 + 2(0.4055 + 0.6931 + 0.9163)] = 0.25 × 5.1284 = 1.282\n(b) Underestimate: y = ln x is concave, so each trapezium lies below the curve.",
+   tip:"Keep 4 or 5 decimal places in the y-values and only round at the end."}],
 
  "ma-vectors":[
   {m:4, q:"The points A and B have position vectors 2i − j + 3k and 5i + 3j + 3k.\n(a) Find the vector AB.\n(b) Find |AB|.\n(c) Find a unit vector in the direction of AB.", ms:[
@@ -233,7 +300,13 @@ export default {
     ["B1", "BC = 2i + 3j − 3k", /2i\+3j-3k/],
     ["A1", "D(3, 5, 0)", /\(3,5,0\)/]],
    model:"BC = c − b = 2i + 3j − 3k.\nAD = BC, so d = a + BC = (1 + 2, 2 + 3, 3 − 3) = (3, 5, 0).",
-   tip:"A sketch with the letters in order round the parallelogram helps you pick the right equal vectors."}],
+   tip:"A sketch with the letters in order round the parallelogram helps you pick the right equal vectors."},
+  {m:3, q:"The points A, B and C have position vectors 2i + 3j, 5i + 7j and 11i + 15j.\nShow that A, B and C lie on a straight line.", ms:[
+    ["M1", "Finds AB = 3i + 4j", /3i\+4j/],
+    ["A1", "Finds BC = 6i + 8j = 2AB (or AC = 9i + 12j = 3AB)", /6i\+8j|9i\+12j|2ab|3ab/],
+    ["A1", "Parallel with a common point, so A, B and C are collinear", /common|collinear|straight line/]],
+   model:"AB = (5i + 7j) − (2i + 3j) = 3i + 4j\nBC = (11i + 15j) − (5i + 7j) = 6i + 8j = 2(3i + 4j) = 2AB\nAB and BC are parallel and share the point B, so A, B and C lie on a straight line.",
+   tip:"Parallel isn't enough on its own: say the vectors share a point."}],
 
  "ma-paper-2-mixed-pure-practice":[
   {m:4, q:"Prove that the curve y = x³ − 3x² + 6x has no stationary points.", ms:[
@@ -254,16 +327,23 @@ export default {
     ["A1", "dy/dx = 1/t", /1\/t/],
     ["A1", "Gradient 1/3 at t = 3", /1\/3|0\.33/]],
    model:"dx/dt = 2t, dy/dt = 2\ndy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t\nAt t = 3, the gradient is 1/3.",
-   tip:"dy/dx = (dy/dt) ÷ (dx/dt). Get them the right way up."}],
+   tip:"dy/dx = (dy/dt) ÷ (dx/dt). Get them the right way up."},
+  {m:4, q:"A curve has parametric equations x = 2t + 1, y = t² − 3.\nFind an equation of the tangent to the curve at the point where t = 2.", ms:[
+    ["M1", "dy/dx = (dy/dt)/(dx/dt) = 2t/2 = t", /dy\/dx=t\b|2t\/2/],
+    ["A1", "Gradient 2 at t = 2", /gradient.{0,12}\b2\b|m=2/],
+    ["B1", "The point is (5, 1)", /\(5,1\)|x=5,y=1/],
+    ["A1", "y = 2x − 9", /y=2x-9/]],
+   model:"dx/dt = 2 and dy/dt = 2t, so dy/dx = 2t/2 = t. At t = 2 the gradient is 2.\nAt t = 2: x = 5, y = 1.\ny − 1 = 2(x − 5) → y = 2x − 9",
+   tip:"Find the point from t as well as the gradient: both come from the same t."}],
 
  "ma-statistical-sampling":[
-  {m:3, q:"A head teacher wants a simple random sample of 20 students from the 600 students at a school.\nExplain what is meant by a simple random sample and describe how to take one.", ms:[
+  {x:1, m:3, q:"A head teacher wants a simple random sample of 20 students from the 600 students at a school.\nExplain what is meant by a simple random sample and describe how to take one.", ms:[
     ["B1", "Every possible sample of 20 has an equal chance of being chosen", /equal chance|equally likely/],
     ["B1", "Gives each student a number from 1 to 600 (a list is the sampling frame)", /number|list|sampling frame/],
     ["B1", "Uses a random number generator (or table) to choose 20 different numbers, ignoring repeats", /random number/]],
    model:"In a simple random sample every sample of size 20 is equally likely to be chosen.\nNumber the students 1 to 600 using the school list. Use a random number generator to pick 20 different numbers, ignoring any repeats, and choose those students.",
    tip:"Say how numbers are matched to students and what you do with repeats."},
-  {m:4, q:"A researcher surveys people in a town centre at 10am on a Tuesday using opportunity sampling.\n(a) Explain why this sample may be biased.\n(b) Suggest a better sampling method and explain why it is better.", ms:[
+  {x:1, m:4, q:"A researcher surveys people in a town centre at 10am on a Tuesday using opportunity sampling.\n(a) Explain why this sample may be biased.\n(b) Suggest a better sampling method and explain why it is better.", ms:[
     ["B1", "(a) Only people who are in the town centre at that time can be chosen", /only|available|town centre/],
     ["B1", "(a) Groups such as people at work or school are left out, so it is not representative", /work|school|represent/],
     ["B1", "(b) Names a better method, e.g. stratified or simple random sampling from a list of residents", /stratified|simple random|systematic/],
@@ -275,7 +355,21 @@ export default {
     ["B1", "Chooses a random starting point between 1 and 15", /random start|random.{0,30}\b1 ?(and|to|-) ?15|start/],
     ["B1", "Then takes every 15th day from the list", /every 15/]],
    model:"450 ÷ 30 = 15. Pick a random number from 1 to 15 for the first day, then take every 15th day on the list after that.",
-   tip:"The random start is what makes it a proper systematic sample."}],
+   tip:"The random start is what makes it a proper systematic sample."},
+  {m:5, q:"A college has 480 students in Year 12 and 320 in Year 13. A stratified sample of 50 students is taken.\n(a) Find the number of students sampled from each year.\n(b) In the sample, 18 of the Year 12 students and 12 of the Year 13 students have a part-time job. Estimate the number of students in the college with a part-time job.", ms:[
+    ["M1", "(a) Uses 480/800 × 50", /480\/800|0\.6\*50|50\*480\/800/],
+    ["A1", "(a) 30 from Year 12 and 20 from Year 13", /^(?=.*\b30\b)(?=.*\b20\b)/],
+    ["M1", "(b) Scales up, e.g. 18/30 × 480", /18\/30|18\*16|0\.6\*480/],
+    ["A1", "(b) 288 in Year 12 and 192 in Year 13", /^(?=.*288)(?=.*192)/],
+    ["A1", "(b) 480 in total", /=480|total.{0,12}480|480 students/]],
+   model:"(a) Total 800. Year 12: 480/800 × 50 = 30. Year 13: 320/800 × 50 = 20.\n(b) Year 12: 18/30 × 480 = 288. Year 13: 12/20 × 320 = 192. Estimate: 288 + 192 = 480 students.",
+   tip:"Scale each stratum up separately: the two years have different proportions with jobs."},
+  {m:3, q:"In a town, 35% of adults are aged 18–34, 40% are aged 35–59 and the rest are 60 or over.\nA quota sample of 60 adults is to match these proportions. How many should be in each age group?", ms:[
+    ["B1", "18–34: 0.35 × 60 = 21", /\b21\b/],
+    ["B1", "35–59: 0.4 × 60 = 24", /\b24\b/],
+    ["B1", "60 and over: 0.25 × 60 = 15", /\b15\b/]],
+   model:"18–34: 0.35 × 60 = 21\n35–59: 0.40 × 60 = 24\n60 and over: 0.25 × 60 = 15 (check: 21 + 24 + 15 = 60)",
+   tip:"Check the groups add up to the sample size."}],
 
  "ma-data-presentation-and-interpretation":[
   {m:4, q:"A data set has lower quartile 14, median 20 and upper quartile 26.\nAn outlier is a value more than 1.5 × IQR above the upper quartile or below the lower quartile.\n(a) Find the interquartile range.\n(b) Determine whether the values 2 and 45 are outliers.", ms:[
@@ -297,7 +391,15 @@ export default {
     ["B1", "(b) 35 °C is outside the range of the data", /outside|range/],
     ["B1", "(b) This is extrapolation; the relationship may not continue", /extrapolat/]],
    model:"(a) For every 1 °C increase in temperature, about 3.2 more ice creams are sold.\n(b) 35 °C is outside the data range (10 to 28 °C). This is extrapolation, and the relationship may not hold there.",
-   tip:"“Interpret in context” means use the words temperature and ice creams in your answer."}],
+   tip:"“Interpret in context” means use the words temperature and ice creams in your answer."},
+  {m:5, q:"25 times, x seconds, are coded using y = (x − 40)/5. For the coded data, Σy = 30 and Σy² = 100.\nFind the mean and the standard deviation of x.", ms:[
+    ["B1", "Mean of y = 30/25 = 1.2", /1\.2/],
+    ["M1", "Variance of y = 100/25 − 1.2² = 2.56", /100\/25|4-1\.44|2\.56/],
+    ["A1", "Standard deviation of y = 1.6", /1\.6/],
+    ["M1", "x = 5y + 40, so the mean of x is 5 × 1.2 + 40 = 46", /\b46\b/],
+    ["A1", "Standard deviation of x = 5 × 1.6 = 8", /sd.{0,25}\b8\b|deviation.{0,25}\b8\b|=8\b/]],
+   model:"ȳ = 30/25 = 1.2\nVariance of y = 100/25 − 1.2² = 4 − 1.44 = 2.56, so the sd of y is 1.6\nx = 5y + 40: mean of x = 5(1.2) + 40 = 46 s, sd of x = 5 × 1.6 = 8 s",
+   tip:"Adding 40 moves the mean but not the spread; multiplying by 5 scales both."}],
 
  "ma-probability":[
   {m:4, q:"For events A and B, P(A) = 0.4, P(B) = 0.5 and P(A ∪ B) = 0.7.\n(a) Find P(A ∩ B).\n(b) Determine whether A and B are independent.", ms:[
@@ -319,7 +421,14 @@ export default {
     ["M1", "Adds both cases", /20\/56\+6\/56|26\/56/],
     ["A1", "13/28 (0.464)", /13\/28|0\.464|26\/56/]],
    model:"P(both red) = 5/8 × 4/7 = 20/56\nP(both blue) = 3/8 × 2/7 = 6/56\nP(same colour) = 26/56 = 13/28",
-   tip:"“Without replacement” means the second fraction changes: one fewer counter in total."}],
+   tip:"“Without replacement” means the second fraction changes: one fewer counter in total."},
+  {m:4, q:"On any school day, the probability that a student's bus is late is 0.2. If the bus is late, the probability the student is late for school is 0.7. If the bus is on time, it is 0.1.\n(a) Find the probability that the student is late for school.\n(b) Given that the student is late for school, find the probability that the bus was late.", ms:[
+    ["M1", "(a) 0.2 × 0.7 + 0.8 × 0.1", /0\.2\*0\.7|0\.14\+0\.08/],
+    ["A1", "(a) 0.22", /0\.22/],
+    ["M1", "(b) P(bus late and student late) ÷ P(student late) = 0.14/0.22", /0\.14\/0\.22|14\/22/],
+    ["A1", "(b) 7/11 or 0.636", /7\/11|0\.636/]],
+   model:"(a) P(late) = 0.2 × 0.7 + 0.8 × 0.1 = 0.14 + 0.08 = 0.22\n(b) P(bus late | late) = 0.14/0.22 = 7/11 = 0.636",
+   tip:"Draw the tree first. The “given” event goes on the bottom of the fraction."}],
 
  "ma-statistical-distributions":[
   {m:4, q:"The random variable X ~ B(20, 0.3).\nFind (a) P(X = 5), (b) P(X ≤ 4).", ms:[
@@ -341,7 +450,15 @@ export default {
     ["B1", "(a) Guesses are independent, with a constant probability 0.25 of being correct", /independent|constant|0\.25/],
     ["B1", "(b) 0.250", /0\.250|0\.2503/]],
    model:"(a) There is a fixed number of questions (10), and each answer is either right or wrong. The guesses are independent, and each has the same probability, 1/4, of being correct.\n(b) X ~ B(10, 0.25): P(X = 3) = ¹⁰C₃ × 0.25³ × 0.75⁷ = 0.250",
-   tip:"Reasons must be in context: talk about guesses and questions, not just “trials”."}],
+   tip:"Reasons must be in context: talk about guesses and questions, not just “trials”."},
+  {m:5, q:"X ~ N(μ, σ²). P(X < 30) = 0.2 and P(X > 60) = 0.1.\nFind the values of μ and σ.", ms:[
+    ["B1", "z = −0.8416 for the lower 20%", /0\.841|0\.842/],
+    ["B1", "z = 1.2816 for the upper 10%", /1\.281|1\.282/],
+    ["M1", "Forms two equations: 30 = μ − 0.8416σ and 60 = μ + 1.2816σ", /2\.12|30=u|60=u|\(30-u\)|\(60-u\)/],
+    ["A1", "σ = 14.1", /14\.1/],
+    ["A1", "μ = 41.9", /41\.9/]],
+   model:"P(Z < z) = 0.2 gives z = −0.8416, so (30 − μ)/σ = −0.8416\nP(Z > z) = 0.1 gives z = 1.2816, so (60 − μ)/σ = 1.2816\nSubtracting: 30 = 2.1232σ, so σ = 14.1 and μ = 30 + 0.8416 × 14.13 = 41.9",
+   tip:"Sketch the curve: 30 is below the mean, so its z-value must be negative."}],
 
  "ma-hypothesis-testing":[
   {m:6, q:"Sam thinks a coin is biased towards heads. Sam tosses it 20 times and gets 15 heads.\nTest, at the 5% level of significance, whether there is evidence that the coin is biased towards heads.", ms:[
@@ -367,7 +484,15 @@ export default {
     ["A1", "1.9 > 1.6449 (or 0.0287 < 0.05), so reject H₀", /1\.64|0\.0287|reject/],
     ["A1", "There is evidence that the mean journey time is more than 20 minutes", /evidence/]],
    model:"H₀: μ = 20, H₁: μ > 20.\nUnder H₀, X̄ ~ N(20, 4²/16) = N(20, 1²).\nP(X̄ ≥ 21.9) = P(Z ≥ 1.9) = 0.0287 < 0.05 (or z = 1.9 > 1.6449).\nReject H₀: there is evidence that the mean journey time is more than 20 minutes.",
-   tip:"The sample mean has standard deviation σ/√n, not σ. Using 4 instead of 1 is the classic mistake."}],
+   tip:"The sample mean has standard deviation σ/√n, not σ. Using 4 instead of 1 is the classic mistake."},
+  {m:5, q:"A spinner should land on red with probability 0.25. In 40 spins it lands on red 4 times.\nTest, at the 5% level of significance, whether the probability of red is less than 0.25.", ms:[
+    ["B1", "H₀: p = 0.25, H₁: p < 0.25", /^(?=.*h0:p=0\.25)(?=.*h1:p<0\.25)/],
+    ["M1", "X ~ B(40, 0.25) under H₀", /b\(40,0\.25\)/],
+    ["M1", "P(X ≤ 4) = 0.0160", /0\.016/],
+    ["A1", "0.0160 < 0.05, so reject H₀", /reject/],
+    ["A1", "Conclusion in context: evidence that the probability of red is less than 0.25", /evidence|less than 0\.25/]],
+   model:"H₀: p = 0.25, H₁: p < 0.25. Under H₀, X ~ B(40, 0.25).\nP(X ≤ 4) = 0.0160 < 0.05, so the result is significant: reject H₀.\nThere is evidence that the probability of the spinner landing on red is less than 0.25.",
+   tip:"Find P(X ≤ 4), not P(X = 4): the test uses the observed value or anything more extreme."}],
 
  "ma-quantities-and-units":[
   {m:2, q:"Write the unit of force, the newton, in SI base units.", ms:[
@@ -375,7 +500,7 @@ export default {
     ["B1", "kg m s⁻²", /kgms\^?-2|kgm\/s\^?2|kg\*m\*s\^?-2/]],
    model:"F = ma, so 1 N = 1 kg × 1 m s⁻² = 1 kg m s⁻².",
    tip:"Start from an equation that contains the quantity, then replace each quantity with its units."},
-  {m:3, q:"A sledge is modelled as a particle moving on a smooth slope.\n(a) Explain what “particle” means in this model.\n(b) Explain what “smooth” means, and how it affects the predicted speed of the sledge.", ms:[
+  {x:1, m:3, q:"A sledge is modelled as a particle moving on a smooth slope.\n(a) Explain what “particle” means in this model.\n(b) Explain what “smooth” means, and how it affects the predicted speed of the sledge.", ms:[
     ["B1", "(a) The sledge's size is ignored: its mass acts at a single point (no rotation)", /point|size|dimension/],
     ["B1", "(b) Smooth means there is no friction", /friction/],
     ["B1", "(b) So the predicted speed is higher than the real speed", /higher|faster|greater|over.?estimat/]],
@@ -385,7 +510,14 @@ export default {
     ["M1", "Multiplies by 1000 and divides by 3600", /1000|3600|3\.6/],
     ["A1", "20 m s⁻¹", /\b20\b/]],
    model:"72 km h⁻¹ = 72 000 m ÷ 3600 s = 20 m s⁻¹",
-   tip:"Dividing by 3.6 converts km h⁻¹ to m s⁻¹."}],
+   tip:"Dividing by 3.6 converts km h⁻¹ to m s⁻¹."},
+  {m:4, q:"A particle of mass 2.5 kg starts from rest and moves in a straight line with constant acceleration 1.2 m s⁻².\n(a) Find the resultant force on the particle.\n(b) Find its speed after 5 seconds, in km h⁻¹.", ms:[
+    ["B1", "(a) F = ma = 3 N", /f=3|=3n|\b3 ?n\b/],
+    ["M1", "(b) v = u + at = 0 + 1.2 × 5", /v=u\+at|1\.2\*5/],
+    ["A1", "(b) 6 m s⁻¹", /=6\b|6ms|6m\/s|\b6 ?m/],
+    ["A1", "(b) 21.6 km h⁻¹", /21\.6/]],
+   model:"(a) F = ma = 2.5 × 1.2 = 3 N\n(b) v = u + at = 0 + 1.2 × 5 = 6 m s⁻¹ = 6 × 3.6 = 21.6 km h⁻¹",
+   tip:"Work in SI units, then convert at the end: × 3.6 turns m s⁻¹ into km h⁻¹."}],
 
  "ma-kinematics":[
   {m:4, q:"A car accelerates uniformly from 8 m s⁻¹ to 20 m s⁻¹ in 6 seconds.\nFind (a) its acceleration, (b) the distance it travels in this time.", ms:[
@@ -408,7 +540,15 @@ export default {
     ["M1", "(b) Differentiates: a = 6t − 12", /6t-12/],
     ["A1", "(b) 0 m s⁻²", /a=0|=0ms|=0m\/s|is 0|=0$/]],
    model:"(a) 3t² − 12t + 9 = 3(t − 1)(t − 3) = 0, so t = 1 s and t = 3 s\n(b) a = dv/dt = 6t − 12, so at t = 2, a = 0 m s⁻²",
-   tip:"When acceleration varies, suvat doesn't apply: differentiate or integrate instead."}],
+   tip:"When acceleration varies, suvat doesn't apply: differentiate or integrate instead."},
+  {m:5, q:"A ball is thrown vertically upwards at 21 m s⁻¹ from a point 2 m above the ground. Take g = 9.8 m s⁻².\nFind (a) the greatest height of the ball above the ground, (b) the time it takes to hit the ground.", ms:[
+    ["M1", "(a) Uses v² = u² + 2as with v = 0: 0 = 21² − 2 × 9.8 × s", /21\^?2|441/],
+    ["A1", "(a) s = 22.5 m above the point of release", /22\.5/],
+    ["A1", "(a) Greatest height 24.5 m above the ground", /24\.5/],
+    ["M1", "(b) Uses −2 = 21t − 4.9t²", /4\.9t\^?2-21t-2|-2=21t-4\.9t/],
+    ["A1", "(b) t = 4.38 s", /4\.38/]],
+   model:"(a) 0 = 21² − 2 × 9.8 × s, so s = 441/19.6 = 22.5 m. Greatest height = 22.5 + 2 = 24.5 m above the ground.\n(b) Taking up as positive, the ground is at s = −2: −2 = 21t − 4.9t², so 4.9t² − 21t − 2 = 0 and t = 4.38 s (the positive root).",
+   tip:"Choose up as positive and keep to it: then g is −9.8 and the ground is at −2."}],
 
  "ma-forces-and-newton-s-laws":[
   {m:4, q:"A box of mass 5 kg is pulled along rough horizontal ground by a horizontal force of 30 N. The coefficient of friction between the box and the ground is 0.4. Take g = 9.8 m s⁻².\nFind the acceleration of the box.", ms:[
@@ -426,12 +566,20 @@ export default {
     ["A1", "(b) T = 36.75 N (36.8 N)", /36\.75|36\.8/]],
    model:"A: T − 3g = 3a\nB: 5g − T = 5a\nAdding: 2g = 8a, so a = 2.45 m s⁻²\nT = 3(g + a) = 3 × 12.25 = 36.75 N",
    tip:"Write a separate F = ma equation for each particle in its own direction of motion."},
-  {m:3, q:"In a model of two particles connected by a string over a pulley, the string is described as light and inextensible.\nExplain what each of these words means for the model.", ms:[
+  {x:1, m:3, q:"In a model of two particles connected by a string over a pulley, the string is described as light and inextensible.\nExplain what each of these words means for the model.", ms:[
     ["B1", "Light: the string has no mass", /no mass|massless|weightless|mass is ignored|ignor.{0,12}mass|negligible mass|mass.{0,12}negligible/],
     ["B1", "So the tension is the same throughout the string", /tension.{0,20}same|same tension/],
     ["B1", "Inextensible: it doesn't stretch, so both particles have the same acceleration (magnitude)", /stretch|same acceleration/]],
    model:"Light: the string's mass is ignored, so the tension is the same all along it.\nInextensible: the string doesn't stretch, so both particles move with the same speed and acceleration.",
-   tip:"Each word earns a mark for its meaning and another for its consequence."}],
+   tip:"Each word earns a mark for its meaning and another for its consequence."},
+  {m:5, q:"A particle of mass 2 kg is released from rest on a rough plane inclined at 30° to the horizontal. The coefficient of friction is 0.3. Take g = 9.8 m s⁻².\nFind the acceleration of the particle down the plane.", ms:[
+    ["M1", "Resolves perpendicular to the plane: R = 2g cos 30°", /cos ?30/],
+    ["A1", "R = 16.97 N", /16\.97|16\.9|17\.0/],
+    ["M1", "Friction F = μR = 5.09 N", /5\.09/],
+    ["M1", "Down the plane: 2g sin 30° − F = 2a", /sin ?30|9\.8-5\.09/],
+    ["A1", "a = 2.35 m s⁻²", /2\.35/]],
+   model:"Perpendicular to the plane: R = 2g cos 30° = 16.97 N\nFriction = μR = 0.3 × 16.97 = 5.09 N\nDown the plane: 2g sin 30° − 5.09 = 2a → 9.8 − 5.09 = 2a → a = 2.35 m s⁻²",
+   tip:"On a slope, R is mg cos θ, not mg."}],
 
  "ma-moments":[
   {m:5, q:"A uniform rod AB has length 4 m and mass 12 kg. It rests horizontally on two supports, one at A and one at C, where AC = 3 m. A particle of mass 6 kg is attached to the rod at B. Take g = 9.8 m s⁻².\nFind the reaction at each support.", ms:[
@@ -449,9 +597,17 @@ export default {
     ["A1", "R_A = 47g = 460.6 N", /460\.6|47g/]],
    model:"Moments about A: 5R_B = 30g × 2.5 + 40g × 1 = 115g, so R_B = 23g = 225.4 N\nVertically: R_A + R_B = 70g, so R_A = 47g = 460.6 N",
    tip:"The weight of a uniform plank acts at its midpoint."},
-  {m:2, q:"A rod is modelled as uniform and rigid. Explain what each of these words means.", ms:[
+  {x:1, m:2, q:"A rod is modelled as uniform and rigid. Explain what each of these words means.", ms:[
     ["B1", "Uniform: the mass is evenly spread, so the weight acts at the midpoint", /midpoint|middle|evenly|centre/],
     ["B1", "Rigid: the rod does not bend", /bend/]],
    model:"Uniform: its mass is spread evenly, so its weight acts at the midpoint.\nRigid: it does not bend, so the distances to the forces don't change.",
-   tip:"Link each assumption to how it is used in the calculation."}]
+   tip:"Link each assumption to how it is used in the calculation."},
+  {m:5, q:"A uniform rod AB has length 6 m and mass 10 kg. It hangs horizontally from two vertical strings, one at A and one at C, where CB = 1.5 m. A particle of mass 5 kg is fixed to the rod at D, where AD = 2 m. Take g = 9.8 m s⁻².\nFind the tension in each string.", ms:[
+    ["M1", "Takes moments about A (or C)", /moments|about a/],
+    ["A1", "4.5T_C = 10g × 3 + 5g × 2 = 40g", /4\.5t|40g|\b392\b/],
+    ["A1", "T_C = 87.1 N", /87\.1/],
+    ["M1", "Resolves vertically: T_A + T_C = 15g", /15g|\b147\b/],
+    ["A1", "T_A = 59.9 N", /59\.9/]],
+   model:"AC = 6 − 1.5 = 4.5 m\nMoments about A: T_C × 4.5 = 10g × 3 + 5g × 2 = 40g, so T_C = 87.1 N\nResolving vertically: T_A + T_C = 15g = 147, so T_A = 59.9 N",
+   tip:"The rod's weight acts at its midpoint, 3 m from A."}]
 };

@@ -14,7 +14,9 @@ export function deck(id) {
   else if (L.v && HOME[r.k]) {
     const V = pick(L.v);
     if (V) { spec = V.s || ''; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
-  } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}));
+  } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}))
+    /* practice questions: worked answer a, short answer s and three tempting wrong answers w for the quiz */
+    .concat((L.p || []).map(([q, a, s, w], i) => ({id:'p:' + id + ':' + i, q, a, s, w})));
   cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }

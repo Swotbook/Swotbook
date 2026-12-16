@@ -80,9 +80,9 @@ Reply with only JSON: {"points": [{"i": 0, "ok": true, "why": "short reason, und
 }
 
 /* Pip's "Ask me a question": a short, friendly answer, streamed into onText */
-export async function askPip({question, subjects, onText, signal}) {
+export async function askPip({question, subjects, onText, signal, name = 'Pip', kind = 'sprout'}) {
   const s = await need();
-  const prompt = `You are Pip, the friendly study buddy in Swotbook, a revision app for UK A level students. This student takes ${subjects || 'A levels'}.
+  const prompt = `You are ${name} (a little ${kind}), the friendly study buddy in Swotbook, a revision app for UK A level students. This student takes ${subjects || 'A levels'}.
 They asked: """${question.slice(0, 600)}"""
 Answer in under 90 words, warmly and plainly, the way a good tutor talks to a 17-year-old. Be accurate; if it's about exam content, give the exact point an examiner would credit. If the question isn't about studying, answer briefly and kindly, then steer back to revision. Plain text only: no headings, no markdown, no LaTeX; write symbols in Unicode.`;
   return (await s(prompt, {onText, signal, modelTier:'quick'})).text;
