@@ -66,12 +66,23 @@ const draw = p => `<defs>
 <path class="pip-skin" fill="url(#${p}b)" d="M60 16C84 16 99 35 101 62C103 90 89 106 60 106C31 106 17 90 19 62C21 35 36 16 60 16Z"/>
 <ellipse class="pip-belly" cx="60" cy="88" rx="24" ry="13"/>
 <ellipse class="pip-gloss" cx="41" cy="33" rx="12" ry="6.5" transform="rotate(-30 41 33)"/>
+<g class="pip-wear pip-low"></g><g class="pip-wear pip-hat"></g>
 <g class="pip-face">
 <ellipse class="pip-cheek" cx="33" cy="73" rx="7" ry="4.2"/><ellipse class="pip-cheek" cx="87" cy="73" rx="7" ry="4.2"/>
 ${['l', 'r'].map(s => `<path class="pip-white"/><g clip-path="url(#${p}${s})"><g class="pip-eye"><circle class="pip-iris" r="5.6"/><circle class="pip-glint" cx="2.1" cy="-2.3" r="1.9"/><circle class="pip-glint" cx="-1.9" cy="2" r=".9"/></g></g><path class="pip-lid"/>`).join('')}
 <path class="pip-brow"/><path class="pip-brow"/>
 <path class="pip-mouth"/><g clip-path="url(#${p}m)"><ellipse class="pip-tongue" rx="5" ry="4"/></g>
-</g></g><g class="pip-fx"></g></g>`;
+<g class="pip-wear pip-specs"></g></g></g><g class="pip-fx"></g></g>`;
+/* outfits, won by levelling up: where each goes (hat over the head, specs on the face, low under the mouth), its drawing,
+   and whether the tuft of hair still shows */
+export const OUTFITS = {
+  cap:{name:'Graduation cap', lv:2, at:'hat', tuft:false, d:'<path class="w-dk" d="M42 25C49 19 71 19 78 25L77 32C69 28 51 28 43 32Z"/><path class="w-dk" d="M26 20 60 8l34 12-34 12Z"/><path class="w-ln" d="M60 20 87 23l1.5 12"/><circle class="w-gd" cx="88.5" cy="37" r="3.2"/>'},
+  specs:{name:'Swot specs', lv:3, at:'specs', tuft:true, d:'<circle class="w-gl" cx="46" cy="57" r="12.6"/><circle class="w-gl" cx="74" cy="57" r="12.6"/><path class="w-ln" d="M58 55.5Q60 53 62 55.5M33.5 54.5 22 51M86.5 54.5 98 51"/>'},
+  phones:{name:'Headphones', lv:4, at:'hat', tuft:true, d:'<path class="w-band" d="M20 60C17 14 103 14 100 60"/><rect class="w-cup" x="13" y="48" width="13" height="24" rx="6.5"/><rect class="w-cup" x="94" y="48" width="13" height="24" rx="6.5"/>'},
+  bow:{name:'Bow tie', lv:5, at:'low', tuft:true, d:'<path class="w-rd" d="M60 97 47 90.5v13ZM60 97l13-6.5v13Z"/><circle class="w-rd w-kn" cx="60" cy="97" r="3.6"/>'},
+  beanie:{name:'Woolly hat', lv:6, at:'hat', tuft:false, d:'<path class="w-bl" d="M31 29C31 3 89 3 89 29Z"/><rect class="w-bl w-rib" x="28" y="24" width="64" height="10" rx="5"/><circle class="w-wh" cx="60" cy="5" r="6.5"/>'},
+  crown:{name:'Crown', lv:8, at:'hat', tuft:false, d:'<path class="w-gd" d="M38 25 41 6l10 10 9-14 9 14 10-10 3 19Z"/><rect class="w-gd" x="37" y="22" width="46" height="6" rx="2"/><circle class="w-rd" cx="60" cy="25" r="2.2"/>'},
+};
 /* an eye: two cubics, the top one hu above the middle line and the bottom one hl below it; equal and opposite, it's shut */
 const eye = (cx, cy, w, hu, hl) => { const a = r2(cx - w), b = r2(cx + w), y = r2(cy), t = r2(cy - K * hu), u = r2(cy + K * hl); return `M${a} ${y}C${a} ${t} ${b} ${t} ${b} ${y}C${b} ${u} ${a} ${u} ${a} ${y}Z`; };
 const lidLine = (cx, cy, w, hu) => { const a = r2(cx - w), b = r2(cx + w), y = r2(cy), t = r2(cy - K * hu); return `M${a} ${y}C${a} ${t} ${b} ${t} ${b} ${y}`; };
@@ -126,7 +137,7 @@ class Rig {
     el.setAttribute('viewBox', '0 0 120 120'); el.setAttribute('class', 'pip'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('focusable', 'false');
     el.innerHTML = draw(p);
     const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
-    this.n = {all:q('.pip-all'), bod:q('.pip-bod'), shadow:q('.pip-shadow'), arms:qa('.pip-arm'), tuft:q('.pip-tuft'), face:q('.pip-face'),
+    this.n = {wear:{hat:q('.pip-hat'), specs:q('.pip-specs'), low:q('.pip-low')}, all:q('.pip-all'), bod:q('.pip-bod'), shadow:q('.pip-shadow'), arms:qa('.pip-arm'), tuft:q('.pip-tuft'), face:q('.pip-face'),
       cheeks:qa('.pip-cheek'), whites:qa('.pip-white'), clips:[q(`#${p}l path`), q(`#${p}r path`)], eyes:qa('.pip-eye'), lids:qa('.pip-lid'),
       brows:qa('.pip-brow'), mouth:q('.pip-mouth'), mclip:q(`#${p}m path`), tongue:q('.pip-tongue'), fx:q('.pip-fx')};
     const now = performance.now();
@@ -138,8 +149,8 @@ class Rig {
       aL:sp(M.aL, 230, 15), aR:sp(M.aR, 230, 15), tu:sp(0, 150, 5),
       o:sp(M.o, 260, 26), s:sp(M.s, 240, 24), cl:sp(M.cl, 300, 28), pu:sp(M.pu, 220, 22), sm:sp(M.sm, 220, 22), mo:sp(M.mo, 320, 24),
       rd:sp(M.rd, 240, 24), wd:sp(M.wd, 220, 22), bL:sp(M.bL, 240, 24), bR:sp(M.bR, 240, 24), bt:sp(M.bt, 240, 24), bl:sp(M.bl, 120, 18),
-      gx:sp(0, 650, 44), gy:sp(0, 650, 44)};
-    this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null;
+      gx:sp(0, 650, 44), gy:sp(0, 650, 44), sw:sp(0, 55, 3.4)};
+    this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 30];
     this.blinks = []; this.blinkAt = now + rnd(1200, 3500); this.bk = 0;
     this.wander = [0, 0]; this.sacAt = now + rnd(600, 2000); this.glance = null; this.tilt = 0;
     this.fidgetAt = now + rnd(6000, 13000);
@@ -147,6 +158,7 @@ class Rig {
     this.look = null; this.lookTo = 0; this.lp = null; this.rect = null;
     this.asleep = false; this.slept = 0; this.zAt = 0;
     this.jobs = []; this.parts = []; this.vis = true; this.calm = false; this.still = false;
+    this.outfit = null; if (o.wear) this.wear(o.wear);
     rigs.add(this); watch(this); this.paint(now, true); kick();
   }
 
@@ -194,6 +206,25 @@ class Rig {
     if (how === 'snap' || reduced()) { p.x = y; p.v = 0; }
     else if (how === 'hop' && up) this.jump(clamp(10 + (p.x - y) * .25, 10, 30));
     else if (!up) this.s.sq.v += 1.6;
+    return this.touch();
+  }
+  /* picked up at (x, y), in Pip units: Pip hangs from there and swings as it's carried. hold(null) lets go, but
+     Pip is still in the air until thud() */
+  hold(at) {
+    if (at) { this.held = at; this.piv = at; this.lift = true; this.air = false; this.pend = this.flip = null; this.jy = this.jv = 0; this.asleep = false; this.press = false; }
+    else this.held = null;
+    return this.touch();
+  }
+  /* carried, or flying, at vx px a second: Pip trails behind, and swings back when it stops */
+  carry(vx) { this.s.sw.t = reduced() ? 0 : clamp(-vx * .022, -65, 65); return this.touch(); }
+  /* back on the ground after a fall at v Pip units a second: a squash, and the tuft and arms follow through */
+  thud(v) { this.lift = false; this.held = null; this.s.sw.t = 0; if (reduced()) return this.touch(); this.jv = v; this.land(); return this.touch(); }
+  /* an outfit from OUTFITS (or none) */
+  wear(id) {
+    const w = OUTFITS[id] || null, n = this.n.wear;
+    this.outfit = w ? id : null;
+    for (const k in n) n[k].innerHTML = w && w.at === k ? w.d : '';
+    this.n.tuft.style.display = w && !w.tuft ? 'none' : '';
     return this.touch();
   }
   /* wake up: with a start after a proper nap */
@@ -245,8 +276,9 @@ class Rig {
     if (now < this.waveTo) aR = -100 + 22 * Math.sin(now / 51);
     if (now < this.dizzyTo) ln += 9 * Math.sin(now / 175);
     if (this.air) { const f = clamp(this.jv * .085, -28, 45); aL += f; aR -= f; }
+    if (this.lift) { const f = clamp(s.sw.v * .05, -25, 25); aL = Math.max(aL, 62) + f; aR = Math.min(aR, -62) + f; }
     s.aL.t = aL; s.aR.t = aR; s.ln.t = ln; s.tu.t = ln * .5;
-    s.sq.t = this.press ? .2 : this.air ? -clamp(Math.abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
+    s.sq.t = this.lift ? -.09 : this.press ? .2 : this.air ? -clamp(Math.abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
     s.dz.t = this.asleep ? 7 : 0;
   }
   /* where the eyes want to be */
@@ -303,7 +335,7 @@ class Rig {
       for (const t0 of this.blinks) { const t = now - t0; if (t >= 0) b = Math.max(b, t < 70 ? ease(t / 70) : t < 110 ? 1 : 1 - ease((t - 110) / 120)); }
     }
     this.bk = b;
-    this.calm = e < .08 && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
+    this.calm = e < .08 && !this.held && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
     this.still = false;
   }
   paint(now, rest) {
@@ -313,11 +345,12 @@ class Rig {
     const q = clamp(s.sq.x + br, -.3, .35), sx = 1 + .55 * q, sy = 1 - q;
     const fl = this.flip ? -360 * ease(clamp((now - this.flip.t0) / this.flip.dur, 0, 1)) : 0;
     const x = s.bx.x, y = s.by.x + s.dz.x;
-    put(n.all, 'transform', `translate(${r2(x)} ${r2(y + this.jy)})`);
+    const sw = Math.abs(s.sw.x) > .05 ? ` rotate(${r2(s.sw.x)} ${r2(this.piv[0])} ${r2(this.piv[1])})` : '';
+    put(n.all, 'transform', `translate(${r2(x)} ${r2(y + this.jy)})${sw}`);
     put(n.bod, 'transform', `${fl ? `rotate(${r2(fl)} 60 64) ` : ''}rotate(${r2(s.ln.x)} 60 104) translate(60 110) scale(${r3(sx)} ${r3(sy)}) translate(-60 -110)`);
     const up = clamp(-this.jy / 70, 0, 1);
     put(n.shadow, 'transform', `translate(${r2(x + 60)} ${r2(y + 113)}) scale(${r3((1 - .5 * up) * sx)} 1) translate(-60 -113)`);
-    put(n.shadow, 'opacity', r2(1 - .65 * up));
+    put(n.shadow, 'opacity', this.lift ? 0 : r2(1 - .65 * up));
     put(n.arms[0], 'transform', `rotate(${r2(s.aL.x)} 25 66)`);
     put(n.arms[1], 'transform', `rotate(${r2(s.aR.x)} 95 66)`);
     put(n.tuft, 'transform', `rotate(${r2(s.tu.x + (rest ? 0 : 4 * Math.sin(t * 1.9 + 1)))} 60 18)`);
@@ -391,7 +424,8 @@ class Rig {
 }
 
 /* o: {mood, y (how far down Pip sits, see place), follow (the eyes follow the pointer; default yes),
-       doze (may nod off), fidget (glances, tilts and the like now and then; default yes), fidgets (which ones)} */
+       doze (may nod off), fidget (glances, tilts and the like now and then; default yes), fidgets (which ones),
+       wear (an outfit from OUTFITS)} */
 export function makePip(o) { listen(); return new Rig(o); }
 
 /* fills each empty [data-pip="mood"] slot in root with a Pip; data-fidgets="hop,glance" picks what it does now and then */
@@ -399,7 +433,7 @@ export function mountPips(root) {
   for (const r of [...rigs]) if (r.o.slot && !r.el.isConnected) r.destroy();
   root.querySelectorAll('[data-pip]').forEach(sl => {
     if (sl.querySelector('.pip')) return;
-    const r = makePip({mood:sl.dataset.pip, slot:true, fidgets:sl.dataset.fidgets ? sl.dataset.fidgets.split(',') : undefined});
+    const r = makePip({mood:sl.dataset.pip, slot:true, wear:sl.dataset.wear, fidgets:sl.dataset.fidgets ? sl.dataset.fidgets.split(',') : undefined});
     sl.append(r.el); sl._rig = r;
   });
 }

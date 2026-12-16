@@ -19,6 +19,7 @@ import { openQuestion } from './exam.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
 import { xpNow, gain } from '../xp.js';
+import { sfx, ambient, AMBIENT } from '../sound.js';
 
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const inDays = n => n === 0 ? 'is today' : n === 1 ? 'is tomorrow' : `is in ${n} days`;
@@ -69,22 +70,14 @@ const elapsed = () => F ? (F.paused || Date.now()) - F.start - (F.away || 0) : 0
 const left = () => F ? F.mins * 60000 - elapsed() : 0;
 export const focusOn = () => !!F;
 
-/* a soft two-note chime at the end; browsers only allow sound once you've tapped something, so it's set up on Start */
-let ac = null;
-function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+/* a bell at the end (it rings even if you're on another tab), and a buzz on a phone */
 function chime() {
   try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([120, 80, 120]); } catch (e) {}
-  if (!ac) return;
-  try {
-    if (ac.state === 'suspended') ac.resume();
-    [[659.25, 0], [880, .2]].forEach(([f, at]) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.22, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + 1.1);
-      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 1.2);
-    });
-  } catch (e) {}
+  sfx('bell', true);
 }
+/* focus sounds (S.prefs.fsnd): rain, brown noise or a fire, only while the timer is running */
+const fsnd = () => AMBIENT[S.prefs.fsnd] ? S.prefs.fsnd : '';
+const sndPick = () => `<div class="nx-snd"><span id="fSndL">Sounds</span><div class="seg" role="group" aria-labelledby="fSndL">${[['', 'Off'], ...Object.entries(AMBIENT)].map(([k, l]) => `<button type="button" data-nx="snd" data-v="${k}" aria-pressed="${fsnd() === k}">${l}</button>`).join('')}</div></div>`;
 
 let iv = 0, nIdx = 0, done = null, cur = null, armed = 0, title = '';
 const navH = topOffset;
@@ -92,7 +85,7 @@ const name = (k, id) => (topicRef(id) && topicLabel(id)) || SUBJ[k]?.name || 'Re
 
 export function startFocus(k, topic, mins) {
   F = {k, topic, mins:+mins || focusMins(), start:Date.now(), day:T0(), paused:null, away:0}; done = null;
-  saveF(); unlockAudio(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(k, topic)}.`);
+  saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(k, topic)}.`);
 }
 function run() { clearInterval(iv); iv = F ? setInterval(tick, 500) : 0; tick(); }
 function finish(full) {
@@ -122,6 +115,7 @@ function pause() {
 /* every half second: the clock, the bar, the tab title, and the floating timer on other tabs */
 function tick() {
   const pill = $('focusPill');
+  ambient(F && !F.paused ? fsnd() : '');
   if (!F) { pill.hidden = true; if (title) { document.title = title; title = ''; } return; }
   const l = left();
   if (l <= 0 && !F.paused) return finish(true);
@@ -151,7 +145,7 @@ export function renderNext() {
       <h3>${topicRef(F.topic) ? `<button type="button" class="nx-topic" data-nx="open">${esc(name(F.k, F.topic))}</button>` : esc(name(F.k, F.topic))}</h3>
       <p class="nx-why"><span class="sw"></span>${esc(SUBJ[F.k]?.name || '')} · ${F.mins} min, added to your week when it ends</p></div>
       <div class="nx-run"><div class="nx-time"><span class="nx-clock" id="fClock" role="timer">${clock(left() / 1000)}</span><span class="xtrack" aria-hidden="true"><i id="fTrack" style="--k:${Math.min(1, elapsed() / (F.mins * 60000)).toFixed(4)}"></i></span></div>
-      <div class="nx-acts"><button type="button" data-nx="pause">${F.paused ? 'Resume' : 'Pause'}</button><button type="button" class="ghost" data-nx="finish">Finish now</button><button type="button" class="ghost" data-nx="cancel">Cancel</button></div></div>`;
+      <div class="nx-acts"><button type="button" data-nx="pause">${F.paused ? 'Resume' : 'Pause'}</button><button type="button" class="ghost" data-nx="finish">Finish now</button><button type="button" class="ghost" data-nx="cancel">Cancel</button></div>${sndPick()}</div>`;
     return;
   }
   if (done) {
@@ -198,6 +192,7 @@ export function initFocus() {
     else if (a === 'skip') { nIdx++; renderNext(); $('nextBox').querySelector('[data-nx=skip]')?.focus(); }
     else if (a === 'pause') { pause(); $('nextBox').querySelector('[data-nx=pause]')?.focus(); }
     else if (a === 'finish') finish(false);
+    else if (a === 'snd') { S.prefs.fsnd = b.dataset.v || 'off'; putPrefs(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); tick(); }
     else if (a === 'cancel') {
       if (Date.now() - armed < 4000) { armed = 0; cancel(); return; }
       armed = Date.now(); b.textContent = 'Tap again to cancel';

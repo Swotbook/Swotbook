@@ -5,6 +5,7 @@ import { S, put, refresh } from '../store.js';
 import { fillSubjects, tickDone } from './today.js';
 import { initImporter } from './importer.js';
 import { xpNow, gain } from '../xp.js';
+import { sfx } from '../sound.js';
 
 let filter = 'todo';
 
@@ -56,7 +57,7 @@ export function initHomework() {
   });
   $('hwList').addEventListener('change', e => {
     const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return;
-    const b = xpNow(); h.done = e.target.checked; if (h.done) h.dd = T0(); else delete h.dd;
+    const b = xpNow(); h.done = e.target.checked; if (h.done) sfx('tick'); if (h.done) h.dd = T0(); else delete h.dd;
     put('h-' + h.id, h); gain(b, e.target); if (h.done) tickDone(li, e.target); else refresh();
   });
   $('hwList').addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; const id = e.target.closest('li').dataset.id; S.hw = S.hw.filter(x => x.id !== id); put('h-' + id, null); refresh(); });

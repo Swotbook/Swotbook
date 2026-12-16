@@ -9,6 +9,7 @@ import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
+import { sfx } from '../sound.js';
 
 let ss = null, lastSum = null;
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -35,8 +36,21 @@ async function explainCard() {
   finally { if (exCtl === ctl) { exCtl = null; b.textContent = 'Explain this'; } }
 }
 
+/* read aloud: the question on the front, the answer on the back, in a British voice where there is one */
+const voice = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+function hush() { if (voice) speechSynthesis.cancel(); document.querySelectorAll('.sayit.on').forEach(b => b.classList.remove('on')); }
+function speak(text, b) {
+  if (!voice) return;
+  const was = b.classList.contains('on'); hush(); if (was) return;
+  const u = new SpeechSynthesisUtterance(String(text).replace(/[_^*]/g, ' ')), v = speechSynthesis.getVoices().find(x => /^en[-_]GB/i.test(x.lang));
+  u.lang = 'en-GB'; if (v) u.voice = v;
+  u.onend = u.onerror = () => b.classList.remove('on');
+  b.classList.add('on'); speechSynthesis.speak(u);
+}
+
 function renderCard() {
   const c = ss.q[0], flip = $('sFlip');
+  hush();
   exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
   $('sProg').style.setProperty('--k', (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total);
   $('sLeft').textContent = ss.q.length + ' left';
@@ -53,7 +67,7 @@ function renderCard() {
   } else {
     $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed; $('sA').innerHTML = hung(c.a);
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
-    flip.classList.add('flipped');
+    flip.classList.add('flipped'); sfx('flip');
     $('r3').focus({preventScroll:true});
   }
   fitCard();
@@ -79,6 +93,7 @@ function rate(g) {
   if (ss.q.length) renderCard(); else endSession();
 }
 function endSession() {
+  hush();
   if (!ss) return;
   const mins = Math.max(1, Math.round((Date.now() - ss.start) / 60000));
   const top = Object.entries(ss.topics).sort((a, b) => b[1] - a[1])[0];
@@ -108,6 +123,9 @@ export function initStudy() {
     else if (ss.rev && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); rate(+e.key); }
   });
   $('sEnd').addEventListener('click', endSession);
+  $('sSay').hidden = $('sSay2').hidden = !voice;
+  $('sSay').addEventListener('click', e => ss && speak(ss.q[0].q, e.currentTarget));
+  $('sSay2').addEventListener('click', e => ss && speak(ss.q[0].a, e.currentTarget));
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
   $('dLog').addEventListener('click', () => {
     if (!lastSum?.topic || lastSum.logged) return;

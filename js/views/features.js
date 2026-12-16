@@ -1,19 +1,22 @@
-/* "Everything Swotbook can do": the grid button at the top opens a searchable list of every
-   feature, each one a button that takes you straight to it. Press ? or Ctrl K to open it from
-   anywhere. A dot on the button marks features you haven't looked at yet (S.prefs.seenFeat). */
+/* Search: the search bar at the top of the sidebar (the magnifier on a phone, or Ctrl K, / or ? anywhere) finds
+   topics, flashcards, exam questions and every tool in Swotbook, each one a button that takes you straight to it.
+   With nothing typed it offers quick starts and the tools, grouped. The arrow keys move through the results. */
 import { $, esc } from '../util.js';
-import { KEYS } from '../course.js';
-import { S, putPrefs } from '../store.js';
-import { allCards } from '../srs.js';
+import { KEYS, SUBJ, ALL_TOPICS, topicRef } from '../course.js';
+import { topicLabel } from '../store.js';
+import { allCards, queueSize } from '../srs.js';
+import { hasBank, loadBank, bankReady, questionsFor } from '../questions.js';
+import { openQuestion } from './exam.js';
+import { startSession } from './study.js';
+import { suggestions, startFocus, focusMins } from './focus.js';
 import { go } from '../router.js';
-import { startCheck, checkTopics } from './quiz.js';
-import { openImport, currentTopic } from './subjects.js';
+import { startCheck, checkTopics, startQuiz } from './quiz.js';
+import { openImport, currentTopic, openTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
 import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 
-const VERSION = 5;   // raise when new features are worth a dot on the button
 const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
@@ -53,7 +56,9 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
-    ['Study buddy', 'Pip lives in the bottom corner, cheers you on and reacts to every quiz answer and flashcard. Tap Pip for a one-card quiz, what to do next, or how you’re doing, worked out from your own revision.', 'buddy'],
+    ['Study buddy', 'Pip lives along the bottom of the screen, cheers you on and reacts to every answer. Tap Pip for a one-card quiz, what to do next, or how you’re doing. Drag Pip anywhere.', 'buddy'],
+    ['Pip’s outfits', 'Level up to unlock a graduation cap, glasses, headphones and more for Pip.', 'wear'],
+    ['Sounds', 'Little sounds for right and wrong answers, card flips, levels and Pip. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],
@@ -67,9 +72,9 @@ const LIST = () => [
 ];
 const builtIn = () => Math.round(allCards().filter(c => !c.mine).length / 10) * 10;
 /* [key combinations, what they do] */
-const KEYS_HELP = [[[['?'], ['Ctrl', 'K']], 'Open this list'], [[['Esc']], 'Close it'], [[['Enter']], 'Show a flashcard’s answer'], [[['1–4']], 'Rate a flashcard, or pick a quiz answer'], [[['N']], 'Not learned yet, in the weak-spot check'], [[['Ctrl', 'Enter']], 'Finish an exam answer']];
+const KEYS_HELP = [[[['Ctrl', 'K'], ['/']], 'Search'], [[['↑'], ['↓']], 'Move through the results'], [[['Esc']], 'Close it'], [[['Enter']], 'Show a flashcard’s answer'], [[['1–4']], 'Rate a flashcard, or pick a quiz answer'], [[['N']], 'Not learned yet, in the weak-spot check'], [[['Ctrl', 'Enter']], 'Finish an exam answer']];
 
-/* where each feature lives: a tab, or a tab and a part of it */
+/* where each tool lives: a tab, or a tab and a part of it */
 const AT = {
   find: () => { go('cards'); reveal($('fcFind'), $('fcFind')); },
   check: () => startCheck('mix', 'today'),
@@ -78,39 +83,102 @@ const AT = {
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },
   buddy: () => buddyOn() ? summonBuddy() : AT.look(),
+  wear: () => buddyOn() ? summonBuddy('wear') : AT.look(),
   account: () => openAccount(cloud.email ? 'account' : 'signin'),
   goals: () => { go('prefs'); reveal($('goalSet')?.closest('.panel')); },
   mysubj: () => { go('prefs'); reveal($('mySubj')?.closest('.panel')); },
   backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.panel')); },
 };
+const ICON = {
+  topic:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3Z"/><path d="M5 16.5a3 3 0 0 1 3-3h11"/>',
+  card:'<rect x="3.5" y="6" width="14" height="13" rx="2"/><path d="M7 3.5h11a2.5 2.5 0 0 1 2.5 2.5v10"/>',
+  q:'<path d="M7 3.5h7l4.5 4.5v12.5H7Z"/><path d="M14 3.5V8h4.5M10 13h5M10 16.5h5"/>',
+  tool:'<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>',
+  go:'<path d="M8 5.5v13l10-6.5Z"/>',
+};
+const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+/* the words you typed, marked in a piece of text; long text is cut down around the first one */
+function mark(text, words, max = 120) {
+  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  const m0 = words.length ? reOf(words[0]).exec(t) : null, at = m0 ? m0.index : -1;
+  if (t.length > max) { const a = Math.max(0, Math.min(at - 30, t.length - max)); t = (a ? '…' : '') + t.slice(a, a + max).trim() + (a + max < t.length ? '…' : ''); }
+  if (!words.length) return esc(t);
+  const re = new RegExp(`(?<=^|[^\\p{L}\\p{N}])(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
+  return t.split(re).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+/* every word you typed starts a word in the text: "xp" finds XP, not "expansion" */
+const reOf = w => new RegExp(`(?:^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu');
+let res = [];
+const has = (text, words) => { const t = String(text || ''); return res.every(r => r.test(t)); };
+const row = (kind, act, title, sub, extra = '') => `<li><button type="button" class="sr-row" data-act="${esc(act)}"${extra}><span class="sr-ic">${ic(kind)}</span><span class="sr-t"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span></button></li>`;
+const group = (name, rows, more) => rows.length ? `<h3>${esc(name)}${more ? ` <small>${esc(more)}</small>` : ''}</h3><ul class="sr-list">${rows.join('')}</ul>` : '';
+let acts = [];   // what each result does, by its index
+const act = f => { acts.push(f); return String(acts.length - 1); };
 
-function render(q = '') {
-  const t = q.toLowerCase().trim(), hit = ([a, b]) => !t || (a + ' ' + b).toLowerCase().includes(t);
-  const groups = LIST().map(([g, items]) => [g, items.filter(([, , , when]) => !when || when()).filter(hit)]).filter(([, items]) => items.length);
-  $('featList').innerHTML = groups.length ? groups.map(([g, items]) => `<h3>${esc(g)}</h3><ul class="feat">${items.map(([a, b, to]) => `<li>${to ? `<button type="button" data-feat="${esc(to)}"><b>${esc(a)}</b><span>${esc(b)}</span></button>` : `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`}</li>`).join('')}</ul>`).join('')
-    : `<p class="empty">Nothing matches “${esc(q)}”. Try cards, exam or timetable.</p>`;
+/* with nothing typed: quick starts, then every tool */
+function home() {
+  const q = queueSize('mix'), n = q.due + q.nw, top = suggestions()[0], tools = LIST().map(([g, items]) => [g, items.filter(([, , to, when]) => to && (!when || when()))]).filter(([, i]) => i.length);
+  const quick = [
+    n ? row('go', act(() => startSession('mix', 'today')), 'Review flashcards', `${n} waiting today`) : '',
+    row('go', act(() => startQuiz('mix', 'today')), 'Quick quiz', '10 questions from your cards'),
+    top ? row('go', act(() => { go('today'); startFocus(top.k, top.id, focusMins()); }), `Focus on ${esc(topicLabel(top.id))}`, `${focusMins()} minutes, ${esc(SUBJ[top.k]?.name || '')}`) : '',
+  ].filter(Boolean);
+  return group('Start something', quick) + tools.map(([g, items]) => `<h3>${esc(g)}</h3><div class="sr-chips">${items.map(([a, b, to]) => `<button type="button" class="sr-chip" data-act="${act(AT[to] || (() => go(to)))}" title="${esc(b)}">${esc(a)}</button>`).join('')}</div>`).join('');
+}
+/* with something typed: topics, flashcards, exam questions and tools that match every word */
+function results(words, raw) {
+  const topics = ALL_TOPICS.filter(id => has(topicLabel(id) + ' ' + (SUBJ[topicRef(id)?.k]?.name || ''), words)).slice(0, 6)
+    .map(id => { const k = topicRef(id).k; return row('topic', act(() => { openTopic(id); go('subjects'); }), mark(topicLabel(id), words), esc(SUBJ[k].name), ` style="--c:var(--${k})"`); });
+  const cards = allCards().filter(c => c.q && has(c.q + ' ' + c.a, words));
+  const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90), mark(c.a, words, 90), ` style="--c:var(--${c.k})"`));
+  const qs = [];
+  for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of SUBJ[k].papers.flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
+  const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110), `${esc(SUBJ[x.k].name)} · ${esc(topicLabel(x.topic))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
+  const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
+    .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
+  const out = group('Topics', topics) + group('Flashcards', cardRows, cards.length > 5 ? `${cards.length} found` : '') + group('Exam questions', qRows, qs.length > 5 ? `${qs.length} found` : '') + group('Tools', tools);
+  return out || `<p class="empty">Nothing matches “${esc(raw)}”. Try a topic, like “moments” or “cell”, or a word from a question.</p>`;
+}
+function render(raw = '') {
+  acts = [];
+  const words = raw.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+  res = words.map(reOf);
+  $('featList').innerHTML = words.length ? results(words, raw.trim()) : home();
+  $('featKeysBox').hidden = !!words.length;
+  /* the question banks load on the first search; the results fill in when they arrive */
+  if (words.length) { const wait = KEYS.filter(k => hasBank(k) && !bankReady(k)); if (wait.length) Promise.all(wait.map(loadBank)).then(() => { if ($('featSheet').open && $('featFind').value === raw) render(raw); }); }
 }
 export function openFeatures() {
   const d = $('featSheet'); if (d.open || !KEYS.length) return;
   $('featFind').value = ''; render(); d.showModal(); $('featFind').focus();
-  if ((+S.prefs.seenFeat || 0) < VERSION) { S.prefs.seenFeat = VERSION; putPrefs(); }
-  $('featBtn').classList.remove('new');
 }
-export function renderFeatBtn() { $('featBtn').classList.toggle('new', (+S.prefs.seenFeat || 0) < VERSION); }
+export function renderFeatBtn() {}
 
 export function initFeatures() {
   const d = $('featSheet');
   $('featKeys').innerHTML = KEYS_HELP.map(([ks, v]) => `<div><dt>${ks.map(c => c.map(k => `<kbd>${esc(k)}</kbd>`).join(' ')).join(' or ')}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('featBtn').addEventListener('click', openFeatures);
+  $('findBar').addEventListener('click', openFeatures);
   $('featClose').addEventListener('click', () => d.close());
   d.addEventListener('click', e => { if (e.target === d) d.close(); });   // a tap on the backdrop closes it
-  $('featFind').addEventListener('input', e => render(e.target.value));
-  $('featFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('featList').querySelector('[data-feat]')?.click(); } });
-  $('featList').addEventListener('click', e => {
-    const b = e.target.closest('[data-feat]'); if (!b) return;
-    d.close(); const to = b.dataset.feat; (AT[to] || (() => go(to)))();
+  let tm = 0;
+  $('featFind').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => render(e.target.value), 90); });
+  /* Enter opens the first result; the arrow keys move through them */
+  d.addEventListener('keydown', e => {
+    const all = [...$('featList').querySelectorAll('[data-act]')], i = all.indexOf(document.activeElement);
+    if (e.key === 'Enter' && e.target === $('featFind')) { e.preventDefault(); clearTimeout(tm); render($('featFind').value); $('featList').querySelector('[data-act]')?.click(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!all.length) return;
+      e.preventDefault();
+      const j = e.key === 'ArrowDown' ? (i < 0 ? 0 : Math.min(all.length - 1, i + 1)) : i <= 0 ? -1 : i - 1;
+      (j < 0 ? $('featFind') : all[j]).focus();
+    }
   });
-  /* phones: More holds the sections that don't fit in the tab bar, Settings and this list */
+  $('featList').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const f = acts[+b.dataset.act]; d.close(); f?.();
+  });
+  /* phones: More holds the sections that don't fit in the tab bar, Settings and search */
   const m = $('moreSheet');
   document.querySelector('.nav-more').addEventListener('click', () => m.showModal());
   $('moreClose').addEventListener('click', () => m.close());
@@ -121,6 +189,6 @@ export function initFeatures() {
   document.addEventListener('keydown', e => {
     const typing = e.target.closest?.('input,textarea,select,[contenteditable]'), k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); d.open ? d.close() : openFeatures(); }
-    else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openFeatures(); }
+    else if ((e.key === '?' || e.key === '/') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) { e.preventDefault(); openFeatures(); }
   });
 }

@@ -8,6 +8,7 @@ import { SUBJ, KEYS } from './course.js';
 import { S } from './store.js';
 import { allCards, learned } from './srs.js';
 import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
+import { sfx } from './sound.js';
 
 export const fmt = n => Math.round(n).toLocaleString('en-GB');
 
@@ -188,6 +189,7 @@ export function gain(b, at) {
     fresh.slice(0, 2).forEach(x => msgs.push([x.kind, `New badge: ${x.name}. ${x.what}.`]));
     if (fresh.length > 2) msgs.push(['level', `And ${fresh.length - 2} more badges. See them in Progress.`]);
   }
+  if (msgs.length) setTimeout(() => sfx(msgs.some(([k]) => k === 'level') ? 'level' : 'goal'), 250);
   if (msgs.length && speaker?.(msgs)) return;
   msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
 }

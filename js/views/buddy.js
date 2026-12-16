@@ -24,14 +24,16 @@ import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
 import { todayPlan } from './timetable.js';
-import { makePip } from '../pip.js';
+import { makePip, OUTFITS } from '../pip.js';
 import { askPip, aiMsg } from '../ai.js';
+import { sfx } from '../sound.js';
 
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const MENU = [
   ['quiz', 'Quiz me', '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.8 10.2a2.2 2.2 0 1 1 3.1 2c-.6.3-.9.8-.9 1.4v.3M12 16.7v.1"/>'],
   ['next', 'What should I do next?', '<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>'],
   ['stats', 'How am I doing?', '<path d="M5 20v-7M12 20V5M19 20v-10"/>'],
+  ['wear', 'Dress me up', '<path d="M12 7.5a2 2 0 1 1 2-2M12 7.5v1.3L3.6 15a1.6 1.6 0 0 0 1 2.9h14.8a1.6 1.6 0 0 0 1-2.9L12 8.8"/>'],
   ['ask', 'Ask me a question', '<path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.4A7.5 7.5 0 1 1 20 12.5Z"/>'],
 ];
 /* what the small Pip in a quiz or flashcard session says: short, so it fits beside it */
@@ -70,9 +72,9 @@ const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
 const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select');
 
 /* how far down Pip sits, in Pip units: out of sight, peeking (eyes over the edge), curious, standing */
-const Y = {hide:134, peek:50, hover:31, up:0};
+const Y = {hide:134, peek:50, hover:31, up:0, held:0};
 let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
-let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false;
+let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, fly = 0, dragged = 0;
 
 /* ---------- where Pip is ---------- */
 function setPos(p, how) {
@@ -85,7 +87,7 @@ function setPos(p, how) {
 }
 /* called whenever the screen changes: out of the way, or back in the corner */
 function place() {
-  if (!dock || !ready) return;
+  if (!dock || !ready || drag || fly) return;
   if (!canShow()) { if (cur) close(true); setPos('hide'); return; }
   if (pos !== 'hide') { if (!cur && queue.length) flush(); return; }
   if (queue.length) return flush();
@@ -122,12 +124,13 @@ function show(m) {
   const segs = [];
   inner.querySelectorAll('.pip-line').forEach((p, i) => { const [a, b] = paras[i]; segs.push([p.firstChild, a], [p.lastChild, (a && b ? ' ' : '') + b]); });
   setActs(m.acts);
-  bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open');
+  bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open'); aim();
   if (!reduced()) { bub.classList.remove('in', 'again', 'out'); void bub.offsetWidth; bub.classList.add(fresh ? 'in' : 'again'); }
   rig.poke(); rig.feel(m.mood || 'smile');
   /* from the corner Pip jumps up first, then does the rest once it has landed */
   const acts = [].concat(m.act || []), moves = () => acts.forEach(a => rig.do(a));
   if (pos === 'up') moves(); else { setPos('up', 'hop'); if (acts.length) setTimeout(() => { if (cur) moves(); }, 620); }
+  if (fresh) sfx('pop');
   type(segs);
   live.textContent = paras.map(p => p.filter(Boolean).join(' ')).join(' ') + (m.say ? ' ' + m.say : '');
   if (m.mine) setTimeout(() => { if (cur?.mode === m.mode) inner.querySelector('input,[data-m],.pip-acts button')?.focus({preventScroll:true}); }, 40);
@@ -217,7 +220,43 @@ function choose(k) {
   if (k === 'quiz') quizMe(true);
   else if (k === 'next') nextView(true, 0);
   else if (k === 'stats') statsView(true, 0);
+  else if (k === 'wear') wardrobe(true);
   else if (k === 'ask') askView();
+}
+
+/* ---------- Dress me up: outfits, one more every level or two ---------- */
+const level = () => summary().lv;
+/* what Pip wears: your choice, if your level has unlocked it */
+const outfit = () => { const w = OUTFITS[S.prefs.pip]; return w && level() >= w.lv ? S.prefs.pip : null; };
+/* an outfit that unlocked since Pip last mentioned one */
+function newOutfit() {
+  const lv = level(), got = Object.keys(OUTFITS).filter(k => OUTFITS[k].lv <= lv), fresh = got.filter(k => !(mem.wore || []).includes(k));
+  mem.wore = got; keep();
+  return fresh.at(-1) || null;
+}
+const thumb = (k, w) => { const box = k === 'phones' ? '10 12 100 62' : {hat:'22 -2 76 40', specs:'18 42 84 30', low:'42 84 36 26'}[w.at]; return `<svg class="pip-wear" viewBox="${box}" aria-hidden="true">${w.d}</svg>`; };
+function wardrobe(mine) {
+  const lv = level(), now = outfit();
+  const tiles = [['', {name:'Nothing', lv:1}], ...Object.entries(OUTFITS)].map(([k, w]) => {
+    const open = lv >= w.lv;
+    return `<button type="button" class="pip-fit${(now || '') === k ? ' on' : ''}" data-fit="${k}" aria-pressed="${(now || '') === k}"${open ? '' : ' aria-disabled="true"'}>
+      <span class="pip-thumb">${k ? thumb(k, w) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M7 17 17 7"/></svg>'}</span>
+      <span>${esc(w.name)}</span><small>${open ? (now || '') === k ? 'Wearing' : '' : `Level ${w.lv}`}</small></button>`;
+  }).join('');
+  const locked = Object.values(OUTFITS).filter(w => w.lv > lv).length;
+  show({mode:'wear', mine, mood:'proud', t:'What shall I wear?', d:locked ? `You’re on level ${lv}. Level up to unlock ${plural(locked, 'more outfit')}.` : 'You’ve unlocked everything!',
+    html:`<div class="pip-fits">${tiles}</div>`, acts:[['Back', back]]});
+}
+function tryOn(k) {
+  const w = OUTFITS[k], lv = level();
+  if (w && lv < w.lv) { line(`That one unlocks at level ${w.lv}. ${w.lv - lv === 1 ? 'Nearly there!' : 'Keep revising and it’s yours.'}`, 'think'); rig.do('ask'); sfx('tap'); return; }
+  S.prefs.pip = k || 'none'; putPrefs();
+  for (const r of [rig, coachQ.rig, coachS.rig]) r.wear(k || null);
+  inner.querySelector(`[data-fit="${k}"]`)?.removeAttribute('aria-disabled');
+  inner.querySelectorAll('[data-fit]').forEach(b => { const on = b.dataset.fit === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const sm = b.querySelector('small'); if (!b.hasAttribute('aria-disabled')) sm.textContent = on ? 'Wearing' : ''; });
+  line(k ? pick(['Looking sharp!', 'How do I look?', 'Ooh, I like it!', 'Very swotty.']) : 'Back to basics.', k ? 'happy' : 'smile');
+  rig.do(k ? 'hop' : 'nod'); if (k) rig.do('sparkle');
+  sfx(k ? 'pop' : 'tap');
 }
 
 /* ---------- Quiz me: one card, right here ---------- */
@@ -399,18 +438,97 @@ async function ask(text) {
   } finally { if (askCtl === ctl) askCtl = null; }
 }
 
+/* ---------- moving Pip: drag it (or use the arrow keys) anywhere along the bottom of the screen ---------- */
+/* where Pip lives: x is how far it is from its home in the right-hand corner, as a share of the way to the left edge */
+const travel = () => Math.max(0, innerWidth - dock.offsetWidth - 2 * (innerWidth < 900 ? 8 : 14));
+function home(f, walk) {
+  mem.x = f = clamp(f || 0, 0, 1); keep();
+  dock.classList.toggle('walk', !!walk && !reduced());
+  dock.style.setProperty('--px', `${-Math.round(f * travel())}px`);
+  dock.classList.toggle('home', f < .06);
+  if (walk) setTimeout(() => dock.classList.remove('walk'), 420);
+  aim();
+}
+/* the bubble stays on screen and its tail points at Pip, wherever Pip is */
+function aim() {
+  if (!dock || bub.hidden) return;
+  const d = dock.getBoundingClientRect(), mid = d.left + d.width / 2, w = bub.offsetWidth;
+  const right = clamp(d.right, Math.min(innerWidth - 8, w + 8), innerWidth - 8);
+  bub.style.right = `${Math.round(d.right - right)}px`;
+  bub.style.setProperty('--tail', `${Math.round(clamp(right - mid - 6, 14, w - 26))}px`);
+}
+/* picked up: Pip comes out of its spot and hangs from where you hold it */
+function grab(e) {
+  const st = dock.querySelector('.pip-stage').getBoundingClientRect(), u = st.height / 120, by = rig.s.by.x;
+  if (cur) close(true);
+  clearTimeout(hoverT); cancelAnimationFrame(fly); fly = 0;
+  const px = parseFloat(dock.style.getPropertyValue('--px')) || 0;
+  drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY + by * u, u, px, dx:0, dy:by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0};
+  dock.classList.add('held'); document.body.classList.add('pip-held');
+  pos = 'held'; dock.dataset.pos = 'held'; dock.hidden = false;
+  rig.place(0, 'snap').hold([clamp((e.clientX - st.left) / u - rig.s.bx.x, 30, 90), clamp((e.clientY - st.top) / u - by, 14, 55)]).feel('wow', 700);
+  move(e);
+  sfx('lift');
+}
+function move(e) {
+  const g = drag, d0 = dock.getBoundingClientRect();
+  const left = d0.left - g.dx, top = d0.top - g.dy;   // where the dock is when it isn't moved
+  g.dx = clamp(e.clientX - g.x0, -left, innerWidth - left - d0.width);
+  g.dy = clamp(e.clientY - g.y0, -top, Math.max(0, g.dy));
+  dock.style.setProperty('--dx', `${Math.round(g.dx)}px`); dock.style.setProperty('--dy', `${Math.round(g.dy)}px`);
+  const now = performance.now(); g.v.push([now, e.clientX, e.clientY]); while (g.v.length > 2 && now - g.v[0][0] > 110) g.v.shift();
+  const [t0, x0, y0] = g.v[0], dt = Math.max(16, now - t0) / 1000;
+  g.vx = (e.clientX - x0) / dt; g.vy = (e.clientY - y0) / dt;
+  rig.carry(g.vx);
+  /* shaken hard, Pip gets worried */
+  if (Math.abs(g.vx) > 2200 && ++g.shook === 12) rig.feel('oops', 1800).do('sweat');
+}
+/* let go: Pip falls back down to the bottom of the screen, carrying on the way it was thrown, and bounces off the sides */
+function drop() {
+  const g = drag; drag = null; dragged = Date.now();
+  rig.hold(null);
+  dock.classList.remove('held'); document.body.classList.remove('pip-held'); dock.classList.add('fly');
+  const d = dock.getBoundingClientRect(), left = d.left - g.dx, lo = -left + 8, hi = innerWidth - left - d.width - 8;
+  let x = g.dx, y = g.dy, vx = clamp(g.vx, -2600, 2600), vy = clamp(g.vy, -2600, 2600), t = performance.now();
+  const dizzy = g.shook >= 12;
+  const done = v => {
+    fly = 0; dock.classList.remove('fly');
+    dock.style.setProperty('--dx', '0px'); dock.style.setProperty('--dy', '0px');
+    const tr = travel(), f = tr ? clamp(-(g.px + x) / tr, 0, 1) : 0;
+    home(f < .06 ? 0 : f);
+    rig.thud(v / g.u);
+    pos = 'up'; dock.dataset.pos = 'up';
+    const hard = dizzy || v > 2100;
+    if (hard) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:pick(['Oof!', 'Ow!', 'Whoa…']), d:dizzy ? 'Everything’s spinning.' : 'Bit of a drop, that.', mood:'oops', ttl:3000}); }
+    else { rig.feel(v > 900 ? 'wow' : 'happy', 900); sfx(v > 500 ? 'land' : 'tap'); }
+    setTimeout(() => { if (!cur && pos === 'up' && !drag && !fly) { setPos(canShow() ? 'peek' : 'hide'); place(); } }, hard ? 3300 : 900);
+  };
+  if (reduced() || (y >= -1 && Math.abs(vx) < 60)) return done(0);
+  const G = 2600, step = now => {
+    const dt = Math.min(.034, (now - t) / 1000); t = now;
+    vy += G * dt; vx *= Math.pow(.6, dt); x += vx * dt; y += vy * dt;
+    if (x < lo) { x = lo; vx = -vx * .45; rig.s.ln.v += 200; sfx('tap'); } else if (x > hi) { x = hi; vx = -vx * .45; rig.s.ln.v -= 200; sfx('tap'); }
+    rig.carry(vx * .6);
+    dock.style.setProperty('--dx', `${Math.round(x)}px`);
+    if (y >= 0) return done(vy);
+    dock.style.setProperty('--dy', `${Math.round(y)}px`);
+    fly = requestAnimationFrame(step);
+  };
+  fly = requestAnimationFrame(step);
+}
+
 /* ---------- tapping Pip ---------- */
 function tap(e) {
-  if (!canShow()) return;
+  if (!canShow() || drag || fly || Date.now() - dragged < 400) return;
   const now = Date.now();
   taps = taps.filter(t => now - t < 1500); taps.push(now);
   rig.poke();
-  if (taps.length >= 6) { taps = []; return show({mode:'say', t:'Whoa…', d:'Everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
-  if (taps.length >= 3) return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800});
+  if (taps.length >= 6) { taps = []; sfx('bonk'); return show({mode:'say', t:'Whoa…', d:'Everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
+  if (taps.length >= 3) { sfx('giggle'); return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800}); }
   if (cur && cur.mode !== 'say') return close();
   menu(true);
 }
-export function summonBuddy() { if (!buddyOn()) return; place(); menu(true); }
+export function summonBuddy(v) { if (!buddyOn()) return; place(); if (v === 'wear') wardrobe(true); else menu(true); }
 
 /* ---------- the first visit of the day: hello, and the most useful thing to do ---------- */
 function greet() {
@@ -432,7 +550,7 @@ let coachQ = null, coachS = null;
 function makeCoach() {
   const el = document.createElement('span'); el.className = 'coach'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<span class="coach-say"></span>';
-  const r = makePip({fidgets:['glance', 'blink', 'tilt']}); el.append(r.el);
+  const r = makePip({fidgets:['glance', 'blink', 'tilt'], wear:outfit()}); el.append(r.el);
   return {el, rig:r, say:el.firstChild, t:0};
 }
 /* a face, a move and a word or two, then back to watching */
@@ -483,7 +601,8 @@ function react(e) {
 export function renderBuddy() {
   if (!dock) return;
   const on = buddyOn();
-  coachQ.el.hidden = coachS.el.hidden = !on; $('lBuddy').checked = on;
+  coachQ.el.hidden = coachS.el.hidden = !on; $('lBuddy').checked = on; $('lSound').checked = S.prefs.sound !== 'off';
+  const w = outfit(); for (const r of [rig, coachQ.rig, coachS.rig]) if (r.outfit !== w) r.wear(w);
   if (!on) { close(true); setPos('hide'); }
   place();
 }
@@ -491,28 +610,49 @@ export function renderBuddy() {
 export function initBuddy() {
   dock = document.createElement('div'); dock.className = 'pip-dock'; dock.hidden = true;
   dock.innerHTML = `<section class="pip-bub" aria-label="Pip" hidden><button type="button" class="pip-x" aria-label="Close">${X}</button><div class="pip-in"></div></section>
-    <button type="button" class="pip-me" aria-label="Pip, your study buddy" aria-expanded="false"><span class="pip-stage"></span></button>`;
+    <button type="button" class="pip-me" aria-label="Pip, your study buddy. Drag Pip, or use the arrow keys, to move it." aria-expanded="false"><span class="pip-stage"></span></button>`;
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
   document.body.append(dock, live);
   bub = dock.querySelector('.pip-bub'); inner = dock.querySelector('.pip-in'); me = dock.querySelector('.pip-me');
-  rig = makePip({doze:true, y:Y.hide, fidgets:['glance', 'blink', 'tilt', 'shake']});
+  rig = makePip({doze:true, y:Y.hide, fidgets:['glance', 'blink', 'tilt', 'shake'], wear:outfit()});
   dock.querySelector('.pip-stage').append(rig.el);
 
   /* tapping: a squash while pressed, then the menu (or a tickle, if you keep tapping) */
-  me.addEventListener('pointerdown', e => { if (e.button > 0 || !canShow()) return; pressed = true; rig.poke(); rig.squeeze(true).feel('squish'); });
-  const unpress = () => { if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle'); };
-  me.addEventListener('pointerup', unpress); me.addEventListener('pointercancel', unpress);
+  /* a press squashes Pip; moving a little further picks it up */
+  let down = null;
+  me.addEventListener('pointerdown', e => {
+    if (e.button > 0 || !canShow() || fly) return;
+    pressed = true; down = {id:e.pointerId, x:e.clientX, y:e.clientY}; rig.poke(); rig.squeeze(true).feel('squish'); sfx('squeak');
+    try { me.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  me.addEventListener('pointermove', e => {
+    if (drag) { if (e.pointerId === drag.id) move(e); return; }
+    if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) { pressed = false; rig.squeeze(false); down = null; grab(e); }
+  });
+  const unpress = () => { down = null; if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle'); };
+  const letGo = e => { if (drag && e.pointerId === drag.id) drop(); unpress(); };
+  me.addEventListener('pointerup', letGo); me.addEventListener('pointercancel', letGo); me.addEventListener('lostpointercapture', letGo);
+  /* the arrow keys walk Pip along the bottom; Home sends it back to its corner */
+  me.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key) || drag || fly) return;
+    e.preventDefault();
+    const left = e.key === 'ArrowLeft';
+    home(e.key === 'Home' ? 0 : (mem.x || 0) + (left ? .1 : -.1), true);
+    rig.do('hop').carry(left ? -700 : 700); setTimeout(() => rig.carry(0), 220); sfx('tap');
+  });
+  addEventListener('resize', () => home(mem.x));
   me.addEventListener('click', tap);
   /* the mouse over Pip: a curious look up */
-  me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } });
+  me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || drag || fly) return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } });
   me.addEventListener('pointerleave', () => {
     unpress(); clearTimeout(hoverT);
-    hoverT = setTimeout(() => { if (pos === 'hover' && !cur) { setPos('peek'); if (!rig.asleep) rig.feel('idle'); } }, 400);
+    hoverT = setTimeout(() => { if (pos === 'hover' && !cur && !drag) { setPos('peek'); if (!rig.asleep) rig.feel('idle'); } }, 400);
   });
   bub.addEventListener('click', e => {
     if (typed) stopType(true);
     const b = e.target.closest('button'); if (!b || !cur) return;
     if (b.classList.contains('pip-x')) return close();
+    if ('fit' in b.dataset) return tryOn(b.dataset.fit);
     if (b.dataset.m) return choose(b.dataset.m);
     const a = cur.acts?.[+b.dataset.a]; if (!a) return;
     if (a[1](b) !== true) close();
@@ -551,15 +691,18 @@ export function initBuddy() {
     const ks = msgs.map(([k]) => k), move = ks.includes('level') ? 'flip' : ks.some(k => k !== 'streak' && k !== 'rest') ? 'jump' : 'hop';
     /* in a session the toast says it, and the small Pip celebrates */
     if (!canShow()) { const c = liveCoach(); if (c) c.rig.feel('cheer', 1700).do(move).do('sparkle'); return false; }
-    const [first, ...more] = msgs.slice(0, 3).map(([, t]) => t);
+    const [first, ...more] = msgs.slice(0, 3).map(([, t]) => t), fit = ks.includes('level') && newOutfit();
+    if (fit) more.push(`I’ve got a new outfit: ${OUTFITS[fit].name}! Tap me, then Dress me up.`);
     return say({t:first, lines:more, mood:'cheer', act:[move, 'sparkle'], prio:3, ttl:8000});
   });
+  $('lSound').addEventListener('change', e => { S.prefs.sound = e.target.checked ? 'on' : 'off'; putPrefs(); sfx('right'); });
   $('lBuddy').addEventListener('change', e => {
     S.prefs.buddy = e.target.checked ? 'on' : 'off'; putPrefs(); renderBuddy();
     if (e.target.checked) setTimeout(() => say({t:'Hello again!', d:'Tap me any time.', mood:'hi', act:'wave', ttl:5000}), 500);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(greet, 900); });
   onEnter('today', () => setTimeout(greet, 900));
+  home(mem.x);
   renderBuddy();
   idlePeek();
   setTimeout(() => { ready = true; place(); }, 1200);
