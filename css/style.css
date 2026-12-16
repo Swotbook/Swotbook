@@ -1568,7 +1568,7 @@ button.danger{color:var(--red-t)}
 .cal-ui.hol .cal-ud{background:color-mix(in srgb,var(--tint) 14%,var(--card))}
 .cal-ui .t{display:grid;gap:1px;min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .cal-ui small{font-size:12.5px;font-weight:500;color:var(--mut)}
-.cal-c.mock,.cal-c.due,.cal-c.other{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:break-word;hyphens:auto}
+.cal-c.mock,.cal-c.due,.cal-c.other{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .cal-c.xtra{display:none}
 .cal-pl{display:none}
 @media(min-width:1500px){
