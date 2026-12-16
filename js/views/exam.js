@@ -163,7 +163,7 @@ function save() {
   X.saved = a; X.state = 'done'; refresh(); render(); toTop();
   if (a.m) emit('exam-marked', {pct:Math.round(a.s / a.m * 100)});
 }
-const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to timetable'})[X.from] || 'Back';
+const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to calendar'})[X.from] || 'Back';
 function leave() { const t = X.q.topic, f = X.from; stop(); X = null; if (f === 'subjects') openTopic(t); go(f); }
 
 export function initExam() {

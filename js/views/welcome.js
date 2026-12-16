@@ -39,7 +39,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
     <div class="mk-bar"><i></i><i></i><i></i></div>
     <div class="mk-app">
       <div class="mk-side"><b class="mk-brand"><img src="img/icon.svg" alt="" width="18" height="18">Swotbook</b>
-        ${[['today', 'Today'], ['cards', 'Flashcards'], ['exam', 'Questions'], ['spec', 'Subjects'], ['plan', 'Timetable']].map(([k, t], i) => `<span${i ? '' : ' class="on"'}>${ico(k, '')}${t}</span>`).join('')}
+        ${[['today', 'Today'], ['cards', 'Flashcards'], ['exam', 'Questions'], ['spec', 'Subjects'], ['plan', 'Calendar']].map(([k, t], i) => `<span${i ? '' : ' class="on"'}>${ico(k, '')}${t}</span>`).join('')}
         <span class="mk-streak"><b>6</b> day streak</span></div>
       <div class="mk-main">
         <p class="mk-eye">Good evening</p>
@@ -58,7 +58,7 @@ const FEATS = [
   ['cards', 'Flashcards that time themselves', `Each card comes back just before you’d forget it. Over ${CARDS} are already written for your specs, or make your own from your notes.`],
   ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For Maths, Physics and Geography.`],
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
-  ['plan', 'A timetable that plans itself', 'Say when you’re free and it plans your week around your exams and the topics that need it most.'],
+  ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
   ['pip', 'Pip, your study buddy', 'Pip peeks up from the corner, cheers your right answers and keeps you going on the wrong ones. Tap Pip for a quick quiz, or to see how you’re doing.'],
 ];
@@ -95,7 +95,7 @@ function intro() {
     <div class="lp-copy">
       <p class="lp-eye">Free A level revision</p>
       <h1 tabindex="-1">Revise for your A levels, one topic at a time.</h1>
-      <p class="lp-lede">Flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a timetable that plans your week. All built around your exam board’s specification.</p>
+      <p class="lp-lede">Flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a revision calendar that plans itself. All built around your exam board’s specification.</p>
       <div class="lp-btns"><button type="button" class="big-btn" id="wStart" data-start>Get started, it’s free</button><a class="lp-more" href="#lp-how" data-jump="lp-how">See how it works</a></div>
       <ul class="lp-ticks">${['No adverts', inClaude() ? 'Saves to your Claude account' : configured ? 'No account needed' : 'No sign-up', inClaude() ? 'Every feature included' : 'Works offline'].map(t => `<li>${ico('check', '')}${t}</li>`).join('')}</ul>
     </div>

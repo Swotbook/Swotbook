@@ -60,7 +60,7 @@ export function initSettings() {
     try {
       const o = JSON.parse($('bkText').value); if (!Array.isArray(o.hw) || !Array.isArray(o.sess)) throw 0;
       S.hw.forEach(h => put('h-' + h.id, null)); S.sess.forEach(s => put('s-' + s.id, null)); S.my.forEach(c => put('c-' + c.id, null));
-      S.exq.forEach(x => put('x-' + x.id, null)); S.myq.forEach(q => put('q-' + q.id, null)); S.qz.forEach(z => put('z-' + z.id, null));
+      S.exq.forEach(x => put('x-' + x.id, null)); S.myq.forEach(q => put('q-' + q.id, null)); S.qz.forEach(z => put('z-' + z.id, null)); S.ev.forEach(v => put('e-' + v.id, null));
       replaceS(o); putAll(); reloaded(); setStatus('Backup restored.');
     } catch (e) { setStatus('That doesn’t look like a backup from this page.'); }
   });

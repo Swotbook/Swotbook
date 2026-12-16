@@ -5,8 +5,9 @@ import { topicRef } from './course.js';
 
 const LS = 'alevel-revision-v1';
 const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}, course:null, year:0, timer:'on'}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; p.course = p.course && typeof p.course === 'object' ? {...p.course} : null; return p; };
-/* exq: your exam question attempts · myq: questions you added from real papers · qz: quiz rounds */
-const fromObj = o => ({hw:o.hw || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs), exq:o.exq || [], myq:o.myq || [], qz:o.qz || []});
+/* exq: your exam question attempts · myq: questions you added from real papers · qz: quiz rounds
+   ev: calendar events (mocks, deadlines, busy days, holidays), see js/views/calendar.js */
+const fromObj = o => ({hw:o.hw || [], ev:o.ev || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs), exq:o.exq || [], myq:o.myq || [], qz:o.qz || []});
 
 export const S = fromObj({});
 export function replaceS(o) { const n = fromObj(o); for (const k of Object.keys(n)) S[k] = n[k]; }
@@ -50,7 +51,7 @@ export const putStats = () => later('stats', () => ({days:S.stats.days}), 1000);
 export const putPrefs = () => put('prefs', JSON.parse(JSON.stringify(S.prefs)));
 export function putAll() {
   S.hw.forEach(h => put('h-' + h.id, h)); S.sess.forEach(s => put('s-' + s.id, s)); S.my.forEach(c => put('c-' + c.id, c));
-  S.exq.forEach(x => put('x-' + x.id, x)); S.myq.forEach(q => put('q-' + q.id, q)); S.qz.forEach(z => put('z-' + z.id, z));
+  S.exq.forEach(x => put('x-' + x.id, x)); S.myq.forEach(q => put('q-' + q.id, q)); S.qz.forEach(z => put('z-' + z.id, z)); S.ev.forEach(v => put('e-' + v.id, v));
   put('conf', {map:S.conf}); put('known', {map:S.known}); put('srs', {map:S.srs}); put('stats', {days:S.stats.days}); putPrefs();
 }
 
@@ -83,14 +84,14 @@ export async function connect() {
   col.onSnapshot(snap => {
     if (snap.metadata.fromCache && !loaded) return;
     const first = !loaded; loaded = true; clearTimeout(timer);
-    const hasLocal = S.hw.length || S.sess.length || S.my.length || S.exq.length || S.myq.length || S.qz.length || Object.keys(S.conf).length || Object.keys(S.srs).length;
+    const hasLocal = S.hw.length || S.ev.length || S.sess.length || S.my.length || S.exq.length || S.myq.length || S.qz.length || Object.keys(S.conf).length || Object.keys(S.srs).length;
     if (first && snap.empty && hasLocal) putAll();
     else if (!snap.empty) {
-      const o = {hw:[], sess:[], my:[], exq:[], myq:[], qz:[]};
+      const o = {hw:[], ev:[], sess:[], my:[], exq:[], myq:[], qz:[]};
       for (const d of snap.docs) {
         const v = d.data(); if (!v) continue; const id = d.id;
         if (id.startsWith('h-')) o.hw.push({...v}); else if (id.startsWith('s-')) o.sess.push({...v}); else if (id.startsWith('c-')) o.my.push({...v});
-        else if (id.startsWith('x-')) o.exq.push({...v}); else if (id.startsWith('q-')) o.myq.push({...v}); else if (id.startsWith('z-')) o.qz.push({...v});
+        else if (id.startsWith('x-')) o.exq.push({...v}); else if (id.startsWith('q-')) o.myq.push({...v}); else if (id.startsWith('z-')) o.qz.push({...v}); else if (id.startsWith('e-')) o.ev.push({...v});
         else if (id === 'conf') o.conf = {...(v.map || {})}; else if (id === 'known') o.known = {...(v.map || {})}; else if (id === 'srs') o.srs = {...(v.map || {})};
         else if (id === 'stats') o.stats = {days:{...(v.days || {})}}; else if (id === 'prefs') o.prefs = v;
       }

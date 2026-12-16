@@ -8,6 +8,7 @@ import { forget, confetti, reduced } from '../motion.js';
 import { renderXPHeader, xpNow, gain } from '../xp.js';
 import { startSession } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
+import { EV, upcoming, evName } from '../events.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -43,9 +44,11 @@ export function renderToday() {
     return `<li data-id="${esc(h.id)}"><input type="checkbox" aria-label="Done"><span class="t">${esc(h.title)}</span><span class="due ${cls}">${when}</span><span class="m"><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</span></li>`;
   }).join('') : '<li class="empty" style="display:block">Nothing due. Nice.</li>';
   const nx = nextExam();
+  /* mocks and deadlines in the next fortnight, under the exam */
+  const up = upcoming(14).slice(0, 2).map(v => { const n = dayDiff(v.d); return `<li${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}><span class="sw"></span>${esc(EV[v.t].tag)}: ${esc(evName(v))}<small>${n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'}</small></li>`; }).join('');
   $('nextExamBox').classList.toggle('on', !!nx); $('nextExamBox').style.setProperty('--c', nx ? `var(--${nx.k})` : '');
-  $('nextExam').innerHTML = nx ? `<div class="big" data-count="tExam">${dayDiff(nx.d)}</div><p class="sub">days until ${SUBJ[nx.k].name} ${esc(nx.p)}, ${fmtDay(nx.d)}${nx.s ? ' ' + nx.s : ''}</p><div class="row"><button type="button" class="ghost x" data-go="exams">All exams</button></div>`
-    : '<p class="sub" style="margin-top:0">No exam dates yet. Add them from your school timetable.</p><div class="row"><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>';
+  $('nextExam').innerHTML = nx ? `<div class="big" data-count="tExam">${dayDiff(nx.d)}</div><p class="sub">days until ${SUBJ[nx.k].name} ${esc(nx.p)}, ${fmtDay(nx.d)}${nx.s ? ' ' + nx.s : ''}</p>${up ? `<ul class="ex-up">${up}</ul>` : ''}<div class="row"><button type="button" class="ghost x" data-go="exams">All exams</button><button type="button" class="ghost x" data-go="plan">Calendar</button></div>`
+    : `<p class="sub" style="margin-top:0">No exam dates yet. Add them from your school timetable.</p>${up ? `<ul class="ex-up">${up}</ul>` : ''}<div class="row"><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`;
   const w = weekSums(), tot = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...tot), target = weekTarget();
   $('week').innerHTML = w.per.map((o, i) => `<div class="day" title="${fmtDay(w.days[i])}: ${hrs(tot[i])}">${KEYS.map(k => o[k] ? `<i style="--c:var(--${k});height:${o[k] / max * 86}%"></i>` : '').join('')}${tot[i] ? `<b style="bottom:${tot[i] / max * 86}%">${hrs(tot[i])}</b>` : ''}</div>`).join('');
   $('daylab').innerHTML = w.days.map((d, i) => `<span class="${i === 6 ? 'today' : ''}">${i === 6 ? 'Today' : parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</span>`).join('');

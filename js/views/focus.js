@@ -1,6 +1,6 @@
 /* Today's "Next up" card and the focus timer.
    Next up suggests one topic to revise. It weighs how you rated each topic, how soon that subject's
-   first exam is, which subject has had least time this week, flashcards due, and how long it is
+   first exam (or mock) is, which subject has had least time this week, flashcards due, and how long it is
    since you last touched the topic. Until you've done (or skipped) the weak-spot check, the card
    offers that instead.
    The focus timer counts down, keeps going when you switch tabs or reload (it is kept in this
@@ -43,6 +43,7 @@ export function suggestions(off = 0) {
   if (!KEYS.length) return [];
   const t = touched(), w = weekSums(), soon = {};
   for (const e of examList()) if (e.d) { const n = dayDiff(e.d) - off; if (n >= 0 && !(soon[e.k]?.n <= n)) soon[e.k] = {n, p:e.p.split(':')[0]}; }
+  for (const v of S.ev) if (v.t === 'mock' && SUBJ[v.k]) { const n = dayDiff(v.d) - off; if (n >= 0 && !(soon[v.k]?.n <= n)) soon[v.k] = {n, p:'Your mock'}; }   // a mock counts like an exam
   const first = Object.keys(soon).sort((a, b) => soon[a].n - soon[b].n)[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
   return ALL_TOPICS.map((id, order) => {

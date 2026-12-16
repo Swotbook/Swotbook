@@ -28,6 +28,7 @@ const othersSum = d => Object.values(st.others[d] || {}).reduce((a, b) => add(a,
 function itemsOf() {
   const m = {};
   S.hw.forEach(h => { m['hw:' + h.id] = h; });
+  S.ev.forEach(v => { m['ev:' + v.id] = v; });
   S.sess.forEach(s => { m['sess:' + s.id] = s; });
   S.my.forEach(c => { m['card:' + c.id] = c; });
   S.exq.forEach(x => { m['exq:' + x.id] = x; });
@@ -106,6 +107,7 @@ function setItem(key, v) {
   const map = (obj, val) => { const o = {...obj}; if (val === undefined) delete o[id]; else o[id] = val; return o; };
   switch (p) {
     case 'hw': list('hw'); break;
+    case 'ev': list('ev'); break;
     case 'sess': list('sess'); break;
     case 'card': list('my'); break;
     case 'exq': list('exq'); break;

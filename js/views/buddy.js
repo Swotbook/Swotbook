@@ -23,7 +23,9 @@ import { queueSize, allCards, deck, isDue, isNew, hardest, ivl } from '../srs.js
 import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
-import { todayPlan } from './timetable.js';
+import { todayPlan, missed } from './timetable.js';
+import { openCalendar } from './calendar.js';
+import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS } from '../pip.js';
 import { askPip, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
@@ -317,10 +319,15 @@ function ideas() {
   if (s.st.n >= 2 && !s.st.on && h >= 18) out.push({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   const nx = nextExam(), dn = nx ? dayDiff(nx.d) : 99;
   if (nx && dn <= 14) out.push({t:`${SUBJ[nx.k].name} ${nx.p.split(':')[0]} is ${when(dn)}.`, d:'Timed exam questions are the best practice now.', mood:'wow', acts:[['Exam questions', () => go('questions'), 1]]});
+  /* a mock or deadline this week */
+  const ev = upcoming(7)[0], de = ev ? Math.max(0, dayDiff(ev.d)) : 0;
+  if (ev && !(nx && dn <= de)) out.push(ev.t === 'mock'
+    ? {t:`Your ${evName(ev)} is ${when(de)}.`.replace('Your Mock exam', 'Your mock'), d:'Treat it like the real thing: timed exam questions are the best practice.', mood:de <= 2 ? 'wow' : 'think', acts:[['Exam questions', () => go('questions'), 1], ['Calendar', () => openCalendar(ev.d)]]}
+    : {t:`${evName(ev)} is due ${when(de)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(ev.d), 1]]});
   const q = queueSize('mix'), n = q.due + q.nw;
   if (n) out.push({t:`${plural(n, 'flashcard')} to review today.`, d:`That’s about ${Math.max(1, Math.round(n / 5))} min.`, mood:'smile', acts:[['Start review', () => startSession('mix', 'today'), 1]]});
   const nb = todayPlan().find(b => !b.done);
-  if (nb && !focusOn()) out.push({t:`Next on your timetable: ${topicLabel(nb.t)}.`, d:nb.at ? `At ${nb.at}, for ${nb.m} min.` : `${nb.m} min.`, mood:'smile', acts:[['Start it', () => { startFocus(nb.k, nb.t, nb.m); go('today'); }, 1]]});
+  if (nb && !focusOn()) out.push({t:`Next in your plan: ${topicLabel(nb.t)}.`, d:nb.at ? `At ${nb.at}, for ${nb.m} min.` : `${nb.m} min.`, mood:'smile', acts:[['Start it', () => { startFocus(nb.k, nb.t, nb.m); go('today'); }, 1]]});
   const sg = suggestions()[0];
   if (sg && !focusOn()) out.push({t:`How about ${topicLabel(sg.id)}?`, d:sg.why.length ? cap(sg.why.join(', ')) + '.' : '', mood:'curious', acts:[[`Focus for ${focusMins()} min`, () => { startFocus(sg.k, sg.id, focusMins()); go('today'); }, 1]]});
   return out;
@@ -379,6 +386,11 @@ function insights() {
     out.push({score:dn <= 30 ? 72 : 46, mood:dn <= 14 ? 'wow' : undefined, html:`<b>${name(nx.k)} ${esc(nx.p.split(':')[0])}</b> is ${when(dn)}.${tail}`,
       act:red.length ? reviseTopic(red[0]) : dn <= 21 ? ['Exam questions', () => go('questions')] : null});
   }
+  /* mocks coming up, and planned sessions you missed */
+  const mk = upcoming(21).find(v => v.t === 'mock');
+  if (mk) { const dm = Math.max(0, dayDiff(mk.d)); out.push({score:dm <= 7 ? 70 : 50, mood:dm <= 3 ? 'wow' : undefined, html:`Your <b>${esc(evName(mk))}</b> is ${when(dm)}.`.replace('Your <b>Mock exam</b>', 'Your <b>mock</b>'), act:['Calendar', () => openCalendar(mk.d)]}); }
+  const ms = missed().filter(([d]) => dayDiff(d) >= -7).length;
+  if (ms) out.push({score:52, html:`You missed <b>${plural(ms, 'planned session')}</b> this week. Make a new plan and they’ll come back first.`, act:['Calendar', () => go('plan')]});
   /* cards due today and tomorrow */
   const tom = iso(addDays(today(), 1)), dt = cards.filter(c => S.srs[c.id]?.d === tom).length;
   if (q.due) out.push({score:60, html:`<b>${plural(q.due, 'flashcard')}</b> ${q.due === 1 ? 'is' : 'are'} due today${dt ? `, and <b>${dt}</b> more tomorrow` : ''}.`, act:['Review now', () => startSession('mix', 'today')]});
@@ -585,7 +597,7 @@ function react(e) {
   } else if (m.kind === 'plan-tick') {
     const p = todayPlan(), n = p.filter(b => b.done).length, nb = p.find(b => !b.done);
     if (!p.length) return;
-    if (!nb) say({t:'That’s today’s timetable done!', d:'Enjoy the rest of your day.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
+    if (!nb) say({t:'That’s today’s plan done!', d:'Enjoy the rest of your day.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
     else say({t:`${n} of ${p.length} done today.`, d:`Next: ${topicLabel(nb.t)}.`, mood:'happy', act:'hop', prio:1, ttl:4500});
   }
 }
