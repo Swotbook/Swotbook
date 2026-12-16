@@ -82,6 +82,11 @@ const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!doc
 const Y = {hide:134, peek:50, hover:31, up:0, held:0};
 let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
 let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, fly = 0, flying = false, flights = 0, dragged = 0;
+/* keys: the last thing you did was a key that moves around the page. Only then does the focus follow the bubble:
+   after a tap, a focus moved by script shows a focus ring (on an iPhone, a green ring round Pip that stays) */
+let keys = false;
+const NAV = new Set(['Tab', 'Escape', 'Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
+const kbFocus = el => { if (keys && el) el.focus({preventScroll:true}); };
 
 /* ---------- where Pip is ---------- */
 function setPos(p, how) {
@@ -121,7 +126,7 @@ function idlePeek() {
 /* m: {t: a bold first line, d: the rest of it, lines: more lines, html: anything else (a card, a list),
        acts: [[label, fn, main]] (fn returns true to keep the bubble open), mood, act: what Pip does (or a list),
        prio: 1 a nudge, 2 a moment, 3 a celebration, ttl, mode: 'say', or menu/quiz/stats/next/ask while you use those,
-       mine: you opened it, so the first control gets the focus} */
+       mine: you opened it, so the first control gets the focus if you're using the keyboard} */
 function show(m) {
   if (!dock || !canShow()) return false;
   clearTimeout(timer); stopType();
@@ -142,7 +147,7 @@ function show(m) {
   if (fresh) sfx('pop');
   type(segs);
   live.textContent = paras.map(p => p.filter(Boolean).join(' ')).join(' ') + (m.say ? ' ' + m.say : '');
-  if (m.mine) setTimeout(() => { if (cur?.mode === m.mode) inner.querySelector('input,[data-m],.pip-acts button')?.focus({preventScroll:true}); }, 40);
+  if (m.mine) setTimeout(() => { if (cur?.mode === m.mode) kbFocus(inner.querySelector('input,[data-m],.pip-acts button')); }, 40);
   arm(m.ttl ?? (cur.mode === 'say' ? (m.acts?.length ? 12000 : 6500) + 35 * live.textContent.length : 45000));
   return true;
 }
@@ -191,7 +196,7 @@ function close(quick) {
   else { bub.classList.remove('in', 'again'); bub.classList.add('out'); setTimeout(() => { if (!cur) bub.hidden = true; bub.classList.remove('out'); }, 180); }
   rig.talk(0).feel('idle');
   if (canShow()) setPos('peek');
-  if (back && !dock.hidden) me.focus({preventScroll:true});
+  if (back) { if (keys && !dock.hidden) me.focus({preventScroll:true}); else document.activeElement.blur(); }
   if (queue.length) setTimeout(flush, 700);
 }
 function flush() { if (!cur && canShow()) { const m = queue.shift(); if (m) show(m); } }
@@ -327,7 +332,7 @@ function quizMe(mine) {
 }
 function reveal() {
   if (!qz) return true;
-  const a = inner.querySelector('.pip-a'), kb = bub.contains(document.activeElement);
+  const a = inner.querySelector('.pip-a'), kb = keys && bub.contains(document.activeElement);
   a.hidden = false;
   setActs([['Got it', () => rate(true), 1], ['Not yet', () => rate(false)]]);
   rig.feel('wow', 650).see(a, 2000);
@@ -352,7 +357,7 @@ function rate(ok) {
   refresh();
   line(text);
   setActs([['Another', () => { quizMe(true); return true; }, 1], ['Done', () => {}]]);
-  if (bub.contains(document.activeElement) || document.activeElement === document.body) inner.querySelector('.pip-acts button')?.focus({preventScroll:true});
+  if (bub.contains(document.activeElement) || document.activeElement === document.body) kbFocus(inner.querySelector('.pip-acts button'));
   arm(45000);
   return true;
 }
@@ -479,7 +484,7 @@ function askView() {
   show({mode:'ask', mood:'curious', t:'Ask me about anything you’re revising.', d:'I’ll keep it short.',
     html:'<form class="pip-ask"><label class="sr" for="pipAsk">Your question</label><input id="pipAsk" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button type="submit" class="x">Ask</button></form><p class="pip-ans" hidden></p>',
     acts:[['Back', back]]});
-  setTimeout(() => $('pipAsk')?.focus({preventScroll:true}), 60);
+  setTimeout(() => { if (keys || !matchMedia('(pointer:coarse)').matches) $('pipAsk')?.focus({preventScroll:true}); }, 60);
 }
 async function ask(text) {
   askCtl?.abort();
@@ -774,6 +779,9 @@ export function initBuddy() {
   bub.addEventListener('focusin', () => clearTimeout(timer));
   bub.addEventListener('focusout', e => { if (cur && !dock.contains(e.relatedTarget)) arm(cur.mode === 'say' ? 4000 : 45000); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && !document.querySelector('dialog[open]')) close(); });
+  /* how you're getting about: keys that move around, or a tap or click (typing in a box doesn't count) */
+  document.addEventListener('keydown', e => { if (NAV.has(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'Tab' || e.key === 'Escape' || !e.target.closest?.('input,textarea,select,[contenteditable]'))) keys = true; }, true);
+  document.addEventListener('pointerdown', () => { keys = false; }, true);
   /* a click elsewhere closes the menu and what you opened from it */
   document.addEventListener('pointerdown', e => { if (cur && cur.mode !== 'say' && !dock.contains(e.target)) close(); }, true);
 
