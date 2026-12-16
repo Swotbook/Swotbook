@@ -56,7 +56,7 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
-    ['Study buddy', 'Pip lives along the bottom of the screen, cheers you on and reacts to every answer. Tap Pip for a one-card quiz, what to do next, or how you’re doing. Drag Pip anywhere.', 'buddy'],
+    ['Study buddy', 'Pip lives in the bottom corner, cheers you on and reacts to every answer. Tap Pip for a one-card quiz, what to do next, or how you’re doing. Pick Pip up and fling it, and watch it fly home.', 'buddy'],
     ['Pip’s outfits', 'Level up to unlock a graduation cap, glasses, headphones and more for Pip.', 'wear'],
     ['Sounds', 'Little sounds for right and wrong answers, card flips, levels and Pip. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],

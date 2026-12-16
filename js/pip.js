@@ -150,7 +150,7 @@ class Rig {
       o:sp(M.o, 260, 26), s:sp(M.s, 240, 24), cl:sp(M.cl, 300, 28), pu:sp(M.pu, 220, 22), sm:sp(M.sm, 220, 22), mo:sp(M.mo, 320, 24),
       rd:sp(M.rd, 240, 24), wd:sp(M.wd, 220, 22), bL:sp(M.bL, 240, 24), bR:sp(M.bR, 240, 24), bt:sp(M.bt, 240, 24), bl:sp(M.bl, 120, 18),
       gx:sp(0, 650, 44), gy:sp(0, 650, 44), sw:sp(0, 55, 3.4)};
-    this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 30];
+    this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 30]; this.flapTo = 0;
     this.blinks = []; this.blinkAt = now + rnd(1200, 3500); this.bk = 0;
     this.wander = [0, 0]; this.sacAt = now + rnd(600, 2000); this.glance = null; this.tilt = 0;
     this.fidgetAt = now + rnd(6000, 13000);
@@ -216,9 +216,11 @@ class Rig {
     return this.touch();
   }
   /* carried, or flying, at vx px a second: Pip trails behind, and swings back when it stops */
+  /* flying: the arms flap, for ms (0 stops) */
+  flap(ms) { this.flapTo = ms ? performance.now() + ms : 0; return this.touch(); }
   carry(vx) { this.s.sw.t = reduced() ? 0 : clamp(-vx * .022, -65, 65); return this.touch(); }
   /* back on the ground after a fall at v Pip units a second: a squash, and the tuft and arms follow through */
-  thud(v) { this.lift = false; this.held = null; this.s.sw.t = 0; if (reduced()) return this.touch(); this.jv = v; this.land(); return this.touch(); }
+  thud(v) { this.lift = false; this.held = null; this.flapTo = 0; this.s.sw.t = 0; if (reduced()) return this.touch(); this.jv = v; this.land(); return this.touch(); }
   /* an outfit from OUTFITS (or none) */
   wear(id) {
     const w = OUTFITS[id] || null, n = this.n.wear;
@@ -277,6 +279,7 @@ class Rig {
     if (now < this.dizzyTo) ln += 9 * Math.sin(now / 175);
     if (this.air) { const f = clamp(this.jv * .085, -28, 45); aL += f; aR -= f; }
     if (this.lift) { const f = clamp(s.sw.v * .05, -25, 25); aL = Math.max(aL, 62) + f; aR = Math.min(aR, -62) + f; }
+    if (now < this.flapTo) { const f = Math.sin(now / 42); aL = 75 + 45 * f; aR = -75 - 45 * f; }
     s.aL.t = aL; s.aR.t = aR; s.ln.t = ln; s.tu.t = ln * .5;
     s.sq.t = this.lift ? -.09 : this.press ? .2 : this.air ? -clamp(Math.abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
     s.dz.t = this.asleep ? 7 : 0;
@@ -335,7 +338,7 @@ class Rig {
       for (const t0 of this.blinks) { const t = now - t0; if (t >= 0) b = Math.max(b, t < 70 ? ease(t / 70) : t < 110 ? 1 : 1 - ease((t - 110) / 120)); }
     }
     this.bk = b;
-    this.calm = e < .08 && !this.held && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
+    this.calm = e < .08 && !this.held && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to);
     this.still = false;
   }
   paint(now, rest) {

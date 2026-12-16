@@ -438,18 +438,8 @@ async function ask(text) {
   } finally { if (askCtl === ctl) askCtl = null; }
 }
 
-/* ---------- moving Pip: drag it (or use the arrow keys) anywhere along the bottom of the screen ---------- */
-/* where Pip lives: x is how far it is from its home in the right-hand corner, as a share of the way to the left edge */
-const travel = () => Math.max(0, innerWidth - dock.offsetWidth - 2 * (innerWidth < 900 ? 8 : 14));
-function home(f, walk) {
-  mem.x = f = clamp(f || 0, 0, 1); keep();
-  dock.classList.toggle('walk', !!walk && !reduced());
-  dock.style.setProperty('--px', `${-Math.round(f * travel())}px`);
-  dock.classList.toggle('home', f < .06);
-  if (walk) setTimeout(() => dock.classList.remove('walk'), 420);
-  aim();
-}
-/* the bubble stays on screen and its tail points at Pip, wherever Pip is */
+/* ---------- picking Pip up: it hangs from your finger, and flies home to its corner when you let go ---------- */
+/* the bubble stays on screen and its tail points at Pip */
 function aim() {
   if (!dock || bub.hidden) return;
   const d = dock.getBoundingClientRect(), mid = d.left + d.width / 2, w = bub.offsetWidth;
@@ -462,8 +452,7 @@ function grab(e) {
   const st = dock.querySelector('.pip-stage').getBoundingClientRect(), u = st.height / 120, by = rig.s.by.x;
   if (cur) close(true);
   clearTimeout(hoverT); cancelAnimationFrame(fly); fly = 0;
-  const px = parseFloat(dock.style.getPropertyValue('--px')) || 0;
-  drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY + by * u, u, px, dx:0, dy:by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0};
+  drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY + by * u, u, dx:0, dy:by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0};
   dock.classList.add('held'); document.body.classList.add('pip-held');
   pos = 'held'; dock.dataset.pos = 'held'; dock.hidden = false;
   rig.place(0, 'snap').hold([clamp((e.clientX - st.left) / u - rig.s.bx.x, 30, 90), clamp((e.clientY - st.top) / u - by, 14, 55)]).feel('wow', 700);
@@ -483,35 +472,38 @@ function move(e) {
   /* shaken hard, Pip gets worried */
   if (Math.abs(g.vx) > 2200 && ++g.shook === 12) rig.feel('oops', 1800).do('sweat');
 }
-/* let go: Pip falls back down to the bottom of the screen, carrying on the way it was thrown, and bounces off the sides */
+/* let go: Pip carries on a little the way it was thrown, then flies home in an arc, flapping, and lands in its corner */
 function drop() {
   const g = drag; drag = null; dragged = Date.now();
   rig.hold(null);
   dock.classList.remove('held'); document.body.classList.remove('pip-held'); dock.classList.add('fly');
-  const d = dock.getBoundingClientRect(), left = d.left - g.dx, lo = -left + 8, hi = innerWidth - left - d.width - 8;
-  let x = g.dx, y = g.dy, vx = clamp(g.vx, -2600, 2600), vy = clamp(g.vy, -2600, 2600), t = performance.now();
-  const dizzy = g.shook >= 12;
-  const done = v => {
+  const d = dock.getBoundingClientRect(), left = d.left - g.dx, top = d.top - g.dy;
+  const x0 = g.dx, y0 = g.dy, dist = Math.hypot(x0, y0), dizzy = g.shook >= 12;
+  const land = v => {
     fly = 0; dock.classList.remove('fly');
     dock.style.setProperty('--dx', '0px'); dock.style.setProperty('--dy', '0px');
-    const tr = travel(), f = tr ? clamp(-(g.px + x) / tr, 0, 1) : 0;
-    home(f < .06 ? 0 : f);
-    rig.thud(v / g.u);
+    rig.flap(0).carry(0).thud(v / g.u);
     pos = 'up'; dock.dataset.pos = 'up';
-    const hard = dizzy || v > 2100;
-    if (hard) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:pick(['Oof!', 'Ow!', 'Whoa…']), d:dizzy ? 'Everything’s spinning.' : 'Bit of a drop, that.', mood:'oops', ttl:3000}); }
-    else { rig.feel(v > 900 ? 'wow' : 'happy', 900); sfx(v > 500 ? 'land' : 'tap'); }
-    setTimeout(() => { if (!cur && pos === 'up' && !drag && !fly) { setPos(canShow() ? 'peek' : 'hide'); place(); } }, hard ? 3300 : 900);
+    if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa…', d:'Everything’s spinning.', mood:'oops', ttl:3000}); }
+    else { rig.feel('happy', 1100); if (Math.random() < .3) rig.do('heart'); sfx('land'); }
+    setTimeout(() => { if (!cur && pos === 'up' && !drag && !fly) { setPos(canShow() ? 'peek' : 'hide'); place(); } }, dizzy ? 3300 : 1000);
   };
-  if (reduced() || (y >= -1 && Math.abs(vx) < 60)) return done(0);
-  const G = 2600, step = now => {
-    const dt = Math.min(.034, (now - t) / 1000); t = now;
-    vy += G * dt; vx *= Math.pow(.6, dt); x += vx * dt; y += vy * dt;
-    if (x < lo) { x = lo; vx = -vx * .45; rig.s.ln.v += 200; sfx('tap'); } else if (x > hi) { x = hi; vx = -vx * .45; rig.s.ln.v -= 200; sfx('tap'); }
-    rig.carry(vx * .6);
-    dock.style.setProperty('--dx', `${Math.round(x)}px`);
-    if (y >= 0) return done(vy);
-    dock.style.setProperty('--dy', `${Math.round(y)}px`);
+  if (reduced() || dist < 6) return land(0);
+  /* the arc: on from where it was let go (as thrown), up above both ends, and down into the corner */
+  const cx = clamp(x0 + clamp(g.vx, -2400, 2400) * .22, -left + 10, innerWidth - left - d.width - 10);
+  const cy = clamp(Math.min(y0 + clamp(g.vy, -2400, 2400) * .22, y0, 0) - 110 - dist * .18, -top + 10, 0);
+  const T = clamp(.45 + dist / 1700, .6, 1.15) * 1000, t0 = performance.now();
+  const at = k => { const a = (1 - k) * (1 - k), b = 2 * k * (1 - k), c = k * k; return [a * x0 + b * cx, a * y0 + b * cy]; };
+  let [px, py] = [x0, y0], last = t0;
+  rig.flap(T + 200).feel(dizzy ? 'oops' : 'happy');
+  sfx('whoosh');
+  const step = now => {
+    const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, [x, y] = at(e);
+    const dt = Math.max(.008, (now - last) / 1000); last = now;
+    const vx = (x - px) / dt, vy = (y - py) / dt; px = x; py = y;
+    rig.carry(vx * .5);
+    dock.style.setProperty('--dx', `${Math.round(x)}px`); dock.style.setProperty('--dy', `${Math.round(y)}px`);
+    if (k >= 1) return land(Math.max(350, vy));
     fly = requestAnimationFrame(step);
   };
   fly = requestAnimationFrame(step);
@@ -610,7 +602,7 @@ export function renderBuddy() {
 export function initBuddy() {
   dock = document.createElement('div'); dock.className = 'pip-dock'; dock.hidden = true;
   dock.innerHTML = `<section class="pip-bub" aria-label="Pip" hidden><button type="button" class="pip-x" aria-label="Close">${X}</button><div class="pip-in"></div></section>
-    <button type="button" class="pip-me" aria-label="Pip, your study buddy. Drag Pip, or use the arrow keys, to move it." aria-expanded="false"><span class="pip-stage"></span></button>`;
+    <button type="button" class="pip-me" aria-label="Pip, your study buddy" aria-expanded="false"><span class="pip-stage"></span></button>`;
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
   document.body.append(dock, live);
   bub = dock.querySelector('.pip-bub'); inner = dock.querySelector('.pip-in'); me = dock.querySelector('.pip-me');
@@ -632,15 +624,7 @@ export function initBuddy() {
   const unpress = () => { down = null; if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle'); };
   const letGo = e => { if (drag && e.pointerId === drag.id) drop(); unpress(); };
   me.addEventListener('pointerup', letGo); me.addEventListener('pointercancel', letGo); me.addEventListener('lostpointercapture', letGo);
-  /* the arrow keys walk Pip along the bottom; Home sends it back to its corner */
-  me.addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key) || drag || fly) return;
-    e.preventDefault();
-    const left = e.key === 'ArrowLeft';
-    home(e.key === 'Home' ? 0 : (mem.x || 0) + (left ? .1 : -.1), true);
-    rig.do('hop').carry(left ? -700 : 700); setTimeout(() => rig.carry(0), 220); sfx('tap');
-  });
-  addEventListener('resize', () => home(mem.x));
+  addEventListener('resize', aim);
   me.addEventListener('click', tap);
   /* the mouse over Pip: a curious look up */
   me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || drag || fly) return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } });
@@ -702,7 +686,7 @@ export function initBuddy() {
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(greet, 900); });
   onEnter('today', () => setTimeout(greet, 900));
-  home(mem.x);
+  if ('x' in mem) { delete mem.x; keep(); }
   renderBuddy();
   idlePeek();
   setTimeout(() => { ready = true; place(); }, 1200);

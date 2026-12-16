@@ -48,6 +48,7 @@ const SOUNDS = {
   pop:() => tone(520, 1050, 0, .07, .08),
   squeak:() => tone(780, 1450, 0, .09, .07, 'triangle'),
   lift:() => tone(380, 920, 0, .16, .07, 'triangle'),
+  whoosh:() => { noise(0, .32, .16, 700, .5); noise(.08, .3, .1, 1400, .5); },
   land:() => { tone(170, 70, 0, .14, .22); noise(0, .05, .1, 600, 1); },
   bonk:() => { tone(240, 90, 0, .22, .22); tone(600, 420, .04, .3, .04, 'triangle'); },
   giggle:() => [0, .11, .22].forEach((t, i) => tone(950 + i * 120, 1300 + i * 120, t, .07, .06, 'triangle')),
