@@ -11,14 +11,14 @@
    days keeps the last four weeks too, so the calendar can show what was planned and missed. */
 import { $, esc, iso, parseISO, addDays, today, T0, dayDiff, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
-import { S, put, putPrefs, refresh, topicLabel, setStatus } from '../store.js';
-import { examList } from '../derive.js';
+import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
+import { examList, weekTarget } from '../derive.js';
 import { hasBank } from '../questions.js';
 import { go } from '../router.js';
 import { suggestions, startFocus, focusOn } from './focus.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
-import { xpNow, gain } from '../xp.js';
+import { xpNow, gain, notice } from '../xp.js';
 import { EV, evOn, evEnd, evName, dayKind } from '../events.js';
 
 const P0 = {wk:60, we:120, wkAt:'17:00', weAt:'10:00', len:45, off:[], wks:1};
@@ -89,10 +89,50 @@ export const missed = () => (P().days || []).filter(x => x.d < T0() && x.b && x.
 export const todayPlan = () => { const x = live().find(y => y.d === T0()); return x ? x.b.map(b => ({...b, done:done(x.d, b)})) : []; };
 export function block(d, b, j) {
   if (!topicRef(b.t)) return '';
-  const ok = done(d, b), start = d === T0() && !ok && !focusOn();
-  return `<li style="--c:var(--${esc(b.k)})"${ok ? ' class="done"' : ''}><label class="tt-tick"><input type="checkbox" data-td="${esc(d)}" data-tj="${j}" ${ok ? 'checked' : ''}${d > T0() ? ' disabled' : ''}><span class="sr">Done</span></label>
-    <div class="tt-main"><span class="tt-time">${esc(b.at)}–${hhmm(toMin(b.at) + b.m)}</span><button type="button" class="tt-topic" data-to="${esc(b.t)}">${esc(topicLabel(b.t))}</button><span class="tt-how"><span class="sw"></span>${esc(SUBJ[b.k]?.name || '')} · ${esc(b.how)}</span></div>
-    ${start ? `<button type="button" class="x" data-ts="${esc(d)}" data-tj="${j}">Start</button>` : ''}</li>`;
+  const ok = done(d, b), start = d === T0() && !ok && !focusOn(), at = `data-td="${esc(d)}" data-tj="${j}"`, name = esc(topicLabel(b.t));
+  /* sessions still to come can move a day, swap topic or go */
+  const more = !ok && d >= T0() ? `<button type="button" class="tt-more" data-tmore aria-expanded="false" aria-label="Change ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>` : '';
+  const opts = more ? `<div class="tt-opts" hidden><button type="button" class="ghost x" data-tmv ${at}>${d === T0() ? 'Move to tomorrow' : 'Move a day later'}</button><button type="button" class="ghost x" data-tsw ${at}>Swap topic</button><button type="button" class="ghost x" data-trm ${at}>Remove</button></div>` : '';
+  return `<li style="--c:var(--${esc(b.k)})"${ok ? ' class="done"' : ''}><label class="tt-tick"><input type="checkbox" ${at} ${ok ? 'checked' : ''}${d > T0() ? ' disabled' : ''}><span class="sr">Done</span></label>
+    <div class="tt-main"><span class="tt-time">${esc(b.at)}–${hhmm(toMin(b.at) + b.m)}${b.mv ? ' · moved' : ''}</span><button type="button" class="tt-topic" data-to="${esc(b.t)}">${name}</button><span class="tt-how"><span class="sw"></span>${esc(SUBJ[b.k]?.name || '')} · ${esc(b.how)}</span></div>
+    ${start || more ? `<span class="tt-btns">${start ? `<button type="button" class="x" data-ts="${esc(d)}" data-tj="${j}">Start</button>` : ''}${more}</span>` : ''}${opts}</li>`;
+}
+
+/* ---------- changing one session ---------- */
+const dayName = d => dayDiff(d) === 0 ? 'today' : dayDiff(d) === 1 ? 'tomorrow' : DAY[parseISO(d).getDay()];
+const startOf = d => { const p = P(), dow = parseISO(d).getDay(); return toMin(dow === 0 || dow === 6 || dayKind(d) === 'hol' ? p.weAt : p.wkAt); };
+/* every change keeps a copy of the plan before it, for Undo */
+function change(fn) {
+  const before = JSON.stringify(P().days || []), msg = fn(); if (!msg) return;
+  putPrefs(); refresh();
+  notice(msg, () => { S.prefs.plan = {...P(), days:JSON.parse(before)}; putPrefs(); refresh(); });
+}
+function moveBlock(d, j) {
+  change(() => {
+    const days = P().days, i = days.findIndex(x => x.d === d), b = days[i]?.b[j]; if (!b) return;
+    const to = days.slice(i + 1).find(y => y.b && y.o !== 'busy' && !y.b.some(x => x.t === b.t));
+    if (!to) { notice('There’s no later day in your plan for it. Make a new plan to plan further ahead.'); return; }
+    days[i].b.splice(j, 1);
+    const last = to.b.at(-1), at = last ? toMin(last.at) + last.m + BREAK : startOf(to.d);
+    to.b.push({...b, at:hhmm(at), mv:1});
+    return `Moved ${topicLabel(b.t)} to ${dayName(to.d)}.`;
+  });
+}
+function swapBlock(d, j) {
+  change(() => {
+    const x = (P().days || []).find(y => y.d === d), b = x?.b[j]; if (!b) return;
+    const later = S.prefs.later || {}, s = suggestions(Math.max(0, dayDiff(d))).find(s => !later[s.id] && s.id !== b.t && !x.b.some(y => y.t === s.id) && !done(d, {t:s.id}));
+    if (!s) { notice('Nothing else to swap it for right now.'); return; }
+    x.b[j] = {...b, k:s.k, t:s.id, how:how(s.id, s.k)};
+    return `Swapped for ${topicLabel(s.id)}.`;
+  });
+}
+function removeBlock(d, j) {
+  change(() => {
+    const x = (P().days || []).find(y => y.d === d), b = x?.b[j]; if (!b) return;
+    x.b.splice(j, 1);
+    return `Took ${topicLabel(b.t)} off ${dayName(d)}.`;
+  });
 }
 
 /* Today: today's sessions under Next up, when there's a plan */
@@ -126,10 +166,11 @@ export function renderPlan() {
   $('ttSum').textContent = !days.length ? 'Your exams, mocks, homework and revision plan in one place.'
     : `${all.length} session${all.length === 1 ? '' : 's'}, ${hours}h planned up to ${dm(days.at(-1).d)}. ${n} done.` + (miss.length ? ` ${miss.length} missed: make a new plan to fit ${miss.length === 1 ? 'it' : 'them'} back in.` : '');
   const off = offs(p);
-  $('ttLine').innerHTML = !days.length ? 'Say when you’re free and Swotbook plans your revision around your exams, mocks and busy days, weakest topics first.'
+  $('ttProg').innerHTML = !days.length ? '<p class="tt-intro">Say when you’re free and Swotbook plans your revision around your exams, mocks and busy days, weakest topics first.</p>' : weekBar();
+  $('ttLine').innerHTML = !days.length ? ''
     : `<b>Your plan:</b> ${!p.wk ? 'nothing on school days' : span(p.wk) + ' on school days from ' + esc(p.wkAt)}, ${!p.we ? 'nothing at weekends' : span(p.we) + ' at weekends and holidays from ' + esc(p.weAt)}, in ${p.len} min sessions, ${+p.wks === 1 ? 'a week' : p.wks + ' weeks'} ahead.${off.length ? ' Days off: ' + list(off) + '.' : ''}`;
   const open = setOpen ?? !days.length;
-  $('ttSet').hidden = !open; $('ttEdit').hidden = !days.length;
+  $('ttSet').hidden = !open; $('ttEdit').hidden = !days.length; $('ttLine').hidden = !days.length || !open;
   $('ttEdit').setAttribute('aria-expanded', open); $('ttEdit').textContent = open ? 'Hide times' : 'Change times';
   $('ttMake').textContent = days.length ? 'Make a new plan' : 'Make my plan';
   $('ttIcs').hidden = !!window.claude || !(all.length || S.ev.length || examList().some(e => e.d && dayDiff(e.d) >= 0) || S.hw.some(h => !h.done));
@@ -145,6 +186,17 @@ export function renderPlan() {
         ${x.b.length ? `<ol class="tt-blocks">${x.b.map((b, j) => block(x.d, b, j)).join('')}</ol>` : `<p class="empty">${x.o === 'busy' ? 'Busy: nothing planned' : P().off.includes(dow) ? 'Day off' : 'Nothing planned'}</p>`}</div>`; }).join('');
 }
 
+/* this week, Monday to Sunday: planned sessions done, and time revised against your target */
+function weekBar() {
+  const t = parseISO(T0()), mon = addDays(t, -((t.getDay() + 6) % 7)), wk = [...Array(7)].map((_, i) => iso(addDays(mon, i)));
+  const pd = Object.fromEntries((P().days || []).map(x => [x.d, x])), all = wk.flatMap(d => (pd[d]?.b || []).filter(b => topicRef(b.t)).map(b => [d, b]));
+  const n = all.filter(([d, b]) => done(d, b)).length, mins = S.sess.filter(s => wk.includes(s.date)).reduce((a, s) => a + (+s.mins || 0), 0), tgt = weekTarget();
+  const h = m => m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '');
+  return `<div class="tt-wk"><div class="tt-wkt"><b>This week</b><span>${all.length ? `${n} of ${all.length} planned session${all.length === 1 ? '' : 's'} done` : 'Nothing planned this week'}</span></div>
+    <div class="tt-bars"><div class="tt-bar1" role="img" aria-label="${n} of ${all.length} planned sessions done"><i style="width:${all.length ? Math.round(n / all.length * 100) : 0}%"></i></div>
+    <small>${h(mins)} revised${tgt ? ` of your ${tgt}h target` : ''}</small></div></div>`;
+}
+
 /* the plan, exams, mocks, events and homework as a calendar file, for Google Calendar, Outlook or Apple Calendar */
 function ics() {
   const t = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -158,7 +210,7 @@ function ics() {
   const ev = [
     ...live().flatMap(x => x.b.filter(b => topicRef(b.t)).map((b, j) => vev(`${x.d}-${j}-${b.t}`, timed(x.d, toMin(b.at), toMin(b.at) + b.m), SUBJ[b.k].name + ': ' + topicLabel(b.t), b.how + '. Planned in Swotbook.'))),
     ...examList().filter(e => e.d && dayDiff(e.d) >= 0).map(e => vev('exam-' + e.id, allDay(e.d), `Exam: ${SUBJ[e.k]?.name || ''} ${e.p.split(':')[0]}${e.s ? ' (' + e.s + ')' : ''}`, e.p)),
-    ...S.ev.filter(v => EV[v.t] && evEnd(v) >= T0()).map(v => vev('ev-' + v.id, v.at && evEnd(v) === v.d ? timed(v.d, toMin(v.at), toMin(v.at) + 60) : allDay(v.d, evEnd(v)), (EV[v.t].tag ? EV[v.t].tag + ': ' : '') + evName(v), SUBJ[v.k]?.name || '')),
+    ...S.ev.filter(v => EV[v.t] && evEnd(v) >= T0()).map(v => vev('ev-' + v.id, [...(v.at && (v.rep || evEnd(v) === v.d) ? timed(v.d, toMin(v.at), toMin(v.at) + 60) : allDay(v.d, v.rep ? v.d : evEnd(v))), ...(v.rep ? [`RRULE:FREQ=WEEKLY${v.e ? ';UNTIL=' + day(v.e) : ''}`] : [])], (EV[v.t].tag ? EV[v.t].tag + ': ' : '') + evName(v), SUBJ[v.k]?.name || '')),
     ...S.hw.filter(h => !h.done && h.due >= T0()).map(h => vev('hw-' + h.id, allDay(h.due), 'Homework due: ' + h.title, SUBJ[h.subj]?.name || '')),
   ];
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Swotbook//Revision calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Swotbook', ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
@@ -170,12 +222,17 @@ const blockAt = el => (P().days || []).find(x => x.d === (el.dataset.td || el.da
 export function initPlan() {
   const tap = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'ttMake') { makePlan(); setOpen = false; wkOff = 0; refresh(); setStatus('Your plan is ready.'); }
+    if (b.id === 'ttMake') { const had = live().length; makePlan(); setOpen = false; wkOff = 0; refresh(); notice(had ? 'Your new plan is ready.' : 'Your plan is ready. Tick sessions off as you go.'); }
+    else if ('tmore' in b.dataset) { const li = b.closest('li'), o = li.querySelector('.tt-opts'); o.hidden = !o.hidden; b.setAttribute('aria-expanded', !o.hidden); if (!o.hidden) o.querySelector('button').focus(); }
+    else if ('tmv' in b.dataset) moveBlock(b.dataset.td, +b.dataset.tj);
+    else if ('tsw' in b.dataset) swapBlock(b.dataset.td, +b.dataset.tj);
+    else if ('trm' in b.dataset) removeBlock(b.dataset.td, +b.dataset.tj);
+    else if (b.id === 'calPrint') window.print();
     else if (b.id === 'ttEdit') { setOpen = !(setOpen ?? !live().length); renderPlan(); }
     else if (b.id === 'ttIcs') {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics()], {type:'text/calendar'})); a.download = 'swotbook-calendar.ics';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      setStatus('Saved swotbook-calendar.ics. Open it to add your plan, exams and events to your phone’s or computer’s calendar.');
+      notice('Saved swotbook-calendar.ics. Open it to add everything to your phone’s or computer’s calendar.');
     }
     else if (b.dataset.tl) set('len', +b.dataset.tl);
     else if (b.dataset.tw) set('wks', +b.dataset.tw);
@@ -192,7 +249,7 @@ export function initPlan() {
     else {
       const s = S.sess.filter(y => y.date === d && y.topic === x.t && y.via === 'plan').pop();
       if (s) { S.sess = S.sess.filter(y => y !== s); put('s-' + s.id, null); refresh(); }
-      else { c.checked = true; setStatus('This one counts as done because you logged revision on it that day.'); }
+      else { c.checked = true; notice('This one counts as done because you logged revision on it that day.'); }
     }
   };
   for (const el of [$('p-plan'), $('tPlan')]) { el.addEventListener('click', tap); el.addEventListener('change', tick); }

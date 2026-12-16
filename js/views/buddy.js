@@ -594,6 +594,9 @@ function react(e) {
       : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'focus-done') {
     if (m.full) say({t:`${m.mins} minutes of focus.`, d:'Take a five-minute break away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
+  } else if (m.kind === 'ev-add' && m.t === 'mock') {
+    const subj = SUBJ[m.k]?.name;
+    say({t:`Good luck in your ${m.name.replace(/^Mock exam$/, 'mock')}!`, d:m.plan && subj ? `I’ve put more ${subj} in your plan before it.` : m.n > 3 ? 'Timed exam questions are the best practice for it.' : 'You’ve got this.', mood:'cheer', act:'hop', prio:2});
   } else if (m.kind === 'plan-tick') {
     const p = todayPlan(), n = p.filter(b => b.done).length, nb = p.find(b => !b.done);
     if (!p.length) return;

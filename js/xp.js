@@ -72,6 +72,7 @@ export const xpNow = () => { const s = summary(); return {total:s.total, today:s
 
 /* ---------- icons (24px, drawn in currentColor) ---------- */
 export const ICON = {
+  cal:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g>',
   streak:'<path fill="currentColor" d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/>',
   goal:'<g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></g><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
   cards:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></g>',
@@ -156,6 +157,16 @@ export function toast(text, kind = 'goal') {
   tbox.append(t);
   while (tbox.children.length > 3) tbox.firstChild.remove();
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 4600);
+}
+/* a short message about a change you made, with Undo when it can be taken back */
+export function notice(text, undo) {
+  if (!tbox) return;
+  const t = document.createElement('div'); t.className = 'toast notice'; t.style.setProperty('--c', 'var(--mint)');
+  t.innerHTML = `<span class="ti">${icon('cal')}</span><span></span>${undo ? '<button type="button" class="t-undo">Undo</button>' : ''}`; t.children[1].textContent = text;
+  if (undo) t.querySelector('.t-undo').addEventListener('click', () => { undo(); t.remove(); });
+  [...tbox.querySelectorAll('.notice')].forEach(x => x.remove());   // one at a time
+  tbox.append(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, undo ? 7000 : 4000);
 }
 /* "+12 XP" floats up from whatever earned it */
 function floatXP(n, at) {

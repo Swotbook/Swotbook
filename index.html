@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
 <meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
 <meta name="twitter:image" content="https://fhawkey.github.io/my-dashboard/img/preview.png">
-<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a plain, calm study app with serif headings: a sidebar of sections on a laptop and a tab bar on a phone, with one green accent colour, and it has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision calendar: a month view showing exams, mocks, deadlines, busy days, school holidays, homework and planned and completed revision sessions for each day, with a side panel for the chosen day, and a revision plan for one to four weeks that works around busy days and holidays, a search bar that finds topics, flashcards, questions and tools, short sounds for answers and levels (with rain, brown noise or fire sounds during the focus timer), a read-aloud button on flashcards, and an animated study buddy called Pip, a small green character who also appears in the app icon peeking over an exercise book. Pip peeks over the bottom of the screen, follows the pointer, blinks and dozes, can be picked up, swung about and flung, and flies back to its corner, jumps up to cheer you on, reacts to every quiz answer and flashcard, wears outfits unlocked by levelling up, and when tapped offers a one-card quiz, what to do next, and how you are doing worked out from your own revision. The first visit opens on an intro page with an app preview, features, how it works and common questions. Progress saves automatically; on the website, an optional free account (email and password) can back it up and sync it between devices once accounts are set up.">
+<meta name="claude:search" content="Swotbook: a free A level revision planner for UK students. Pick subjects and exam boards (AQA, Edexcel, OCR) for Maths, Physics, Chemistry, Biology, Geography and Psychology, then review spaced-repetition flashcards, answer timed exam-style questions and mark them against a mark scheme, rate confidence on every spec topic, log revision hours, track homework and count down to each exam paper. It looks like a plain, calm study app with serif headings: a sidebar of sections on a laptop and a tab bar on a phone, with one green accent colour, and it has a dark theme and appearance settings for accent colour, fonts and text size. It has tabs for flashcards, exam questions and a revision calendar: a month view showing exams, mocks, deadlines, busy days, school holidays, homework and planned and completed revision sessions for each day, with a side panel for the chosen day and a coming-up list, weekly repeating busy days, a printable wall-planner layout, and a revision plan for one to four weeks that works around busy days and holidays, with a this-week progress bar and sessions you can move, swap or remove with undo, a search bar that finds topics, flashcards, questions and tools, short sounds for answers and levels (with rain, brown noise or fire sounds during the focus timer), a read-aloud button on flashcards, and an animated study buddy called Pip, a small green character who also appears in the app icon peeking over an exercise book. Pip peeks over the bottom of the screen, follows the pointer, blinks and dozes, can be picked up, swung about and flung, and flies back to its corner, jumps up to cheer you on, reacts to every quiz answer and flashcard, wears outfits unlocked by levelling up, and when tapped offers a one-card quiz, what to do next, and how you are doing worked out from your own revision. The first visit opens on an intro page with an app preview, features, how it works and common questions. Progress saves automatically; on the website, an optional free account (email and password) can back it up and sync it between devices once accounts are set up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -158,7 +158,8 @@
   <div class="secthead"><div><h2>Revision calendar</h2><p class="note" id="ttSum"></p></div>
     <div class="seg" role="group" aria-label="Show" id="calView"><button type="button" data-cv="month" aria-pressed="true">Month</button><button type="button" data-cv="week" aria-pressed="false">Week</button></div></div>
   <div class="panel tt-bar">
-    <div class="tt-barh"><p id="ttLine"></p><div class="row"><button type="button" id="ttMake">Make my plan</button><button type="button" class="ghost" id="ttEdit" aria-expanded="false" aria-controls="ttSet" hidden>Change times</button><button type="button" class="ghost" id="ttIcs" hidden>Add to calendar</button></div></div>
+    <div class="tt-barh"><div class="tt-prog" id="ttProg"></div><div class="row"><button type="button" id="ttMake">Make my plan</button><button type="button" class="ghost" id="ttEdit" aria-expanded="false" aria-controls="ttSet" hidden>Change times</button><button type="button" class="ghost" id="ttIcs" hidden>Add to calendar</button><button type="button" class="ghost" id="calPrint" hidden>Print</button></div></div>
+    <p class="tt-line" id="ttLine" hidden></p>
     <div class="tt-set" id="ttSet">
       <div class="tt-f"><label>School days<select id="ttWk"></select></label><label>From<input type="time" id="ttWkAt" step="900"></label></div>
       <div class="tt-f"><label>Weekends and holidays<select id="ttWe"></select></label><label>From<input type="time" id="ttWeAt" step="900"></label></div>
@@ -175,6 +176,7 @@
       <div class="cal-grid" id="calGrid" role="group" aria-labelledby="calTitle"></div>
       <div class="cal-key" aria-hidden="true"><span><i class="k-x"></i>Exam</span><span><i class="k-ev"></i>Mock or deadline</span><span><i class="k-hw"></i>Homework due</span><span><i class="k-p"></i>Planned</span><span><i class="k-ok"></i>Done</span><span><i class="k-miss"></i>Missed</span><span><i class="k-hol"></i>Holiday</span><span><i class="k-busy"></i>Busy</span></div>
     </div>
+    <div class="cal-side">
     <aside class="panel cal-ag" aria-labelledby="calDayT">
       <div id="calDay"></div>
       <button type="button" class="ghost cal-add" id="calAdd" aria-expanded="false" aria-controls="calForm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to this day</button>
@@ -186,10 +188,13 @@
         <div class="cal-f2"><label>Date<input type="date" id="cFrom" required></label><label>Until<input type="date" id="cTo" aria-describedby="cToN"></label></div>
         <p class="note cal-hint" id="cToN">Leave Until empty for one day.</p>
         <label id="cAtL">Time<input type="time" id="cAt" step="300"></label>
+        <label class="lchk" id="cRepL"><input type="checkbox" id="cRep"> Every week</label>
         <p class="note cal-hint" id="cHint"></p>
         <div class="row"><button type="submit" id="cSave">Save</button><button type="button" class="ghost" id="cCancel">Cancel</button><button type="button" class="ghost danger" id="cDel" hidden>Delete</button></div>
       </form>
     </aside>
+    <section class="panel cal-upp" aria-labelledby="calUpT"><h3 id="calUpT">Coming up</h3><div id="calUp"></div></section>
+    </div>
   </div>
   <div id="calWeek" hidden>
     <div class="tt-pager" id="ttPager" hidden></div>
