@@ -8,7 +8,9 @@ const LABEL = {loading:'Connecting…', syncing:'Syncing…', synced:'Synced', o
 
 function renderPill() {
   const p = $('syncPill'), show = configured && LABEL[cloud.state] && !(cloud.state === 'loading');
-  p.hidden = !show || cloud.state === 'signed-out';
+  /* only on a device that's signed in (offline, Supabase can't say who you are yet, but the saved sign-in is still here) */
+  const mine = cloud.email || localStorage.getItem('alevel-auth');
+  p.hidden = !show || cloud.state === 'signed-out' || !mine;
   if (p.hidden) return;
   p.dataset.state = cloud.state;
   const waiting = pendingCount();
