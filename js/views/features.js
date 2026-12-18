@@ -12,7 +12,7 @@ import { suggestions, startFocus, focusMins } from './focus.js';
 import { go } from '../router.js';
 import { startCheck, checkTopics, startQuiz } from './quiz.js';
 import { openImport, currentTopic, openTopic } from './subjects.js';
-import { reveal } from './flashcards.js';
+import { reveal, makeFromNotes } from './flashcards.js';
 import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
@@ -33,13 +33,15 @@ const LIST = () => [
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
   ]],
   ['Learn it', [
-    ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, each coming back just before you’d forget it.` : 'Cards that come back just before you’d forget them.', 'cards'],
-    ['Find any card', 'Search every question and answer in your decks.', 'find'],
+    ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, each card coming back just before you’d forget it.` : 'A deck for every topic, with cards that come back just before you’d forget them.', 'cards'],
+    ['Study the decks you pick', 'Open a deck to see its cards, or tick a few and study or quiz on just those.', 'cards'],
+    ['Find a deck or card', 'Search every deck, question and answer.', 'find'],
     ['Your trickiest cards', 'The cards you forget most, in one review.', 'cards'],
     ['Quick quizzes', 'Rounds of 10 multiple-choice questions from your cards. Runs of right answers earn more XP.', 'cards'],
     ['Blurting', 'Write everything you remember about a topic, then tick off the key points you got.', 'subjects'],
     ['Weak-spot check', 'Twelve quick questions that rate your topics for you, so you know where to start.', 'check', () => checkTopics().length >= 4],
-    ['Import cards', 'Paste a set from Quizlet, Anki, a spreadsheet or your notes, check it, and add it to a topic.', 'import'],
+    ['Make cards from your notes', 'Scan a photo of your notes or paste them, check the cards it finds, and add them to a deck. Sets from Quizlet or Anki work too.', 'make'],
+    ['Import cards into a topic', 'Paste a set from Quizlet, Anki or a spreadsheet straight into a topic.', 'import'],
   ]],
   ['Practise for the exam', [
     ['Exam questions', 'Timed questions in the style of the real papers, marked point by point against a mark scheme.', 'questions'],
@@ -48,7 +50,7 @@ const LIST = () => [
     ['Add past paper questions', 'Copy in a real question and its mark scheme; it’s timed and marked the same way.', 'questions'],
   ]],
   ['With Claude', [
-    ['Make cards with Claude', 'Turn your notes, or photos of them, into flashcards to check and add.', 'import', () => document.body.classList.contains('ai')],
+    ['Make cards with Claude', 'Turn your notes, or photos of them, into flashcards to check and add.', 'make', () => document.body.classList.contains('ai')],
     ['Explain this', 'On any flashcard, a short explanation of the answer.', 'cards', () => document.body.classList.contains('ai')],
     ['Mark it with Claude', 'Claude ticks the mark scheme points your answer earns, with a reason for each.', 'questions', () => document.body.classList.contains('ai')],
   ]],
@@ -86,6 +88,7 @@ const AT = {
   addev: () => openCalendar(T0(), true),
   check: () => startCheck('mix', 'today'),
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
+  make: () => makeFromNotes(),
   retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },

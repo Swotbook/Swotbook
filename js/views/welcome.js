@@ -55,7 +55,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
 </div>`;
 
 const FEATS = [
-  ['cards', 'Flashcards that time themselves', `Each card comes back just before you’d forget it. Over ${CARDS} are already written for your specs, or make your own from your notes.`],
+  ['cards', 'Flashcards that time themselves', `A deck for every topic, each card coming back just before you’d forget it. Over ${CARDS} are already written for your specs, or scan your notes to make your own.`],
   ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For all six subjects.`],
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],

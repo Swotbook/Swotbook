@@ -12,7 +12,7 @@
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
-import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle } from '../srs.js';
+import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
 import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
@@ -28,18 +28,17 @@ const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
-/* how many cards a quiz on sc ('mix', a subject key or 't:<topic>') can draw on */
-export const quizCards = sc => (sc.startsWith('t:') ? deck(sc.slice(2)).cards : allCards(sc === 'mix' ? null : sc)).filter(c => c.q && c.a).length;
+/* how many cards a quiz on sc ('mix', a subject key, 't:<topic>' or 'd:<topics>') can draw on */
+export const quizCards = sc => poolFor(sc).filter(c => c.q && c.a).length;
 
 /* due cards first, then ones you've seen (lowest ease first), then new ones from your weakest topics */
 function pickCards(sc) {
-  const topic = sc.startsWith('t:') ? sc.slice(2) : null;
-  const pool = (topic ? deck(topic).cards : allCards(sc === 'mix' ? null : sc)).filter(c => c.q && c.a);
+  const ids = scIds(sc), pool = poolFor(sc).filter(c => c.q && c.a);
   const due = shuffle(pool.filter(isDue));
   const seen = shuffle(pool.filter(c => !isNew(c) && !isDue(c))).sort((a, b) => (S.srs[a.id].e || 2.5) - (S.srs[b.id].e || 2.5));
   const nw = shuffle(pool.filter(isNew)).sort((a, b) => prio(a.topic) - prio(b.topic));
   let L = [...due, ...seen, ...nw];
-  if (!topic) L = rr(L.slice(0, N * 4), sc === 'mix' ? c => c.k : c => c.topic);
+  if (!ids || ids.length > 1) L = rr(L.slice(0, N * 4), sc === 'mix' ? c => c.k : c => c.topic);
   return L.slice(0, N);
 }
 /* the answer as an option: a practice question's short answer, otherwise the card's answer */
@@ -162,7 +161,7 @@ function render() {
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
       <div class="row"><button type="button" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
-      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${esc(it.c.q)}</b><br><span>${esc(it.c.a)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${esc(it.c.q)}</b><br><span>${esc(short(it.c))}</span></li>`).join('')}</ul></div>` : ''}</div>`;
     $('qzAgain').focus({preventScroll:true});
     return;
   }

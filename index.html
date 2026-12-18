@@ -114,21 +114,33 @@
 
 <!-- FLASHCARDS -->
 <section class="band pane" id="p-cards" role="tabpanel" hidden><div class="wrap">
-  <div class="secthead"><h2>Flashcards</h2><span class="h2n" id="fcCount"></span></div>
-  <div class="panel fc-top" id="fcTop"></div>
-  <div class="fc-subs" id="fcSubs"></div>
-  <div class="cols">
-    <div>
-      <h2>Find a card</h2>
-      <div class="panel"><input type="search" id="fcFind" placeholder="Search every question and answer" aria-label="Search your flashcards" autocomplete="off" spellcheck="false"><div id="fcRes" aria-live="polite"></div></div>
+  <div id="fcHome">
+    <div class="secthead"><h2>Flashcards</h2><span class="h2n" id="fcCount"></span></div>
+    <div class="panel fc-top" id="fcTop"></div>
+    <div class="fc-recent" id="fcRecent" hidden></div>
+    <div class="secthead dk-top"><h2>Your decks</h2><button type="button" class="ghost" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Make cards from notes</button></div>
+    <div class="dk-tools">
+      <input type="search" id="fcFind" placeholder="Find a deck or a card" aria-label="Find a deck or a card" autocomplete="off" spellcheck="false">
+      <div class="seg" role="group" aria-label="Subject" id="fcSubj"></div>
+      <div class="seg" role="group" aria-label="Show" id="fcShow"></div>
     </div>
-    <div>
-      <h2>Your trickiest cards</h2>
-      <div class="panel" id="fcHard"></div>
-      <h2 class="gap">Your own cards</h2>
-      <div class="panel" id="fcMine"></div>
+    <p class="note dk-tip">Tap a deck to see its cards. Tick a few to study them together.</p>
+    <div id="fcDecks"></div>
+    <div class="dk-pickbar" id="fcPick" role="region" aria-label="Decks you picked" aria-live="polite" hidden></div>
+    <div id="fcRes" class="dk-res" aria-live="polite"></div>
+    <div class="cols">
+      <div>
+        <h2>Your trickiest cards</h2>
+        <div class="panel" id="fcHard"></div>
+      </div>
+      <div>
+        <h2>Your own cards</h2>
+        <div class="panel" id="fcMine"></div>
+      </div>
     </div>
   </div>
+  <div id="fcDeck" class="dk-view" hidden></div>
+  <div id="fcMake" class="mk-view" hidden></div>
 </div></section>
 
 <!-- EXAM QUESTIONS -->
