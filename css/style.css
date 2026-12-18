@@ -243,6 +243,11 @@ label.filebtn input{position:absolute;inset:0;width:100%;min-height:0;padding:0;
 .q{font-size:clamp(21px,2.8vw,28px);line-height:1.35;font-weight:600;margin:0 0 22px}
 .ans{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
 .a{font-size:clamp(17px,2vw,20px);line-height:1.55;margin:0}
+/* a snappy answer, big enough to stick */
+.a.short{font:700 clamp(24px,3.4vw,32px)/1.25 var(--hfont);letter-spacing:var(--hls);text-wrap:balance}
+.swork{margin:14px 0 0}
+.swork summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--acc-ink);font-size:15px;font-weight:600;cursor:pointer}
+.swork p{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--card2);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:15px;line-height:1.55}
 .yours{font-size:15px;color:var(--mut);margin:0 0 14px;white-space:pre-wrap;border-left:3px solid var(--line);padding-left:12px}
 .rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rate button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;line-height:1.2;padding:0 8px;background:transparent;color:var(--ink);border-color:var(--line)}

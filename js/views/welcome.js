@@ -17,7 +17,7 @@ let step = 'intro', draft = {}, year = 0, editing = false;
 /* exams are in May and June: from September onwards the next sitting is next summer */
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
 const short = l => l.replace(/ \(.*\)$/, '');
-const CARDS = '1,300', QS = '140';   // 1,391 cards and 145 questions when this was written
+const CARDS = '1,400', QS = '350';   // 1,438 cards and 362 questions when this was written
 const inClaude = () => !!window.claude;
 
 /* line icons, drawn like the ones in the app's menu */
@@ -56,7 +56,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
 
 const FEATS = [
   ['cards', 'Flashcards that time themselves', `Each card comes back just before you’d forget it. Over ${CARDS} are already written for your specs, or make your own from your notes.`],
-  ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For Maths, Physics and Geography.`],
+  ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For all six subjects.`],
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],

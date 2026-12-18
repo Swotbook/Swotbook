@@ -12,7 +12,8 @@
 import { topicRef, HOME } from './course.js';
 import { S } from './store.js';
 
-const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js')};
+const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
+  ch:() => import('./data/questions-chemistry.js'), bi:() => import('./data/questions-biology.js'), ps:() => import('./data/questions-psychology.js')};
 const banks = {}, waiting = {};
 export const hasBank = k => !!BANKS[k];
 export const bankReady = k => !BANKS[k] || !!banks[k];

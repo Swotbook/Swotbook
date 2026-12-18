@@ -2,7 +2,7 @@
 import { $, esc, T0, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, putSrs, putStats, refresh, label, topicLabel } from '../store.js';
-import { buildQueue, schedule, isNew, dayStat, ivl } from '../srs.js';
+import { buildQueue, schedule, isNew, dayStat, ivl, short } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { openTopic } from './subjects.js';
 import { confetti, reduced } from '../motion.js';
@@ -65,7 +65,10 @@ function renderCard() {
     }
     $('sIn').value = ss.typed; setTimeout(() => $('sIn').focus({preventScroll:true}), 0);
   } else {
-    $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed; $('sA').innerHTML = hung(c.a);
+    $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed;
+    /* the answer in a few words, big enough to stick; a practice question's working waits behind a tap */
+    const a = short(c); $('sA').innerHTML = hung(a); $('sA').classList.toggle('short', a.length <= 90);
+    $('sWork').hidden = !c.s; $('sWork').open = false; $('sWorkP').textContent = c.s ? c.a : '';
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
     flip.classList.add('flipped'); sfx('flip');
     $('r3').focus({preventScroll:true});
@@ -125,7 +128,8 @@ export function initStudy() {
   $('sEnd').addEventListener('click', endSession);
   $('sSay').hidden = $('sSay2').hidden = !voice;
   $('sSay').addEventListener('click', e => ss && speak(ss.q[0].q, e.currentTarget));
-  $('sSay2').addEventListener('click', e => ss && speak(ss.q[0].a, e.currentTarget));
+  $('sSay2').addEventListener('click', e => ss && speak(short(ss.q[0]), e.currentTarget));
+  $('sWork').addEventListener('toggle', fitCard);
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
   $('dLog').addEventListener('click', () => {
     if (!lastSum?.topic || lastSum.logged) return;

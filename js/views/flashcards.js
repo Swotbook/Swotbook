@@ -3,7 +3,7 @@
 import { $, esc, T0, fmtDay } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
-import { allCards, queueSize, isDue, isNew, learned, hardest, week7 } from '../srs.js';
+import { allCards, queueSize, isDue, isNew, learned, hardest, week7, short } from '../srs.js';
 import { go, onEnter } from '../router.js';
 import { startSession } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
@@ -34,7 +34,7 @@ export function renderCards() {
       <div class="row"><button type="button" data-fs="${k}" ${m ? '' : 'disabled'}>${m ? `Review · ${m}` : 'Caught up'}</button>${quizCards(k) >= 4 ? `<button type="button" class="ghost" data-fq="${k}">Quiz</button>` : ''}<button type="button" class="ghost x" data-ft="${k}">Topics</button></div></div>`;
   }).join('');
   const h = hardest(), lapses = c => S.srs[c.id].l;
-  $('fcHard').innerHTML = h.length ? `<ul class="fc-list">${h.slice(0, 5).map(c => `<li><b>${esc(c.q)}</b><span>${esc(c.a)}</span><em>${where(c)} · forgotten ${lapses(c) === 1 ? 'once' : lapses(c) === 2 ? 'twice' : lapses(c) + ' times'}</em></li>`).join('')}</ul>
+  $('fcHard').innerHTML = h.length ? `<ul class="fc-list">${h.slice(0, 5).map(c => `<li><b>${esc(c.q)}</b><span>${esc(short(c))}</span><em>${where(c)} · forgotten ${lapses(c) === 1 ? 'once' : lapses(c) === 2 ? 'twice' : lapses(c) + ' times'}</em></li>`).join('')}</ul>
       <div class="row" style="margin-top:12px"><button type="button" id="fcHardGo">${h.length > 20 ? 'Review your 20 trickiest' : h.length === 1 ? 'Review it' : `Review all ${h.length}`}</button></div>`
     : '<p class="note" style="margin:0">Cards you forget show up here, so you can go over them together.</p>';
   const mine = S.my.filter(c => topicRef(c.topic)), by = {};
@@ -51,7 +51,7 @@ function renderFind() {
   if (!t.length) { $('fcRes').innerHTML = ''; return; }
   const hits = allCards().filter(c => { const s = norm(c.q + ' ' + c.a); return t.every(x => s.includes(x)); });
   $('fcRes').innerHTML = `<p class="note" role="status">${hits.length ? plural(hits.length, 'card') + ' found' + (hits.length > 30 ? ', showing the first 30' : '') : 'No cards match. Try fewer words.'}</p>
-    ${hits.length ? `<ul class="fc-list">${hits.slice(0, 30).map(c => `<li><b>${esc(c.q)}</b><span>${esc(c.a)}</span><em>${where(c)} · ${when(c)}</em><button type="button" class="ghost x" data-fo="${esc(c.topic)}">Open topic</button></li>`).join('')}</ul>` : ''}`;
+    ${hits.length ? `<ul class="fc-list">${hits.slice(0, 30).map(c => `<li><b>${esc(c.q)}</b><span>${esc(short(c))}</span><em>${where(c)} · ${when(c)}</em><button type="button" class="ghost x" data-fo="${esc(c.topic)}">Open topic</button></li>`).join('')}</ul>` : ''}`;
 }
 
 export function initCards() {

@@ -23,7 +23,7 @@ import { go, onEnter } from '../router.js';
 import { nextExam } from '../derive.js';
 import { reduced } from '../motion.js';
 import { summary, setSpeaker, fmt } from '../xp.js';
-import { queueSize, allCards, deck, isDue, isNew, hardest, ivl } from '../srs.js';
+import { queueSize, allCards, deck, isDue, isNew, hardest, ivl, short } from '../srs.js';
 import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
@@ -326,7 +326,7 @@ function quizMe(mine) {
   qz = p; mem.lastQ = p.c.id; keep();
   const c = p.c, lead = {due:'This one’s due today.', hard:'One you’ve found tricky.', seen:'Do you still know this one?', nw:'Here’s a new one.'}[p.kind];
   show({mode:'quiz', mine, mood:'curious', t:lead, say:c.q,
-    html:`<div class="pip-card" style="--c:var(--${c.k})"><p class="pip-chip">${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</p><p class="pip-q">${esc(c.q)}</p><p class="pip-a" hidden>${esc(c.a)}</p></div>`,
+    html:`<div class="pip-card" style="--c:var(--${c.k})"><p class="pip-chip">${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</p><p class="pip-q">${esc(c.q)}</p><p class="pip-a" hidden>${esc(short(c))}</p></div>`,
     acts:[['Show answer', reveal, 1], ['Skip', () => { quizMe(true); return true; }], ['Back', back]]});
   rig.see(inner.querySelector('.pip-card'), 2600);
 }
@@ -336,7 +336,7 @@ function reveal() {
   a.hidden = false;
   setActs([['Got it', () => rate(true), 1], ['Not yet', () => rate(false)]]);
   rig.feel('wow', 650).see(a, 2000);
-  live.textContent = 'Answer: ' + qz.c.a + '. Did you get it?';
+  live.textContent = 'Answer: ' + short(qz.c) + '. Did you get it?';
   if (kb) inner.querySelector('.pip-acts button')?.focus({preventScroll:true});
   return true;
 }

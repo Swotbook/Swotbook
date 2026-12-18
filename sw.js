@@ -1,13 +1,14 @@
 /* Keeps the site's own files on the device so the dashboard opens with no internet.
    Online: always fetch the latest file and update the copy. Offline: use the copy.
    Requests to Supabase (your data) are never cached here. */
-const CACHE = 'revision-v29';
+const CACHE = 'revision-v30';
 const FILES = [
   './', 'index.html', 'css/style.css',
   'js/main.js', 'js/util.js', 'js/boards.js', 'js/course.js', 'js/setup.js', 'js/store.js', 'js/srs.js', 'js/derive.js', 'js/router.js', 'js/motion.js', 'js/pip.js', 'js/sound.js', 'js/paper.js', 'js/config.js',
   'js/data/cards-maths.js', 'js/data/cards-physics.js', 'js/data/cards-geography.js', 'js/data/cards-chemistry.js',
   'js/data/cards-biology.js', 'js/data/cards-psychology.js', 'js/data/specs.js',
   'js/questions.js', 'js/data/questions-maths.js', 'js/data/questions-physics.js', 'js/data/questions-geography.js',
+  'js/data/questions-chemistry.js', 'js/data/questions-biology.js', 'js/data/questions-psychology.js',
   'js/sync/items.js', 'js/sync/cloud.js', 'js/views/account.js',
   'js/views/today.js', 'js/views/subjects.js', 'js/views/study.js', 'js/views/homework.js', 'js/views/importer.js',
   'js/views/exams.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js', 'js/views/welcome.js', 'js/views/exam.js', 'js/views/focus.js', 'js/views/quiz.js', 'js/xp.js', 'js/parsecards.js', 'js/ai.js', 'js/look.js', 'js/look-boot.js', 'js/views/flashcards.js', 'js/views/questionbank.js', 'js/views/timetable.js', 'js/views/calendar.js', 'js/events.js', 'js/views/features.js', 'js/views/buddy.js',

@@ -20,6 +20,8 @@ export function deck(id) {
   cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
+/* what a card's answer is in a few words: a practice question's short answer, otherwise the answer itself */
+export const short = c => c.s || c.a;
 /* every card in your subjects, once each (a card lent to two topics counts once) */
 export const allCards = k => { const seen = new Set(); return (k ? [k] : KEYS).flatMap(s => SUBJ[s].papers.flatMap(p => p.ids.flatMap(id => deck(id).cards))).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 export const isNew = c => !S.srs[c.id];
