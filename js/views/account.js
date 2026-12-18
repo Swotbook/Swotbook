@@ -17,8 +17,12 @@ const USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8"
 const MIN = 8;
 
 /* what Supabase says, in plain words */
-function why(e) {
+function why(e, f) {
   const m = e?.message || String(e);
+  /* Supabase's own email service only writes to the site owner's address, until the site has its own (supabase/SETUP.md) */
+  if (/not authori[sz]ed|error sending|unable to send/i.test(m)) return f === 'signup'
+    ? 'This site can’t send the email that confirms a new account to that address yet. (If you run this site: turn off Confirm email in Supabase, as supabase/SETUP.md explains.)'
+    : 'This site can’t send emails to that address yet. Sign in with your email and password instead.';
   if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Check them, or get a sign-in link by email instead.';
   if (/email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent when you created your account.';
   if (/already registered|already been registered|already exists/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
@@ -34,7 +38,7 @@ export function syncStatus() {
     offline:'Offline. Changes are saved here and upload when you’re back online.', error:'Couldn’t sync: ' + esc(cloud.error)}[cloud.state] || '';
 }
 
-const head = t => `<div class="sh-top"><div class="sh-head"><h2 id="acctTitle">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
+const head = t => `<div class="sh-top"><div class="sh-head"><h2 id="acctTitle" tabindex="-1">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
 const mail = () => `<label class="full">Email<input id="aEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(email)}"></label>`;
 const pass = (id, lab, ac) => `<label class="full">${lab}<span class="acct-pw"><input id="${id}" type="password" autocomplete="${ac}" ${ac === 'new-password' ? `minlength="${MIN}"` : ''} required><button type="button" class="acct-eye" data-eye aria-pressed="false">Show</button></span></label>`;
 const note = () => msg ? `<p class="acct-msg${bad ? ' bad' : ''}" role="${bad ? 'alert' : 'status'}">${msg}</p>` : '';
@@ -69,7 +73,11 @@ function body() {
     <p class="acct-alt">New to Swotbook? ${link('signup', 'Create a free account')}</p>`;
 }
 function render() { if (dlg) dlg.innerHTML = body(); }
-function focusFirst() { (dlg.querySelector('form input:not([value]), form input[value=""]') || dlg.querySelector('form input') || dlg.querySelector('.acct-go, .acct-row button'))?.focus(); }
+/* the first empty box; once signed in (or waiting for an email), the heading, so a phone doesn't open its keyboard on Change password */
+function focusFirst() {
+  if (mode === 'account' || mode === 'sent') return dlg.querySelector('#acctTitle')?.focus({preventScroll:true});
+  (dlg.querySelector('form input:not([value]), form input[value=""]') || dlg.querySelector('form input') || dlg.querySelector('.acct-go, .acct-row button'))?.focus();
+}
 
 export function openAccount(m = 'signin') {
   if (!configured || !dlg) return;
@@ -107,7 +115,7 @@ async function submit(e) {
       const np = $('aNew').value; if (np.length < MIN) throw new Error('password too short');
       await setPassword(np); msg = 'Password changed.';
     }
-  } catch (err) { msg = esc(why(err)); bad = true; }
+  } catch (err) { msg = esc(why(err, f)); bad = true; }
   busy = false; render(); focusFirst();
 }
 /* sign-in is reported a moment later (cloud.js hands it off), so wait for it before drawing the account */

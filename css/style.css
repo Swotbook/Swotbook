@@ -1462,6 +1462,7 @@ dialog.sheet.acct{width:min(440px,calc(100vw - 32px))}
 .acct-av{display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mint);color:var(--acc-ink)}
 .acct-av svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .acct h3{margin-top:24px}
+.acct h2:focus{outline:none}
 
 /* ---------- Calendar tab: the plan bar, the month and the day you picked (js/views/calendar.js) ---------- */
 .tt-bar{margin-bottom:20px;padding:16px 20px}

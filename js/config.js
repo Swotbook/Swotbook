@@ -7,7 +7,8 @@
    "Sign in" button appears: students can create a free account with an email and password, or get a
    sign-in link by email, and their progress backs up and syncs between their devices. Without an account
    everything still saves on the device. How to set it up: supabase/SETUP.md.
-   Only ever paste the anon / publishable key, NEVER the service_role / secret key: this repo is public. */
+   Only ever paste the publishable key (sb_publishable_..., or the older anon key), NEVER a secret key
+   (sb_secret_...) or the service_role key: this repo is public. */
 export const FEEDBACK_URL = 'https://github.com/fhawkey/my-dashboard/issues/new?title=Feature%20idea%3A%20';
 export const SUPABASE_URL = '';
 export const SUPABASE_ANON_KEY = '';

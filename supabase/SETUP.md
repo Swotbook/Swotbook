@@ -1,20 +1,23 @@
 # Turning on accounts: sign in and sync between devices
 
-This takes about 10 minutes and is free. You only do it once. Afterwards a **Sign in** button appears on the site,
-and anyone can create a free account (email and password, or a sign-in link by email) to back up their progress
-and use it on their phone and laptop.
-Supabase sometimes renames buttons, so a label may be slightly different from what's written here.
+The sign-in screens are already built into the site. They stay hidden until the site is connected to
+Supabase, a free online database. Connecting takes about 10 minutes and you only do it once. Afterwards a
+**Sign in** button appears, and you can create an account to back up your progress and use it on your
+phone and laptop.
+
+It's easiest on a laptop or computer, but a phone works too. Supabase sometimes renames buttons, so a
+label may be slightly different from what's written here.
 
 ## 1. Create a Supabase project
 
-1. Go to **https://supabase.com** and click **Start your project**.
+1. Go to **supabase.com** and click **Start your project**.
 2. Sign in with **GitHub** (the same account as this repo is easiest).
 3. Click **New project**. If it asks for an organisation, accept the one it suggests (Free plan).
 4. Fill in:
-   - **Project name**: `revision`
-   - **Database password**: click **Generate a password**. You won't need it for this site, but you can save it in your password manager.
+   - **Project name**: `swotbook`
+   - **Database password**: click **Generate a password**. The site never needs it, but save it in your password manager anyway.
    - **Region**: **West EU (London)**, the closest to the UK.
-5. Click **Create new project** and wait a minute or two until the dashboard stops saying it's setting up.
+5. Click **Create new project** and wait a minute or two until it stops saying it's setting up.
 
 ## 2. Create the table
 
@@ -24,45 +27,67 @@ Supabase sometimes renames buttons, so a label may be slightly different from wh
 4. Click **Run** (bottom right, or Ctrl/Cmd + Enter).
 5. You should see **Success. No rows returned**.
 
-This creates one table called `items` and turns on **Row Level Security**, so each signed-in account can only see and change its own rows.
-To check: click **Table Editor** in the sidebar, then `items`. It should say **RLS enabled** (or show no "RLS disabled" warning).
+This creates one table called `items` and turns on **Row Level Security**, so each account can only see
+and change its own rows. To check: click **Table Editor** in the sidebar, then `items`. There should be no
+"RLS disabled" warning.
 
-## 3. Let your site sign people in
+## 3. Let the site sign people in
 
-1. In the left sidebar, click **Authentication**, then **URL Configuration** (it may be under **Configuration**).
-2. Set **Site URL** to:
-   `https://YOUR-USERNAME.github.io/YOUR-REPO/`
-3. Under **Redirect URLs**, click **Add URL**, paste the same address, and click **Save**.
-4. Email sign-in is on by default. To check, go to **Authentication**, then **Sign In / Providers** (or **Providers**), then **Email**. **Enable Email provider** should be on.
-5. On the same page, **Confirm email** is on by default: a new account gets an email with a link to click before it can sign in. Leave it on (it stops people signing up with someone else's email), or turn it off so new accounts can sign in straight away.
-6. Supabase's built-in email only sends a few emails an hour. That's fine for you and some friends. If lots of people sign up, add your own email service under **Authentication**, then **Emails**, then **SMTP Settings**.
+1. In the left sidebar, click **Authentication**, then **URL Configuration**.
+2. Set **Site URL** to `https://fhawkey.github.io/my-dashboard/` and click **Save**.
+3. Under **Redirect URLs**, click **Add URL**, paste the same address, and save.
+4. Go to **Authentication**, then **Sign In / Providers**, then **Email**. Check **Enable Email provider** is on.
+5. On the same page, **turn off Confirm email** and click **Save**.
 
-If your site's address is different (check it under **Settings**, then **Pages** in the GitHub repo), use your address in both places. Keep the `/` on the end.
+Why step 5: until you connect your own email service, Supabase only sends emails to the addresses on your
+Supabase team (the email of the account you signed up to Supabase with). Any other address gets
+"Email address not authorized". With **Confirm email** off, anyone can create an account with an email and
+password straight away, with no email needed.
+
+The **Forgot your password? Get a sign-in link** option still sends an email, so for now it only works for
+your Supabase team email, a few times an hour. To send to anyone, add an email service (Resend, Brevo and
+others have free plans) under **Authentication**, then **Emails**, then **SMTP Settings**. Then you can
+turn **Confirm email** back on if you like.
 
 ## 4. Copy two values into the site
 
-1. Click **Project Settings** (the gear at the bottom of the sidebar), then **API** (it may be called **API Keys** or **Data API**).
-2. Copy the **Project URL**. It looks like `https://abcdefghijkl.supabase.co`.
-3. Copy the key labelled **anon** **public**. Newer projects call it the **Publishable key**, starting `sb_publishable_`.
-   - **Do not** copy the **service_role** or **Secret** key. It bypasses the security and must never go in this public repo.
+1. Click the **Connect** button at the top of your project. It shows the **Project URL** and the
+   **Publishable key**. (They're also under **Project Settings**, then **API Keys**.)
+2. The Project URL looks like `https://abcdefghijkl.supabase.co`.
+3. The publishable key starts `sb_publishable_`. If you only see a long key starting `eyJ` labelled
+   **anon**, that's the older version and works too, but Supabase is retiring those in early 2027.
+   - **Never** copy a **Secret** key (`sb_secret_...`) or the **service_role** key. They skip all the
+     security, and this repo is public.
 4. Open `js/config.js` in this repo and paste them between the quotes:
 
    ```js
    export const SUPABASE_URL = 'https://abcdefghijkl.supabase.co';
-   export const SUPABASE_ANON_KEY = 'paste-the-anon-or-publishable-key-here';
+   export const SUPABASE_ANON_KEY = 'sb_publishable_...';
    ```
 
-5. Commit the change, or ask Claude to do it.
+5. Commit the change, or send both values to Claude and ask it to do it.
 
-The anon key is designed to be public. It only lets someone use the site as a signed-in user, and Row Level Security stops anyone seeing anyone else's data.
+The publishable key is designed to be public. On its own it can't read anything: Row Level Security only
+lets a signed-in account read and change its own rows.
 
 ## 5. Sign in on each device
 
-1. Open the site and tap **Sign in** (top right of the intro page, or in the sidebar; on a phone it's the person icon at the top).
-2. Tap **Create a free account**, enter your email and a password (at least 8 characters), and tap **Create account**.
-   If **Confirm email** is on, open the email Supabase sends and tap the link, on the same device.
-3. The label under the date shows **Synced**. Everything already on that device is added to your account.
-4. On your other device, open the site, tap **Sign in** and use the same email and password. Your subjects and progress download.
+1. Open the site and tap **Sign in** (top of the intro page, or in the sidebar; on a phone it's the
+   person icon at the top). If you don't see it yet, close the site and open it again so it picks up the update.
+2. Tap **Create a free account**, enter your email and a password (at least 8 characters), and tap
+   **Create account**.
+3. The account screen shows **Synced**. Everything already on that device is added to your account.
+4. On your other device, open the site, tap **Sign in** and use the same email and password. Your subjects
+   and progress download.
 
-Forgot the password? On the sign-in screen tap **Forgot your password? Get a sign-in link**. Once you're in,
-change it from the account screen (tap **Account** in the sidebar).
+Change your password any time from the account screen (tap **Account** in the sidebar).
+
+## If something goes wrong
+
+- **"Email address not authorized"**: **Confirm email** is still on (step 3.5), or you asked for a sign-in
+  link to an address that isn't on your Supabase team.
+- **Signing in does nothing, or says it couldn't sync**: check the table was created (step 2) and that
+  both values in `js/config.js` were pasted in full, inside the quotes.
+- **Too many tries**: Supabase limits sign-ins and emails per hour. Wait a few minutes.
+- **Supabase may pause a free project that nobody has used for about a week.** Open your project on
+  supabase.com and restore it. Nothing is lost, and progress is always saved on each device too.
