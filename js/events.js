@@ -3,7 +3,7 @@
    over several days, k a subject (optional) and at a start time (optional). rep 'w' repeats it every week on
    d's weekday, until e when there is one (a weekly shift, say).
    The plan (js/views/timetable.js) works around them: nothing is planned on busy days, school holidays get
-   your weekend hours, and mocks count like exams. Next up weighs a mock like an exam that's coming. */
+   your weekend hours, and mocks count like exams. Today's plan weighs a mock like an exam that's coming. */
 import { S } from './store.js';
 import { SUBJ } from './course.js';
 import { T0, dayDiff, parseISO } from './util.js';

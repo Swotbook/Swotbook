@@ -1,12 +1,13 @@
-/* Progress tab: headline stats, confidence by subject, sessions and marked papers. */
-import { $, esc, fmtDay, hrs, iso, addDays, today, T0 } from '../util.js';
+/* Progress tab: your level and the last 15 weeks, hours week by week, the flashcards coming back, each subject side by
+   side, badges, and the sessions and past papers you've logged. */
+import { $, esc, fmtDay, hrs, iso, parseISO, addDays, today, T0 } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, put, refresh, topicLabel } from '../store.js';
-import { allCards, learned, week7 } from '../srs.js';
-import { weekSums, weekTarget } from '../derive.js';
-import { ring } from '../motion.js';
-import { confCounts, meter } from './subjects.js';
-import { summary, goal, badges, sticker, icon, RULES, fmt } from '../xp.js';
+import { allCards, learned, isDue, week7, queueSize } from '../srs.js';
+import { weekOf, weekTarget } from '../derive.js';
+import { go } from '../router.js';
+import { confCounts, meter, openTopic } from './subjects.js';
+import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
 const W = 15;
@@ -60,31 +61,56 @@ function renderBadges(s) {
     : b.target > 1 ? `<span class="bprog" aria-hidden="true"><i style="--k:${(b.v / b.target).toFixed(3)}"></i></span><small class="bnum">${b.show(b.v)} of ${b.show(b.target)}</small>` : '<small class="bnum">Not yet</small>'}</li>`).join('');
 }
 
+/* ---------- hours, one week at a time ---------- */
+let back = 0;   // weeks ago
+const dm = d => parseISO(d).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+function renderWeek() {
+  const w = weekOf(back), tot = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...tot), tg = weekTarget();
+  $('weekTitle').textContent = back === 0 ? 'This week' : back === 1 ? 'Last week' : `${dm(w.days[0])} to ${dm(w.days[6])}`;
+  $('weekSub').textContent = w.all ? `${hrs(w.all)} revised${tg ? ` of your ${tg}h target` : ''}` : 'Nothing logged';
+  $('week').innerHTML = w.per.map((o, i) => `<div class="day" data-i="${i}">${KEYS.map(k => o[k] ? `<i style="--c:var(--${k});height:${o[k] / max * 86}%"></i>` : '').join('')}${tot[i] ? `<b style="bottom:${tot[i] / max * 86}%">${hrs(tot[i])}</b>` : ''}</div>`).join('') + '<div class="hm-tip" hidden></div>';
+  $('week').setAttribute('role', 'img'); $('week').setAttribute('aria-label', `Hours each day: ${w.days.map((d, i) => `${fmtDay(d)} ${hrs(tot[i])}`).join(', ')}`);
+  $('daylab').innerHTML = w.days.map(d => `<span class="${d === T0() ? 'today' : ''}">${parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</span>`).join('');
+  $('legend').innerHTML = KEYS.map(k => `<span style="--c:var(--${k})">${SUBJ[k].name} <b>${hrs(w.sum[k])}</b></span>`).join('');
+  const first = S.sess.reduce((a, s) => s.date < a ? s.date : a, T0());
+  document.querySelector('[data-wk="1"]').disabled = w.days[0] <= first; document.querySelector('[data-wk="-1"]').disabled = !back;
+}
+/* ---------- the flashcards that come back over the next seven days ---------- */
+function renderComing() {
+  const cs = allCards(), days = [...Array(7)].map((_, i) => iso(addDays(today(), i))), n = days.map((d, i) => i ? cs.filter(c => S.srs[c.id]?.d === d).length : cs.filter(isDue).length);
+  const max = Math.max(4, ...n), all = n.reduce((a, b) => a + b, 0), wk = week7();
+  $('fcSub').textContent = all ? `${all} in the next 7 days` : 'None in the next 7 days';
+  $('fcWeek').innerHTML = n.map(x => `<div class="day">${x ? `<i style="height:${Math.max(3, x / max * 86)}%"></i><b style="bottom:${Math.max(3, x / max * 86)}%">${x}</b>` : ''}</div>`).join('');
+  $('fcWeek').setAttribute('role', 'img'); $('fcWeek').setAttribute('aria-label', `Flashcards due: ${days.map((d, i) => `${i ? fmtDay(d) : 'today'} ${n[i]}`).join(', ')}`);
+  $('fcLab').innerHTML = days.map((d, i) => `<span class="${i ? '' : 'today'}">${i ? parseISO(d).toLocaleDateString('en-GB', {weekday:'short'}) : 'Today'}</span>`).join('');
+  $('fcNote').textContent = [wk.n ? `You remembered ${Math.round(wk.ok / wk.n * 100)}% in the last 7 days.` : '', queueSize('mix').nw ? `New cards come on top: up to ${+S.prefs.newPerDay || 15} a day.` : ''].filter(Boolean).join(' ');
+}
+/* ---------- each subject on one line ---------- */
+function renderSubj() {
+  const w = weekOf(), bar = (v, c) => `<div class="meter" aria-hidden="true"><span class="mfill"><i style="width:${v}%;background:${c}"></i></span></div>`;
+  $('subjAll').innerHTML = KEYS.map(k => {
+    const ids = SUBJ[k].papers.flatMap(p => p.ids), c = confCounts(ids), cs = allCards(k), ln = cs.filter(learned).length;
+    /* exam questions: each question's latest mark counts, so redoing one shows improvement */
+    const X = Object.values(S.exq.filter(a => a.k === k).reduce((o, a) => { if (!o[a.q] || a.at > o[a.q].at) o[a.q] = a; return o; }, {})), pct = X.length ? Math.round(X.reduce((a, x) => a + x.s / x.m, 0) / X.length * 100) : 0;
+    const topics = c[0] === ids.length ? `${ids.length} to rate` : [c[3] && `${c[3]} green`, c[2] && `${c[2]} amber`, c[1] && `${c[1]} red`, c[0] && `${c[0]} to rate`].filter(Boolean).join(', ');
+    return `<tr><th scope="row"><button type="button" class="pg-s" data-sub="${k}"><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)}</button></th>
+      <td data-l="Topics"><div class="meter" aria-hidden="true">${meter(c)}</div><small>${topics}</small></td>
+      <td data-l="Flashcards">${bar(cs.length ? ln / cs.length * 100 : 0, `var(--${k})`)}<small>${ln} of ${cs.length} learned</small></td>
+      <td data-l="Exam questions">${bar(pct, `var(--${k})`)}<small>${X.length ? `${pct}% on ${X.length}` : 'None yet'}</small></td>
+      <td data-l="This week" class="n">${hrs(w.sum[k])}</td></tr>`;
+  }).join('');
+}
+
 export function renderProgress() {
-  const w = weekSums(), wk = week7(), all = allCards(), ln = all.filter(learned).length, pp = S.sess.filter(s => s.outOf), xs = summary();
-  renderLevel(xs); renderBadges(xs);
-  const wkXP = [...Array(7)].reduce((a, _, i) => a + (xs.m[iso(addDays(today(), -i))] || 0), 0);
-  const avg = pp.length ? Math.round(pp.slice(-5).reduce((a, s) => a + s.score / s.outOf, 0) / Math.min(5, pp.length) * 100) : null;
-  const tg = weekTarget();
-  $('stats').innerHTML = `<div class="panel ringstat">${ring(tg ? w.all / 60 / tg * 100 : 0, tg && w.all / 60 >= tg ? 'met' : '')}<div><div class="big" data-count="pWeek">${hrs(w.all)}</div><small>revised in the last 7 days${tg ? ` of ${tg}h` : ''}</small></div></div>`
-    + [[fmt(wkXP), 'XP in the last 7 days', 'pXP'], [`${ln}/${all.length}`, 'flashcards learned', 'pLearn'], [wk.n ? Math.round(wk.ok / wk.n * 100) + '%' : '–', `cards remembered this week${avg !== null ? ` · last papers avg ${avg}%` : ''}`, 'pOk']]
-    .map(([b, s, k]) => `<div class="panel"><div class="big" data-count="${k}">${b}</div><small>${s}</small></div>`).join('');
-  $('confAll').innerHTML = KEYS.map(k => {
-    const c = confCounts(SUBJ[k].papers.flatMap(p => p.ids));
-    return `<div class="confrow"><b><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</b><div class="meter">${meter(c)}</div><span>${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</span></div>`;
-  }).join('') + '<p class="note">Rate topics in Subjects. Red and amber topics get their flashcards first.</p>';
-  /* exam questions: each question's latest mark counts, so redoing one shows improvement */
-  $('xqAll').innerHTML = KEYS.some(k => S.exq.some(a => a.k === k)) ? KEYS.map(k => {
-    const latest = Object.values(S.exq.filter(a => a.k === k).reduce((o, a) => { if (!o[a.q] || a.at > o[a.q].at) o[a.q] = a; return o; }, {}));
-    if (!latest.length) return `<div class="confrow"><b><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</b><div class="meter"></div><span>none tried yet</span></div>`;
-    const pct = Math.round(latest.reduce((a, x) => a + x.s / x.m, 0) / latest.length * 100), inTime = latest.filter(x => x.lim && !x.o).length, timed = latest.filter(x => x.lim).length;
-    return `<div class="confrow"><b><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</b><div class="meter"><i style="width:${pct}%;background:var(--${k})"></i></div><span>${latest.length} question${latest.length === 1 ? '' : 's'} · ${pct}% average${timed ? ` · ${inTime} of ${timed} in time` : ''}</span></div>`;
-  }).join('') + '<p class="note">Each question’s latest mark counts. Find the questions under each topic in Subjects.</p>' : '<p class="empty" style="padding:0">No exam questions tried yet. Open a topic in Subjects and press Start under Exam questions.</p>';
-  const rs = [...S.sess].sort((a, b) => b.date.localeCompare(a.date)).slice(0, allSess ? 40 : 5);
-  $('sessAll').hidden = S.sess.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
-  $('xqSec').hidden = !S.exq.length; $('ppSec').hidden = !pp.length;
-  $('sessRows').innerHTML = rs.length ? rs.map(s => `<tr data-id="${esc(s.id)}"><td data-l="Date">${fmtDay(s.date)}</td><td data-l="Subject"><span><span class="sw" style="--c:var(--${esc(s.subj)})"></span>${esc(SUBJ[s.subj]?.name || '')}</span></td><td data-l="Topic">${esc(topicLabel(s.topic))}</td><td data-l="Type">${esc(s.kind)}</td><td class="n" data-l="Mins">${+s.mins || 0}</td><td><button class="ghost x" data-sdel type="button">Delete</button></td></tr>`).join('') : `<tr><td colspan="6" class="empty">No sessions yet. Log one on Today.</td></tr>`;
-  $('ppRows').innerHTML = pp.length ? [...pp].sort((a, b) => b.date.localeCompare(a.date)).map(s => `<tr><td data-l="Date">${fmtDay(s.date)}</td><td data-l="Subject"><span><span class="sw" style="--c:var(--${esc(s.subj)})"></span>${esc(SUBJ[s.subj]?.name || '')}</span></td><td data-l="Paper">${esc(topicLabel(s.topic))}</td><td class="n" data-l="Score">${+s.score}/${+s.outOf}</td><td class="n" data-l="%"><b>${Math.round(s.score / s.outOf * 100)}%</b></td></tr>`).join('') : `<tr><td colspan="5" class="empty">No marked papers yet.</td></tr>`;
+  if (!KEYS.length) return;
+  const xs = summary(), pp = S.sess.filter(s => s.outOf);
+  renderLevel(xs); renderBadges(xs); renderWeek(); renderComing(); renderSubj();
+  const all = S.sess.filter(s => +s.mins || s.outOf), rs = [...all].sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).slice(0, allSess ? 40 : 5), sw = s => `<span class="sw" style="--c:var(--${esc(s.subj)})"></span>`;
+  const row = (s, big) => `<li data-id="${esc(s.id)}">${sw(s)}<span class="t"><b>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}</b><small>${fmtDay(s.date)} · ${esc(s.kind || '')}</small></span><em>${big}</em><button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
+  $('sessAll').hidden = all.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
+  $('ppSec').hidden = !pp.length;
+  $('sessRows').innerHTML = rs.map(s => row(s, `${+s.mins || 0} min`)).join('') || '<li class="empty">Nothing yet. What you do in Swotbook adds itself here, and you can log anything else on Today.</li>';
+  $('ppRows').innerHTML = [...pp].sort((a, b) => b.date.localeCompare(a.date)).map(s => row(s, `${+s.score}/${+s.outOf} <b>${Math.round(s.score / s.outOf * 100)}%</b>`)).join('');
 }
 export function initProgress() {
   /* the calendar: the day and its XP under the pointer */
@@ -103,5 +129,21 @@ export function initProgress() {
   box.addEventListener('pointerleave', () => { const tip = box.querySelector('.hm-tip'); if (tip) tip.hidden = true; });
   $('bdgAll').addEventListener('click', () => { allBadges = !allBadges; renderProgress(); });
   $('sessAll').addEventListener('click', () => { allSess = !allSess; renderProgress(); });
-  $('sessRows').addEventListener('click', e => { if (!e.target.closest('[data-sdel]')) return; const id = e.target.closest('tr').dataset.id; S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh(); });
+  document.querySelector('.pg-hist').addEventListener('click', e => {
+    if (!e.target.closest('[data-sdel]')) return;
+    const id = e.target.closest('li').dataset.id, s = S.sess.find(x => x.id === id); if (!s) return;
+    S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh();
+    notice(`Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
+  });
+  $('subjAll').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) { openTopic(SUBJ[b.dataset.sub].papers[0].ids[0]); go('subjects'); } });
+  /* earlier and later weeks, and what's in the day under the pointer */
+  document.querySelector('.pg-wk').addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (b) { back = Math.max(0, back + +b.dataset.wk); renderWeek(); } });
+  $('week').addEventListener('pointerover', e => {
+    const c = e.target.closest('.day'), tip = $('week').querySelector('.hm-tip'); if (!tip) return;
+    const w = weekOf(back), o = c && w.per[+c.dataset.i], on = o ? KEYS.filter(k => o[k]) : [];
+    tip.hidden = !on.length; if (tip.hidden) return;
+    tip.innerHTML = `<b>${fmtDay(w.days[+c.dataset.i])}</b>${on.map(k => `<span><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)} ${o[k]} min</span>`).join('')}`;
+    tip.style.left = Math.max(0, Math.min($('week').clientWidth - tip.offsetWidth, c.offsetLeft + c.offsetWidth / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = '0px';
+  });
+  $('week').addEventListener('pointerleave', () => { const tip = $('week').querySelector('.hm-tip'); if (tip) tip.hidden = true; });
 }

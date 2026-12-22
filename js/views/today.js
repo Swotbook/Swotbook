@@ -1,14 +1,13 @@
-/* Today tab: cards due, homework due soon, next exam, this week's chart and the session logger. */
-import { $, esc, iso, parseISO, fmtDay, dayDiff, hrs, uid, T0 } from '../util.js';
-import { SUBJ, KEYS } from '../course.js';
-import { S, put, refresh, setStatus, label } from '../store.js';
-import { queueSize, allCards } from '../srs.js';
-import { weekSums, nextExam, examList, weekTarget } from '../derive.js';
+/* The page header, and the lower half of Today: what's coming up, this week's hours and the form for logging revision.
+   The plan at the top of Today is js/views/dayplan.js. */
+import { $, esc, dayDiff, hrs, uid, T0 } from '../util.js';
+import { SUBJ, KEYS, topicRef } from '../course.js';
+import { S, put, refresh, label } from '../store.js';
+import { weekOf, nextExam, examList, weekTarget } from '../derive.js';
 import { forget, confetti, reduced } from '../motion.js';
-import { renderXPHeader, xpNow, gain } from '../xp.js';
-import { startSession } from './study.js';
-import { startQuiz, quizCards } from './quiz.js';
-import { EV, upcoming, evName } from '../events.js';
+import { renderXPHeader, xpNow, gain, notice } from '../xp.js';
+import { coming, upRow, openCalendar } from './calendar.js';
+import { ticking } from './focus.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -33,28 +32,18 @@ export function renderHeader() {
   else { $('kExam').textContent = '–'; $('kExamSub').textContent = 'add dates in Exams'; }
 }
 
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export function renderToday() {
-  const q = queueSize('mix'), n = q.due + q.nw;
-  const any = allCards().length, qz = quizCards('mix') >= 4;
-  $('tCards').innerHTML = `<div class="big" data-count="tCards">${n}</div><p class="sub">${n ? `${q.due} due for review, ${q.nw} new. Mixed subjects.` : any ? `All caught up for today.${qz ? ' A quick quiz keeps it fresh.' : ''}` : 'No built-in cards for your subjects yet. Add your own on any topic in Subjects.'}</p>
-    <div class="row">${n ? '<button type="button" id="tStart">Start review</button>' : ''}${qz ? `<button type="button" id="tQuiz" class="${n ? 'ghost' : ''}">Quick quiz</button>` : ''}${!any ? '<button type="button" class="ghost x" data-go="subjects">Browse topics</button>' : ''}</div>`;
-  const L = S.hw.filter(h => !h.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
-  $('dueSoon').innerHTML = L.length ? L.map(h => {
-    const n = dayDiff(h.due), cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '', when = n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : fmtDay(h.due);
-    return `<li data-id="${esc(h.id)}"><input type="checkbox" aria-label="Done"><span class="t">${esc(h.title)}</span><span class="due ${cls}">${when}</span><span class="m"><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</span></li>`;
-  }).join('') : '<li class="empty" style="display:block">Nothing due. Nice.</li>';
-  const nx = nextExam();
-  /* mocks and deadlines in the next fortnight, under the exam */
-  const up = upcoming(14).slice(0, 2).map(v => { const n = dayDiff(v.d); return `<li${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}><span class="sw"></span>${esc(EV[v.t].tag)}: ${esc(evName(v))}<small>${n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'}</small></li>`; }).join('');
-  $('nextExamBox').classList.toggle('on', !!nx); $('nextExamBox').style.setProperty('--c', nx ? `var(--${nx.k})` : '');
-  $('nextExam').innerHTML = nx ? `<div class="big" data-count="tExam">${dayDiff(nx.d)}</div><p class="sub">days until ${SUBJ[nx.k].name} ${esc(nx.p)}, ${fmtDay(nx.d)}${nx.s ? ' ' + nx.s : ''}</p>${up ? `<ul class="ex-up">${up}</ul>` : ''}<div class="row"><button type="button" class="ghost x" data-go="exams">All exams</button><button type="button" class="ghost x" data-go="plan">Calendar</button></div>`
-    : `<p class="sub" style="margin-top:0">No exam dates yet. Add them from your school timetable.</p>${up ? `<ul class="ex-up">${up}</ul>` : ''}<div class="row"><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`;
-  const w = weekSums(), tot = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...tot), target = weekTarget();
-  $('week').innerHTML = w.per.map((o, i) => `<div class="day" title="${fmtDay(w.days[i])}: ${hrs(tot[i])}">${KEYS.map(k => o[k] ? `<i style="--c:var(--${k});height:${o[k] / max * 86}%"></i>` : '').join('')}${tot[i] ? `<b style="bottom:${tot[i] / max * 86}%">${hrs(tot[i])}</b>` : ''}</div>`).join('');
-  $('daylab').innerHTML = w.days.map((d, i) => `<span class="${i === 6 ? 'today' : ''}">${i === 6 ? 'Today' : parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</span>`).join('');
-  $('legend').innerHTML = KEYS.map(k => `<span style="--c:var(--${k})">${SUBJ[k].name} ${hrs(w.sum[k])}</span>`).join('');
-  const low = w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
-  $('weekTitle').textContent = !w.all ? 'This week: nothing logged yet' : !target ? `This week: ${hrs(w.all)}` : w.all / 60 >= target ? `This week: ${hrs(w.all)}, target met` : `This week: ${hrs(w.all)} of ${target}h, least on ${SUBJ[low].name}`;
+  /* the next month, without the homework that's already in today's plan, and always the next exam */
+  const L = coming().filter(x => x.c !== 'hol' && !(x.hw && dayDiff(x.d) <= 1)), ex = L.find(x => x.c === 'ex'), up = L.filter(x => dayDiff(x.d) <= 28).slice(0, 4);
+  if (ex && !up.includes(ex)) { if (up.length > 3) up.pop(); up.push(ex); }
+  $('tUp').innerHTML = (up.length ? `<ul class="cal-ul">${up.map(upRow).join('')}</ul>` : '')
+    + (examList().some(e => e.d) ? up.length ? '' : '<p class="note">Nothing coming up.</p>' : `<div class="td-add"><p class="note">Add your exam dates and the countdown starts here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`);
+  /* this week, Monday to Sunday: hours against your target, day by day */
+  const w = weekOf(), t = weekTarget(), day = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...day), low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : '';
+  $('tWeek').innerHTML = `<p class="td-big"><b>${hrs(w.all)}</b>${t ? ` of ${t}h` : ' revised'}${t && w.all / 60 >= t ? ', target met' : ''}</p>
+    <div class="td-days${w.all ? '' : ' nil'}" role="img" aria-label="Revision each day: ${DAYS.map((d, i) => `${d} ${hrs(day[i])}`).join(', ')}">${DAYS.map((d, i) => `<span class="${w.days[i] === T0() ? 'now' : w.days[i] > T0() ? 'fut' : ''}" title="${d}: ${hrs(day[i])}"><i style="height:${day[i] ? Math.max(8, day[i] / max * 100) : 0}%"></i><small>${d[0]}</small></span>`).join('')}</div>
+    <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>`;
 }
 
 /* homework ticked off: a check and a little burst, then the row leaves */
@@ -64,23 +53,32 @@ export function tickDone(li, box) {
   setTimeout(refresh, 520);
 }
 
-/* add a revision session to the chart (also used by other tabs) */
+/* add a revision session (also used by the focus timer and the calendar) */
 export function logSession(s) { s = {id:uid(), date:T0(), at:Date.now(), ...s}; S.sess.push(s); put('s-' + s.id, s); return s; }
 
+/* time spent on flashcards, quizzes and exam questions adds itself to your week: spent is {topic: seconds}. It makes one
+   entry a day for each topic, or one for the subject after a mix of its topics. While the focus timer is running the
+   timer counts that time instead. */
+export function logTime(spent, kind, src) {
+  if (ticking()) return;
+  const by = {};
+  for (const [t, sec] of Object.entries(spent)) { const k = topicRef(t)?.k; if (k && sec > 0) (by[k] ||= []).push([t, sec]); }
+  for (const [k, L] of Object.entries(by)) {
+    const topic = L.length === 1 ? L[0][0] : '', was = S.sess.find(s => s.src === src && s.sec != null && s.date === T0() && s.subj === k && s.topic === topic);
+    const sec = Math.round((was?.sec || 0) + L.reduce((n, x) => n + x[1], 0)), s = {...(was || {id:uid(), date:T0(), subj:k, topic, kind, src}), sec, mins:Math.round(sec / 60), at:Date.now()};
+    S.sess = [...S.sess.filter(x => x.id !== s.id), s]; put('s-' + s.id, s);
+  }
+}
+
 export function initToday() {
-  $('tCards').addEventListener('click', e => { if (e.target.id === 'tStart') startSession('mix', 'today'); else if (e.target.id === 'tQuiz') startQuiz('mix', 'today'); });
-  $('dueSoon').addEventListener('change', e => {
-    const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return;
-    const b = xpNow(); h.done = true; h.dd = T0(); put('h-' + h.id, h); gain(b, e.target); tickDone(li, e.target);
-  });
+  $('tUp').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (b) openCalendar(b.dataset.cd); });
   $('sSubj').addEventListener('change', topicOpts);
-  $('logBox').open = !matchMedia('(max-width:899.98px)').matches;   // phones: a tap away
   $('fSess').addEventListener('submit', e => {
     e.preventDefault();
-    const s = {subj:$('sSubj').value, topic:$('sTopic').value, mins:Math.max(1, +$('sMins').value || 0), date:$('sDate').value || T0(), kind:$('sKind').value};
+    let s = {subj:$('sSubj').value, topic:$('sTopic').value, mins:Math.max(1, +$('sMins').value || 0), date:$('sDate').value || T0(), kind:$('sKind').value};
     const m = $('sScore').value.match(/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)/i); if (m && +m[2] > 0) { s.score = +m[1]; s.outOf = +m[2]; }
-    const b = xpNow(); logSession(s); gain(b, e.submitter || $('fSess').querySelector('[type=submit]'));
-    $('sScore').value = ''; refresh(); setStatus(`Logged ${s.mins} min of ${SUBJ[s.subj].name}.`);
+    const b = xpNow(); s = logSession(s); gain(b, e.submitter || $('fSess').querySelector('[type=submit]'));
+    $('sScore').value = ''; $('logBox').open = false; refresh(); notice(`Logged ${s.mins} min of ${SUBJ[s.subj].name}.`, () => { S.sess = S.sess.filter(x => x.id !== s.id); put('s-' + s.id, null); refresh(); });
   });
   $('sDate').value = T0();
   narrow.addEventListener('change', () => { if (KEYS.length) renderHeader(); });

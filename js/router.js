@@ -9,7 +9,7 @@ const guards = [], navs = [], enter = {}; let gate = t => t, first = true;
 export const setGuard = f => { guards.push(f); };   // lets a study session or exam question redirect or end itself
 export const setNavFor = f => { navs.push(f); };    // which tab button lights up for hidden panes
 export const setGate = f => { gate = f; };        // sends first-time visitors to the welcome screen
-export const onEnter = (t, f) => { enter[t] = f; };   // tabs drawn only while open are drawn as they open
+export const onEnter = (t, f) => { (enter[t] ||= []).push(f); };   // tabs drawn only while open are drawn as they open
 
 /* Back, or an edge swipe on a phone. Each tab is a step in the browser's history, and so is anything opened on top of
    one: a deck, the card maker, a study session. `over` holds how to close each of those, in the order they opened, so
@@ -42,7 +42,7 @@ export function go(t, push) {
   if (focus && !inFocus) { inFocus = true; setOver([...over, leaveFocus]); }
   if (left) { inFocus = false; if (at() === t) setOver(over.slice(0, -1)); else over = over.slice(0, -1); }   // back to where it was opened from
   TABS.forEach(x => { $('p-' + x).hidden = x !== t; });
-  enter[t]?.();
+  enter[t]?.forEach(f => f());
   const lit = navs.reduce((x, f) => f(x), t);
   document.querySelectorAll('.navrow [data-go]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === lit));
   document.querySelectorAll('.hicon[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === lit));

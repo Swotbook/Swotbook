@@ -22,6 +22,10 @@ export const st = load();
 export const saveSync = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
 export const pendingCount = () => Object.keys(st.dirty).length;
 
+/* settings that joined the account later: your calendar's plan, whether you've done the weak-spot check, topics you
+   haven't learned yet, your buddy and its outfit, and whether new cards are shown before they're asked */
+const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet'];
+
 const othersSum = d => Object.values(st.others[d] || {}).reduce((a, b) => add(a, b), ZERO);
 
 /* everything in S as {key: value} */
@@ -45,6 +49,7 @@ function itemsOf() {
   if (p.timer && p.timer !== 'on') m['pref:timer'] = p.timer;
   if (p.focusMins) m['pref:focusMins'] = +p.focusMins;
   if (p.goal) m['pref:goal'] = +p.goal;
+  for (const k of LATER) if (p[k]) m['pref:' + k] = p[k];
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
   return m;
@@ -62,6 +67,9 @@ export function baseline() {
 export function track() {
   if (!st.snap) baseline();
   const cur = itemsOf(), now = Date.now(); let n = 0;
+  /* the first time those are seen on a device that already syncs they count as old data, so anything newer in the
+     account wins and one device's plan can't wipe another's */
+  if (!st.later) { st.later = 1; for (const k of LATER.map(x => 'pref:' + x)) if (k in cur && !(k in st.snap)) { st.snap[k] = JSON.stringify(cur[k]); st.stamps[k] = 0; st.dirty[k] = 1; n++; } }
   for (const [k, v] of Object.entries(cur)) {
     const j = JSON.stringify(v);
     if (st.snap[k] !== j) { st.snap[k] = j; st.stamps[k] = now; st.dirty[k] = 1; n++; }

@@ -5,9 +5,9 @@
 import { $, esc, T0 } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, putPrefs, refresh, topicLabel } from '../store.js';
-import { allCards, deck, deckCards, queueSize, isDue, isNew, learned, hardest, short } from '../srs.js';
+import { allCards, deck, deckCards, queueSize, isDue, isNew, learned, hardest, short, cardMins } from '../srs.js';
 import { go, onEnter, setOver } from '../router.js';
-import { startSession } from './study.js';
+import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
 import { openTopic, currentTopic } from './subjects.js';
 import { norm } from '../parsecards.js';
@@ -39,6 +39,8 @@ function study(ids, quiz) {
   if (quiz) startQuiz(sc, 'cards'); else startSession(sc, 'cards');
   remember(ids);
 }
+/* one deck: the i-th thing there is to do with it (review what's due, learn what's new, practise) */
+const step = (id, i) => { deckSteps(id, 'cards')[i]?.[1](); remember([id]); };
 
 /* after moving to Subjects: bring a part of the open topic into view */
 export function reveal(el, focus) { requestAnimationFrame(() => { if (!el) return; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; el.scrollIntoView({block:'start'}); focus?.focus({preventScroll:true}); }); }
@@ -98,7 +100,7 @@ export function renderCards() {
   if (list) return renderList();
   if (!KEYS.includes(sub)) { const r = recent()[0]; sub = r ? topicRef(r[0]).k : KEYS.map(k => [k, queueSize(k).due]).sort((a, b) => b[1] - a[1])[0][0]; }
   const q = queueSize('mix'), n = q.due + q.nw, last = recent()[0], ln = last ? ready('d:' + last.join(',')) : 0;
-  $('fcTop').innerHTML = `<p class="fc-n"><b>${n ? plural(n, 'card') : allCards().length ? 'All caught up' : 'No cards yet'}</b><span>${n ? `${q.due} due, ${q.nw} new · about ${Math.max(1, Math.round(n / 6))} min` : allCards().length ? 'Nothing left for today. Open a deck to practise anyway.' : 'Make some from your notes to get started.'}</span></p>
+  $('fcTop').innerHTML = `<p class="fc-n"><b>${n ? plural(n, 'card') : allCards().length ? 'All caught up' : 'No cards yet'}</b><span>${n ? `${[q.due && `${q.due} due`, q.nw && `${q.nw} new`].filter(Boolean).join(', ')} · about ${cardMins(q.due, q.nw)} min` : allCards().length ? 'Nothing left for today. Open a deck to practise anyway.' : 'Make some from your notes to get started.'}</span></p>
     <div class="row">${n ? `<button type="button" id="fcGo">${n > 10 ? 'Study all' : 'Study'}</button>` : ''}${n > 10 ? '<button type="button" class="ghost" id="fcTen">Quick 10</button>' : ''}${quizCards('mix') >= 4 ? '<button type="button" class="ghost" id="fcQuiz">Quiz</button>' : ''}</div>
     ${last ? `<button type="button" class="fc-last" data-again="${esc(last.join(','))}"><span class="sw" style="--c:var(--${topicRef(last[0]).k})"></span><span>Carry on with <b>${esc(topicLabel(last[0]))}${last.length > 1 ? ` and ${last.length - 1} more` : ''}</b></span><em>${ln || ''}</em>${CHEV}</button>` : ''}`;
   $('fcSubj').innerHTML = KEYS.length > 1 ? KEYS.map(k => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${esc(SUBJ[k].name)}</button>`).join('') : '';
@@ -140,7 +142,7 @@ function renderList() {
 
 /* one deck, open: its numbers, what you can do with it and every card in it */
 function renderDeck() {
-  const s = stat(open), {d} = s, k = d.r.k, t = esc(topicLabel(open)), sc = 'd:' + open, q = queueSize(sc), n = q.due + q.nw;
+  const s = stat(open), {d} = s, k = d.r.k, t = esc(topicLabel(open)), sc = 'd:' + open, n = s.du + s.nw, on = s.seen - s.l;
   const state = c => { const x = S.srs[c.id]; return !x ? 'new' : learned(c) ? 'learned' : x.d <= T0() ? 'due' : 'learning'; };
   const tag = {new:'New', due:'Due now', learning:'Learning', learned:'Learned'};
   $('p-cards').style.setProperty('--c', `var(--${k})`);
@@ -148,9 +150,9 @@ function renderDeck() {
     <div class="panel dk-head">
       <h2 id="dkTitle" tabindex="-1">${t}</h2>
       ${d.choices ? `<div class="opt">Your option<select data-dchoice="${esc(k + '-' + d.r.t)}" aria-label="Your option for ${t}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}
-      <p class="fc-st">${s.n ? `${n0(s.l)} of ${n0(s.n)} learned${s.du ? ` · ${s.du} due` : ''}` : s.choose ? 'Choose your option to see its cards, or add your own.' : 'No cards in this deck yet. Add your own, or make some from your notes.'}</p>
-      ${s.n ? `<div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned"><i style="width:${s.l / s.n * 100}%"></i></div>` : ''}
-      <div class="row">${s.n ? `<button type="button" id="dkGo">${n ? `Study · ${n}` : 'Practise'}</button>` : ''}${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="dkQuiz">Quiz</button>' : ''}${canMatch(sc) ? '<button type="button" class="ghost" id="dkMatch">Match</button>' : ''}</div>
+      <p class="fc-st">${s.n ? `${n0(s.l)} of ${n0(s.n)} learned${on ? ` · ${on} on the way` : ''}` : s.choose ? 'Choose your option to see its cards, or add your own.' : 'No cards in this deck yet. Add your own, or make some from your notes.'}</p>
+      ${s.n ? `<div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned, ${on} on the way"><i style="width:${s.l / s.n * 100}%"></i><i class="on" style="width:${on / s.n * 100}%"></i></div>` : ''}
+      <div class="row">${deckSteps(open, 'cards').map(([l], i) => `<button type="button" id="${i ? 'dkNew' : 'dkGo'}" data-step="${i}"${i ? ' class="ghost"' : ''}>${esc(l)}</button>`).join('')}${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="dkQuiz">Quiz</button>' : ''}${canMatch(sc) ? '<button type="button" class="ghost" id="dkMatch">Match</button>' : ''}</div>
     </div>
     ${s.n ? `<div class="secthead dk-ch"><h3>${plural(s.n, 'card')}</h3><button type="button" class="ghost x" id="dkCover" aria-pressed="${cover}">${cover ? 'Show answers' : 'Hide answers'}</button></div>
     <ol class="dk-cards">${s.cs.map(c => { const st = state(c), own = c.mine ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${tag[st]}"></i><b>${esc(c.q)}<span class="sr"> (${tag[st]})</span></b>`; return cover ? `<li><details><summary>${q}</summary><span>${esc(short(c))}${own}</span></details></li>` : `<li>${q}<span>${esc(short(c))}${own}</span></li>`; }).join('')}</ol>
@@ -202,11 +204,11 @@ export function initCards() {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); renderPick();
     }
     else if (b.dataset.deck) openDeck(b.dataset.deck);
-    else if (b.dataset.again) study(b.dataset.again.split(','));
+    else if (b.dataset.again) { const ids = b.dataset.again.split(','); if (ids.length > 1) study(ids); else step(ids[0], 0); }
     else if (b.id === 'pkGo') study([...pick]);
     else if (b.id === 'pkQuiz') study([...pick], true);
     else if (b.id === 'dkBack') closeDeck();
-    else if (b.id === 'dkGo') study([open]);
+    else if (b.dataset.step) step(open, +b.dataset.step);
     else if (b.id === 'dkQuiz') study([open], true);
     else if (b.id === 'dkMatch') { startMatch('d:' + open, 'cards'); remember([open]); }
     else if (b.id === 'dkCover') { cover = !cover; renderDeck(); $('dkCover').focus({preventScroll:true}); }

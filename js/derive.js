@@ -3,13 +3,18 @@ import { iso, addDays, today, dayDiff } from './util.js';
 import { KEYS, EXAMS } from './course.js';
 import { S } from './store.js';
 
-export function weekSums() {
-  const days = [...Array(7)].map((_, i) => iso(addDays(today(), i - 6)));
+/* minutes on each subject, day by day, over seven days from `start` */
+function sums(start) {
+  const days = [...Array(7)].map((_, i) => iso(addDays(start, i)));
   const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
   const per = days.map(d => { const o = zero(); for (const s of S.sess) if (s.date === d && o[s.subj] != null) o[s.subj] += +s.mins || 0; return o; });
   const sum = zero(); per.forEach(o => KEYS.forEach(k => sum[k] += o[k]));
   return {days, per, sum, all:KEYS.reduce((a, k) => a + sum[k], 0)};
 }
+/* the last seven days, up to today (what's had least time lately) */
+export const weekSums = () => sums(addDays(today(), -6));
+/* a week, Monday to Sunday: this one, or `back` weeks ago */
+export const weekOf = (back = 0) => { const t = today(); return sums(addDays(t, -((t.getDay() + 6) % 7) - 7 * back)); };
 export function examList() {
   return EXAMS.map(e => ({...e, ...(S.prefs.exams[e.id] || {})}))
     .sort((a, b) => (a.d || '9999').localeCompare(b.d || '9999') || (a.s === 'PM') - (b.s === 'PM'));

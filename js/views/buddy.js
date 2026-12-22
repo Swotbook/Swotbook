@@ -26,8 +26,9 @@ import { summary, setSpeaker, fmt } from '../xp.js';
 import { queueSize, allCards, deck, isDue, isNew, hardest, ivl, short } from '../srs.js';
 import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
-import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
-import { todayPlan, missed } from './timetable.js';
+import { startFocus, focusMins } from './focus.js';
+import { missed } from './timetable.js';
+import { items, upLabel } from './dayplan.js';
 import { openCalendar } from './calendar.js';
 import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, portrait } from '../pip.js';
@@ -363,6 +364,8 @@ function rate(ok) {
 }
 
 /* ---------- What should I do next? ---------- */
+/* 'Find your weak spots' reads better in the middle of a sentence as 'find your weak spots'; '20 min on Waves' stays as it is */
+const lower = s => s.replace(/^(Find|Exam)/, m => m.toLowerCase()).replace(/^exam/, 'an exam');
 function ideas() {
   if (!KEYS.length) return [];
   const out = [], s = summary(), h = new Date().getHours();
@@ -374,12 +377,10 @@ function ideas() {
   if (ev && !(nx && dn <= de)) out.push(ev.t === 'mock'
     ? {t:`Your ${evName(ev)} is ${when(de)}.`.replace('Your Mock exam', 'Your mock'), d:'Treat it like the real thing: timed exam questions are the best practice.', mood:de <= 2 ? 'wow' : 'think', acts:[['Exam questions', () => go('questions'), 1], ['Calendar', () => openCalendar(ev.d)]]}
     : {t:`${evName(ev)} is due ${when(de)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(ev.d), 1]]});
-  const q = queueSize('mix'), n = q.due + q.nw;
-  if (n) out.push({t:`${plural(n, 'flashcard')} to review today.`, d:`That’s about ${Math.max(1, Math.round(n / 5))} min.`, mood:'smile', acts:[['Start review', () => startSession('mix', 'today'), 1]]});
-  const nb = todayPlan().find(b => !b.done);
-  if (nb && !focusOn()) out.push({t:`Next in your plan: ${topicLabel(nb.t)}.`, d:nb.at ? `At ${nb.at}, for ${nb.m} min.` : `${nb.m} min.`, mood:'smile', acts:[['Start it', () => { startFocus(nb.k, nb.t, nb.m); go('today'); }, 1]]});
-  const sg = suggestions()[0];
-  if (sg && !focusOn()) out.push({t:`How about ${topicLabel(sg.id)}?`, d:sg.why.length ? cap(sg.why.join(', ')) + '.' : '', mood:'curious', acts:[[`Focus for ${focusMins()} min`, () => { startFocus(sg.k, sg.id, focusMins()); go('today'); }, 1]]});
+  /* what's left in today's plan, in order */
+  const L = items(), left = L.filter(x => !x.done && !x.hw && !x.run && !x.wait);
+  left.forEach((x, i) => out.push({t:i ? `Or ${lower(upLabel(x))}.` : `Next today: ${lower(upLabel(x))}.`, d:x.at ? `Planned for ${x.at}.` : x.topic ? '' : `About ${x.m} min.`, mood:i ? 'curious' : 'smile', acts:[[x.go[0], () => x.go[1](), 1]]}));
+  if (!left.length && L.length && !out.length) out.push({t:'You’ve done today’s plan.', d:'Fancy one more?', mood:'proud', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   return out;
 }
 function nextView(mine, i) {
@@ -646,7 +647,7 @@ function tap(e) {
 }
 export function summonBuddy(v) { if (!buddyOn()) return; place(); if (v === 'wear') wardrobe(true); else if (v === 'pet') petView(true); else menu(true); }
 
-/* ---------- the first visit of the day: hello, and the most useful thing to do ---------- */
+/* ---------- the first visit of the day: hello. What to do is on the page already, so Pip only adds what isn't ---------- */
 function greet() {
   if (!buddyOn() || !dock || !canShow() || busy() || $('p-today').hidden || cur || document.hidden) return;
   if (!mem.intro) {
@@ -657,8 +658,9 @@ function greet() {
   const h = new Date().getHours();
   if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s late.', d:'Sleep is when today’s revision sticks. A good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
   if (!onceToday('greet')) return;
-  const first = ideas()[0], hi = h < 12 ? 'Morning!' : h < 17 ? 'Afternoon!' : 'Evening!';
-  say(first ? {...first, t:hi, d:`${first.t} ${first.d}`.trim(), mood:'hi', act:'wave'} : {t:hi, d:'Tap me when you fancy a quick quiz.', mood:'hi', act:'wave'});
+  const s = summary();
+  if (s.st.n >= 2 && !s.st.on && h >= 18) return say({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', act:'wave', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
+  say({t:pick(['Hello again!', 'Ready when you are.', 'Good to see you!']), mood:'hi', act:'wave', ttl:2600});
 }
 
 /* ---------- the small Pip in a quiz or flashcard session ---------- */
@@ -689,31 +691,31 @@ function react(e) {
     else if (m.right) cheer(coachQ, 'happy', !m.check && m.run >= 3 ? `${m.run} in a row!` : pick(SAY.right), 'hop');
     else if (m.check) cheer(coachQ, 'think', pick(SAY.check), 'nod');
     else cheer(coachQ, 'oops', pick(SAY.wrong), 'wobble', 'sweat');
+  } else if (m.kind === 'learn-pick') {
+    if (m.right) cheer(coachS, 'happy', pick(SAY.right), 'hop'); else cheer(coachS, 'oops', pick(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'card-rated') {
     const r = {1:['oops', 'wobble', 'sweat'], 2:['think', 'nod'], 3:['happy', 'hop'], 4:['cheer', 'jump', 'sparkle']}[m.g];
     if (r) cheer(coachS, r[0], pick(SAY[m.g]), ...r.slice(1));
   } else if (m.kind === 'quiz-end') {
-    if (m.check) say({t:'Thanks!', d:'Now I know where to start you.', mood:'happy', act:'hop', prio:2});
-    else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', d:`${m.n} out of ${m.n}.`, mood:'cheer', act:['flip', 'sparkle'], prio:2});
-    else if (m.n >= 5 && m.ok / m.n >= .7) say({t:'Nice round.', d:`${m.ok} out of ${m.n}. The ones you missed come back sooner.`, mood:'happy', act:'hop', prio:2});
-    else if (m.n >= 5) say({t:'Tough round.', d:'The ones you missed come back sooner, and that’s how they stick.', mood:'proud', act:'nod', prio:2});
+    /* the score is on the page, so Pip only reacts to it */
+    if (m.check) say({t:'Thanks! Now I know where to start you.', mood:'happy', act:'hop', prio:2, ttl:4000});
+    else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
+    else if (m.n >= 5) say({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'cards-done') {
-    if (m.n >= 5) say(m.pct >= 80 ? {t:`${m.n} cards done.`, d:`${m.pct}% right first time. Your memory’s in good shape.`, mood:'happy', act:['hop', 'sparkle'], prio:2}
-      : {t:`${m.n} cards done.`, d:'The tricky ones will come back soon, so they stick.', mood:'smile', act:'nod', prio:2});
+    if (m.n >= 5) say(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:['hop', 'sparkle'], prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
   } else if (m.kind === 'exam-marked') {
-    say(m.pct >= 70 ? {t:`${m.pct}%.`, d:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2}
-      : m.pct >= 40 ? {t:`${m.pct}%.`, d:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'smile', act:'nod', prio:2}
+    say(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
+      : m.pct >= 40 ? {t:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
       : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'focus-done') {
-    if (m.full) say({t:`${m.mins} minutes of focus.`, d:'Take a five-minute break away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
+    if (m.full) say({t:'Nice work. Have five minutes away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:5000});
+  } else if (m.kind === 'day-done') {
+    say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:['flip', 'sparkle'], prio:2});
   } else if (m.kind === 'ev-add' && m.t === 'mock') {
     const subj = SUBJ[m.k]?.name;
     say({t:`Good luck in your ${m.name.replace(/^Mock exam$/, 'mock')}!`, d:m.plan && subj ? `I’ve put more ${subj} in your plan before it.` : m.n > 3 ? 'Timed exam questions are the best practice for it.' : 'You’ve got this.', mood:'cheer', act:'hop', prio:2});
   } else if (m.kind === 'plan-tick') {
-    const p = todayPlan(), n = p.filter(b => b.done).length, nb = p.find(b => !b.done);
-    if (!p.length) return;
-    if (!nb) say({t:'That’s today’s plan done!', d:'Enjoy the rest of your day.', mood:'cheer', act:['jump', 'sparkle'], prio:2});
-    else say({t:`${n} of ${p.length} done today.`, d:`Next: ${topicLabel(nb.t)}.`, mood:'happy', act:'hop', prio:1, ttl:4500});
+    if (items().some(x => !x.done)) say({t:pick(['Nice one.', 'One down.', 'Good work.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
   }
 }
 

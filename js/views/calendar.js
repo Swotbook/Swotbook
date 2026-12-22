@@ -33,7 +33,7 @@ const short = m => m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' +
 /* everything on each day, worked out once per drawing */
 function index() {
   const by = (list, key) => { const m = {}; for (const x of list) { const d = key(x); if (d) (m[d] = m[d] || []).push(x); } return m; };
-  return {ex:by(examList().filter(e => e.d && SUBJ[e.k]), e => e.d), hw:by(S.hw, h => h.due), log:by(S.sess, s => s.date), plan:planDays()};
+  return {ex:by(examList().filter(e => e.d && SUBJ[e.k]), e => e.d), hw:by(S.hw, h => h.due), log:by(S.sess.filter(s => +s.mins || s.outOf), s => s.date), plan:planDays()};
 }
 function day(ds, I) {
   const log = I.log[ds] || [], pl = I.plan[ds];
@@ -82,7 +82,7 @@ function agenda(I) {
   } else if (ds >= T0()) {
     const last = Object.keys(I.plan).sort().pop();
     plan = D.kind === 'busy' ? '<p class="cal-none">Busy: no revision planned.</p>'
-      : !hasPlan() ? '<p class="cal-none">No revision planned yet.</p><button type="button" class="x" data-cmk>Make my plan</button>'
+      : !hasPlan() ? '<p class="cal-none">No revision planned yet.</p><button type="button" class="ghost x" data-cmk>Make my plan</button>'
       : ds > last ? `<p class="cal-none">Your plan runs to ${esc(dm(last))}. Plan further ahead with Change times, or make a new plan nearer the day.</p>` : '';
   }
   const done_ = D.log.length ? `<h4>Revision done <span class="h2n">${short(D.mins)}</span></h4><ul class="cal-done">${D.log.map(s => `<li${sc(s.subj)}><span class="sw"></span><span>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}<small>${esc(s.mins)} min · ${esc(s.kind || '')}</small></span></li>`).join('')}</ul>` : '';
@@ -97,18 +97,23 @@ function agenda(I) {
     ${items.length ? `<ul class="cal-list">${items.join('')}</ul>` : ''}${plan}${done_}${cards}${any ? '' : '<p class="cal-none">Nothing on this day.</p>'}`;
 }
 
-/* ---------- coming up: exams, mocks, deadlines, holidays and homework, soonest first ---------- */
-function comingUp() {
+/* ---------- coming up: exams, mocks, deadlines, holidays and homework, soonest first (Today shows some of these too) ---------- */
+/* each: {d the day, k subject, c class, kind, t title, s when in the day, hw the homework} */
+export function coming() {
   const L = [], t0 = T0();
-  for (const e of examList()) if (e.d >= t0 && SUBJ[e.k]) L.push({d:e.d, k:e.k, c:'x', kind:'Exam', t:`${SUBJ[e.k].name} ${paper(e)}`, s:e.s});
+  for (const e of examList()) if (e.d >= t0 && SUBJ[e.k]) L.push({d:e.d, k:e.k, c:'ex', kind:'Exam', t:`${SUBJ[e.k].name} ${paper(e)}`, s:e.s});
   for (const v of S.ev) if (EV[v.t] && v.t !== 'busy' && !v.rep && evEnd(v) >= t0 && !(v.t === 'hol' && v.d < t0)) L.push({d:v.d < t0 ? t0 : v.d, k:v.k, c:v.t, kind:EV[v.t].tag || 'Event', t:evName(v), s:v.at});
-  for (const h of S.hw) if (!h.done && h.due >= t0) L.push({d:h.due, k:h.subj, c:'hw', kind:'Homework', t:h.title});
-  L.sort((a, b) => a.d.localeCompare(b.d) || (a.c === 'x' ? -1 : 0));
-  const rel = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? `in ${n} days` : `in ${Math.round(n / 7)} weeks`;
-  const rows = L.slice(0, 6).map(x => { const d = parseISO(x.d);
-    return `<li><button type="button" class="cal-ui ${esc(x.c)}" data-cd="${x.d}"${sc(x.k)}><span class="cal-ud"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('en-GB', {month:'short'}))}</span><span class="t">${esc(x.t)}<small>${esc(x.kind)}${x.s ? ' · ' + esc(x.s) : ''} · ${rel(dayDiff(x.d))}</small></span></button></li>`; });
-  const noEx = !examList().some(e => e.d);
-  $('calUp').innerHTML = (rows.length ? `<ul class="cal-ul">${rows.join('')}</ul>${L.length > 6 ? `<p class="cal-none">And ${L.length - 6} more after that.</p>` : ''}` : '<p class="cal-none">Nothing coming up. Add mocks and deadlines to see them here.</p>')
+  for (const h of S.hw) if (!h.done && h.due >= t0) L.push({d:h.due, k:h.subj, c:'hw', kind:'Homework', t:h.title, hw:h});
+  return L.sort((a, b) => a.d.localeCompare(b.d) || (a.c === 'ex' ? -1 : 0));
+}
+const away = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`;
+export function upRow(x) {
+  const d = parseISO(x.d);
+  return `<li><button type="button" class="cal-ui ${esc(x.c)}" data-cd="${x.d}"${sc(x.k)}><span class="cal-ud"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('en-GB', {month:'short'}))}</span><span class="t">${esc(x.t)}<small>${esc(x.kind)}${x.s ? ' · ' + esc(x.s) : ''}</small></span><em>${away(dayDiff(x.d))}</em></button></li>`;
+}
+function comingUp() {
+  const L = coming(), noEx = !examList().some(e => e.d);
+  $('calUp').innerHTML = (L.length ? `<ul class="cal-ul">${L.slice(0, 6).map(upRow).join('')}</ul>${L.length > 6 ? `<p class="cal-none">And ${L.length - 6} more after that.</p>` : ''}` : '<p class="cal-none">Nothing coming up. Add mocks and deadlines to see them here.</p>')
     + (noEx ? '<p class="cal-none">Add your exam dates to count down to them here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button>' : '');
 }
 

@@ -1,18 +1,19 @@
 /* The Calendar tab's plan: one, two or four weeks of revision sessions made for you, shown in the Week
    view here and on the month calendar (js/views/calendar.js). It fills the free time you set with
-   the topics Next up would pick (weakest first, nearest exam, least revised this week), spread out so
+   the topics that need you most (weakest first, nearest exam, least revised this week), spread out so
    no topic comes back within a few days and subjects take turns. Exam and mock days are marked, the
    day before one starts with that subject, and those days are lighter. Busy days get nothing, school
    holidays get your weekend hours, and sessions you missed last time come back first.
    A session counts as done when you log revision on its topic that day (the focus timer does this
-   for you), or when you tick it, which logs it like revision you log yourself (with its XP).
-   Today's sessions also show on Today.
+   for you), or when you tick it, which logs it like revision you log yourself (with its XP), or once a
+   third of its time has gone on that topic's flashcards and exam questions.
+   Today's sessions are part of the day's plan on Today (js/views/dayplan.js).
    The plan is kept with your settings: S.prefs.plan = {wk, we, wkAt, weAt, len, off, wks, made, days, done};
    days keeps the last four weeks too, so the calendar can show what was planned and missed. */
 import { $, esc, iso, parseISO, addDays, today, T0, dayDiff, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
-import { examList, weekTarget } from '../derive.js';
+import { examList, weekTarget, weekOf } from '../derive.js';
 import { hasBank } from '../questions.js';
 import { go } from '../router.js';
 import { suggestions, startFocus, focusOn } from './focus.js';
@@ -78,7 +79,22 @@ export function makePlan() {
   S.prefs.plan = {...p, made:T0(), days:[...kept, ...days], done:p.done || {}}; putPrefs();
 }
 
-export const done = (d, b) => S.sess.some(s => s.date === d && s.topic === b.t) || S.exq.some(a => a.d === d && a.topic === b.t);
+/* a session is done once you've logged revision on its topic that day (the focus timer and ticking it both do), or
+   spent about a third of its time on that topic's flashcards and exam questions */
+export function done(d, b) {
+  const L = S.sess.filter(s => s.date === d && s.topic === b.t);
+  if (L.some(s => !s.src)) return true;
+  const mins = L.reduce((n, s) => n + (s.src === 'cards' || s.src === 'quiz' ? +s.mins || 0 : 0), 0) + S.exq.reduce((n, a) => n + (a.d === d && a.topic === b.t ? (+a.t || 0) / 60 : 0), 0);
+  return mins > 0 && mins >= (+b.m || 25) / 3;
+}
+/* ticking a session logs it (and its XP); unticking takes back what the tick logged. el: the tick box */
+export function tickSession(d, b, on, el) {
+  if (on) { const b0 = xpNow(); logSession({subj:b.k, topic:b.t, mins:b.m, date:d, kind:b.at ? 'Timetable' : 'Revision', via:'plan'}); gain(b0, el); refresh(); emit('plan-tick'); return; }
+  const s = S.sess.filter(y => y.date === d && y.topic === b.t && y.via === 'plan').pop();
+  if (s) { S.sess = S.sess.filter(y => y !== s); put('s-' + s.id, null); refresh(); return; }
+  if (el) el.checked = true;
+  notice('This one counts as done because you logged revision on it that day.');
+}
 const live = () => (P().days || []).filter(x => x.d >= T0() && x.b);
 /* every planned day still kept, past ones too, by date */
 export const planDays = () => Object.fromEntries((P().days || []).filter(x => x.b).map(x => [x.d, x]));
@@ -107,7 +123,7 @@ function change(fn) {
   putPrefs(); refresh();
   notice(msg, () => { S.prefs.plan = {...P(), days:JSON.parse(before)}; putPrefs(); refresh(); });
 }
-function moveBlock(d, j) {
+export function moveBlock(d, j) {
   change(() => {
     const days = P().days, i = days.findIndex(x => x.d === d), b = days[i]?.b[j]; if (!b) return;
     const to = days.slice(i + 1).find(y => y.b && y.o !== 'busy' && !y.b.some(x => x.t === b.t));
@@ -118,7 +134,7 @@ function moveBlock(d, j) {
     return `Moved ${topicLabel(b.t)} to ${dayName(to.d)}.`;
   });
 }
-function swapBlock(d, j) {
+export function swapBlock(d, j) {
   change(() => {
     const x = (P().days || []).find(y => y.d === d), b = x?.b[j]; if (!b) return;
     const later = S.prefs.later || {}, s = suggestions(Math.max(0, dayDiff(d))).find(s => !later[s.id] && s.id !== b.t && !x.b.some(y => y.t === s.id) && !done(d, {t:s.id}));
@@ -135,16 +151,6 @@ function removeBlock(d, j) {
   });
 }
 
-/* Today: today's sessions under Next up, when there's a plan */
-function renderToday() {
-  const box = $('tPlan'); if (!box) return;
-  const x = live().find(y => y.d === T0());
-  box.hidden = !x?.b.length;
-  if (box.hidden) return;
-  const n = x.b.filter(b => done(x.d, b)).length;
-  box.innerHTML = `<div class="tt-head"><h3>Today’s plan <span class="h2n">${n} of ${x.b.length} done</span></h3><button type="button" class="ghost x" data-go="plan">Calendar</button></div><ol class="tt-blocks">${x.b.map((b, j) => block(x.d, b, j)).join('')}</ol>`;
-}
-
 let wkOff = 0, setOpen = null;   // the week the Week view shows; the times panel (null: open until there's a plan)
 const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${EV[v.t].tag ? esc(EV[v.t].tag) + ': ' : ''}${esc(evName(v))}${v.at ? ' · ' + esc(v.at) : ''}</p>`;
 const offs = p => WK.filter(d => p.off.includes(d)).map(d => DAY[d]);
@@ -152,7 +158,6 @@ const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) 
 
 export function renderPlan() {
   if (!KEYS.length) return;
-  renderToday();
   if ($('p-plan').hidden) return;
   const p = P(), days = live(), all = days.flatMap(x => x.b.filter(b => topicRef(b.t)).map(b => [x.d, b])), miss = missed();
   const fill = (id, list, v) => { const el = $(id); if (document.activeElement !== el) el.innerHTML = list.map(m => `<option value="${m}" ${m === v ? 'selected' : ''}>${span(m)}</option>`).join(''); };
@@ -187,9 +192,9 @@ export function renderPlan() {
 
 /* this week, Monday to Sunday: planned sessions done, and time revised against your target */
 function weekBar() {
-  const t = parseISO(T0()), mon = addDays(t, -((t.getDay() + 6) % 7)), wk = [...Array(7)].map((_, i) => iso(addDays(mon, i)));
+  const w = weekOf(), wk = w.days, mins = w.all;
   const pd = Object.fromEntries((P().days || []).map(x => [x.d, x])), all = wk.flatMap(d => (pd[d]?.b || []).filter(b => topicRef(b.t)).map(b => [d, b]));
-  const n = all.filter(([d, b]) => done(d, b)).length, mins = S.sess.filter(s => wk.includes(s.date)).reduce((a, s) => a + (+s.mins || 0), 0), tgt = weekTarget();
+  const n = all.filter(([d, b]) => done(d, b)).length, tgt = weekTarget();
   const h = m => m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '');
   return `<div class="tt-wk"><div class="tt-wkt"><b>This week</b><span>${all.length ? `${n} of ${all.length} planned session${all.length === 1 ? '' : 's'} done` : 'Nothing planned this week'}</span></div>
     <div class="tt-bars"><div class="tt-bar1" role="img" aria-label="${n} of ${all.length} planned sessions done"><i style="width:${all.length ? Math.round(n / all.length * 100) : 0}%"></i></div>
@@ -240,18 +245,9 @@ export function initPlan() {
     else if (b.dataset.to) { openTopic(b.dataset.to); go('subjects'); }
     else if (b.dataset.ts) { const x = blockAt(b); if (x) { startFocus(x.k, x.t, x.m); go('today'); } }
   };
-  /* ticking a session logs it (and its XP); unticking takes back what the tick logged */
-  const tick = e => {
-    const c = e.target; if (!c.dataset.td) return;
-    const d = c.dataset.td, x = blockAt(c); if (!x) return;
-    if (c.checked) { const b0 = xpNow(); logSession({subj:x.k, topic:x.t, mins:x.m, date:d, kind:'Timetable', via:'plan'}); refresh(); gain(b0, c); emit('plan-tick'); }
-    else {
-      const s = S.sess.filter(y => y.date === d && y.topic === x.t && y.via === 'plan').pop();
-      if (s) { S.sess = S.sess.filter(y => y !== s); put('s-' + s.id, null); refresh(); }
-      else { c.checked = true; notice('This one counts as done because you logged revision on it that day.'); }
-    }
-  };
-  for (const el of [$('p-plan'), $('tPlan')]) { el.addEventListener('click', tap); el.addEventListener('change', tick); }
+  const el = $('p-plan');
+  el.addEventListener('click', tap);
+  el.addEventListener('change', e => { const c = e.target, x = c.dataset.td && blockAt(c); if (x) tickSession(c.dataset.td, x, c.checked, c); });
   for (const [id, k] of [['ttWk', 'wk'], ['ttWe', 'we']]) $(id).addEventListener('change', e => set(k, +e.target.value));
   for (const [id, k] of [['ttWkAt', 'wkAt'], ['ttWeAt', 'weAt']]) $(id).addEventListener('change', e => { if (/^\d\d:\d\d$/.test(e.target.value)) set(k, e.target.value); });
 }

@@ -29,12 +29,14 @@ export function renderPrefs() {
   $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${SUBJ[k].name}</b> <span>${esc(SUBJ[k].board)}</span></li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
   if (document.activeElement !== $('setTarget')) { const t = weekTarget(); $('setTarget').value = Math.min(30, t); showTarget(t); }
   if (document.activeElement !== $('newPer')) { const n = +S.prefs.newPerDay || 15; $('newPer').value = nearest(n); showNew(n); }
+  $('newMeet').checked = S.prefs.meet !== 'off';
   if (document.activeElement !== $('focusLen')) { const i = nearest(focusMins(), FM); $('focusLen').value = i; showFocus(FM[i]); }
   if (document.activeElement !== $('goalSet')) { const i = nearest(goal(), GL); $('goalSet').value = i; showGoal(GL[i]); }
 }
 export function initSettings() {
   $('setTarget').addEventListener('input', e => showTarget(+e.target.value));
   $('setTarget').addEventListener('change', e => { S.prefs.target = Math.max(0, Math.min(30, +e.target.value)); putPrefs(); refresh(); });
+  $('newMeet').addEventListener('change', e => { S.prefs.meet = e.target.checked ? 'on' : 'off'; putPrefs(); });
   $('newPer').addEventListener('input', e => showNew(NP[+e.target.value]));
   $('newPer').addEventListener('change', e => { S.prefs.newPerDay = NP[+e.target.value]; putPrefs(); refresh(); });
   $('goalSet').addEventListener('input', e => showGoal(GL[+e.target.value]));

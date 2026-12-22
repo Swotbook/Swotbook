@@ -1,17 +1,21 @@
-/* A flashcard session: type an answer, reveal, rate yourself; then a summary. */
+/* A flashcard session: recall the answer (or type it), turn the card over, rate yourself; then a summary.
+   A card you've never met isn't sprung on you. It's shown with its answer first ('see') and asked a few cards later.
+   Learn takes a handful of new cards through three steps: read it, choose its answer out of four ('pick'), recall it.
+   Reading and choosing don't count as reviews and earn no XP: only recalling does. */
 import { $, esc, T0, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
-import { S, putSrs, putStats, refresh, label, topicLabel } from '../store.js';
-import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short } from '../srs.js';
+import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
+import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short, deck, newCards, learnNext, BATCH } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { openTopic } from './subjects.js';
-import { confetti, reduced } from '../motion.js';
-import { logSession } from './today.js';
+import { confetti, reduced, ring } from '../motion.js';
+import { logTime } from './today.js';
+import { nextButton } from './dayplan.js';
+import { withWrong, optionsFor, choices } from './quiz.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
 
-let ss = null, lastSum = null;
+let ss = null, lastSum = null, again = null;   // the session, what it was for, and what “Keep going” starts
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
 
 /* how you like to study, on this device: whether you type your answers (laptops do, phones don't, until you say),
@@ -22,23 +26,45 @@ const keepHow = o => { how = {...how, ...o}; try { localStorage.setItem(LK, JSON
 const touch = () => matchMedia('(pointer:coarse)').matches;
 const typing = () => how.type ? how.type === 'on' : !touch();
 
-/* sc: 'mix', a subject key or 't:<topic>'; from: the tab to return to; most: stop after this many cards */
+/* sc: what to study (see scIds in srs.js); from: the tab to return to; most: stop after this many cards */
 export function startSession(sc, from, most) {
   let q = buildQueue(sc); if (!q.length) return;
   if (most) q = q.slice(0, most);
-  ss = {q, total:q.length, seen:new Set, ok:0, n:0, again:{}, topics:{}, start:Date.now(), rev:false, typed:'', undo:null};
-  lastSum = {from:from || 'today', sc, most}; view('sess'); go('study'); renderCard();
+  begin(q, {from:from || 'today', sc, most});
+}
+/* the next few new cards of a deck, each one read, chosen, then recalled */
+export const startLearn = (sc, from) => withWrong(newCards(sc).map(c => c.k), () => { const q = learnNext(sc); if (q.length) begin(q, {from:from || 'cards', sc, learn:true}); });
+/* o: {from, sc, most, learn}, kept for the finish screen */
+function begin(q, o) {
+  spend(); ss = {q, learn:!!o.learn, step:{}, pick:null, seen:new Set, ok:0, n:0, miss:[], spent:{}, all:0, last:Date.now(), x0:xpNow().total, rev:false, typed:'', undo:null};
+  /* practice questions are asked straight away, except in Learn, where the first look is a worked example */
+  if (o.learn || S.prefs.meet !== 'off') for (const c of q) if (isNew(c) && (o.learn || !c.s)) ss.step[c.id] = 'see';
+  ss.work = left(); lastSum = o; view('sess'); go('study'); renderCard();
+}
+/* what happens to a card next: 'see', 'pick' or 'ask' */
+const stepOf = c => ss.step[c.id] || 'ask';
+/* steps still to go, for the progress bar */
+const left = () => ss.q.reduce((n, c) => n + ({see:ss.learn ? 3 : 2, pick:2, ask:1})[stepOf(c)], 0);
+/* is the answer side showing? */
+const backUp = () => !!ss && (ss.rev || stepOf(ss.q[0]) === 'see');
+/* what there is to do with one deck, the most useful first: [button, what it does] */
+export function deckSteps(id, from) {
+  const due = queueSize('r:' + id).due, nw = Math.min(BATCH, newCards('t:' + id).length), L = [];
+  if (due) L.push([`Review ${due} due`, () => startSession('r:' + id, from)]);
+  if (nw) L.push([due ? `Learn ${nw} new` : `Learn ${nw} new card${nw === 1 ? '' : 's'}`, () => startLearn('d:' + id, from)]);
+  if (!L.length && deck(id).cards.length) L.push(['Practise', () => startSession('d:' + id, from)]);
+  return L;
 }
 /* a leading quote mark hangs into the margin so the words line up with the text below */
 const hung = t => { const m = /^["'“‘«]/.exec(t); return m ? `<span class="hang">${esc(m[0])}</span>${esc(t.slice(1))}` : esc(t); };
 /* the card's height follows whichever face is showing */
-const fitCard = () => { const f = $(ss?.rev ? 'sAns' : 'sFront'); $('sCard').style.height = f.offsetHeight + 'px'; };
+const fitCard = () => { if (!$('sFlip').hidden) $('sCard').style.height = $(backUp() ? 'sAns' : 'sFront').offsetHeight + 'px'; };
 /* Explain this (Claude copy only): streams a short explanation under the answer */
 let exCtl = null;
 async function explainCard() {
-  const c = ss?.q[0]; if (!c || !ss.rev) return;
+  const c = ss?.q[0]; if (!c || !backUp()) return;
   if (exCtl) { exCtl.abort(); return; }
-  const ctl = exCtl = new AbortController(), b = $('sExplain'), out = $('sExp'), here = () => ss?.q[0] === c && ss.rev;
+  const ctl = exCtl = new AbortController(), b = $('sExplain'), out = $('sExp'), here = () => ss?.q[0] === c && backUp();
   b.textContent = 'Stop'; out.hidden = false; out.textContent = 'Thinking…';
   try { await explain({subject:SUBJ[c.k].name, topic:topicLabel(c.topic), q:c.q, a:c.a, typed:ss.typed, signal:ctl.signal, onText:({text}) => { if (here()) out.textContent = text; }}); }
   catch (e) { if (here()) { const m = aiMsg(e); out.textContent = [e.text, m].filter(Boolean).join('\n\n'); out.hidden = !out.textContent; } }
@@ -57,36 +83,64 @@ function speak(text, b) {
   b.classList.add('on'); speechSynthesis.speak(u);
 }
 
-function renderCard() {
-  const c = ss.q[0], flip = $('sFlip');
+/* turns the card to its front or back without the turning animation, so an answer never flashes past */
+function turn(back) { const f = $('sFlip'); f.classList.add('snap'); f.classList.toggle('flipped', back); void f.offsetWidth; f.classList.remove('snap'); }
+const slide = el => { if (!reduced()) el.animate([{opacity:0, transform:'translateX(28px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.7,.3,1)'}); };
+/* fresh: this is the next card, not the same one drawn again */
+function renderCard(fresh) {
+  const c = ss.q[0], st = stepOf(c), see = st === 'see', back = ss.rev || see, flip = $('sFlip');
   hush();
   exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
-  $('sProg').style.setProperty('--k', (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total);
+  $('sProg').style.setProperty('--k', 1 - left() / ss.work);
   $('sLeft').textContent = ss.q.length + ' left';
-  $('sChip').innerHTML = $('sChip2').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
+  const chip = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
+  const pk = st === 'pick'; flip.hidden = pk; $('sPick').hidden = !pk; $('sHint').hidden = st !== 'ask'; $('sUndo').hidden = !ss.undo;
+  if (pk) { $('sSwipe').hidden = true; return renderPick(c, chip, fresh); }
+  $('sPick').innerHTML = '';
+  $('sChip').innerHTML = $('sChip2').innerHTML = chip;
   $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q);
-  $('sFront').inert = ss.rev; $('sAns').inert = !ss.rev;
+  $('sFront').inert = back; $('sAns').inert = !back;
   const ty = typing(); $('sType').hidden = !ty; $('sFront').classList.toggle('tap', !ty); $('sTypeT').textContent = ty ? 'Don’t type' : 'Type my answer';
-  $('sUndo').hidden = !ss.undo; $('sSwipe').hidden = !ss.rev || !touch() || !!how.swiped;
-  if (!ss.rev) {
-    if (flip.classList.contains('flipped')) {
-      /* next card: turn back over instantly (so the new answer never shows) and slide the new card in */
-      flip.classList.add('snap'); flip.classList.remove('flipped'); void flip.offsetWidth; flip.classList.remove('snap');
-      if (!reduced()) $('sCard').animate([{opacity:0, transform:'translateX(28px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.7,.3,1)'});
-    }
-    $('sIn').value = ss.typed; setTimeout(() => $(ty ? 'sIn' : 'sReveal').focus({preventScroll:true}), 0);
-  } else {
+  $('sSwipe').hidden = !ss.rev || !touch() || !!how.swiped;
+  if (back) {
     $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed;
     /* the answer in a few words, big enough to stick; a practice question's working waits behind a tap */
     const a = short(c); $('sA').innerHTML = hung(a); $('sA').classList.toggle('short', a.length <= 90);
-    $('sWork').hidden = !c.s; $('sWork').open = false; $('sWorkP').textContent = c.s ? c.a : '';
+    $('sWork').hidden = !c.s; $('sWork').open = see; $('sWorkP').textContent = c.s ? c.a : '';
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
-    flip.classList.add('flipped'); sfx('flip');
-    $('r3').focus({preventScroll:true});
   }
+  /* a new card shows its answer straight away, with Next where the ratings go */
+  flip.classList.toggle('see', see); $('sMet').hidden = !see; $('sHow').hidden = $('sRate').hidden = see; $('sMetTip').hidden = !see || (how.met || 0) >= 3;
+  if (see || !ss.rev) { turn(see); if (fresh) slide(flip); } else { flip.classList.add('flipped'); sfx('flip'); }
+  if (see) $('sNext').focus({preventScroll:true});
+  else if (ss.rev) $('r3').focus({preventScroll:true});
+  else { $('sIn').value = ss.typed; setTimeout(() => $(ty ? 'sIn' : 'sReveal').focus({preventScroll:true}), 0); }
   fitCard();
 }
-function reveal() { if (!ss || ss.rev) return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
+function reveal() { if (!ss || ss.rev || stepOf(ss.q[0]) !== 'ask') return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
+
+/* ---------- meeting a new card ---------- */
+/* how long this card took, up to a minute and a half (you may have put the phone down) */
+function clock(c) { const s = Math.min(90, (Date.now() - ss.last) / 1000); ss.last = Date.now(); ss.all += s; ss.spent[c.topic] = (ss.spent[c.topic] || 0) + s; }
+/* the card at the top comes back n cards later, for its next step */
+function later(step, n) {
+  const c = ss.q.shift(); clock(c); ss.step[c.id] = step; ss.q.splice(Math.min(n, ss.q.length), 0, c);
+  Object.assign(ss, {pick:null, undo:null, rev:false, typed:''}); renderCard(true);
+}
+const seeing = () => !!ss && !ss.rev && stepOf(ss.q[0]) === 'see';
+function met() { if (!seeing()) return; keepHow({met:(how.met || 0) + 1}); later(ss.learn ? 'pick' : 'ask', 3); }
+/* choosing its answer out of four */
+function renderPick(c, chip, fresh) {
+  const p = ss.pick ||= {...optionsFor(c), got:null}, done = p.got != null, box = $('sPick');
+  turn(false); box.style.setProperty('--c', `var(--${c.k})`);
+  box.innerHTML = `<div class="chip">${chip}</div><p class="q" id="spQ">${esc(c.q)}</p><div class="qzopts" role="group" aria-labelledby="spQ">${choices(p, p.got)}</div>
+    ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${esc(c.a)}</p></div>` : ''}
+    <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : p.got === p.right ? '<b>Right.</b> Next time, from memory.' : '<b>Not this one.</b> The right answer is ticked. You’ll get another go.'}</p>${done ? '<button type="button" id="spNext">Next</button>' : '<span class="note keys">Keys 1 to 4 also answer.</span>'}</div>`;
+  if (fresh) slide(box);
+  (done ? $('spNext') : box.querySelector('[data-o]')).focus({preventScroll:true});
+}
+function choose(o) { const p = ss?.pick; if (!p || p.got != null || !p.opts[o]) return; p.got = o; emit('learn-pick', {right:o === p.right}); renderCard(); }
+function chosen() { const p = ss?.pick; if (p?.got == null) return; const right = p.got === p.right; later(right ? 'ask' : 'pick', right ? 3 : 2); }
 /* saves one rating of a flashcard: its next review, today's numbers and the XP (Pip's "Quiz me" uses it too) */
 export function recordReview(c, g, at) {
   const wasNew = isNew(c), b = xpNow();
@@ -94,19 +148,20 @@ export function recordReview(c, g, at) {
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
   S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, at);
 }
+/* on a new card, “I know this one” rates it Easy without asking (it still comes back in a few days to check) */
 function rate(g) {
-  if (!ss || !ss.rev) return;
-  const d = T0(), c = ss.q[0];
-  ss.undo = {c, q:[...ss.q], srs:S.srs[c.id], d, day:S.stats.days[d], seen:new Set(ss.seen), n:ss.n, ok:ss.ok, topics:{...ss.topics}, again:{...ss.again}};
-  ss.q.shift();
-  if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
-  recordReview(c, g, $('r' + g));
+  const see = seeing(); if (!ss || !(ss.rev || see)) return;
+  const d = T0(), c = ss.q[0], b = $(see ? 'sKnow' : 'r' + g);
+  ss.undo = {c, q:[...ss.q], step:{...ss.step}, rev:!see, srs:S.srs[c.id], d, day:S.stats.days[d], seen:new Set(ss.seen), n:ss.n, ok:ss.ok, miss:[...ss.miss]};
+  ss.q.shift(); delete ss.step[c.id];
+  if (g >= 3) confetti(b, g === 4 ? 18 : 12);
+  recordReview(c, g, b);
   emit('card-rated', {g});
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
-  ss.topics[c.topic] = (ss.topics[c.topic] || 0) + 1;
-  if (g === 1) { ss.again[c.topic] = (ss.again[c.topic] || 0) + 1; ss.q.splice(Math.min(3 + Math.floor(Math.random() * 3), ss.q.length), 0, c); }
+  clock(c);
+  if (g === 1) { if (!ss.miss.includes(c)) ss.miss.push(c); ss.q.splice(Math.min(3 + Math.floor(Math.random() * 3), ss.q.length), 0, c); }
   ss.rev = false; ss.typed = '';
-  if (ss.q.length) renderCard(); else endSession();
+  if (ss.q.length) renderCard(true); else endSession();
 }
 /* pressed the wrong button: the card comes back, answer showing, as if you hadn't rated it */
 function undo() {
@@ -114,7 +169,7 @@ function undo() {
   const m = {...S.srs}; if (u.srs) m[u.c.id] = u.srs; else delete m[u.c.id]; S.srs = m;
   const days = {...S.stats.days}; if (u.day) days[u.d] = u.day; else delete days[u.d]; S.stats = {days};
   putSrs(); putStats();
-  Object.assign(ss, {q:u.q, seen:u.seen, n:u.n, ok:u.ok, topics:u.topics, again:u.again, undo:null, rev:true, typed:''});
+  Object.assign(ss, {q:u.q, step:u.step, pick:null, seen:u.seen, n:u.n, ok:u.ok, miss:u.miss, undo:null, rev:u.rev, typed:''});
   renderCard(); refresh();
 }
 
@@ -145,27 +200,35 @@ function initSwipe() {
   el.addEventListener('click', e => { if (performance.now() - swiped < 250) { e.stopPropagation(); e.preventDefault(); } }, true);   // the end of a swipe isn't a tap
 }
 
+/* the time you spent adds itself to your week, also when you leave part-way through */
+function spend() { if (ss) { logTime(ss.spent, 'Flashcards', 'cards'); ss.spent = {}; } }
+/* the end: how many you remembered, the next thing in today's plan (if you came from Today), and the ones you forgot */
 function endSession() {
   hush();
   if (!ss) return;
-  const mins = Math.max(1, Math.round((Date.now() - ss.start) / 60000));
-  const top = Object.entries(ss.topics).sort((a, b) => b[1] - a[1])[0];
-  lastSum = {...lastSum, mins, topic:top?.[0], logged:false};
-  const weak = Object.entries(ss.again).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  $('dTitle').textContent = ss.n ? `${ss.n} card${ss.n === 1 ? '' : 's'}, ${Math.round(ss.ok / ss.n * 100)}% remembered first time` : 'Session ended';
-  $('dWeak').innerHTML = weak.length ? '<h4 style="margin-top:18px">Look at these again</h4><ul class="clist">' + weak.map(([id, n]) => { const r = topicRef(id); return `<li><button type="button" class="ghost x" data-open="${id}">${esc(SUBJ[r.k].name)} · ${esc(label(r.k, r.t))}</button><em>${n} forgotten</em></li>`; }).join('') + '</ul><p class="note">Blurt these topics, then try a few exam questions on them.</p>' : '<p class="note">No cards forgotten. Nice work.</p>';
-  $('dLog').disabled = !top; $('dLog').textContent = top ? `Add ${mins} min to your revision chart` : 'Add to chart';
-  const n = ss.n, pct = n ? Math.round(ss.ok / n * 100) : 0;
-  ss = null; view('done'); refresh();
-  const q = queueSize(lastSum.sc), left = q.due + q.nw, next = Math.min(left, lastSum.most || 10);
-  $('dMore').hidden = !left; $('dMore').textContent = `Keep going · ${next} more`; lastSum.next = next;
-  window.scrollTo({top:0, behavior:'instant'});
-  emit('cards-done', {n, pct});
+  const {n, ok, miss, learn} = ss, from = lastSum?.from || 'today', sc = lastSum.sc;
+  if (!n) { spend(); ss = null; view('sess'); go(from); return; }   // nothing rated: straight back
+  const mins = Math.round(ss.all / 60), xp = xpNow().total - ss.x0, pct = Math.round(ok / n * 100);
+  spend(); ss = null; view('done'); refresh();
+  $('dRing').innerHTML = ring(pct, pct >= 80 ? 'met' : '') + `<b>${pct}%</b>`;
+  $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
+  $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` · ${mins} min` : ''} · +${xp} XP`;
+  const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
+  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${esc(c.q)}</b><br><span>${esc(short(c))}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
+  /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
+  const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
+  const nw = deckOnly ? Math.min(BATCH, newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10);
+  again = deckOnly ? () => startLearn(ids, from) : () => startSession(sc, from, more);
+  $('dMore').hidden = !more; $('dMore').textContent = deckOnly ? `Learn ${more} ${learn ? 'more' : `new card${more === 1 ? '' : 's'}`}` : `Keep going · ${more} more`; $('dMore').classList.toggle('ghost', from === 'today');
+  $('dBack').classList.toggle('ghost', go1 || (from !== 'today' && !!more)); $('dBack').textContent = from === 'today' && !go1 ? 'Back to Today' : 'Done';
+  window.scrollTo({top:0, behavior:'instant'}); $('dTitle').focus({preventScroll:true});
+  emit('cards-done', {n, pct, today:from === 'today'});
 }
 
 export function initStudy() {
   /* the study pane only opens with a session or its summary; leaving it ends the session */
-  setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study') ss = null; return t; });
+  setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study' && ss) { spend(); ss = null; refresh(); } return t; });
+  addEventListener('pagehide', spend);
   setNavFor(t => t === 'study' ? lastSum?.from || 'today' : t);
   $('sReveal').addEventListener('click', reveal);
   $('sExplain').addEventListener('click', explainCard);
@@ -176,12 +239,17 @@ export function initStudy() {
   document.addEventListener('keydown', e => {
     if (!ss || $('p-study').hidden || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
     if (ss.undo && (e.key === 'u' || (e.key === 'z' && (e.ctrlKey || e.metaKey)))) { e.preventDefault(); undo(); }
+    else if (ss.pick) { if (['1', '2', '3', '4'].includes(e.key) && ss.pick.got == null) { e.preventDefault(); choose(e.key - 1); } }
+    else if (seeing()) { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,summary')) { e.preventDefault(); met(); } }
     else if (!ss.rev && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('#sEnd,#sUndo,#sTypeT,.sayit')) { e.preventDefault(); reveal(); }
     else if (ss.rev && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); rate(+e.key); }
   });
   $('sEnd').addEventListener('click', endSession);
   $('sUndo').addEventListener('click', undo);
-  $('dMore').addEventListener('click', () => startSession(lastSum.sc, lastSum.from, lastSum.next));
+  $('dMore').addEventListener('click', () => again?.());
+  $('sNext').addEventListener('click', met);
+  $('sKnow').addEventListener('click', () => rate(4));
+  $('sPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'spNext') chosen(); else if (b.dataset.o != null) choose(+b.dataset.o); });
   $('sTypeT').addEventListener('click', () => { keepHow({type:typing() ? 'off' : 'on'}); if (ss) renderCard(); });
   /* not typing: tap anywhere on the card to turn it over */
   $('sFront').addEventListener('click', e => { if (!typing() && !e.target.closest('button,a,textarea')) reveal(); });
@@ -191,10 +259,4 @@ export function initStudy() {
   $('sSay2').addEventListener('click', e => ss && speak(short(ss.q[0]), e.currentTarget));
   $('sWork').addEventListener('toggle', fitCard);
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
-  $('dLog').addEventListener('click', () => {
-    if (!lastSum?.topic || lastSum.logged) return;
-    logSession({subj:topicRef(lastSum.topic).k, topic:lastSum.topic, mins:lastSum.mins, kind:'Flashcards', src:'cards'});
-    lastSum.logged = true; $('dLog').disabled = true; $('dLog').textContent = 'Added to your chart'; refresh();
-  });
-  $('dWeak').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; view('sess'); go('subjects'); openTopic(b.dataset.open); });
 }

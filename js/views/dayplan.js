@@ -1,0 +1,231 @@
+/* Today's plan: the few things worth doing today, in order. Each one ticks itself off as you do it, and when you
+   finish one the next is a tap away (nextButton, on the finish screens).
+   - Find your weak spots: the first time only. Until it's done (or put off) the plan is just that and your flashcards,
+     because the rest is chosen from your ratings.
+   - Flashcards: what's due and new today, up to 30, so a few days off never leaves you with a mountain.
+   - A topic: today's sessions from your calendar's plan or, without one, the topic that needs you most (focus.js).
+     A day your calendar leaves free stays free.
+   - One exam question, on that topic when there is one.
+   - Homework due today or tomorrow, or up to a week late.
+   What was chosen for today is kept on this device (localStorage 'swotbook-today') so it doesn't change under you.
+   Whether each thing is done is worked out from your saved data, so it's right on every device you use. */
+import { $, esc, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
+import { SUBJ, KEYS, topicRef } from '../course.js';
+import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
+import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
+import { bankReady, loadBank, questionsFor, findQuestion, topicOf, bestOf, timeFor } from '../questions.js';
+import { go, onEnter } from '../router.js';
+import { confetti, reduced } from '../motion.js';
+import { summary, xpNow, gain, notice } from '../xp.js';
+import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
+import { startSession, deckSteps } from './study.js';
+import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
+import { openQuestion } from './exam.js';
+import { openTopic } from './subjects.js';
+import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
+
+const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+/* day: what was chosen for today. n: flashcards to do · t: the topic · x: topics you added · q: the exam question ·
+   not, nq: topics and questions you passed over · open: you've seen it with something left to do · fin: you finished it.
+   sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
+let day = null, sel = '', sg = null, waiting = false;
+const failed = new Set();   // subjects whose questions couldn't load (offline)
+const save = () => { try { localStorage.setItem(TK, JSON.stringify(day)); } catch (e) {} };
+function read() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(TK)); } catch (e) {}
+  return {n:0, t:'', x:[], q:'', not:[], nq:[], ...(o?.d === T0() ? o : {}), d:T0()};
+}
+const sugg = () => sg ||= suggestions();
+const reviewed = () => +dayStat(T0()).n || 0;
+/* your calendar's plan has nothing on today: a day off */
+const dayOff = () => hasPlan() && !todayPlan().length;
+/* today's topics: your calendar's sessions, or the one chosen for you, and any you added */
+const topics = () => [...(hasPlan() ? todayPlan().map(b => b.t) : [day.t]), ...day.x].filter(id => topicRef(id));
+
+/* ---------- choosing ---------- */
+function choose(first) {
+  if (day?.d !== T0()) { day = read(); sel = ''; }
+  const was = JSON.stringify(day);
+  if (!day.n) { const q = queueSize('mix'), n = q.due + q.nw; if (n) day.n = Math.min(MOST, n + reviewed()); }
+  if (day.t && !topicRef(day.t)) day.t = '';
+  if (!day.t && !first && !hasPlan()) {
+    /* something you've already worked on today (perhaps on another device), or what needs you most */
+    const had = S.sess.filter(s => s.date === T0() && topicRef(s.topic) && worked(T0(), {t:s.topic, m:focusMins()})).pop();
+    day.t = had?.topic || nextTopic() || '';
+  }
+  if (JSON.stringify(day) !== was) save();
+}
+function nextTopic() {
+  const L = sugg().filter(s => s.id !== day.t && !day.x.includes(s.id)), later = S.prefs.later || {};
+  const f = L.find(s => !day.not.includes(s.id) && !later[s.id]) || L.find(s => !day.not.includes(s.id));
+  if (f) return f.id;
+  day.not = [];   // you've been through them all: start again from the top
+  return L[0]?.id;
+}
+/* is this topic's question bank here? If not it's fetched, and the plan is drawn again when it arrives */
+function ready(id) {
+  const k = topicRef(id)?.k; if (!k || bankReady(k) || failed.has(k)) return true;
+  if (!waiting) { waiting = true; loadBank(k).then(() => { waiting = false; if (!bankReady(k)) failed.add(k); renderDay(); }); }
+  return false;
+}
+/* today's exam question: one you haven't tried on today's topic, or on the next topic that has one */
+function question() {
+  if (day.q) { if (!ready(topicOf(day.q))) return null; const q = findQuestion(day.q); if (q) return q; }
+  const pc = q => { const b = bestOf(q.id); return b ? b.s / b.m : -1; }, long = q => q.m >= 3 && q.m <= 9 ? 0 : 1;
+  for (const id of new Set([...topics(), ...sugg().map(s => s.id)])) {
+    if (!ready(id)) return null;
+    const L = questionsFor(id).filter(q => !day.nq.includes(q.id) && pc(q) < .8).map(q => [q, Math.random()])
+      .sort(([a, r], [b, s]) => (pc(a) >= 0) - (pc(b) >= 0) || long(a) - long(b) || pc(a) - pc(b) || r - s);
+    if (L.length) { day.q = L[0][0].id; save(); return L[0][0]; }
+  }
+  day.q = '';
+  if (day.nq.length) { day.nq = []; return question(); }
+  return null;
+}
+
+/* ---------- the plan ---------- */
+/* each thing to do: {id, t title, b a few words about it, s more (html), m minutes, k subject, done, note (once done),
+   go [button, what it does], more [[button, what it does]], tick (one you can tick yourself), topic, hw, run} */
+export function items() {
+  if (!KEYS.length) return [];
+  sg = null;
+  const cn = S.prefs.diag ? 0 : Math.min(12, checkTopics().length), first = cn >= 4;
+  choose(first);
+  const L = [], d = T0(), ck = S.qz.find(z => z.sc === 'check' && z.d === d && z.fin);
+  if (first || ck) L.push({id:'check', t:'Find your weak spots', b:'Rates your topics for you', m:Math.max(2, Math.round(cn / 4)), done:!first, note:ck ? `${ck.ok} of ${ck.n} right` : '',
+    s:`${cn} quick questions across your subjects, about ${Math.max(2, Math.round(cn / 4))} min. Each one rates a topic, so your plan starts where you need it most.`,
+    go:['Start the check', () => startCheck('mix', 'today')], more:[['Not now', () => { S.prefs.diag = 'skip'; putPrefs(); refresh(); }]]});
+  const q = queueSize('mix'), r = reviewed(), n = Math.min(q.due + q.nw, Math.max(0, day.n - r));
+  if (n || (day.n && r)) {
+    const due = Math.min(n, q.due), nw = n - due, b = [due && `${due} due`, nw && `${nw} new`].filter(Boolean).join(', ');
+    L.push({id:'cards', t:n ? plural(n, 'flashcard') : 'Flashcards', b, s:b + (r ? ` · ${r} done already` : ''), m:cardMins(due, nw), done:!n, note:`${Math.min(r, day.n)} done`,
+      go:['Start', () => startSession('mix', 'today', n)], more:quizCards('mix') >= 4 ? [['Quick quiz', () => startQuiz('mix', 'today')]] : []});
+  }
+  if (!first) {
+    const why = Object.fromEntries(sugg().map(s => [s.id, s.why]));
+    const topic = (id, t, m, done, about, more, at) => { const k = topicRef(t).k; L.push({id, k, topic:t, t:topicLabel(t), b:SUBJ[k].name, m, at, done, s:[SUBJ[k].name, ...about].map(esc).join(' · '), note:`${m} min`, run:focusOn(t), more,
+      tick:(on, el) => tickSession(d, {k, t, m, at}, on, el), go:[`Focus for ${m} min`, () => { sel = ''; startFocus(k, t, m); go('today'); scrollTo({top:0}); }]}); };
+    const cards = t => deck(t).cards.some(c => isDue(c) || isNew(c)) ? [deckSteps(t, 'today')[0]] : [];
+    const pick = (id, t) => topic(id, t, focusMins(), worked(d, {t, m:focusMins()}), why[t] || [], [...cards(t), ['Something else', () => swapTopic(id)]]);
+    todayPlan().forEach((b, j) => { if (topicRef(b.t)) topic('s' + j, b.t, b.m, b.done, [`planned for ${b.at}`], [['Move to tomorrow', () => moveBlock(d, j)], ['Swap topic', () => swapBlock(d, j)]], b.at); });
+    if (!hasPlan() && day.t) pick('t', day.t);
+    day.x.forEach((t, j) => { if (topicRef(t)) pick('x' + j, t); });
+    const a = S.exq.filter(x => x.d === d && topicRef(x.topic)).sort((x, y) => (y.q === day.q) - (x.q === day.q) || y.at - x.at)[0], xq = a || dayOff() ? null : question();
+    if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
+    else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${plural(xq.m, 'mark')}`, m:Math.round(timeFor(xq.k, xq.m) / 60) + 1, done:false,
+      s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another question', swapQuestion]]});
+    else if (waiting) L.push({id:'exam', t:'Exam question', b:'Finding one for you', s:'', m:0, done:false, wait:true, more:[]});
+  }
+  for (const h of homework().slice(0, HW)) {
+    const n = dayDiff(h.due), k = SUBJ[h.subj] ? h.subj : '', what = k ? SUBJ[k].name + ' homework' : 'Homework';
+    L.push({id:'h-' + h.id, hw:h, k, t:h.title, b:what, s:esc(what), m:0, done:!!h.done, note:'Done', late:n < 0,
+      due:n < 0 ? `${plural(-n, 'day')} late` : n === 0 ? 'Due today' : 'Due tomorrow', tick:(on, el) => tickHw(h, on, el), go:['Mark as done', el => tickHw(h, true, el)],
+      more:[...(k && !focusOn() ? [[`Focus for ${focusMins()} min`, () => { startFocus(k, '', focusMins()); scrollTo({top:0}); }]] : []), ['All homework', () => go('homework')]]});
+  }
+  return L;
+}
+/* what's in the plan from your homework list, including what you've ticked off today */
+const homework = () => S.hw.filter(h => { const n = dayDiff(h.due); return n <= 1 && n >= LATE && (!h.done || h.dd === T0()); }).sort((x, y) => x.due.localeCompare(y.due));
+
+function swapTopic(id) {
+  const x = +id.slice(1), was = id === 't' ? day.t : day.x[x]; sg = null;
+  day.not.push(was); const to = nextTopic(); if (!to) return;
+  if (id === 't') day.t = to; else day.x[x] = to;
+  if (day.q && topicOf(day.q) === was) day.q = '';   // the exam question follows the topic
+  sel = id; save(); renderDay();
+  /* a topic you haven't been taught yet can wait until you say so */
+  if (!S.conf[was] && !S.prefs.later?.[was]) notice(`Swapped. Not learned ${topicLabel(was)} yet?`, () => { S.prefs.later = {...S.prefs.later, [was]:T0()}; putPrefs(); refresh(); notice('OK. It won’t be suggested for now.'); }, 'Not yet');
+}
+function swapQuestion() { day.nq.push(day.q); day.q = ''; sel = 'exam'; sg = null; save(); renderDay(); }
+/* everything's done and you want more: the next topic joins the plan */
+function addTopic() { sg = null; const id = nextTopic(); if (!id) return; day.x.push(id); sel = 'x' + (day.x.length - 1); save(); renderDay(); }
+function tickHw(h, on, el) {
+  const b = xpNow(); h.done = on; if (on) h.dd = T0(); else delete h.dd;
+  put('h-' + h.id, h); if (!on) return refresh();
+  gain(b, el); const li = el?.closest?.('li'); if (!li || reduced()) return refresh();
+  li.classList.add('tick'); confetti(li.querySelector('.dp-c'), 12); setTimeout(refresh, 320);
+}
+
+/* the next thing to start: what the finish screens offer, and what your buddy suggests */
+export const nextUp = () => items().find(x => !x.done && !x.hw && !x.run && !x.wait) || null;
+export const upLabel = x => x.id === 'exam' ? 'Exam question on ' + topicLabel(topicOf(day.q)) : x.topic ? `${x.m} min on ${x.t}` : x.t;
+/* a wide button that carries you on to it, or a line to say there's nothing left */
+export function nextButton() {
+  const L = items(), x = L.find(y => !y.done && !y.hw && !y.run && !y.wait);
+  if (!x) return L.length && L.every(y => y.done) ? '<p class="dp-fin"><b>That’s everything for today.</b> Your plan is done.</p>' : '';
+  return `<button type="button" class="dp-next" data-dpn="${esc(x.id)}"><span><small>Next today</small><b>${esc(upLabel(x))}</b></span>${x.topic ? '' : `<em>${x.m} min</em>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button>`;
+}
+const startNext = id => { const x = items().find(y => y.id === id && !y.done && y.go) || nextUp(); if (x) x.go[1](); else go('today'); };
+
+/* ---------- drawing it ---------- */
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+const IC = {check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
+  exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
+/* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
+const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
+  : x.done ? `<span class="dp-c ok"><i>${TICK}</i><span class="sr">Done: </span></span>` : `<span class="dp-c ic">${IC[x.run ? 'run' : x.id]}</span>`;
+function row(x, open, fresh) {
+  const sw = x.k ? '<span class="sw"></span>' : '', st = x.k ? ` style="--c:var(--${x.k})"` : '', due = x.due ? `<b class="${x.late ? 'late' : 'soon'}">${esc(x.due)}</b>` : '';
+  if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
+  if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? `${x.m} min` : '')}</em>${CHEV}</button></li>`;
+  return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
+    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && x.id !== 'check' ? ` · about ${x.m} min` : ''}</p>
+    <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;
+}
+
+let list = [], shown = '', was = '';   // what's drawn: the plan, its html and the open row
+export function renderDay() {
+  const box = $('dayPlan'); if (!box || !KEYS.length) return;
+  const L = list = items(), n = L.length, done = L.filter(x => x.done).length, all = n > 0 && done === n, mins = L.reduce((a, x) => a + (x.done || x.run ? 0 : x.m), 0);
+  const h = new Date().getHours(), about = mins ? `about ${mins} min` : '';
+  $('dpHi').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  $('dpSub').textContent = !n ? 'Nothing on your list today.' : all ? 'Everything on today’s list is done.' : done ? `${done} of ${n} done${about ? `, ${about} to go` : ''}` : `${plural(n, 'thing')} to do today${about ? `, ${about}` : ''}`;
+  $('dpBar').innerHTML = L.map((x, i) => `<i${i < done ? ' class="ok"' : ''}></i>`).join('');
+  $('dpBar').hidden = n < 2; $('dpBar').setAttribute('aria-label', `${done} of ${n} done`);
+  if (sel && !L.some(x => x.id === sel && !x.done)) sel = '';
+  const cur = sel || (focusOn() ? '' : (L.find(x => !x.done && !x.hw && !x.wait) || L.find(x => !x.done && !x.wait))?.id) || '', more = homework().length - HW;
+  const html = open => (all ? finished() : !n ? empty() : '') + (n ? `<ol class="dp">${L.map(x => row(x, x.id === cur, open)).join('')}</ol>` : '')
+    + (more > 0 ? `<p class="dp-more"><button type="button" class="ghost x" data-go="homework">${more} more due soon in Homework</button></p>` : '');
+  const now = html(false);
+  if (now !== shown || !box.firstChild) {
+    /* the keyboard stays where it was: on the same button, or the open row's main one */
+    const f = box.contains(document.activeElement) ? document.activeElement.dataset : null, k = f && ['dpt', 'dps', 'dpm', 'dpo', 'dpl', 'dpx'].find(a => f[a] != null);
+    box.innerHTML = was && cur && cur !== was ? html(true) : now; shown = now;
+    if (f) (k && box.querySelector(`[data-${k}="${CSS.escape(f[k])}"]${f.i ? `[data-i="${f.i}"]` : ''}`) || box.querySelector('[data-dps]') || box.querySelector('button'))?.focus({preventScroll:true});
+  }
+  was = cur;
+  if (n && !all && !day.open) { day.open = 1; save(); }
+  if (all && day.open && !day.fin && !$('p-today').hidden) { day.fin = 1; save(); celebrate(); }
+}
+/* the last thing is ticked off */
+function celebrate() {
+  setTimeout(() => { const t = $('dayPlan')?.querySelector('.dp-end h3'); if (t?.getClientRects().length) confetti(t, 26); emit('day-done'); }, 350);
+}
+const extra = first => `<div class="row"><button type="button" class="ghost" data-dpx="topic">${first}</button>${quizCards('mix') >= 4 ? '<button type="button" class="ghost" data-dpx="quiz">Quick quiz</button>' : ''}</div>`;
+function finished() {
+  const t = iso(addDays(today(), 1)), n = allCards().filter(c => S.srs[c.id] && S.srs[c.id].d <= t && !isDue(c)).length, st = summary().st;
+  const s = [n ? `${plural(n, 'flashcard')} come${n === 1 ? 's' : ''} back tomorrow.` : '', st.n > 1 ? `Your streak is safe at ${st.n} days.` : ''].filter(Boolean).join(' ');
+  return `<div class="dp-end"><h3>That’s today done</h3><p>${esc(s || 'Come back tomorrow for the next one.')}</p>${extra('One more topic')}</div>`;
+}
+const empty = () => `<div class="dp-end"><h3>${dayOff() ? 'A day off' : 'All caught up'}</h3><p>${dayOff() ? 'Your calendar has no revision planned today.' : 'Nothing is due.'}</p>${extra('Work on a topic')}</div>`;
+
+export function initDay() {
+  const box = $('dayPlan'), find = id => list.find(x => x.id === id);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const D = b.dataset;
+    if (D.dps) find(D.dps)?.go[1](b);
+    else if (D.dpm) find(D.dpm)?.more[+D.i]?.[1](b);
+    else if (D.dpo) { sel = D.dpo; renderDay(); }
+    else if (D.dpl) { openTopic(D.dpl); go('subjects'); }
+    else if (D.dpx === 'topic') addTopic();
+    else if (D.dpx === 'quiz') startQuiz('mix', 'today');
+  });
+  box.addEventListener('change', e => { const x = find(e.target.dataset.dpt); if (x) x.tick(e.target.checked, e.target); });
+  /* the Next button, wherever it is */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-dpn]'); if (b) startNext(b.dataset.dpn); });
+  onEnter('today', renderDay);
+  addEventListener('online', () => { failed.clear(); renderDay(); });
+}

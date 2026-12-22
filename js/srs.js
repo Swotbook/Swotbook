@@ -26,10 +26,10 @@ export const short = c => c.s || c.a;
 export const allCards = k => { const seen = new Set(); return (k ? [k] : KEYS).flatMap(s => SUBJ[s].papers.flatMap(p => p.ids.flatMap(id => deck(id).cards))).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* the cards in a set of topics (decks), once each */
 export const deckCards = ids => { const seen = new Set(); return ids.flatMap(id => topicRef(id) ? deck(id).cards : []).filter(c => !seen.has(c.id) && seen.add(c.id)); };
-/* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'd:<id>,<id>…' (decks you picked)
-   or 'a:<id>,<id>…' (every card in those decks, due or not).
-   scIds gives the topics for the last two, otherwise null */
-export const scIds = sc => sc.startsWith('t:') ? [sc.slice(2)] : /^[da]:/.test(sc) ? sc.slice(2).split(',').filter(Boolean) : null;
+/* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'd:<id>,<id>…' (decks you picked),
+   'r:<id>,…' (only what's due in those decks) or 'a:<id>,…' (every card in them, due or not).
+   scIds gives the topics for all but the first two, otherwise null */
+export const scIds = sc => sc.startsWith('t:') ? [sc.slice(2)] : /^[dar]:/.test(sc) ? sc.slice(2).split(',').filter(Boolean) : null;
 export const poolFor = sc => { const ids = scIds(sc); return ids ? deckCards(ids) : allCards(sc === 'mix' ? null : sc); };
 export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
@@ -67,7 +67,7 @@ export function buildQueue(sc) {
 }
 function mixed(sc) {
   const ids = scIds(sc), pool = poolFor(sc);
-  let due = shuffle(pool.filter(isDue)), nw = shuffle(pool.filter(isNew));
+  let due = shuffle(pool.filter(isDue)), nw = sc.startsWith('r:') ? [] : shuffle(pool.filter(isNew));
   if (!ids) {
     nw = nw.map((c, i) => [c, i]).sort((a, b) => prio(a[0].topic) - prio(b[0].topic) || a[1] - b[1]).map(x => x[0]);
     if (sc === 'mix') nw = rr(nw, c => c.k);
@@ -79,7 +79,11 @@ function mixed(sc) {
   return out;
 }
 /* how many cards a session on sc would bring: due ones, and new ones (up to today's allowance, except for topics you picked) */
-export const queueSize = sc => { const pool = poolFor(sc), nw = pool.filter(isNew).length; return {due:pool.filter(isDue).length, nw:scIds(sc) ? nw : Math.min(nw, newLeft())}; };
+export const queueSize = sc => { const pool = poolFor(sc), nw = sc.startsWith('r:') ? 0 : pool.filter(isNew).length; return {due:pool.filter(isDue).length, nw:scIds(sc) ? nw : Math.min(nw, newLeft())}; };
+/* what Learn takes next from some decks: a handful of new cards that sit together in the deck, in a fresh order */
+export const BATCH = 8;
+export const newCards = sc => poolFor(sc).filter(isNew);
+export const learnNext = sc => shuffle(newCards(sc).slice(0, BATCH));
 
 /* g: 1 forgot, 2 hard, 3 got it, 4 easy. i = days until next review, e = ease */
 export function schedule(c, g) {
@@ -90,5 +94,7 @@ export function schedule(c, g) {
   else { i = i < 1 ? 4 : Math.round(Math.max(i, 2) * e * 1.3); e += .15; }
   return {...o, i, e:Math.round(e * 100) / 100, r:o.r + 1, d:iso(addDays(today(), i))};
 }
+/* about how long a session takes: 10 seconds for a card you've met, 25 for a new one (read it, then recall it) */
+export const cardMins = (due, nw) => due + nw ? Math.max(1, Math.round((due * 10 + nw * 25) / 60)) : 0;
 export const ivl = i => i === 0 ? 'again now' : i === 1 ? '1 day' : i < 30 ? i + ' days' : Math.round(i / 30) + ' mo';
 export function week7() { let n = 0, ok = 0; for (let i = 0; i < 7; i++) { const s = dayStat(iso(addDays(today(), -i))); n += s.n; ok += s.ok; } return {n, ok}; }

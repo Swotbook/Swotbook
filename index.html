@@ -79,36 +79,25 @@
 <!-- WELCOME (first visit, and changing subjects from Settings) -->
 <section class="band pane" id="p-welcome" role="tabpanel" hidden><div class="wrap" id="wlc"></div></section>
 
-<!-- TODAY -->
+<!-- TODAY: the day's plan (js/views/dayplan.js), with the focus timer above it while it runs (js/views/focus.js) -->
 <section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
+  <div class="secthead dp-head"><div><h2 id="dpHi">Today</h2><p class="note" id="dpSub"></p></div><div class="dp-bar" id="dpBar" role="img" hidden></div></div>
   <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
-  <div class="panel tt-today" id="tPlan" hidden></div>
-  <div class="cards3">
-    <div class="panel fill-card" id="tCardsBox"><h3>Flashcards today</h3><div id="tCards"></div></div>
-    <div class="panel"><h3>Homework due</h3><ul class="hw" id="dueSoon"></ul><div class="row" style="margin-top:14px"><button type="button" class="ghost x" data-go="homework">All homework</button></div></div>
-    <div class="panel exam-card" id="nextExamBox"><h3>Next exam</h3><div id="nextExam"></div></div>
-  </div>
-  <div class="grid">
-    <div>
-      <h2 id="weekTitle">This week</h2>
-      <div class="panel">
-        <div class="week" id="week"></div>
-        <div class="daylab" id="daylab"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-    </div>
-    <div>
-      <details class="logbox" id="logBox" open><summary><h2>Log revision</h2></summary>
-      <form id="fSess" class="panel">
+  <div class="panel dp-box" id="dayPlan"></div>
+  <div class="td-cols">
+    <section class="panel td-up" aria-labelledby="tUpT"><div class="td-h"><h3 id="tUpT">Coming up</h3><button type="button" class="ghost x" data-go="plan">Calendar</button></div><div id="tUp"></div></section>
+    <section class="panel td-wk" aria-labelledby="tWkT"><div class="td-h"><h3 id="tWkT">This week</h3><button type="button" class="ghost x" data-go="progress">Progress</button></div><div id="tWeek"></div>
+      <details class="logbox" id="logBox"><summary>Log revision</summary>
+      <form id="fSess">
         <label class="full">Subject<select id="sSubj"></select></label>
         <label class="full">Topic<select id="sTopic"></select></label>
         <label>Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
         <label>Date<input id="sDate" type="date" required></label>
         <label class="full">Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
         <label class="full">Marks, for past papers (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
-        <button type="submit">Log session</button>
+        <button type="submit">Log it</button>
       </form></details>
-    </div>
+    </section>
   </div>
 </div></section>
 
@@ -229,8 +218,9 @@
           <p class="a" id="sA"></p>
           <details class="swork" id="sWork" hidden><summary>Show working</summary><p id="sWorkP"></p></details>
           <div class="sx ai-only"><button type="button" class="ghost x" id="sExplain">Explain this</button><p class="sxp" id="sExp" aria-live="polite" hidden></p></div>
-          <p class="note" style="margin:16px 0 8px">How well did you know it?</p>
-          <div class="rate">
+          <div class="row sgo" id="sMet" hidden><button type="button" id="sNext">Next</button><button type="button" class="ghost x" id="sKnow">I know this one</button><p class="note" id="sMetTip">Read it, then say it without looking. You’ll be asked it soon.</p></div>
+          <p class="note" id="sHow" style="margin:16px 0 8px">How well did you know it?</p>
+          <div class="rate" id="sRate">
             <button type="button" class="r1" id="r1" data-g="1">Forgot<small></small></button>
             <button type="button" class="r2" id="r2" data-g="2">Hard<small></small></button>
             <button type="button" class="r3" id="r3" data-g="3">Got it<small></small></button>
@@ -239,14 +229,16 @@
         </div>
       </div>
     </div>
+    <div class="qcard qz" id="sPick" hidden></div>
     <p class="note sswipe" id="sSwipe" hidden>You can swipe too: right if you knew it, left if you forgot.</p>
-    <p class="hint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
+    <p class="hint" id="sHint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
   </div>
   <div id="lDone" class="study" hidden>
-    <div class="qcard">
-      <h2 id="dTitle"></h2>
+    <div class="qcard fin">
+      <div class="fin-top"><span class="fin-ring" id="dRing" aria-hidden="true"></span><div><h2 id="dTitle" tabindex="-1"></h2><p class="meta" id="dSub"></p></div></div>
+      <div id="dNext"></div>
+      <div class="row"><button type="button" id="dMore" hidden>Keep going</button><button type="button" class="ghost" id="dBack">Done</button></div>
       <div id="dWeak"></div>
-      <div class="row" style="margin-top:16px"><button type="button" id="dMore" hidden>Keep going</button><button type="button" class="ghost" id="dBack">Done</button><button type="button" class="ghost" id="dLog">Add to chart</button></div>
     </div>
   </div>
 </div></section>
@@ -302,25 +294,30 @@
 <section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">
   <h2>Progress</h2>
   <div class="panel xpbox" id="lvlBox"></div>
-  <div class="stats" id="stats"></div>
+  <div class="pg-2">
+    <section class="panel pg-wk" aria-labelledby="weekTitle">
+      <div class="td-h"><div><h3 id="weekTitle"></h3><p class="note" id="weekSub"></p></div><div class="cal-nav"><button type="button" class="hicon" data-wk="1" aria-label="Earlier week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="hicon" data-wk="-1" aria-label="Later week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+      <div class="week" id="week"></div>
+      <div class="daylab" id="daylab"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="panel" aria-labelledby="fcT"><div class="td-h"><div><h3 id="fcT">Flashcards coming back</h3><p class="note" id="fcSub"></p></div></div>
+      <div class="week one" id="fcWeek"></div>
+      <div class="daylab" id="fcLab"></div>
+      <p class="note" id="fcNote"></p>
+    </section>
+  </div>
+  <h2>By subject</h2>
+  <div class="panel pg-by"><table class="pg-t"><thead><tr><th>Subject</th><th>Topics</th><th>Flashcards</th><th>Exam questions</th><th>This week</th></tr></thead><tbody id="subjAll"></tbody></table></div>
   <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
   <ul class="badges" id="badges"></ul>
   <p class="after"><button type="button" class="ghost x" id="bdgAll" aria-expanded="false" aria-controls="badges">Show all</button></p>
-  <h2>Confidence by subject</h2>
-  <div class="panel" id="confAll" style="margin-bottom:28px"></div>
-  <div id="xqSec"><h2>Exam questions</h2>
-  <div class="panel" id="xqAll" style="margin-bottom:28px"></div></div>
-  <div class="cols">
-    <div>
-      <h2>Recent sessions</h2>
-      <div class="scroll"><table class="stack sess"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
-      <p class="after"><button type="button" class="ghost x" id="sessAll" hidden>Show more</button></p>
-    </div>
-    <div id="ppSec">
-      <h2>Past paper scores</h2>
-      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
-      <p class="note">Log a past paper on Today with its marks (e.g. 62/100). Grade boundaries change every year, so compare with the board's published boundaries.</p>
-    </div>
+  <div class="pg-2 pg-hist">
+    <section><h2>Recent sessions</h2>
+      <ul class="panel pg-l" id="sessRows"></ul>
+      <p class="after"><button type="button" class="ghost x" id="sessAll" hidden>Show more</button></p></section>
+    <section id="ppSec"><h2>Past papers</h2>
+      <ul class="panel pg-l" id="ppRows"></ul></section>
   </div>
 </div></section>
 
@@ -353,13 +350,14 @@
       <div class="sl-head"><label for="newPer">New flashcards per day</label><output id="npOut" for="newPer">15</output></div>
       <input type="range" id="newPer" min="0" max="4" step="1" value="2">
       <div class="ticks snap" id="npTicks"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
+      <label class="lchk"><input type="checkbox" id="newMeet" checked> Show me a new card’s answer before asking it</label>
     </div>
     <div class="slide">
       <div class="sl-head"><label for="focusLen">Focus timer</label><output id="fmOut" for="focusLen">25 min</output></div>
       <input type="range" id="focusLen" min="0" max="5" step="1" value="2">
       <div class="ticks snap" id="fmTicks"><button type="button" data-fm="0" tabindex="-1">15</button><button type="button" data-fm="1" tabindex="-1">20</button><button type="button" data-fm="2" tabindex="-1">25</button><button type="button" data-fm="3" tabindex="-1">30</button><button type="button" data-fm="4" tabindex="-1">45</button><button type="button" data-fm="5" tabindex="-1">60</button></div>
     </div>
-    <p class="note">You earn XP for flashcards, quizzes, exam questions, the focus timer, revision you log and homework you tick off: see how in Progress. The focus timer is on Today, under Next up, and on every topic in Subjects. Exam dates are set in Exams.</p>
+    <p class="note">You earn XP for flashcards, quizzes, exam questions, the focus timer, revision you log and homework you tick off: see how in Progress. The focus timer is on every topic in Today’s plan and in Subjects. Exam dates are set in Exams.</p>
   </details>
   <details class="fold"><summary>Your subjects</summary>
     <ul class="mysubj" id="mySubj"></ul>

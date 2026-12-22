@@ -1,13 +1,14 @@
 /* Quiz: quick rounds of up to 10 multiple-choice questions made from your flashcards.
-   The wrong answers are other cards' answers, from the same topic where possible and of a similar
-   length, so the longest answer isn't always the right one. A right answer earns 2 XP, or 3 once
+   The wrong answers are written for each card, from common slips (js/wrong.js). For your own cards they're
+   other cards' answers, from the same topic where possible and of a similar length, so the longest answer
+   isn't always the right one. A right answer earns 2 XP, or 3 once
    you're on a run of 3; finishing a round adds 5, or 15 if every answer was right.
    A miss puts that card into today's flashcard review. A right answer on a card that's due (or new)
    moves it on a little, less than recalling it would, because picking an answer is easier than
    remembering it.
    The weak-spot check is a round with one question from each of up to 12 topics you haven't rated,
    spread across your subjects and papers. A right answer rates the topic amber and a wrong one red;
-   "Not learned yet" leaves it unrated, and Next up passes over it for now (S.prefs.later). A rating
+   "Not learned yet" leaves it unrated, and your plan passes over it for now (S.prefs.later). A rating
    you've set yourself is never changed, and the check doesn't touch flashcard scheduling. */
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
@@ -18,11 +19,14 @@ import { confetti } from '../motion.js';
 import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
 import { startSession } from './study.js';
 import { openTopic } from './subjects.js';
+import { nextButton } from './dayplan.js';
+import { logTime } from './today.js';
+import { loadWrong, wrongFor } from '../wrong.js';
 
 const N = 10;
 /* Q: the round. list: [{c, opts, right}] · i: question shown · picked: the answer chosen (null before)
-   · run: right answers in a row · z: the saved round (made on the first answer) */
-let Q = null, pools = {};
+   · run: right answers in a row · z: the saved round (made on the first answer) · spent: seconds on each topic */
+let Q = null, pools = {}, nth = 0;
 const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.\s]+$/, '');
 const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
@@ -43,27 +47,37 @@ function pickCards(sc) {
 }
 /* the answer as an option: a practice question's short answer, otherwise the card's answer */
 const ans = c => c.s || c.a;
-/* three wrong answers. A practice question brings its own (the usual slips); otherwise
-   same topic first, then the same subject, closest in length (with a little chance) */
-function optionsFor(c) {
-  const a = ans(c), used = new Set([norm(a)]), out = [];
+const mixed = (a, out) => { const opts = shuffle([a, ...out]); return {opts, right:opts.indexOf(a)}; };
+/* the card's own wrong answers if it has them; otherwise three other cards' answers: same topic first,
+   then the same subject, closest in length (with a little chance) */
+export function optionsFor(c) {
+  const a = ans(c), own = wrongFor(c); if (own?.length === 3) return mixed(a, own);
+  const used = new Set([norm(a)]), out = [];
   const take = list => { for (const x of list) { const k = norm(x); if (!k || used.has(k)) continue; used.add(k); out.push(x); if (out.length === 3) return; } };
-  if (c.w) take(shuffle([...c.w]));
-  if (out.length < 3) {
-    const pool = pools[c.k] ||= allCards(c.k).filter(x => x.a);
-    take(pool.filter(x => x.id !== c.id && !!x.s === !!c.s).map(x => [ans(x), (x.topic === c.topic ? 0 : 1e4) + Math.abs(ans(x).length - a.length) * (1 + Math.random() * .6)]).sort((p, q) => p[1] - q[1]).map(x => x[0]));
-  }
+  const pool = pools[c.k] ||= allCards(c.k).filter(x => x.a);
+  take(pool.filter(x => x.id !== c.id && !!x.s === !!c.s).map(x => [ans(x), (x.topic === c.topic ? 0 : 1e4) + Math.abs(ans(x).length - a.length) * (1 + Math.random() * .6)]).sort((p, q) => p[1] - q[1]).map(x => x[0]));
   if (out.length < 3) take(shuffle(allCards().filter(x => x.k !== c.k && x.a && !x.s)).map(ans));   // too few cards in this subject: borrow
-  const opts = shuffle([a, ...out]);
-  return {opts, right:opts.indexOf(a)};
+  return mixed(a, out);
 }
+/* the wrong answers for a round's subjects, then the round, unless you've started another meanwhile */
+export async function withWrong(ks, start) { const me = ++nth; await loadWrong([...new Set(ks)]); if (me === nth) { pools = {}; start(); } }
+/* the options as buttons. Once you've picked one, the right one is ticked */
+export const choices = (it, picked) => it.opts.map((o, j) => {
+  const done = picked != null, st = !done ? '' : j === it.right ? 'right' : j === picked ? 'wrong' : 'dim';
+  return `<button type="button" data-o="${j}" class="${st}"${done ? ' aria-disabled="true"' : ''}><span class="k">${st === 'right' ? TICK : st === 'wrong' ? CROSS : j + 1}</span><span>${esc(o)}</span>${st === 'right' ? '<span class="sr"> (right answer)</span>' : st === 'wrong' ? '<span class="sr"> (your answer)</span>' : ''}</button>`;
+}).join('');
 
 export function startQuiz(sc, from) {
-  pools = {};
+  const ids = scIds(sc);
+  return withWrong(ids ? ids.map(id => topicRef(id)?.k) : sc === 'mix' ? KEYS : [sc], () => newRound(sc, from));
+}
+function newRound(sc, from) {
   const cards = pickCards(sc); if (!cards.length) return;
-  Q = {sc, from:from || 'today', list:cards.map(c => ({c, ...optionsFor(c)})), i:0, picked:null, run:0, best:0, ok:0, miss:[], z:null, end:false};
+  Q = {sc, from:from || 'today', list:cards.map(c => ({c, ...optionsFor(c)})), i:0, picked:null, run:0, best:0, ok:0, miss:[], z:null, end:false, last:Date.now(), spent:{}};
   go('quiz'); render();
 }
+/* the time you spent adds itself to your week (not the weak-spot check: that isn't revision) */
+function spend() { if (Q?.spent) { logTime(Q.spent, 'Quiz', 'quiz'); Q.spent = {}; } }
 
 /* ---------- the weak-spot check ---------- */
 const BROAD = /practice|practical|essay|^NEA|skills/i;   // catch-all topics that one question can't rate
@@ -82,8 +96,8 @@ function checkCard(id) {
   const cs = deck(id).cards.filter(c => !c.mine && c.q && c.a), short = cs.filter(c => ans(c).length <= 140 && c.q.length <= 180), L = short.length ? short : cs;
   return L[Math.floor(Math.random() * L.length)];
 }
-export function startCheck(sc = 'mix', from) {
-  pools = {};
+export const startCheck = (sc = 'mix', from) => withWrong(sc === 'mix' ? KEYS : [sc], () => newCheck(sc, from));
+function newCheck(sc, from) {
   const ids = checkTopics(sc).slice(0, sc === 'mix' ? 12 : 10); if (!ids.length) return;
   Q = {sc, check:true, from:from || 'today', list:ids.map(id => { const c = checkCard(id); return {c, ...optionsFor(c)}; }), i:0, picked:null, run:0, best:0, ok:0, miss:[], nl:[], rated:{}, z:null, end:false};
   go('quiz'); render();
@@ -103,11 +117,12 @@ function nudge(c) { const o = {i:0, e:2.5, r:0, l:0, ...(S.srs[c.id] || {})}, i 
 function answer(o) {
   if (!Q || Q.end || Q.picked != null) return;
   const it = Q.list[Q.i], c = it.c, right = o === it.right, nl = o < 0, b = xpNow();
+  if (Q.spent) { Q.spent[c.topic] = (Q.spent[c.topic] || 0) + Math.min(60, (Date.now() - Q.last) / 1000); Q.last = Date.now(); }
   Q.picked = o; Q.run = right ? Q.run + 1 : 0; Q.best = Math.max(Q.best, Q.run);
   if (right) Q.ok++; else (nl ? Q.nl : Q.miss).push(it);
   if (!Q.z) { Q.z = {id:uid(), d:T0(), at:Date.now(), sc:Q.check ? 'check' : Q.sc, n:0, ok:0, best:0, x:0, fin:false}; S.qz.push(Q.z); }
   const z = Q.z; z.n++; if (right) z.ok++; z.best = Q.best; z.x += quizXP(right, Q.run);
-  if (!Q.check) {   // the check only rates topics: one question isn't revision, so Next up still suggests them
+  if (!Q.check) {   // the check only rates topics: one question isn't revision, so your plan still suggests them
     if (!right) S.srs = {...S.srs, [c.id]:schedule(c, 1)};
     else if (isNew(c) || isDue(c)) S.srs = {...S.srs, [c.id]:nudge(c)};
     putSrs();
@@ -124,7 +139,7 @@ function next() {
   const z = Q.z, b = xpNow(), n = Q.list.length;
   z.fin = true; if (n >= 5) z.x += roundXP(n, Q.ok); put('z-' + z.id, z);
   if (Q.check && S.prefs.diag !== 'done') { S.prefs.diag = 'done'; putPrefs(); }
-  Q.end = true; refresh(); render(); toTop();
+  Q.end = true; spend(); refresh(); render(); toTop();
   gain(b, $('qzScore'));
   if (n >= 5 && Q.ok === n) confetti($('qzScore'), 26);
   emit('quiz-end', {ok:Q.ok, n, check:Q.check});
@@ -137,32 +152,33 @@ function checkEnd() {
   const n = Q.list.length, z = Q.z, ids = Q.list.map(it => it.c.topic), by = v => ids.filter(id => Q.rated[id] === v);
   const red = by(1), amber = by(2), later = by(0);
   Q.next = red[0] ? 't:' + red[0] : buildQueue('mix').length ? 'mix' : '';
+  const on = Q.from === 'today' ? nextButton() : '';
   const row = id => { const k = topicRef(id)?.k; return `<li><button type="button" class="ck-row" data-topic="${esc(id)}"><span class="dot ${CONF[Q.rated[id]]?.[1] || ''}" aria-hidden="true"></span><span class="ck-t"><b>${esc(topicLabel(id))}</b><span><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k]?.name || '')}</span></span></button></li>`; };
   const group = (L, h, p) => L.length ? `<div class="ck-group"><h4>${h}</h4>${p ? `<p class="note">${p}</p>` : ''}<ul class="ck-list">${L.map(row).join('')}</ul></div>` : '';
   return `<div class="qcard qz qzend ckend"><p class="qzeye">Weak-spot check done</p>
     <h2 id="qzScore">${red.length ? `${red.length} weak spot${red.length === 1 ? '' : 's'} found` : 'No weak spots found'}</h2>
     <p class="meta">${Q.ok} out of ${n} right · +${fmt(z?.x || 0)} XP</p>
-    <div class="row">${Q.next ? `<button type="button" id="ckStudy">${red.length ? 'Study your weakest topic' : 'Start review'}</button>` : ''}<button type="button" class="${Q.next ? 'ghost' : ''}" id="qzDone">Done</button></div>
-    ${group(red, 'Weak spots: rated red', 'Next up suggests these first, and their flashcards come up first.')}
+    ${on}<div class="row">${Q.next && !on ? `<button type="button" id="ckStudy">${red.length ? 'Study your weakest topic' : 'Start review'}</button>` : ''}<button type="button" class="${Q.next || on ? 'ghost' : ''}" id="qzDone">Done</button></div>
+    ${group(red, 'Weak spots: rated red', 'These come up first, in your plan and in your flashcards.')}
     ${group(amber, 'Right: rated amber', '')}
-    ${group(later, 'Not learned yet: left unrated', 'Next up will leave these for now.')}
+    ${group(later, 'Not learned yet: left unrated', 'These won’t be suggested for now.')}
     <p class="note">These ratings are a starting point. Change any of them on the topic’s page.</p></div>`;
 }
 
 function render() {
   const box = $('qzBox');
   if (Q.end && Q.check) {
-    box.style.setProperty('--c', 'var(--amb)'); box.innerHTML = checkEnd(); ($('ckStudy') || $('qzDone')).focus({preventScroll:true});
+    box.style.setProperty('--c', 'var(--amb)'); box.innerHTML = checkEnd(); (box.querySelector('.dp-next') || $('ckStudy') || $('qzDone')).focus({preventScroll:true});
     return;
   }
   if (Q.end) {
-    const n = Q.list.length, z = Q.z;
+    const n = Q.list.length, z = Q.z, on = Q.from === 'today' ? nextButton() : '', go1 = on.startsWith('<button');
     box.style.setProperty('--c', 'var(--amb)');
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
-      <div class="row"><button type="button" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
+      ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
       ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${esc(it.c.q)}</b><br><span>${esc(short(it.c))}</span></li>`).join('')}</ul></div>` : ''}</div>`;
-    $('qzAgain').focus({preventScroll:true});
+    (box.querySelector('.dp-next') || $('qzAgain')).focus({preventScroll:true});
     return;
   }
   const it = Q.list[Q.i], c = it.c, done = Q.picked != null, n = Q.list.length, right = done && Q.picked === it.right;
@@ -172,14 +188,11 @@ function render() {
     <div class="qcard qz">
       <div class="chip"><span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</span></div>
       <p class="q" id="qzQ">${esc(c.q)}</p>
-      <div class="qzopts" id="qzOpts" role="group" aria-labelledby="qzQ">${it.opts.map((o, j) => {
-        const st = !done ? '' : j === it.right ? 'right' : j === Q.picked ? 'wrong' : 'dim';
-        return `<button type="button" data-o="${j}" class="${st}"${done ? ' aria-disabled="true"' : ''}><span class="k">${st === 'right' ? TICK : st === 'wrong' ? CROSS : j + 1}</span><span>${esc(o)}</span>${st === 'right' ? '<span class="sr"> (right answer)</span>' : st === 'wrong' ? '<span class="sr"> (your answer)</span>' : ''}</button>`;
-      }).join('')}</div>
+      <div class="qzopts" id="qzOpts" role="group" aria-labelledby="qzQ">${choices(it, Q.picked)}</div>
       ${Q.check && !done ? '<button type="button" class="ghost qznl" id="qzNL">Not learned yet</button>' : ''}
       ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${esc(c.a)}</p></div>` : ''}
       <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : Q.check ? checkFB(c, right) : right ? `<b>Right.</b> ${Q.run >= 3 ? `${Q.run} in a row, 3 XP each.` : Q.run === 2 ? 'One more in a row for 3 XP each.' : ''}` : '<b>Not this one.</b> The right answer is ticked. It’s now in today’s flashcards.'}</p>
-        ${done ? `<button type="button" id="qzNext">${Q.i + 1 < n ? 'Next' : 'See results'}</button>` : `<span class="note">${Q.check ? 'Keys 1 to 4 answer, N if you haven’t learned it yet.' : 'Keys 1 to 4 also answer.'}</span>`}</div>
+        ${done ? `<button type="button" id="qzNext">${Q.i + 1 < n ? 'Next' : 'See results'}</button>` : `<span class="note keys">${Q.check ? 'Keys 1 to 4 answer, N if you haven’t learned it yet.' : 'Keys 1 to 4 also answer.'}</span>`}</div>
     </div>`;
   if (done) $('qzNext').focus({preventScroll:true});
   else box.querySelector('[data-o="0"]')?.focus({preventScroll:true});
@@ -195,7 +208,8 @@ function leave() { const to = Q?.from || 'today'; go(to); }
 
 export function initQuiz() {
   /* the quiz pane only opens with a round; leaving it ends the round (answers so far are kept) */
-  setGuard(t => { if (t === 'quiz' && !Q) return 'today'; if (t !== 'quiz' && Q) { Q = null; refresh(); } return t; });
+  setGuard(t => { if (t === 'quiz' && !Q) return 'today'; if (t !== 'quiz' && Q) { spend(); Q = null; refresh(); } return t; });
+  addEventListener('pagehide', spend);
   setNavFor(t => t === 'quiz' ? Q?.from || 'today' : t);
   const box = $('qzBox');
   box.addEventListener('click', e => {

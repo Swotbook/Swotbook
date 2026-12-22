@@ -23,12 +23,13 @@ const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
   ['Plan your revision', [
-    ['Next up', 'One topic picked for you, from your ratings, your exam dates and what you haven’t touched lately.', 'today'],
+    ['Today’s plan', 'A short list for the day: flashcards, a topic, an exam question and any homework due. It ticks itself off as you go.', 'today'],
     ['Revision calendar', 'Your month at a glance: exams, mocks, deadlines, homework, and the revision planned and done each day.', 'plan'],
     ['Revision plan', 'One, two or four weeks of sessions made from your free time, weakest topics and exam dates. It works around busy days and holidays.', 'plan'],
     ['Add a mock or deadline', 'Put mocks, coursework deadlines, busy days and school holidays on your calendar. Your plan works around them.', 'addev'],
     ['Add to your phone’s calendar', 'Save your plan, exams, mocks and homework as a calendar file for Google, Apple or Outlook calendars.', 'plan', web],
-    ['Focus timer', '15 to 60 minutes on one topic. It keeps going if you switch tabs and logs itself when it ends.', 'today'],
+    ['Focus timer', '15 to 60 minutes on one topic, then a five-minute break. It keeps going if you switch tabs and logs itself when it ends.', 'today'],
+    ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
     ['Homework', 'Your homework list. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
   ]],
@@ -62,7 +63,8 @@ const LIST = () => [
     ['XP, levels and streaks', 'XP for every kind of revision, a daily goal, and a streak with rest days you earn.', 'progress'],
     ['Badges', '22 badges to earn.', 'progress'],
     ['Revision history', 'Your last 15 weeks of revision, day by day.', 'progress'],
-    ['Weekly hours', 'Hours on each subject this week, against your target.', 'today'],
+    ['Weekly hours', 'Hours on each subject, week by week, against your target.', 'progress'],
+    ['Flashcards coming back', 'How many cards are due each day for the next week.', 'progress'],
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
@@ -93,6 +95,7 @@ const AT = {
   check: () => startCheck('mix', 'today'),
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
   make: () => makeFromNotes(),
+  log: () => { go('today'); $('logBox').open = true; reveal($('logBox'), $('sSubj')); },
   retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },

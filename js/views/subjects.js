@@ -3,7 +3,7 @@ import { $, esc, uid, T0, fmtDay } from '../util.js';
 import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, HOME, BASE, topicRef } from '../course.js';
 import { S, put, putMany, putConf, putSrs, putPrefs, refresh, label, topicLabel } from '../store.js';
 import { deck, learned, isDue, isNew, queueSize, short } from '../srs.js';
-import { startSession } from './study.js';
+import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards, startCheck, checkTopics } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
@@ -102,7 +102,7 @@ export function renderDetail() {
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
   <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : d.choices && !d.variant ? 'Choose your option above to see its cards, or add your own below.' : 'No built-in cards for this topic yet. Add your own below, then study and blurt them.'}</p>
     ${!HOME[lSubj] && BASE[lSubj] && cs.some(c => !c.mine) ? `<p class="note" style="margin:-6px 0 12px">These cards come from our ${esc(BASE[lSubj])} ${esc(SUBJ[lSubj].name)} deck, matched to this topic. Check your spec for anything they don't cover.</p>` : ''}
-    <div class="row"><button type="button" id="tStudy" ${du || nw ? '' : 'disabled'}>Study this topic</button>${cs.length >= 3 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}<button type="button" class="ghost" id="tBlurt" ${cs.length ? '' : 'disabled'}>Blurt it</button></div>${blurtPanel(cs)}</div>
+    ${cs.length ? `<div class="row">${deckSteps(lTopic, 'subjects').map(([l], i) => `<button type="button" id="${i ? 'tNew' : 'tStudy'}" data-step="${i}"${i ? ' class="ghost"' : ''}>${esc(l)}</button>`).join('')}${cs.length >= 3 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}<button type="button" class="ghost" id="tBlurt">Blurt it</button></div>` : ''}${blurtPanel(cs)}</div>
   ${examBlock()}
   <div class="block"><details><summary>All ${cs.length} cards</summary><ul class="clist">${cs.map(c => { const s = S.srs[c.id]; return `<li><b>${esc(c.q)}</b><br><span>${esc(short(c))}</span><em>${s ? (s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d)) : 'new'}${c.mine ? ` · <button type="button" class="ghost x" data-cdel="${esc(c.mine)}">Delete</button>` : ''}</em></li>`; }).join('')}</ul></details>
   <details><summary>Add your own card</summary><form id="fCard"><label class="w2">Question<input id="cQ" required placeholder="A question you want to be tested on"></label><label class="w2">Answer<input id="cA" required></label><button type="submit">Add card</button></form></details>
@@ -165,7 +165,7 @@ export function initSubjects() {
   D.addEventListener('click', e => {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
     if (cf) { const v = +cf.dataset.cf; S.conf = {...S.conf, [lTopic]:v}; if (!v) delete S.conf[lTopic]; putConf(); redraw(); }
-    else if (id === 'tStudy') startSession('t:' + lTopic, 'subjects');
+    else if (t.dataset.step) deckSteps(lTopic, 'subjects')[+t.dataset.step]?.[1]();
     else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);
     else if (id === 'ciAdd') {

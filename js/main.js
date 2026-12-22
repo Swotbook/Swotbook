@@ -18,7 +18,9 @@ import { renderProgress, initProgress } from './views/progress.js';
 import { renderPrefs, initSettings } from './views/settings.js';
 import { renderCloud, initCloud } from './views/cloud.js';
 import { initAccount } from './views/account.js';
-import { renderNext, initFocus } from './views/focus.js';
+import { renderTimer, initFocus } from './views/focus.js';
+import { renderDay, initDay } from './views/dayplan.js';
+import { $, T0 } from './util.js';
 import { startCloud } from './sync/cloud.js';
 import { initXP, notice } from './xp.js';
 import { initAI } from './ai.js';
@@ -30,14 +32,14 @@ import { renderCal, initCal } from './views/calendar.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
 
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderToday(); renderNext(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
@@ -48,6 +50,10 @@ initBuddy();
 connect().catch(() => {});
 initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});
+/* left open overnight: the page moves on to the new day when you come back to it */
+let shown = T0();
+const newDay = () => { if (document.hidden || shown === T0()) return; shown = T0(); $('sDate').value = shown; refresh(); };
+document.addEventListener('visibilitychange', newDay); addEventListener('focus', newDay); setInterval(newDay, 60000);
 /* a sign-in link opened in a tab that was already showing the site: reload so it can be read */
 window.addEventListener('hashchange', () => { if (/access_token=|error_description=/.test(location.hash)) location.reload(); });
 

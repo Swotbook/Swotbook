@@ -7,8 +7,9 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { questionsFor, findQuestion, topicOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf } from '../questions.js';
 import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
-import { logSession } from './today.js';
+import { logTime } from './today.js';
 import { openTopic } from './subjects.js';
+import { nextButton } from './dayplan.js';
 import { xpNow, gain } from '../xp.js';
 import { markAnswer, aiMsg } from '../ai.js';
 
@@ -86,14 +87,13 @@ function render() {
     </article>`;
   } else {
     const a = X.saved, pct = Math.round(a.s / a.m * 100), tries = attemptsOf(q.id).length;
-    const sug = pct < 40 ? 1 : pct < 70 ? 2 : 3, cur = S.conf[q.topic] || 0;
+    const sug = pct < 40 ? 1 : pct < 70 ? 2 : 3, cur = S.conf[q.topic] || 0, home = X.from === 'today', on = home ? nextButton() : '', go1 = on.startsWith('<button');
     box.innerHTML = `${chip}<article class="paper xdone">
       <div class="xres"><span class="big" id="xBig">${a.s}/${a.m}</span><span class="pct">${pct}%</span></div>
       <p class="meta">${dur(a.t)}${a.lim ? (a.o ? `, ${dur(a.o)} over time` : ', in time') : ', untimed'} · ${tries > 1 ? `attempt ${tries}` : 'first attempt'}</p>
       <div class="block"><h4>How confident are you on ${esc(topicLabel(q.topic))} now?</h4>
         <div class="conf" role="group" aria-label="Confidence">${[[1, 'Red', 'r1'], [2, 'Amber', 'r2'], [3, 'Green', 'r3']].map(([v, l, c]) => `<button type="button" data-xcf="${v}" aria-pressed="${cur === v}"><span class="dot ${c}"></span>${l}${v === sug && cur !== v ? '<em class="sugg">suggested</em>' : ''}</button>`).join('')}</div></div>
-      <div class="row">${next ? `<button type="button" data-xq="${esc(next.id)}">Next question</button>` : ''}<button type="button" class="${next ? 'ghost' : ''}" id="xBack">${backLabel()}</button>
-        <button type="button" class="ghost" id="xLog" ${X.logged ? 'disabled' : ''}>${X.logged ? 'Added to your chart' : `Add ${Math.max(1, Math.round(a.t / 60))} min to your chart`}</button></div>
+      ${on}<div class="row">${next ? `<button type="button" class="${home || go1 ? 'ghost' : ''}" data-xq="${esc(next.id)}">${home ? 'Another question' : 'Next question'}</button>` : ''}<button type="button" class="${(next && !home) || go1 ? 'ghost' : ''}" id="xBack">${backLabel()}</button></div>
     </article>`;
     if (pct >= 80 && !X.cheered) { X.cheered = true; confetti($('xBig'), 16); }
   }
@@ -159,7 +159,7 @@ async function aiMark() {
 function save() {
   const q = X.q, s = scoreOf(q, X.ticks, X.lmark);
   const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000)};
-  const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); gain(b, $('xSave'));
+  const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); logTime({[a.topic]:a.t}, 'Exam questions', 'exam'); gain(b, $('xSave'));
   X.saved = a; X.state = 'done'; refresh(); render(); toTop();
   if (a.m) emit('exam-marked', {pct:Math.round(a.s / a.m * 100)});
 }
@@ -199,7 +199,6 @@ export function initExam() {
     else if (b.id === 'xSave') save();
     else if (b.id === 'xExit') go(X.from);
     else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:'', from:X.from}; render(); }
-    else if (b.id === 'xLog') { const a = X.saved; logSession({subj:a.k, topic:a.topic, mins:Math.max(1, Math.round(a.t / 60)), kind:'Exam questions', src:'exam'}); X.logged = true; refresh(); render(); }
   });
   box.addEventListener('change', e => {
     if (!X || X.state !== 'mark') return;

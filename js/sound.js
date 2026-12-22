@@ -119,6 +119,7 @@ document.addEventListener('swot', e => {
   const m = e.detail || {};
   const k = {
     'quiz-answer':() => m.right ? 'right' : m.check ? 'tap' : 'wrong',
+    'learn-pick':() => m.right ? 'right' : 'wrong',
     'card-rated':() => m.g >= 3 ? 'right' : m.g === 2 ? 'tap' : 'wrong',
     'quiz-end':() => m.n >= 5 ? 'goal' : '',
     'cards-done':() => m.n >= 5 ? 'goal' : '',
