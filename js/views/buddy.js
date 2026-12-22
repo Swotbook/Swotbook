@@ -111,6 +111,14 @@ function inWay() {
 function rest() { dock.hidden = false; setPos(inWay() ? 'low' : 'peek'); }
 let wayT = 0;
 const lookUnder = (ms = 200) => { clearTimeout(wayT); wayT = setTimeout(() => { if ((pos === 'peek' || pos === 'low') && !cur && !drag && !flying) rest(); }, ms); };
+/* the line Pip sits on is the tab bar's top edge on a phone. The bar's height changes (an iPhone adds room for the home
+   bar when Safari hides its own, larger text makes it taller), so it's measured: worked out by hand, Pip can float above it */
+function ledge() {
+  const nav = document.querySelector('.nav'); if (!nav) return;
+  const fit = () => { const r = nav.getBoundingClientRect(), bar = getComputedStyle(nav).position === 'fixed' && r.height; if (bar) document.body.style.setProperty('--bar', r.height + 'px'); else document.body.style.removeProperty('--bar'); };
+  fit(); addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(nav, {box:'border-box'});
+}
 /* called whenever the screen changes: out of the way, or back in the corner */
 function place() {
   if (!dock || !ready || drag || flying) return;
@@ -855,6 +863,7 @@ export function initBuddy() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(greet, 900); });
   onEnter('today', () => setTimeout(greet, 900));
   if ('x' in mem) { delete mem.x; keep(); }
+  ledge();
   renderBuddy();
   idlePeek();
   setTimeout(() => { ready = true; place(); }, 1200);

@@ -1278,7 +1278,8 @@ html[data-look=dark] .pip-stages li.lock .pip{filter:brightness(0) invert(1);opa
 .pip-pet .pip-por{width:64px;height:64px}
 .pip-pet small{font-size:12px;font-weight:500;color:var(--mut)}
 @media(max-width:899.98px){
-  .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:calc(61px + env(safe-area-inset-bottom));width:72px}
+  /* on the tab bar's top edge: --bar is its real height (js/views/buddy.js measures it) */
+  .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:var(--bar,calc(57px + max(4px,env(safe-area-inset-bottom))));width:72px}
   .pip-me,.pip-me:hover{width:72px;height:54px}
   .pip-stage{width:72px;height:72px}
   .pip-bub{bottom:84px;width:calc(100vw - 16px)}
