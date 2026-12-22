@@ -11,6 +11,7 @@ import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, parseScheme, brief } from '../questions.js';
 import { notesHtml } from '../notes.js';
+import { show, typed } from '../maths.js';
 import { openCards } from './flashcards.js';
 import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 import { notice } from '../xp.js';
@@ -60,7 +61,7 @@ export function renderSubjects() {
 function blurtPanel(cs) {
   if (!blurt || blurt.topic !== lTopic) return '';
   if (blurt.stage === 'write') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Write everything you remember</h4><p class="note" style="margin:0 0 10px">No notes. Definitions, equations, examples, case study facts.</p><textarea id="bText" placeholder="Start typing…">${esc(blurt.text)}</textarea><div class="row" style="margin-top:10px"><button type="button" id="bCheck">Check against key points</button><button type="button" class="ghost" id="bCancel">Cancel</button></div></div>`;
-  if (blurt.stage === 'check') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Tick each point you got</h4><p class="yours">${esc(blurt.text) || '(nothing written)'}</p><ul class="clist chk">${cs.map((c, i) => `<li><label><input type="checkbox" data-bi="${i}"><span><b>${esc(c.q)}</b><br>${esc(short(c))}</span></label></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" id="bDone">Finish</button></div></div>`;
+  if (blurt.stage === 'check') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Tick each point you got</h4><p class="yours">${typed(blurt.text, lSubj) || '(nothing written)'}</p><ul class="clist chk">${cs.map((c, i) => `<li><label><input type="checkbox" data-bi="${i}"><span><b>${show(c.q, c.k)}</b><br>${show(short(c), c.k)}</span></label></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" id="bDone">Finish</button></div></div>`;
   return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">You recalled ${blurt.got} of ${blurt.of}</h4><p class="note" style="margin:0">${blurt.of - blurt.got ? `The ${blurt.of - blurt.got} you missed are now in today's review.` : 'Everything. Those cards stay on their schedule.'}</p><div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="bCancel">Close</button></div></div>`;
 }
 
@@ -69,7 +70,7 @@ function examBlock() {
   const k = lSubj;
   if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
   const qs = questionsFor(lTopic);
-  const rows = qs.map((q, i) => { const b = bestOf(q.id); return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'}${yours(q) ? '' : ' · ' + esc(q.v)}${q.mine ? ' · added by you' : ''}<span class="xq">${esc(brief(q))}</span></div><em>${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
+  const rows = qs.map((q, i) => { const b = bestOf(q.id); return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'}${yours(q) ? '' : ' · ' + esc(q.v)}${q.mine ? ' · added by you' : ''}<span class="xq">${show(brief(q), q.k)}</span></div><em>${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
   return `<div class="block"><h4>Exam questions</h4>
     ${qs.length ? `<ol class="xlist">${rows}</ol>` : `<p style="margin:0 0 12px">${hasBank(k) ? 'No built-in exam questions for this topic yet.' : 'No built-in exam questions for this subject yet.'} Add one from a real past paper below, with its mark scheme.</p>`}
     <p class="note">Timed at about the pace of the real papers. You mark each answer against its mark scheme.${PAST[k] || SPECS[k]?.url ? ` For full papers: <a href="${esc(PAST[k] || SPECS[k].url)}" target="_blank" rel="noopener">${esc(SUBJ[k].board)} past papers and mark schemes ↗</a>` : ''}</p>

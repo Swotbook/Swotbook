@@ -88,7 +88,7 @@ export function paint(m, o) {
   if (m.tail) R.draw('skin', m.tail, {...skin, uFace:0});
   const things = [...m.solids, ...(o.extra || [])].filter(s => !(o.hide && s.top || o.bare && s.low));
   for (const s of things) if (s.furry) R.draw('skin', s.m, {...skin, uFace:0, uFur:s.furry * (o.size || 1), uPal:s.palFlat});
-  for (const s of things) if (!s.glow && !s.furry && !(s.alpha < 1)) R.draw('hard', s.m, {uB:s.M || M, uPal:s.palFlat, uMat:s.mat, uAlpha:1});
+  for (const s of things) if (!s.furry && !(s.alpha < 1)) R.draw('hard', s.m, {uB:s.M || M, uPal:s.palFlat, uMat:s.mat, uAlpha:1});
   for (const s of [-1, 1]) {
     const e = s < 0 ? f.eyeL : f.eyeR;
     R.draw('eye', theBall(), {uB:eyeBone(M, m.eye, s, f.eyeBig || 1, EB), uLid:[e.top, e.bot, e.meet, e.arc], uLook:[f.look[0], f.look[1], f.pupil, m.eye.iris], uTilt:[e.tilt * -s, m.eye.hood || 0], uIris:m.irisFlat, uSclera:m.sclera, uSkin:m.lid, uLash:m.lash, uSlit:m.eye.slit ?? 1, uR:[m.eye.r[0], m.eye.r[1]]});
@@ -99,7 +99,6 @@ export function paint(m, o) {
   }
   for (const s of things) if (s.furry) R.draw('skin', s.m, {...skin, uFace:0, uFur:s.furry * (o.size || 1), uPal:s.palFlat}, 'fur', o.shells || 10);
   for (const s of things) if (s.alpha < 1) R.draw('hard', s.m, {uB:s.M || M, uPal:s.palFlat, uMat:s.mat, uAlpha:s.alpha}, 'clear');
-  for (const s of things) if (s.glow) R.draw('flame', s.m, {uB:s.M || M, uPal:s.palFlat, uAlpha:s.glow}, 'glow');
   return R;
 }
 export const calmFace = () => ({mouth:{up:0, w:6, sm:2, open:0, round:0, teeth:0}, browL:0, browR:0, browTilt:0, brow:1, blush:.3, look:[0, 0], pupil:.56, eyeBig:1, eyeL:{top:1, bot:1, meet:-.2, arc:.2, tilt:0}, eyeR:{top:1, bot:1, meet:-.2, arc:.2, tilt:0}});

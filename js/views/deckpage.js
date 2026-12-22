@@ -17,6 +17,7 @@ import { videoBox } from './video.js';
 import { suggestAnswer, aiMsg } from '../ai.js';
 import { notice } from '../xp.js';
 import { sfx } from '../sound.js';
+import { show } from '../maths.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 export const plural = (n, w) => `${n0(n)} ${w}${n === 1 ? '' : 's'}`;
@@ -122,10 +123,10 @@ function list(s, own) {
   if (!s.n) return '';
   const just = P.just.map(id => s.cs.find(c => c.mine === id)).filter(Boolean), L = [...just, ...s.cs.filter(c => !just.includes(c))];
   return `<ol class="dk-cards">${L.map((c, i) => {
-    const st = state(c), mark = c.mine && !own ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${TAG[st]}"></i><b>${esc(c.q)}<span class="sr"> (${TAG[st]})</span></b>`;
+    const st = state(c), mark = c.mine && !own ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${TAG[st]}"></i><b>${show(c.q, c.k)}<span class="sr"> (${TAG[st]})</span></b>`;
     if (c.mine && c.mine === P.ed) return `<li class="ed"><textarea id="edQ" rows="1" maxlength="${MAX_Q}" aria-label="Question">${esc(c.q)}</textarea><textarea id="edA" rows="1" maxlength="${MAX_A}" aria-label="Answer">${esc(c.a)}</textarea><div class="row"><button type="button" class="x" id="edOk">Done</button><button type="button" class="ghost x" id="edDel">Delete</button></div></li>`;
-    if (P.cover) return `<li><details><summary>${q}</summary><span>${esc(short(c))}${mark}</span></details></li>`;
-    return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${esc(short(c))}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
+    if (P.cover) return `<li><details><summary>${q}</summary><span>${show(short(c), c.k)}${mark}</span></details></li>`;
+    return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${show(short(c), c.k)}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
   }).join('')}</ol>
   <p class="dk-key" aria-hidden="true">${['new', 'learning', 'due', 'learned'].filter(x => s.cs.some(c => state(c) === x)).map(x => `<span><i class="st-${x}"></i>${TAG[x]}</span>`).join('')}</p>`;
 }

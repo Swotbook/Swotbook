@@ -215,7 +215,7 @@ label.filebtn input{position:absolute;inset:0;width:100%;min-height:0;padding:0;
 .ans{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
 .a{font-size:clamp(17px,2vw,20px);line-height:1.55;margin:0}
 /* a snappy answer, big enough to stick */
-.a.short{font:700 clamp(24px,3.4vw,32px)/1.25 var(--hfont);letter-spacing:var(--hls);text-wrap:balance}
+.a.short{--tfont:var(--hfont);font:700 clamp(24px,3.4vw,32px)/1.25 var(--hfont);letter-spacing:var(--hls);text-wrap:balance}
 .swork{margin:14px 0 0}
 .swork summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--acc-ink);font-size:15px;font-weight:600;cursor:pointer}
 .swork p{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--card2);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:15px;line-height:1.55}
@@ -669,7 +669,7 @@ header.band .kpi small{font-size:13px}
 .panel,.qcard{background:var(--card);border-color:var(--line);border-radius:var(--r)}
 
 .qcard{--pad:clamp(20px,4vw,40px)}
-.qcard .chip{margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:calc(var(--pad) - 4px) var(--pad) 14px;border-bottom:1px solid var(--line)}
+.qcard .chip{min-height:62px;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 22px;padding:12px var(--pad);border-bottom:1px solid var(--line)}
 
 /* homework import preview: wide inputs on a laptop, one labelled row each on a phone */
 .imp td:first-child{width:50%}
@@ -1079,8 +1079,8 @@ dialog.sheet::backdrop{background:rgb(10 10 12 / .5)}
 .side .hacts #featBtn{display:none}
 body.setup .findbar{display:none}
 .sheet.find .sh-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sheet.find .sh-head{position:absolute;top:14px;right:14px;z-index:1}
-.sheet.find #featFind{padding-right:56px;font-size:17px;min-height:50px}
+.sheet.find .sh-head{position:absolute;top:20px;right:7px;height:50px;margin:0;z-index:1}      /* inside the field, at its end */
+.sheet.find #featFind{padding-right:54px;font-size:17px;min-height:50px}
 .sheet.find #featFind::-webkit-search-cancel-button{display:none}
 /* read aloud, on a flashcard */
 .qcard{position:relative}
@@ -1284,12 +1284,10 @@ dialog.sheet{border-radius:14px}
 /* room to move: a box two and a half times the size, with the body where it always was (see js/pip.js) */
 .pip.room{position:absolute;left:-75%;top:-100%;width:250%;height:250%;max-width:none;pointer-events:none}
 .pip-slot{position:relative}
-.pip-puff{position:fixed;left:0;top:0;z-index:24;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:rgb(190 192 200 / .7);pointer-events:none;opacity:0}
-html[data-look=dark] .pip-puff{background:rgb(120 124 135 / .6)}
 /* home: the bottom right corner, peeking over the edge of the screen (over the tab bar on a phone, or over the focus timer).
    The pet stops at the stage's bottom edge, except for the paws it holds on with. --pet is its size, --sc how grown up it is */
 .pip-dock{--pet:112px;--sc:1;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:0;z-index:25;width:var(--pet);pointer-events:none}
-.pip-dock.held,.pip-dock.fly{will-change:transform}
+.pip-dock.held,.pip-dock.go{will-change:transform}
 .pip-dock.held .pip-hit{cursor:grabbing}
 .pip-me,.pip-me:hover{position:relative;display:block;width:var(--pet);height:var(--pet);min-height:0;padding:0;border:0;border-radius:14px 14px 0 0;background:none;filter:none;box-shadow:none;cursor:pointer;pointer-events:none;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pip-me:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
@@ -2155,3 +2153,53 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
 #wlc .picker h2{margin:0 0 6px;font-size:clamp(26px,3.6vw,32px);line-height:1.2;letter-spacing:-.02em}
 #syncSec>.panel,#installSec>.panel{margin-bottom:12px}
+
+/* ===== maths, set like a printed paper: js/maths.js writes these tags ===== */
+/* small Greek letters come from Times, which most computers and phones have: closer to a printed paper's */
+@font-face{font-family:Greek;font-style:italic;font-weight:400 500;src:local('Times New Roman Italic'),local('TimesNewRomanPS-ItalicMT'),local('Liberation Serif Italic');unicode-range:U+3B1-3BF,U+3C1-3C9,U+3D5,U+3F5}
+@font-face{font-family:Greek;font-style:italic;font-weight:600 800;src:local('Times New Roman Bold Italic'),local('TimesNewRomanPS-BoldItalicMT'),local('Liberation Serif Bold Italic');unicode-range:U+3B1-3BF,U+3C1-3C9,U+3D5,U+3F5}
+@font-face{font-family:Greek;font-style:normal;font-weight:400 500;src:local('Times New Roman'),local('TimesNewRomanPSMT'),local('Liberation Serif');unicode-range:U+3B1-3BF,U+3C1-3C9,U+3D5,U+3F5}
+@font-face{font-family:Greek;font-style:normal;font-weight:600 800;src:local('Times New Roman Bold'),local('TimesNewRomanPS-BoldMT'),local('Liberation Serif Bold');unicode-range:U+3B1-3BF,U+3C1-3C9,U+3D5,U+3F5}
+:root{--mfont:Greek,'STIX Two Text','Times New Roman',Times,serif}
+m-x{font-family:var(--mfont);font-size:1.1em;line-height:1.2;letter-spacing:0;font-variant-numeric:lining-nums}
+m-x m-x{font-size:1em}
+m-k{display:inline-block;max-width:100%}
+m-p{font-family:var(--tfont,Inter,system-ui,sans-serif);font-size:.909em}
+m-i{font-style:italic}
+m-i.f{margin-right:.1em}
+m-v{font-weight:700}
+m-a{position:relative;display:inline-block;padding-top:.12em}
+m-a::before{content:'';position:absolute;top:.06em;left:0;right:.02em;border-top:max(1px,.055em) solid}
+m-a::after{content:'';position:absolute;top:-.04em;right:.03em;width:.2em;height:.2em;border:solid;border-width:max(1px,.055em) max(1px,.055em) 0 0;transform:rotate(45deg)}
+m-h{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+/* a fraction's line sits level with a minus sign, whatever is above and below it */
+m-f{position:relative;display:inline-grid;grid-auto-rows:1fr;justify-items:stretch;vertical-align:middle;margin:.14em .1em;font-size:.9em;line-height:1.15;text-align:center;white-space:nowrap}
+m-f.num{font-size:.82em}
+m-f m-f{font-size:.84em}
+:is(m-f,m-r,m-g) m-f{margin-block:0}
+m-f>m-n{align-self:end;padding:0 .18em .08em}
+m-f>m-d{align-self:start;padding:.1em .18em 0;border-top:max(1px,.055em) solid}
+m-u,m-b{position:relative;font-size:.68em;line-height:0;white-space:nowrap}
+m-u{top:-.58em;margin-left:.06em}
+m-b{top:.28em;margin-left:.03em}
+m-l{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;margin-left:.1em;font-size:.64em;line-height:1.12;text-align:left;white-space:nowrap}
+m-l.far{row-gap:.75em}
+m-s{position:relative;top:.13em;margin:0 .04em 0 .06em;font-size:1.55em;font-weight:400;line-height:0}
+m-z{display:inline-grid;justify-items:center;vertical-align:middle;margin:0 .12em 0 .06em;line-height:1}
+m-z>m-n,m-z>m-d{font-size:.62em}
+m-z>m-s{top:0;margin:.1em 0 .06em;font-size:1.5em;line-height:.8}
+m-r{position:relative;display:inline-block;margin:0 .04em;padding:.08em .06em 0 .62em;line-height:1.15;white-space:nowrap}
+m-r::before{content:'';position:absolute;top:0;bottom:.02em;left:0;width:.62em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M.3 12.4 2.6 11 5.5 19.2 10 .4' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M.3 12.4 2.6 11 5.5 19.2 10 .4' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+m-r::after{content:'';position:absolute;top:0;right:0;left:.6em;border-top:max(1px,.055em) solid}
+m-u.ix{top:-.62em;margin-right:-.38em}
+m-g{position:relative;display:inline-block;margin:.12em 0;padding:0 .34em;white-space:nowrap}
+m-g::before,m-g::after{content:'';position:absolute;top:0;bottom:0;width:.3em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M9 .5Q-5 10 9 19.5' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M9 .5Q-5 10 9 19.5' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+m-g::before{left:.03em}
+m-g::after{right:.03em;transform:scaleX(-1)}
+m-g:is(.bar,.sq)::before,m-g:is(.bar,.sq)::after{width:.16em;background:none;border:0 solid;-webkit-mask:none;mask:none}
+m-g.bar::before,m-g.bar::after{border-left-width:max(1px,.06em)}
+m-g.sq::before,m-g.sq::after{border-width:max(1px,.055em) 0 max(1px,.055em) max(1px,.055em)}
+m-t{display:inline-flex;align-items:baseline;white-space:nowrap}
+m-t>m-u{align-self:flex-start;top:0;line-height:1}
+m-t>m-b{align-self:flex-end;top:0;line-height:1}
+m-t>m-l{align-self:stretch;margin-left:.15em;vertical-align:0}

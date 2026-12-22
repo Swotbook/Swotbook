@@ -11,8 +11,8 @@
    - Choose your buddy: Pip the sprout, Biscuit the cat or Fig the dragon, and how grown up they are. A buddy grows
      from a baby to wise with a growth point for each day you've revised and one more for each day of your best streak.
    In a quiz or a flashcard session Pip leaves the corner; a small Pip at the end of the bar reacts to every answer.
-   Pick Pip up and let go: up high, a parachute opens and it floats down, steering for home; then it flies back to its
-   corner on a jetpack.
+   Pick Pip up and let go: it drops to the floor (from up high, under a parachute), looks round for its corner and walks
+   home on its own feet. Tap it on the way and it stops to see what you want.
    The body and its animation are in js/pip.js. Moments reach Pip as 'swot' events (emit() in util.js), and XP
    celebrations through setSpeaker() in xp.js. Settings > Appearance turns Pip off (S.prefs.buddy = 'off'); the
    toasts then come back. What Pip has said today is kept on this device only (localStorage 'swotbook-buddy'). */
@@ -34,6 +34,7 @@ import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '../pip.js';
 import { askPip, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
+import { show as maths, aloud } from '../maths.js';
 
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const MENU = [
@@ -83,7 +84,10 @@ const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!doc
    on to it), curious, standing on it (with a book while the focus timer runs) */
 const Y = {hide:140, low:93, peek:45, hover:30, up:0, held:0, read:0};
 let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
-let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, fly = 0, flying = false, flights = 0, dragged = 0;
+let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, dragged = 0;
+/* flying: in the air after being let go. away: on its feet, but not in its corner. outing counts them, so a timer left from
+   an earlier one can't touch the next */
+let fly = 0, flying = false, away = false, outing = 0, homeT = 0;
 /* keys: the last thing you did was a key that moves around the page. Only then does the focus follow the bubble:
    after a tap, a focus moved by script shows a focus ring (on an iPhone, a green ring round Pip that stays) */
 let keys = false;
@@ -115,6 +119,8 @@ let moved = -1e5;
 const roomy = () => innerWidth >= 900, readsNow = () => ticking() && (roomy() || performance.now() - moved > 4000) && !inWay(.9);
 /* back in the corner: reading, peeking, or ducked if that would cover something you'd tap */
 function rest() {
+  if (away) return goHome();
+  if (off.x || off.y) shift(0, 0);
   dock.hidden = false; setPos(readsNow() ? 'read' : inWay() ? 'low' : 'peek');
   if (ticking() && pos !== 'read') lookUnder(4200);
 }
@@ -133,7 +139,8 @@ function ledge() {
 function place() {
   if (!dock) return; popUp();
   if (!ready || drag || flying) return;
-  if (!canShow()) { if (cur) close(true); setPos('hide'); return; }
+  if (!canShow()) { if (cur) close(true); if (away) vanish(); setPos('hide'); return; }
+  if (away) { if (!cur && queue.length) flush(); return; }
   if (pos !== 'hide') { if (!cur && queue.length) flush(); else lookUnder(60); return; }
   if (queue.length) return flush();
   rest();
@@ -169,6 +176,7 @@ function show(m) {
   const segs = [];
   inner.querySelectorAll('.pip-line').forEach((p, i) => { const [a, b] = paras[i]; segs.push([p.firstChild, a], [p.lastChild, (a && b ? ' ' : '') + b]); });
   setActs(m.acts); paintPortraits(inner);
+  if (away) pause();
   bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open'); aim();
   if (!reduced()) { bub.classList.remove('in', 'again', 'out'); void bub.offsetWidth; bub.classList.add(fresh ? 'in' : 'again'); }
   rig.poke(); rig.feel(m.mood || 'smile');
@@ -354,8 +362,8 @@ function quizMe(mine) {
   if (!p) return show({mode:'quiz', mine, mood:'think', t:'No flashcards here yet.', d:'Add some of your own on a topic’s page, and I’ll quiz you on them.', acts:[['Back', back]]});
   qz = p; mem.lastQ = p.c.id; keep();
   const c = p.c, lead = {due:'This one’s due today.', hard:'One you’ve found tricky.', seen:'Do you still know this one?', nw:'Here’s a new one.'}[p.kind];
-  show({mode:'quiz', mine, mood:'curious', t:lead, say:c.q,
-    html:`<div class="pip-card" style="--c:var(--${c.k})"><p class="pip-chip">${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</p><p class="pip-q">${esc(c.q)}</p><p class="pip-a" hidden>${esc(short(c))}</p></div>`,
+  show({mode:'quiz', mine, mood:'curious', t:lead, say:aloud(c.q, c.k),
+    html:`<div class="pip-card" style="--c:var(--${c.k})"><p class="pip-chip">${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</p><p class="pip-q">${maths(c.q, c.k)}</p><p class="pip-a" hidden>${maths(short(c), c.k)}</p></div>`,
     acts:[['Show answer', reveal, 1], ['Skip', () => { quizMe(true); return true; }], ['Back', back]]});
   rig.see(inner.querySelector('.pip-card'), 2600);
 }
@@ -365,7 +373,7 @@ function reveal() {
   a.hidden = false;
   setActs([['Got it', () => rate(true), 1], ['Not yet', () => rate(false)]]);
   rig.feel('wow', 650).see(a, 2000);
-  live.textContent = 'Answer: ' + short(qz.c) + '. Did you get it?';
+  live.textContent = 'Answer: ' + aloud(short(qz.c), qz.c.k) + '. Did you get it?';
   if (kb) inner.querySelector('.pip-acts button')?.focus({preventScroll:true});
   return true;
 }
@@ -530,10 +538,10 @@ async function ask(text) {
   } finally { if (askCtl === ctl) askCtl = null; }
 }
 
-/* ---------- picking Pip up: it hangs from your finger, and flies home to its corner when you let go ----------
-   What a drag or a flight needs to know about the page is measured once, as it starts. After that each frame only writes
-   one transform, which the graphics card can move by itself: asking the page for its layout on every frame is what makes
-   moving something stutter. */
+/* ---------- picking Pip up: it hangs from your finger; let go, and it drops to the floor and walks home ----------
+   What a drag, a fall or a walk needs to know about the page is measured once, as it starts. After that each frame only
+   writes one transform, which the graphics card can move by itself: asking the page for its layout on every frame is what
+   makes moving something stutter. */
 /* larger text (Settings) zooms the page. where() says where something is in pixels on the screen: under zoom, some
    browsers answer in the page's own pixels instead */
 const zoom = () => parseFloat(document.documentElement.style.zoom) || 1;
@@ -550,14 +558,23 @@ function aim() {
   bub.style.setProperty('--tail', `${Math.round(clamp((right - mid) / z - 6, 14, bub.offsetWidth - 26))}px`);
 }
 /* off: how far Pip is from its corner. geo: that corner (left, top), Pip's size there (w, h; u is one of its units), the
-   window (W, H) and the page's zoom (z) */
+   window (W, H) and the page's zoom (z). Pip's corner is on the floor (the bottom of the screen, or the top of the tab bar on
+   a phone), or on top of the focus timer while that's running: then drop is how far the floor is below it, and edge is
+   where the timer's left end is */
 const off = {x:0, y:0};
 let geo = null;
 function measure() {
   const d = where(dock);
-  geo = {left:d.left - off.x, top:d.top - off.y, w:d.width, h:d.height, u:d.height / 120, W:innerWidth, H:innerHeight, z:zoom(), dpr:window.devicePixelRatio || 1};
+  geo = {left:d.left - off.x, top:d.top - off.y, w:d.width, h:d.height, u:d.height / 120, W:innerWidth, H:innerHeight, z:zoom(), dpr:window.devicePixelRatio || 1, drop:0, edge:0};
+  const pill = $('focusPill');
+  if (pill && !pill.hidden && pill.offsetWidth) {
+    const p = where(pill), nav = document.querySelector('.nav'), bar = nav && getComputedStyle(nav).position === 'fixed' && nav.offsetHeight ? where(nav).top : innerHeight, foot = geo.top + geo.h;
+    if (Math.abs(p.top - foot) < 14 && bar - foot > 12) { geo.drop = bar - foot; geo.edge = p.left - geo.left - geo.w / 2; }
+  }
   return geo;
 }
+/* the floor under a place, from its corner's height down */
+const floorAt = x => geo.drop && x < geo.edge ? geo.drop : 0;
 /* moved by transform, to a fraction of a pixel, so slow drifts don't judder */
 function shift(x, y) {
   const {z, dpr} = geo, r = v => Math.round(v / z * dpr) / dpr;
@@ -567,9 +584,10 @@ function shift(x, y) {
 function grab(e) {
   const {left, top, u} = measure(), by = rig.s.by.x, sl = left + off.x, st = top + off.y;
   if (cur) close(true);
-  clearTimeout(hoverT); cancelAnimationFrame(fly); fly = 0; flying = false; rig.gear(null);
-  drag = {id:e.pointerId, x0:e.clientX - off.x, y0:e.clientY + by * u - off.y, dx:off.x, dy:off.y || by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0, t:0};
-  dock.classList.remove('fly'); dock.classList.add('held');
+  if (pos === 'read') rig.carryThing(null).rest('idle');
+  clearTimeout(hoverT); clearTimeout(homeT); cancelAnimationFrame(fly); fly = 0; flying = away = false; outing++; rig.chute(false).halt();
+  drag = {id:e.pointerId, x0:e.clientX - off.x, y0:e.clientY + by * u - off.y, dx:off.x, dy:off.y || by * u, v:[[performance.now(), e.clientX, e.clientY]], ends:[[e.clientX, 0], [e.clientY, 0]], turns:[], shook:-1e9, vx:0, vy:0, t:0};
+  dock.classList.remove('go'); dock.classList.add('held');
   pos = 'held'; dock.dataset.pos = 'held'; dock.hidden = false;
   const sc = rig.sc;      // where you took hold, kept on the body (smaller while it's young)
   rig.place(0, 'snap').hold([clamp((e.clientX - sl) / u - rig.s.bx.x, 60 - 30 * sc, 60 + 30 * sc), clamp((e.clientY - st) / u - by, FOOT - 100 * sc, FOOT - 46 * sc)]).feel('wow', 700);
@@ -587,105 +605,127 @@ function move(e) {
   rig.carry(g.vx);
   /* held still: it stops trailing behind, and letting go now isn't a throw */
   clearTimeout(g.t); g.t = setTimeout(() => { g.vx = g.vy = 0; if (drag === g) rig.carry(0); }, 90);
-  /* shaken hard, Pip gets worried */
-  if (Math.abs(g.vx) > 2200 && ++g.shook === 12) rig.feel('oops', 1800).do('sweat');
+  /* shaken (back and forth, seven times in a second and a half), Pip gets worried, and it's dizzy if you let go soon after */
+  [e.clientX, e.clientY].forEach((v, i) => {
+    const E = g.ends[i], d = v - E[0];
+    if (d * E[1] >= 0 && E[1]) E[0] = v; else if (Math.abs(d) > 36) { if (E[1]) g.turns.push(now); E[0] = v; E[1] = Math.sign(d); }
+  });
+  g.turns = g.turns.filter(t => now - t < 1500);
+  if (g.turns.length >= 7) { if (now - g.shook > 1800) rig.feel('oops', 1800).do('sweat'); g.shook = now; }
 }
-/* let go: high up, a parachute opens and the buddy floats down, steering for its corner. Then (or straight away, if it
-   was let go near the ground) it straps on a jetpack and flies home: a lift-off, up, across and down into the corner */
+/* let go: it drops. From high up a parachute opens and it floats down; then it's on its feet, a way from home */
 function drop() {
   const g = drag; drag = null; dragged = Date.now(); clearTimeout(g.t);
   rig.hold(null).carry(0);
-  dock.classList.remove('held'); dock.classList.add('fly');
-  const {left, top, w, h:H, u, W} = geo, minX = -left, maxX = W - left - w, dizzy = g.shook >= 12;
-  let x = g.dx, y = g.dy;
-  flying = true; const id = ++flights;   // a timer left from an earlier flight must not touch this one
-  const mine = () => flying && flights === id;
-  const at = () => shift(x, y);
-  const next = f => { fly = requestAnimationFrame(f); };
-  const wait = (f, ms) => setTimeout(() => { if (mine()) f(); }, ms);
-  const home = v => {
-    cancelAnimationFrame(fly); fly = 0; flying = false; dock.classList.remove('fly');
-    shift(0, 0);
-    rig.flap(0).carry(0).fly(0).thrust(0).peer(null).thud(v / u);
-    setTimeout(() => { if (!flying) for (const p of puffs.splice(0)) p.remove(); }, 900);
-    setTimeout(() => { if (!drag && !flying && flights === id) rig.gear(null); }, 240);
-    pos = 'up'; dock.dataset.pos = 'up';
-    if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa…', d:'Everything’s spinning.', mood:'oops', ttl:3000}); }
-    else { rig.feel('happy', 1100); if (Math.random() < .3) rig.do('heart'); sfx('land'); }
-    setTimeout(() => { if (!cur && pos === 'up' && !drag && !flying) { if (canShow()) rest(); else setPos('hide'); place(); } }, dizzy ? 3300 : 1000);
+  dock.classList.remove('held');
+  let x = g.dx, y = g.dy; const dizzy = performance.now() - g.shook < 1500;
+  if (reduced() || Math.hypot(x, y) < 6 && !geo.drop) return arrive(0, dizzy);
+  dock.classList.add('go');
+  const {left, top, w, h:H, u, W} = geo, minX = -left, maxX = W - left - w, high = floorAt(x) - y > H * 1.4;
+  /* the canopy opens once there's room for all of it under the top of the screen (178 units above the feet), and the
+     further there is to go, the faster it comes down */
+  const room = -top + Math.max(0, (178 * rig.sc - FOOT) * u) + 4, sink = clamp((floorAt(x) - y) / 3, 150, 230);
+  let vx = clamp(g.vx, -1500, 1500), vy = clamp(g.vy, -1500, 1500), open = false, last = performance.now();
+  const t0 = last;
+  flying = true; outing++;
+  rig.feel(dizzy ? 'oops' : 'wow', 900);
+  const step = now => {
+    const dt = clamp((now - last) / 1000, .001, .04), t = (now - t0) / 1000; last = now;
+    if (!open) {
+      vy += 2300 * dt; vx *= Math.pow(high ? .4 : .75, dt);
+      if (high && t > .2 && vy > -60 && y >= room) { open = true; rig.chute(true).feel(dizzy ? 'oops' : 'happy', 1200); sfx('chute'); }
+    } else {
+      vy += (sink - vy) * (1 - Math.pow(.015, dt));
+      vx *= Math.pow(.22, dt);
+      rig.fly(clamp(vx * .04 + 9 * Math.sin(t * 2.4), -20, 20)).peer([clamp(vx / 160, -.5, .5), .75]);      // it looks where it's going to land
+    }
+    x += vx * dt; y += vy * dt;
+    if (x < minX) { x = minX; vx = Math.abs(vx) * .4; } else if (x > maxX) { x = maxX; vx = -Math.abs(vx) * .4; }
+    if (y < -top) { y = -top; vy = Math.max(0, vy); }
+    const f = floorAt(x);
+    if (y >= f && vy > 0) { shift(x, f); return land(vy, vx, dizzy); }
+    shift(x, y); fly = requestAnimationFrame(step);
   };
-  /* the jetpack: it lights up and hovers a moment, then follows a curve that rises, crosses and comes down
-     into the corner, leaning into the way it's going, with puffs of exhaust behind it */
-  const jet = () => {
-    const x0 = x, y0 = y - 3, cy = clamp(Math.min(y0, 0) - H * .75 - Math.min(150, Math.abs(x0) * .15), -top + H * .15, 0);
-    const len = Math.abs(x0) + Math.abs(cy - y0) + Math.abs(cy), T = clamp(450 + len * 1.15, 850, 2300), ign = 420, t0 = performance.now();
-    let px = x0, last = t0, puff = 0;
-    rig.gear('jet').thrust(.3).feel(dizzy ? 'oops' : 'happy', ign + T); sfx('jet');
-    const step = now => {
-      const t = now - t0, dt = Math.max(.008, (now - last) / 1000); last = now;
-      if (t < ign) { rig.thrust(.3 + .55 * t / ign); x = x0 + Math.sin(t / 11) * 1.1; y = y0 + 3 - 3 * t / ign; }
-      else {
-        const k = Math.min(1, (t - ign) / T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, a = 1 - e;
-        x = x0 * (a * a * a + 3 * a * a * e); y = a * a * a * y0 + 3 * a * e * cy;
-        rig.thrust(k < .3 ? 1 : k > .72 ? .85 : .6).fly(clamp((x - px) / dt * .025, -22, 22));
-        if (k >= 1) return home(240);
-      }
-      px = x; at();
-      { const n = Math.hypot(x, y) || 1; rig.peer([-x / n * .9, -y / n * .7]); }      // eyes on where it's going
-      if (now >= puff) { puff = now + 60; smoke(); }
-      next(step);
-    };
-    next(step);
-  };
-  /* the parachute: a short drop (or the end of a throw), then it opens; it falls slowly, swings, and drifts home.
-     It opens once there's room for the whole canopy under the top of the screen (178 units above the feet) */
-  const room = -top + Math.max(0, (178 * rig.sc - FOOT) * u) + 4;
-  const chute = () => {
-    let vx = clamp(g.vx, -1500, 1500), vy = clamp(g.vy, -1500, 1500), open = false, last = performance.now();
-    const t0 = last;
-    rig.feel(dizzy ? 'oops' : 'wow', 700);
-    const step = now => {
-      const dt = clamp((now - last) / 1000, .001, .04), t = (now - t0) / 1000; last = now;
-      if (!open) {
-        vy += 2400 * dt; vx *= Math.pow(.4, dt);
-        if (t > .2 && vy > -60 && y >= room) { open = true; rig.gear('chute').feel(dizzy ? 'oops' : 'happy', 1200); sfx('chute'); }
-      } else {
-        const want = clamp(-x * .5, -150, 150);
-        vy += (140 - vy) * (1 - Math.pow(.015, dt));
-        vx += (want - vx) * (1 - Math.pow(.3, dt));
-        rig.fly(clamp(vx * .04 + 9 * Math.sin(t * 2.4), -20, 20)).peer([clamp(vx / 160, -.9, .9), .55]);
-      }
-      x += vx * dt; y += vy * dt;
-      if (x < minX) { x = minX; vx = Math.abs(vx) * .4; } else if (x > maxX) { x = maxX; vx = -Math.abs(vx) * .4; }
-      if (y < -top) { y = -top; vy = Math.max(0, vy); }
-      if (y >= 0) {
-        y = 0; at();
-        if (!open) return Math.abs(x) < 10 ? home(vy) : (rig.thud(vy / u), wait(jet, 350));
-        rig.gear(null).fly(0).peer(null).thud(vy / u * .8).feel('happy', 700); sfx('land');
-        return wait(() => Math.abs(x) < 10 ? home(0) : jet(), 550);
-      }
-      at(); next(step);
-    };
-    next(step);
-  };
-  if (reduced() || Math.hypot(x, y) < 6) return home(0);
-  if (y < -H * 1.4) chute(); else jet();
+  fly = requestAnimationFrame(step);
 }
-/* a puff of exhaust from each tank, left behind in the air. A few puffs are made once and used again and again */
-const puffs = []; let nth = 0;
-function smoke() {
-  const {left, top, u, z} = geo, sc = rig.s.gs.x;
-  for (const nx of [40, 80]) {
-    let p = puffs[nth++ % 28];
-    if (!p) { p = document.createElement('i'); p.className = 'pip-puff'; p.setAttribute('aria-hidden', 'true'); document.body.append(p); puffs.push(p); }
-    const x = (left + off.x + (60 + (nx - 60) * sc) * u + rnd(-2, 2)) / z, y = (top + off.y + (FOOT - 9 * sc) * u) / z;
-    p.animate?.([{transform:`translate3d(${x}px,${y}px,0) scale(.45)`, opacity:.9}, {transform:`translate3d(${x + rnd(-5, 5)}px,${y + 24}px,0) scale(2)`, opacity:0}], {duration:680, easing:'ease-out'});
+/* down: its knees bend, it skids if it was thrown, and once it has got its bearings it looks for its corner and sets off */
+function land(vy, vx, dizzy) {
+  const {u} = geo, n = outing, mine = () => away && outing === n && !cur, open = rig.chuteOn, x0 = off.x, dir = off.x > 0 ? -1 : 1;
+  cancelAnimationFrame(fly); fly = 0; flying = false; away = true;
+  rig.chute(false).flap(0).fly(0).peer(null).thud(vy / u * (open ? .8 : 1));
+  pos = 'up'; dock.dataset.pos = 'up'; sfx('land');
+  if (Math.abs(vx) > 60 && !open) skid(vx);
+  if (dizzy) { rig.feel('oops', 2300).do('dizzy'); sfx('bonk'); }
+  else rig.feel(open ? 'happy' : 'squish', open ? 700 : 230);
+  clearTimeout(homeT);
+  if (Math.abs(x0) < 14 && !off.y) return void (homeT = setTimeout(() => { if (mine()) goHome(); }, dizzy ? 2300 : 380));
+  const t = dizzy ? 2300 : 480;
+  if (!dizzy) setTimeout(() => { if (mine()) rig.feel('curious').peer([-.8 * dir, .1]); }, t - 200);
+  setTimeout(() => { if (mine()) rig.feel('smile').peer([.9 * dir, .1]); }, t + 330);
+  homeT = setTimeout(() => { if (mine()) goHome(); }, t + 720);
+}
+/* thrown along the floor: it slides to a stop */
+function skid(vx) {
+  const {left, W, w} = geo, n = outing; let last = performance.now(), v = clamp(vx, -700, 700), x = off.x;
+  const step = now => {
+    if (outing !== n || !away || drag || rig.trip) return;
+    const dt = clamp((now - last) / 1000, .001, .04); last = now;
+    const was = v; v -= Math.sign(v) * 2600 * dt; if (was * v <= 0) return;
+    x = clamp(x + v * dt, -left, W - left - w); if (floorAt(x) !== off.y) return;
+    shift(x, off.y); requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* home on foot. While the focus timer is running, its corner is on top of it: along the floor to the timer, a jump up onto
+   its end, and then the rest of the way */
+function goHome() {
+  clearTimeout(homeT); if (!away || drag || flying) return;
+  const n = outing, mine = f => () => { if (outing === n && away && !cur) f(); };
+  if (rig.trip) { rig.trip.then = mine(goHome); return; }        // still stopping: it sets off again after that
+  measure(); dock.hidden = false; dock.classList.add('go');
+  const {u, w, edge} = geo, x0 = off.x, y0 = off.y, on = (x, y) => shift(x0 + x * u, y0 - y * u), step = () => sfx('step');
+  rig.peer(null); if (rig.mood !== 'smile') rig.feel('smile');
+  if (y0 > 1) {
+    const foot = edge - w * .3;
+    if (Math.abs(x0 - foot) > 8 && x0 < foot) return void rig.walk((foot - x0) / u, {on, step, stay:true, then:mine(goHome)});
+    const up = clamp(edge + w * .32, x0 + 20, Math.max(x0 + 20, 0));
+    return void rig.spring((up - x0) / u, y0 / u, {on, then:mine(() => { sfx('land'); homeT = setTimeout(mine(goHome), 160); })});
   }
+  if (Math.abs(x0) < 3) return arrive(0);
+  rig.walk(-x0 / u, {on, step, then:mine(() => arrive(0))});
+}
+/* its corner has moved while it was out: it's still in the same place on the screen, on the floor */
+function stay() {
+  const x = geo.left + off.x; rig.halt(); measure();
+  off.x = clamp(x, 0, geo.W - geo.w) - geo.left; shift(off.x, floorAt(off.x));
+  if (!cur) { clearTimeout(homeT); homeT = setTimeout(goHome, 200); }
+}
+/* you've tapped it on its way, or it has something to say: it stops, turns to you, and carries on once you're done */
+function pause() {
+  clearTimeout(homeT); rig.peer(null);
+  if (rig.trip) rig.stop(() => aim());
+}
+/* back in its corner, settling down */
+function arrive(v, dizzy) {
+  const n = ++outing;
+  cancelAnimationFrame(fly); fly = 0; flying = away = false; dock.classList.remove('go'); clearTimeout(homeT);
+  shift(0, 0);
+  if (rig.lift) { rig.chute(false).flap(0).fly(0).thud(v / geo.u); sfx('land'); }
+  rig.halt().peer(null);
+  pos = 'up'; dock.dataset.pos = 'up';
+  if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa…', d:'Everything’s spinning.', mood:'oops', ttl:3000}); }
+  else { rig.feel('happy', 1100); if (Math.random() < .3) rig.do('heart'); }
+  homeT = setTimeout(() => { if (!cur && pos === 'up' && !drag && !flying && !away && outing === n) { if (canShow()) rest(); else setPos('hide'); place(); } }, dizzy ? 3300 : 1000);
+}
+/* gone from wherever it was (a quiz has started, say): next time, it's in its corner */
+function vanish() {
+  const n = ++outing; away = false; dock.classList.remove('go'); clearTimeout(homeT); rig.halt().peer(null);
+  setTimeout(() => { if (outing === n && !drag && !flying) shift(0, 0); }, 800);
 }
 
 /* ---------- tapping Pip ---------- */
 function tap(e) {
-  if (!canShow() || drag || flying || Date.now() - dragged < 400) return;
+  if (!canShow() || drag || flying || Date.now() - dragged < 400) return;      // (on its way home, a tap stops it and opens its menu there)
   const now = Date.now();
   taps = taps.filter(t => now - t < 1500); taps.push(now);
   rig.poke();
@@ -807,7 +847,7 @@ export function renderBuddy() {
     say({t:'I’ve grown up!', d:`I’m ${IS[g.st.id]} now. ${g.next ? 'Keep revising and I’ll keep growing.' : 'All that revising has made me wise.'}`,
       mood:'cheer', act:['flip', 'sparkle'], prio:3, ttl:9000, acts:[['Have a look', () => { petView(true); return true; }, 1]]});
   }
-  if (!on) { close(true); setPos('hide'); }
+  if (!on) { close(true); if (away) vanish(); setPos('hide'); }
   place();
 }
 
@@ -828,7 +868,10 @@ export function initBuddy() {
     try { me.setPointerCapture(e.pointerId); } catch (err) {}
     for (const t of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(t, follow, true);
   };
-  const unpress = () => { down = null; if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle'); };
+  const unpress = () => {
+    down = null; if (!pressed) return; pressed = false; rig.squeeze(false).feel(cur ? 'smile' : 'idle');
+    if (away && !cur) { clearTimeout(homeT); homeT = setTimeout(() => { if (!cur) goHome(); }, 700); }
+  };
   const letGo = () => { for (const t of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(t, follow, true); if (drag) drop(); unpress(); };
   const follow = e => {
     if (e.pointerId !== (drag || down)?.id) return;
@@ -840,10 +883,17 @@ export function initBuddy() {
     if (e.button > 0 || !canShow() || drag || down) return;
     if (flying) { grab(e); return start(e); }   // caught in mid-air
     pressed = true; down = {id:e.pointerId, x:e.clientX, y:e.clientY}; rig.poke(); rig.squeeze(true).feel('squish'); sfx('squeak');
+    if (away) pause();      // it stops for you
     start(e);
   });
   addEventListener('blur', () => { if (drag || down) letGo(); });
-  addEventListener('resize', () => { if (drag || flying) measure(); aim(); });
+  addEventListener('resize', () => {
+    if (drag || flying) measure();
+    else if (away && innerWidth !== geo.W) stay();      // the phone was turned round, say
+    aim();
+  });
+  /* the focus timer has come or gone, so its corner has moved: it stays where it is, and heads for the new one */
+  new MutationObserver(() => { if (drag || flying) measure(); else if (away) stay(); }).observe($('focusPill'), {attributes:true, attributeFilter:['hidden']});
   /* when the page stops moving or something on it opens, see what's behind Pip now */
   addEventListener('scroll', () => { moved = performance.now(); if (pos === 'read' && !roomy()) setPos('peek'); lookUnder(); }, {passive:true}); addEventListener('resize', () => lookUnder()); document.addEventListener('click', () => lookUnder(350));
   me.addEventListener('focus', () => { if (pos === 'low' && keys) { clearTimeout(wayT); setPos('peek'); } }); me.addEventListener('blur', () => lookUnder());

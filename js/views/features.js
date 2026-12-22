@@ -4,7 +4,7 @@
 import { $, esc, T0, parseISO } from '../util.js';
 import { KEYS, SUBJ, topicRef, topicGroups } from '../course.js';
 import { S, topicLabel } from '../store.js';
-import { allCards, queueSize, optionTopics } from '../srs.js';
+import { allCards, queueSize, optionTopics, short } from '../srs.js';
 import { hasBank, loadBank, bankReady, questionsFor, placeOf } from '../questions.js';
 import { openQuestion } from './exam.js';
 import { openMock } from './mock.js';
@@ -21,6 +21,7 @@ import { openCalendar } from './calendar.js';
 import { openDates } from './filldates.js';
 import { openOptions } from './welcome.js';
 import { EV, evName, evEnd } from '../events.js';
+import { show } from '../maths.js';
 
 const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
@@ -77,7 +78,7 @@ const LIST = () => [
     ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
   ]],
   ['Make it yours', [
-    ['Study buddy', 'Your buddy lives in the bottom corner, cheers you on and reacts to every answer. Tap it for a one-card quiz, what to do next, or how you’re doing. Pick it up and let go high up: it parachutes down, then flies home on a jetpack.', 'buddy'],
+    ['Study buddy', 'Your buddy lives in the bottom corner, cheers you on and reacts to every answer. Tap it for a one-card quiz, what to do next, or how you’re doing. Pick it up and let go: it drops to the floor, by parachute from high up, and walks home.', 'buddy'],
     ['Choose your buddy', 'Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy grows from a baby to wise as you revise, faster on a streak.', 'pet'],
     ['Buddy outfits', 'Level up to unlock a graduation cap, glasses, headphones and more for your buddy.', 'wear'],
     ['Sounds', 'Little sounds for right and wrong answers, card flips, levels and Pip. Turn them off in Settings.', 'look'],
@@ -130,14 +131,15 @@ const ICON = {
 };
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 /* the words you typed, marked in a piece of text; long text is cut down around the first one */
-function mark(text, words, max = 120) {
+function mark(text, words, max = 120, k = '') {
   let t = String(text || '').replace(/\s+/g, ' ').trim();
   const m0 = words.length ? reOf(words[0]).exec(t) : null, at = m0 ? m0.index : -1;
   if (t.length > max) { const a = Math.max(0, Math.min(at - 30, t.length - max)); t = (a ? '…' : '') + t.slice(a, a + max).trim() + (a + max < t.length ? '…' : ''); }
-  if (!words.length) return esc(t);
+  if (k) t = show(t, k); else t = esc(t);
+  if (!words.length) return t;
   /* the pieces come in threes: text, what's just before the word (nothing, or a space or bracket), the word */
   const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
-  return t.split(re).map((p, i) => i % 3 === 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+  return t.split(/(<[^>]*>|&[#\w]+;)/).map((x, j) => j % 2 ? x : x.split(re).map((p, i) => i % 3 === 2 ? `<mark>${p}</mark>` : p).join('')).join('');   // not inside a tag
 }
 /* every word you typed starts a word in the text: "xp" finds XP, not "expansion" */
 const reOf = w => new RegExp(`(?:^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu');
@@ -164,10 +166,10 @@ function results(words, raw) {
   const topics = ids.filter(id => has(topicLabel(id) + ' ' + SUBJ[topicRef(id).k].name, words)).sort((a, b) => mine(b) - mine(a)).slice(0, 6)
     .map(id => { const k = topicRef(id).k, own = mine(id); return row(own ? 'card' : 'topic', act(() => { if (own) openCards(id); else { openTopic(id); go('subjects'); } }), mark(topicLabel(id), words), esc(SUBJ[k].name) + (own ? ' · your deck' : topicRef(id).y ? ` · Year ${topicRef(id).y}` : ''), ` style="--c:var(--${k})"`); });
   const cards = allCards().filter(c => c.q && has(c.q + ' ' + c.a, words));
-  const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90), mark(c.a, words, 90), ` style="--c:var(--${c.k})"`));
+  const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90, c.k), mark(short(c), words, 90, c.k), ` style="--c:var(--${c.k})"`));
   const qs = [];
   for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of topicGroups(k).flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
-  const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
+  const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110, x.k), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
   const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
     .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
   const evs = S.ev.filter(v => EV[v.t] && has(evName(v) + ' ' + EV[v.t].n + ' ' + (SUBJ[v.k]?.name || ''), words)).sort((a, b) => (evEnd(a) < T0()) - (evEnd(b) < T0()) || a.d.localeCompare(b.d)).slice(0, 4)

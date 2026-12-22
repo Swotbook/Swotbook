@@ -28,5 +28,5 @@ export function initYears() {
     if (b) { yr = +b.dataset.yr; refresh(); if (!b.isConnected) box?.querySelector(`[data-yr="${yr}"]`)?.focus({preventScroll:true}); }
     else if (e.target.closest('[data-yradd]')) { yr = 2; setYears(true); notice('Year 2 topics are in your reviews and plan now.', () => setYears(false)); }
   });
-  document.addEventListener('change', e => { if (e.target.matches('[data-yrset]')) { yr = 0; setYears(e.target.value === '2'); document.querySelector('#p-settings [data-yrset]')?.focus({preventScroll:true}); } });
+  document.addEventListener('change', e => { if (e.target.matches('[data-yrset]')) { yr = 0; setYears(e.target.value === '2'); document.querySelector('#p-prefs [data-yrset]')?.focus({preventScroll:true}); } });
 }

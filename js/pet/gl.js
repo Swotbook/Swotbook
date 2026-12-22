@@ -24,7 +24,7 @@ void main() {
 /* the light every surface shares */
 const LIGHT = `
 precision highp float;
-uniform float uLine; uniform float uPx; uniform float uGlow;
+uniform float uLine; uniform float uPx;
 varying vec3 vR; varying vec3 vN; varying vec3 vV; varying vec4 vC; varying float vF; varying float vG; varying float vS;
 const vec3 KEY = vec3(-.46, .68, .57), BACK = vec3(.72, .42, -.55);
 float sq(float x) { return x * x; }
@@ -158,14 +158,6 @@ void main() {
   float edge = smoothstep(.9, 1.0, length(p)); o = mix(o, uLash, edge * (1. - cov) * .9);
   gl_FragColor = vec4(out_(o), 1.);
 }`;
-/* flames: pale yellow in the middle by the nozzle, orange round the outside, red at the tips */
-const FLAME = LIGHT + `
-uniform vec3 uPal[4]; uniform float uAlpha;
-void main() {
-  float f = clamp(normalize(vN).z, 0., 1.), t = vC.r, q = t + (1. - f) * .55;
-  vec3 c = mix(uPal[1], uPal[0], smoothstep(.12, .62, q)); c = mix(c, uPal[2], smoothstep(.6, 1.15, q));
-  float a = smoothstep(.0, .5, f) * (1. - smoothstep(.55, 1., t)) * uAlpha; gl_FragColor = vec4(pow(c, vec3(1. / 2.2)) * a, a);
-}`;
 
 const ATTR = ['aP', 'aN', 'aC', 'aB', 'aS'];
 class Gl {
@@ -185,7 +177,7 @@ class Gl {
   }
   build() {
     const g = this.g; this.P = {}; this.w = this.h = 0; this.steps = {};
-    for (const [k, fs] of Object.entries({skin:SKIN, hard:HARD, eye:EYE, flame:FLAME})) {
+    for (const [k, fs] of Object.entries({skin:SKIN, hard:HARD, eye:EYE})) {
       const p = g.createProgram();
       for (const [t, s] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, fs]]) { const sh = g.createShader(t); g.shaderSource(sh, s); g.compileShader(sh); g.attachShader(p, sh); }
       ATTR.forEach((a, i) => g.bindAttribLocation(p, i, a));
@@ -248,7 +240,7 @@ class Gl {
   draw(kind, m, u, blend, layers) {
     const g = this.g; if (!m.I.length) return;
     this.use(kind, this.all); this.set(u);
-    if (blend) { g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(blend !== 'glow'); } else { g.disable(g.BLEND); g.depthMask(true); }
+    if (blend) { g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(true); } else { g.disable(g.BLEND); g.depthMask(true); }
     const b = this.bind(m), X = this.many;
     if (!layers) { g.vertexAttrib1f(4, 0); g.drawElements(g.TRIANGLES, b.n, g.UNSIGNED_SHORT, 0); }
     else if (X) {

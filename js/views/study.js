@@ -14,6 +14,7 @@ import { withWrong, optionsFor, choices } from './quiz.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
+import { show, typed, aloud } from '../maths.js';
 
 let ss = null, lastSum = null, again = null;   // the session, what it was for, and what “Keep going” starts
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -56,7 +57,7 @@ export function deckSteps(id, from) {
   return L;
 }
 /* a leading quote mark hangs into the margin so the words line up with the text below */
-const hung = t => { const m = /^["'“‘«]/.exec(t); return m ? `<span class="hang">${esc(m[0])}</span>${esc(t.slice(1))}` : esc(t); };
+const hung = (t, k) => { const h = show(t, k), m = /^[“‘«]/.exec(h); return m ? `<span class="hang">${m[0]}</span>${h.slice(1)}` : h; };
 /* the card's height follows whichever face is showing */
 const fitCard = () => { if (!$('sFlip').hidden) $('sCard').style.height = $(backUp() ? 'sAns' : 'sFront').offsetHeight + 'px'; };
 /* Explain this (Claude copy only): streams a short explanation under the answer */
@@ -77,7 +78,7 @@ function hush() { if (voice) speechSynthesis.cancel(); document.querySelectorAll
 function speak(text, b) {
   if (!voice) return;
   const was = b.classList.contains('on'); hush(); if (was) return;
-  const u = new SpeechSynthesisUtterance(String(text).replace(/[_^*]/g, ' ')), v = speechSynthesis.getVoices().find(x => /^en[-_]GB/i.test(x.lang));
+  const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().find(x => /^en[-_]GB/i.test(x.lang));
   u.lang = 'en-GB'; if (v) u.voice = v;
   u.onend = u.onerror = () => b.classList.remove('on');
   b.classList.add('on'); speechSynthesis.speak(u);
@@ -98,15 +99,15 @@ function renderCard(fresh) {
   if (pk) { $('sSwipe').hidden = true; return renderPick(c, chip, fresh); }
   $('sPick').innerHTML = '';
   $('sChip').innerHTML = $('sChip2').innerHTML = chip;
-  $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q);
+  $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q, c.k);
   $('sFront').inert = back; $('sAns').inert = !back;
   const ty = typing(); $('sType').hidden = !ty; $('sFront').classList.toggle('tap', !ty); $('sTypeT').textContent = ty ? 'Don’t type' : 'Type my answer';
   $('sSwipe').hidden = !ss.rev || !touch() || !!how.swiped;
   if (back) {
-    $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed;
+    $('sYours').hidden = !ss.typed.trim(); $('sYours').innerHTML = 'You wrote: ' + typed(ss.typed, c.k);
     /* the answer in a few words, big enough to stick; a practice question's working waits behind a tap */
-    const a = short(c); $('sA').innerHTML = hung(a); $('sA').classList.toggle('short', a.length <= 90);
-    $('sWork').hidden = !c.s; $('sWork').open = see; $('sWorkP').textContent = c.s ? c.a : '';
+    const a = short(c); $('sA').innerHTML = hung(a, c.k); $('sA').classList.toggle('short', a.length <= 90);
+    $('sWork').hidden = !c.s; $('sWork').open = see; $('sWorkP').innerHTML = c.s ? show(c.a, c.k) : '';
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
   }
   /* a new card shows its answer straight away, with Next where the ratings go */
@@ -133,8 +134,8 @@ function met() { if (!seeing()) return; keepHow({met:(how.met || 0) + 1}); later
 function renderPick(c, chip, fresh) {
   const p = ss.pick ||= {...optionsFor(c), got:null}, done = p.got != null, box = $('sPick');
   turn(false); box.style.setProperty('--c', `var(--${c.k})`);
-  box.innerHTML = `<div class="chip">${chip}</div><p class="q" id="spQ">${esc(c.q)}</p><div class="qzopts" role="group" aria-labelledby="spQ">${choices(p, p.got)}</div>
-    ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${esc(c.a)}</p></div>` : ''}
+  box.innerHTML = `<div class="chip">${chip}</div><p class="q" id="spQ">${show(c.q, c.k)}</p><div class="qzopts" role="group" aria-labelledby="spQ">${choices(p, p.got, c.k)}</div>
+    ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${show(c.a, c.k)}</p></div>` : ''}
     <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : p.got === p.right ? '<b>Right.</b> Next time, from memory.' : '<b>Not this one.</b> The right answer is ticked. You’ll get another go.'}</p>${done ? '<button type="button" id="spNext">Next</button>' : '<span class="note keys">Keys 1 to 4 also answer.</span>'}</div>`;
   if (fresh) slide(box);
   (done ? $('spNext') : box.querySelector('[data-o]')).focus({preventScroll:true});
@@ -214,7 +215,7 @@ function endSession() {
   $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
   $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` · ${mins} min` : ''} · +${xp} XP`;
   const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
-  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${esc(c.q)}</b><br><span>${esc(short(c))}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
+  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${show(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
   /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
   const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
   const nw = deckOnly ? Math.min(BATCH, newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10);
@@ -255,8 +256,8 @@ export function initStudy() {
   $('sFront').addEventListener('click', e => { if (!typing() && !e.target.closest('button,a,textarea')) reveal(); });
   initSwipe();
   $('sSay').hidden = $('sSay2').hidden = !voice;
-  $('sSay').addEventListener('click', e => ss && speak(ss.q[0].q, e.currentTarget));
-  $('sSay2').addEventListener('click', e => ss && speak(short(ss.q[0]), e.currentTarget));
+  $('sSay').addEventListener('click', e => ss && speak(aloud(ss.q[0].q, ss.q[0].k), e.currentTarget));
+  $('sSay2').addEventListener('click', e => ss && speak(aloud(short(ss.q[0]), ss.q[0].k), e.currentTarget));
   $('sWork').addEventListener('toggle', fitCard);
   $('dBack').addEventListener('click', () => { view('sess'); go(lastSum?.from || 'today'); });
 }

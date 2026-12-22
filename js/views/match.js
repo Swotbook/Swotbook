@@ -8,6 +8,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { reduced, confetti } from '../motion.js';
 import { xpNow, gain, matchLeft } from '../xp.js';
 import { sfx } from '../sound.js';
+import { show } from '../maths.js';
 
 const N = 5, SLIP = 2000, BK = 'swotbook-match';
 const norm = s => String(s).trim().toLowerCase().replace(/[.\s]+$/, '');
@@ -37,10 +38,10 @@ function clock() { if (!M || M.ms) return clearInterval(tick); const el = $('mtT
 
 const title = () => { const ids = scIds(M.sc); return ids ? topicLabel(ids[0]) + (ids.length > 1 ? ` and ${ids.length - 1} more` : '') : 'All your cards'; };
 function render() {
-  const tile = (side, i, t) => `<button type="button" class="mt-t" data-s="${side}" data-i="${i}"><span class="sr">${side === 'q' ? 'Question' : 'Answer'}: </span>${esc(t)}</button>`;
+  const tile = (side, i, t, k) => `<button type="button" class="mt-t" data-s="${side}" data-i="${i}"><span class="sr">${side === 'q' ? 'Question' : 'Answer'}: </span><span>${show(t, k)}</span></button>`;
   $('mtBox').innerHTML = `<div class="sbar"><button type="button" class="ghost x" id="mtEnd">End</button><b class="mt-name">${esc(title())}</b><span class="mt-time" id="mtTime" aria-hidden="true">0.0s</span></div>
     <p class="note mt-tip">Tap a question, then its answer.</p>
-    <div class="mt-grid">${M.pairs.map((c, i) => tile('q', i, c.q) + tile('a', M.as[i], short(M.pairs[M.as[i]]))).join('')}</div>
+    <div class="mt-grid">${M.pairs.map((c, i) => tile('q', i, c.q, c.k) + tile('a', M.as[i], short(M.pairs[M.as[i]]), M.pairs[M.as[i]].k)).join('')}</div>
     <p class="sr" id="mtSay" role="status"></p>`;
 }
 const tileOf = (s, i) => $('mtBox').querySelector(`.mt-t[data-s="${s}"][data-i="${i}"]`);
@@ -74,7 +75,7 @@ function finish() {
     if (!M?.ms) return;
     $('mtBox').innerHTML = `<div class="qcard mt-end"><p class="note">${best && old ? 'New best time' : best ? 'Your first time on this one' : `Best ${secs(old)}`}</p>
       <h2 id="mtDone" tabindex="-1">${secs(M.ms)}</h2><p class="note">${M.slips ? `${M.slips} ${M.slips === 1 ? 'slip' : 'slips'}, ${M.slips * 2} seconds added.` : 'No slips.'}${x ? ` +${x} XP` : ''}</p>
-      ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${esc(c.q)}</b><span>${esc(short(c))}</span></li>`).join('')}</ul>` : ''}
+      ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${show(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
       <div class="row"><button type="button" id="mtAgain">Play again</button><button type="button" class="ghost" id="mtBack">Done</button></div></div>`;
     $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('land');
     gain(b, $('mtDone')); refresh();

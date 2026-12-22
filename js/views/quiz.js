@@ -22,6 +22,7 @@ import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { logTime } from './today.js';
 import { loadWrong, wrongFor } from '../wrong.js';
+import { show } from '../maths.js';
 
 const N = 10;
 /* Q: the round. list: [{c, opts, right}] · i: question shown · picked: the answer chosen (null before)
@@ -67,9 +68,9 @@ export function optionsFor(c) {
 /* the wrong answers for a round's subjects, then the round, unless you've started another meanwhile */
 export async function withWrong(ks, start) { const me = ++nth; await loadWrong([...new Set(ks)]); if (me === nth) { pools = {}; start(); } }
 /* the options as buttons. Once you've picked one, the right one is ticked */
-export const choices = (it, picked) => it.opts.map((o, j) => {
+export const choices = (it, picked, k) => it.opts.map((o, j) => {
   const done = picked != null, st = !done ? '' : j === it.right ? 'right' : j === picked ? 'wrong' : 'dim';
-  return `<button type="button" data-o="${j}" class="${st}"${done ? ' aria-disabled="true"' : ''}><span class="k">${st === 'right' ? TICK : st === 'wrong' ? CROSS : j + 1}</span><span>${esc(o)}</span>${st === 'right' ? '<span class="sr"> (right answer)</span>' : st === 'wrong' ? '<span class="sr"> (your answer)</span>' : ''}</button>`;
+  return `<button type="button" data-o="${j}" class="${st}"${done ? ' aria-disabled="true"' : ''}><span class="k">${st === 'right' ? TICK : st === 'wrong' ? CROSS : j + 1}</span><span>${show(o, k)}</span>${st === 'right' ? '<span class="sr"> (right answer)</span>' : st === 'wrong' ? '<span class="sr"> (your answer)</span>' : ''}</button>`;
 }).join('');
 
 export function startQuiz(sc, from) {
@@ -182,7 +183,7 @@ function render() {
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
       ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
-      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${esc(it.c.q)}</b><br><span>${esc(short(it.c))}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${show(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
     (box.querySelector('.dp-next') || $('qzAgain')).focus({preventScroll:true});
     return;
   }
@@ -192,10 +193,10 @@ function render() {
       <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run}<span class="w"> in a row</span></span><span class="note qzn">${Q.i + 1} of ${n}</span></div>
     <div class="qcard qz">
       <div class="chip"><span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</span></div>
-      <p class="q" id="qzQ">${esc(c.q)}</p>
-      <div class="qzopts" id="qzOpts" role="group" aria-labelledby="qzQ">${choices(it, Q.picked)}</div>
+      <p class="q" id="qzQ">${show(c.q, c.k)}</p>
+      <div class="qzopts" id="qzOpts" role="group" aria-labelledby="qzQ">${choices(it, Q.picked, c.k)}</div>
       ${Q.check && !done ? '<button type="button" class="ghost qznl" id="qzNL">Not learned yet</button>' : ''}
-      ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${esc(c.a)}</p></div>` : ''}
+      ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${show(c.a, c.k)}</p></div>` : ''}
       <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : Q.check ? checkFB(c, right) : right ? `<b>Right.</b> ${Q.run >= 3 ? `${Q.run} in a row, 3 XP each.` : Q.run === 2 ? 'One more in a row for 3 XP each.' : ''}` : '<b>Not this one.</b> The right answer is ticked. It’s now in today’s flashcards.'}</p>
         ${done ? `<button type="button" id="qzNext">${Q.i + 1 < n ? 'Next' : 'See results'}</button>` : `<span class="note keys">${Q.check ? 'Keys 1 to 4 answer, N if you haven’t learned it yet.' : 'Keys 1 to 4 also answer.'}</span>`}</div>
     </div>`;

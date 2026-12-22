@@ -43,19 +43,19 @@ export default {
   {m:4, q:"Light of frequency 1.2 × 10¹⁵ Hz falls on a metal surface with a work function of 2.3 eV.\nCalculate the maximum kinetic energy of the photoelectrons, in joules.", d:"h = 6.63 × 10⁻³⁴ J s    e = 1.60 × 10⁻¹⁹ C", ms:[
     ["1", "Photon energy hf = 6.63 × 10⁻³⁴ × 1.2 × 10¹⁵ = 7.96 × 10⁻¹⁹ J", /7\.9[56]/],
     ["1", "Work function in joules: 2.3 × 1.60 × 10⁻¹⁹ = 3.68 × 10⁻¹⁹ J", /3\.68/],
-    ["1", "Uses Ek(max) = hf − φ", /hf-|=hf/],
+    ["1", "Uses E_k(max) = hf − φ", /hf-|=hf/],
     ["1", "4.3 × 10⁻¹⁹ J (4.28 × 10⁻¹⁹ J)", /4\.2[78]|4\.3[*x]?(10|e)/]],
-   model:"hf = 6.63 × 10⁻³⁴ × 1.2 × 10¹⁵ = 7.96 × 10⁻¹⁹ J\nφ = 2.3 × 1.60 × 10⁻¹⁹ = 3.68 × 10⁻¹⁹ J\nEk(max) = hf − φ = 7.96 × 10⁻¹⁹ − 3.68 × 10⁻¹⁹ = 4.28 × 10⁻¹⁹ J",
+   model:"hf = 6.63 × 10⁻³⁴ × 1.2 × 10¹⁵ = 7.96 × 10⁻¹⁹ J\nφ = 2.3 × 1.60 × 10⁻¹⁹ = 3.68 × 10⁻¹⁹ J\nE_k(max) = hf − φ = 7.96 × 10⁻¹⁹ − 3.68 × 10⁻¹⁹ = 4.28 × 10⁻¹⁹ J",
    tip:"Put both energies in the same unit before you subtract."},
   {m:6, q:"Explain how the photoelectric effect gives evidence that light behaves as particles, and why a wave model of light cannot explain it.", lv:L6, ms:[
     ["•", "Electrons are emitted only if the light is above a threshold frequency, however intense it is", /threshold/],
     ["•", "Light is made of photons, each with energy E = hf", /photon/],
     ["•", "Each photon gives all its energy to one electron", /one electron|single electron|one photon/],
-    ["•", "An electron escapes only if hf is at least the work function φ; Ek(max) = hf − φ", /work function|hf-/],
-    ["•", "More intense light means more photons per second, so more electrons per second, but not a higher Ek(max)", /intens|bright/],
+    ["•", "An electron escapes only if hf is at least the work function φ; E_k(max) = hf − φ", /work function|hf-/],
+    ["•", "More intense light means more photons per second, so more electrons per second, but not a higher E_k(max)", /intens|bright/],
     ["•", "Emission is instant: there is no delay", /instant|no delay|immediate/],
     ["•", "Wave model: energy would build up over time, so any frequency should work, and brighter light should give faster electrons", /wave model|wave theory|build up|over time|any frequency/]],
-   model:"Light is made of photons, each carrying energy E = hf. Each photon gives all of its energy to a single electron. The electron escapes only if this energy is at least the work function φ, so there is a threshold frequency below which no electrons are emitted, however intense the light. Any energy left over becomes kinetic energy: Ek(max) = hf − φ, which depends on frequency, not intensity.\nMore intense light means more photons per second, so more electrons are emitted per second, but their maximum kinetic energy is unchanged. Emission is instant.\nIn a wave model, energy would arrive continuously and could build up over time, so any frequency would eventually release electrons, and brighter light would give faster electrons. Neither happens, so light must behave as particles here.",
+   model:"Light is made of photons, each carrying energy E = hf. Each photon gives all of its energy to a single electron. The electron escapes only if this energy is at least the work function φ, so there is a threshold frequency below which no electrons are emitted, however intense the light. Any energy left over becomes kinetic energy: E_k(max) = hf − φ, which depends on frequency, not intensity.\nMore intense light means more photons per second, so more electrons are emitted per second, but their maximum kinetic energy is unchanged. Emission is instant.\nIn a wave model, energy would arrive continuously and could build up over time, so any frequency would eventually release electrons, and brighter light would give faster electrons. Neither happens, so light must behave as particles here.",
    tip:"Link each observation to its explanation. A list of facts with no “so” or “because” stays in Level 1 or 2."},
   {m:3, q:"State the quark composition of a proton and of a neutron, and show that each has the correct charge.", ms:[
     ["1", "Proton: uud", /uud/],
@@ -198,10 +198,10 @@ export default {
    model:"GMm/r² = mω²r, with ω = 2π/T, gives T² = 4π²r³/GM\nT = 2π√((4.2 × 10⁷)³ ÷ (6.67 × 10⁻¹¹ × 6.0 × 10²⁴)) = 8.55 × 10⁴ s\n8.55 × 10⁴ ÷ 3600 = 23.7 hours, which is about 24 hours.",
    tip:"In a “show that”, give your answer to one more significant figure than the value you are showing."},
   {m:3, q:"Calculate the increase in gravitational potential energy when a satellite of mass 500 kg is moved from the Earth's surface (radius 6.4 × 10⁶ m) to an orbit of radius 1.28 × 10⁷ m.", d:"G = 6.67 × 10⁻¹¹ N m² kg⁻²    Mass of the Earth = 6.0 × 10²⁴ kg", ms:[
-    ["1", "Uses ΔEp = GMm(1/r₁ − 1/r₂), or m × the change in potential", /gmm|1\/r1-1\/r2|potential/],
+    ["1", "Uses ΔE_p = GMm(1/r₁ − 1/r₂), or m × the change in potential", /gmm|1\/r1-1\/r2|potential/],
     ["1", "Correct substitution", /6\.67|6\.4\*?10\^6/],
     ["1", "1.6 × 10¹⁰ J", /1\.56|1\.6[*x]?(10\^|e)\(?10/]],
-   model:"ΔEp = GMm(1/r₁ − 1/r₂) = 6.67 × 10⁻¹¹ × 6.0 × 10²⁴ × 500 × (1/6.4 × 10⁶ − 1/1.28 × 10⁷) = 1.6 × 10¹⁰ J",
+   model:"ΔE_p = GMm(1/r₁ − 1/r₂) = 6.67 × 10⁻¹¹ × 6.0 × 10²⁴ × 500 × (1/(6.4 × 10⁶) − 1/(1.28 × 10⁷)) = 1.6 × 10¹⁰ J",
    tip:"mgh only works near the surface, where g is constant. Over large distances use the potential."},
   {m:3, q:"State three features of a geostationary orbit.", ms:[
     ["1", "A period of 24 hours, the same as the Earth's rotation", /24/],
@@ -279,11 +279,11 @@ export default {
     ["•", "An alternating current in the primary coil produces a changing (alternating) magnetic flux", /alternating|changing.{0,20}(flux|field)/],
     ["•", "The iron core links the flux to the secondary coil", /core/],
     ["•", "The changing flux linkage induces an emf in the secondary coil (Faraday's law)", /induc/],
-    ["•", "Step-down: fewer turns on the secondary, and Vs/Vp = Ns/Np", /turns|ns\/np|vs\/vp/],
+    ["•", "Step-down: fewer turns on the secondary, and V_s/V_p = N_s/N_p", /turns|ns\/np|vs\/vp/],
     ["•", "The changing flux also induces eddy currents in the core, which waste energy as heat", /eddy/],
     ["•", "Laminations, insulated from each other, reduce the eddy currents", /laminat/],
     ["•", "Soft iron is easily magnetised and demagnetised, which reduces hysteresis losses", /soft iron|hysteresis|demagnet/]],
-   model:"An alternating current in the primary coil sets up an alternating magnetic flux in the iron core. The core links this flux to the secondary coil, so the flux linkage of the secondary keeps changing, and by Faraday's law an alternating emf is induced in it. A step-down transformer has fewer turns on the secondary than on the primary; since Vs/Vp = Ns/Np, the output voltage is lower.\nThe changing flux also induces eddy currents in the core, which heat it and waste energy. Thin laminations, insulated from each other, break up the paths of the eddy currents and reduce this loss. Soft iron is used because it is easily magnetised and demagnetised, which reduces hysteresis losses.",
+   model:"An alternating current in the primary coil sets up an alternating magnetic flux in the iron core. The core links this flux to the secondary coil, so the flux linkage of the secondary keeps changing, and by Faraday's law an alternating emf is induced in it. A step-down transformer has fewer turns on the secondary than on the primary; since V_s/V_p = N_s/N_p, the output voltage is lower.\nThe changing flux also induces eddy currents in the core, which heat it and waste energy. Thin laminations, insulated from each other, break up the paths of the eddy currents and reduce this loss. Soft iron is used because it is easily magnetised and demagnetised, which reduces hysteresis losses.",
    tip:"Explain why the flux must keep changing: a transformer does not work on direct current."}],
 
  "ph-nuclear-physics":[
@@ -327,7 +327,7 @@ export default {
    tip:"Say which instrument measures each quantity, and how the graph gives the answer. Those two things separate Level 2 from Level 3."},
   {m:4, q:"A student measures the length of a pendulum as L = 0.800 ± 0.002 m and its period as T = 1.80 ± 0.02 s.\nCalculate g from g = 4π²L/T², and the absolute uncertainty in g.", ms:[
     ["1", "g = 4π² × 0.800 ÷ 1.80² = 9.75 m s⁻²", /9\.7[45]/],
-    ["1", "Percentage uncertainties: L 0.25%, T 1.1%", /0\.25|1\.1/],
+    ["1", "Percentage uncertainties: 0.25% in L, 1.1% in T", /0\.25|1\.1/],
     ["1", "Uncertainty in g = 0.25 + 2 × 1.1 = 2.5%", /2\.4|2\.5/],
     ["1", "Absolute uncertainty ±0.24 m s⁻² (allow ±0.2)", /0\.24|\b0\.2\b/]],
    model:"g = 4π² × 0.800 ÷ 1.80² = 9.75 m s⁻²\nL: 0.002 ÷ 0.800 = 0.25%. T: 0.02 ÷ 1.80 = 1.1%, and T is squared, so 2.2%.\nTotal = 0.25 + 2.2 = 2.5%\nAbsolute uncertainty = 2.5% of 9.75 = ±0.24 m s⁻², so g = 9.75 ± 0.24 m s⁻²",

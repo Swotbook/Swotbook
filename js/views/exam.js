@@ -13,6 +13,7 @@ import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { markAnswer, aiMsg } from '../ai.js';
+import { show, lines, typed } from '../maths.js';
 
 /* X: the open question. state: intro → write → mark → done */
 let X = null, ticker = 0, last = 0, kept = 0;
@@ -43,7 +44,6 @@ const MODES = [['on', 'Timed'], ['extra', '25% extra time'], ['off', 'No timer']
 const mode = () => S.prefs.timer || 'on';
 /* Timed, extra time or no timer: the same choice everywhere */
 export const timerSeg = () => `<div class="seg" role="group" aria-label="Timer">${MODES.map(([v, l]) => `<button type="button" data-tm="${v}" aria-pressed="${mode() === v}">${l}</button>`).join('')}</div>`;
-const para = t => esc(t).replace(/\n/g, '<br>');
 export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const stop = () => { clearInterval(ticker); ticker = 0; };
 /* the tab bar is sticky, so scrolling stops below it */
@@ -53,10 +53,10 @@ export const toTop = (box = $('xBox')) => { const y = box.getBoundingClientRect(
 
 /* ---------- the question and the answer lines ---------- */
 export const questionHead = (n, m) => `<div class="qhead"><b class="qn">${n}</b><span class="qm">[${plural(m, 'mark')}]</span></div>`;
-export const questionBody = q => (q.d ? `<div class="qdata">${para(q.d)}</div>` : '') + `<p class="qtext">${para(q.q)}</p>`;
+export const questionBody = q => (q.d ? `<div class="qdata">${lines(q.d, q.k)}</div>` : '') + `<p class="qtext">${lines(q.q, q.k)}</p>`;
 export const answerLines = (id, m) => `<label class="sr" for="${id}">Your answer</label><textarea id="${id}" class="lines" rows="${Math.min(24, Math.max(6, m * 2 + 2))}" placeholder="Write your answer here"></textarea>`;
 /* the writing sits on the ruled lines, and the page grows with it (it never shrinks as you type: that makes a phone jump) */
-export function ruled(ta) { const lines = () => ta.style.setProperty('--b', baselineIn(ta).toFixed(1) + 'px'); lines(); document.fonts?.ready.then(lines); grow(ta); }
+export function ruled(ta) { const sit = () => ta.style.setProperty('--b', baselineIn(ta).toFixed(1) + 'px'); sit(); document.fonts?.ready.then(sit); grow(ta); }
 export function grow(ta) { const h = ta.scrollHeight; if (h > ta.offsetHeight) ta.style.height = h + 'px'; }
 
 /* ---------- the mark sheet: your answer beside its mark scheme ----------
@@ -67,17 +67,17 @@ export const canSave = o => !o.q.lv || o.lmark != null;   // an extended answer 
 export function markSheet(o, p, note) {
   const q = o.q, lv = q.lv, total = q.ms.reduce((a, x) => a + marksOf(x[0]), 0);
   return `<div class="mgrid">
-        <section><h4>Your answer</h4>${o.text.trim() ? `<div class="yourans">${esc(o.text)}</div>` : '<p class="empty">You didn’t type anything for this one.</p>'}
+        <section><h4>Your answer</h4>${o.text.trim() ? `<div class="yourans">${typed(o.text, q.k)}</div>` : '<p class="empty">You didn’t type anything for this one.</p>'}
           ${note ? `<p class="note">${note}</p>` : ''}</section>
         <section><h4>Mark scheme</h4>
           ${o.text.trim() ? `<div class="xai ai-only"><button type="button" class="ghost" id="${p}AI">${o.aiBusy ? 'Stop' : o.ai ? 'Mark again with Claude' : 'Mark it with Claude'}</button><span class="note" role="status">${esc(o.aiMsg || '')}</span></div>` : ''}
           <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.text.trim() ? 'Ticked points are where your wording seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
-          <ul class="ms">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${para(x[1])}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${esc(o.ai.why[i])}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
+          <ul class="ms">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
           ${lv ? levels(o, p) : ''}
-          ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${esc(o.ai.feedback)}</p>` : ''}
+          ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}
           <div class="total"><span>Your mark</span><b id="${p}Score">${scoreNow(o)}</b><span>out of ${q.m}</span></div>
-          ${q.model ? `<details class="model"><summary>Model answer</summary><p>${para(q.model)}</p></details>` : ''}
-          ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${esc(q.tip)}</p>` : ''}
+          ${q.model ? `<details class="model"><summary>Model answer</summary><p>${lines(q.model, q.k)}</p></details>` : ''}
+          ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k)}</p>` : ''}
         </section>
       </div>`;
 }

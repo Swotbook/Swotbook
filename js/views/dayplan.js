@@ -11,7 +11,7 @@
    What was chosen for today is kept on this device (localStorage 'swotbook-today') so it doesn't change under you.
    Whether each thing is done is worked out from your saved data, so it's right on every device you use. */
 import { $, esc, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
-import { SUBJ, KEYS, topicRef } from '../course.js';
+import { SUBJ, KEYS, topicRef, nextYear } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
 import { bankReady, loadBank, questionsFor, yours, findQuestion, topicOf, bestOf, timeFor } from '../questions.js';
@@ -55,7 +55,7 @@ function choose(first) {
   /* cards you make during the day join today's */
   const own = S.my.length, more = own - (day.own ?? own); day.own = own; if (day.n && more > 0) day.n = Math.min(MOST, day.n + more);
   if (!day.n) { const q = queueSize('mix'), n = q.due + q.nw; if (n) day.n = Math.min(MOST, n + reviewed()); }
-  if (day.t && !topicRef(day.t)) day.t = '';
+  if (day.t && (!topicRef(day.t) || nextYear(day.t))) day.t = '';      // gone with its subject or board, or put off until next year
   if (!day.t && !first && !hasPlan()) {
     /* something you've already worked on today (perhaps on another device), or what needs you most */
     const had = S.sess.filter(s => s.date === T0() && topicRef(s.topic) && worked(T0(), {t:s.topic, m:focusMins()})).pop();

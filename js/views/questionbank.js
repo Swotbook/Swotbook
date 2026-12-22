@@ -10,6 +10,7 @@ import { openQuestion, started, lastStarted } from './exam.js';
 import { openMock, resumeMock, mockOn } from './mock.js';
 import { openTopic, openSubject, currentTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
+import { show } from '../maths.js';
 
 const PAGE = 12, F = {k:'', y:null, topic:'', len:'', st:'', shown:PAGE};   // filters: subject, year (Maths; null until you choose), topic, length, status; how many rows show
 let loading = false; const failed = new Set();   // a bank that can't load (offline) isn't tried again in a loop
@@ -47,7 +48,7 @@ const WORDS = [
 
 const row = q => {
   const b = bestOf(q.id);
-  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(F.k ? placeOf(q) : SUBJ[q.k].name)}</b>${F.k ? '' : ` · ${esc(placeOf(q))}`} · ${q.m} mark${q.m === 1 ? '' : 's'}${q.mine ? ' · added by you' : ''}<span class="xq">${esc(brief(q))}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
+  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(F.k ? placeOf(q) : SUBJ[q.k].name)}</b>${F.k ? '' : ` · ${esc(placeOf(q))}`} · ${q.m} mark${q.m === 1 ? '' : 's'}${q.mine ? ' · added by you' : ''}<span class="xq">${show(brief(q), q.k)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
 };
 /* a paper or an answer you're part way through, with the way back to it */
 function renderOn() {

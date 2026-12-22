@@ -1,6 +1,6 @@
-/* Things the pets put on: outfits won by levelling up, the parachute, the jetpack and a book to read. Each is made the
-   first time it's needed, to fit a head of about the same size on every pet. */
-import { egg, limb, box, ring, both, blend, smin, smax, meshOf, skyOf, now as run, smooth, mix, clamp } from './shape.js';
+/* Things the pets put on: outfits won by levelling up, the parachute and a book to read. Each is made the first time it's
+   needed, to fit a head of about the same size on every pet. */
+import { egg, limb, box, ring, both, blend, smax, meshOf, skyOf, now as run, smooth, clamp } from './shape.js';
 import { B, solid, lin, point } from './puppet.js';
 const {sin, cos, abs, hypot, PI, min, max, atan2} = Math;
 export const CLOTHES = {
@@ -49,16 +49,6 @@ const MAKE = {
     const tips = [], gems = []; for (let i = 0; i < 7; i++) { const a = (i / 7) * 2 * PI, r = R + 2.6; tips.push({d:egg([r * cos(a), 103, r * sin(a) - 1], [2, 2, 2]), k:0, c:[.6, 0, 0]}); const g = (i + .5) / 7 * 2 * PI; gems.push({d:egg([(R + 1) * cos(g), 89.4, (R + 1) * sin(g) - 1], [1.7, 1.9, 1.7]), k:0, c:[0, 0, 1]}); }
     return [yield* thing([{d:wall, k:0}, {d:(x, y, z) => hypot(hypot(x, z + 1) - R, y - 86) - 1.7, k:.8, c:[.3, 0, 0]}, ...tips, ...gems], [-26, 82, -26], [26, 107, 24], 1.05, B.head, ['#e8a82a', '#ffe39a', '#9a5f10', '#e2434f'], [1.1, .05, .25, 0], false)];
   },
-  *jet() {
-    const T = [{d:both(limb([20, 25, -20], 7.6, [20, 45, -20], 7.6)), k:0}, {d:both(limb([20, 47, -20], 7.4, [20, 56, -20], 2.2)), k:.6, c:[0, 0, 1]}, {d:both((x, y, z) => max(abs(hypot(x - 20, z + 20) - 7.4) - .9, abs(y - 35) - 2.4)), k:0, c:[0, 0, 1]},
-      {d:both(limb([20, 20, -20], 4.2, [20, 14.5, -20], 6)), k:.5, c:[0, 1, 0]}, {d:box([0, 35, -19], [14, 9, 3.4], 2), k:2, c:[0, .6, 0]},
-      {d:both(limb([13, 45, -9], 1.7, [13.2, 44.5, 9], 1.7)), k:0, c:[0, 1, 0]}, {d:both(limb([13.2, 44.5, 9], 1.7, [13.6, 34, 18.6], 1.7)), k:1, c:[0, 1, 0]}, {d:both(limb([13.6, 34, 18.6], 1.7, [17.5, 22, 15], 1.7)), k:1, c:[0, 1, 0]}];
-    return [yield* thing(T, [-31, 7, -31], [31, 61, 24], 1.35, B.body, ['#e9edf3', '#ffffff', '#38415a', '#ec5548'], [.8, 0, .1, 0])];
-  },
-  *flame() {
-    const P = [], N = [], I = [], C = [], nu = 12, nv = 12; for (const s of [-1, 1]) { const b = P.length / 3; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const t = i / nu, a = j / nv * 2 * PI, r = 5.6 * Math.pow(1 - t, .7) * (1 + .5 * sin(PI * min(1, t * 1.6))) * (1 - .1 * t); P.push(s * 20 + r * cos(a), 14 - 34 * t, -20 + r * sin(a)); N.push(cos(a), 0, sin(a)); C.push(t); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = b + i * (nv + 1) + j; I.push(q, q + 1, q + nv + 1, q + 1, q + nv + 2, q + nv + 1); } }
-    return [{m:solid({P:new Float32Array(P), N:new Float32Array(N), I:new Uint16Array(I)}, B.body, i => [C[i], 0, 0, 1]), palFlat:flat(['#ff8a1c', '#fff0ae', '#e8361c', '#fff']), glow:1}];
-  },
   *chute() {
     /* ten panels, each a little puffed out, with a scalloped edge */
     const P = [], N = [], I = [], C = [], nu = 14, nv = 80, G = 10, at = (u, a) => { const q = abs(sin(a * G / 2)), b = 1 + .055 * q * smooth(.1, .8, u), r = Math.pow(sin(u * PI / 2 * .98), .92); return [53 * r * cos(a) * b, 132 + 41 * Math.pow(cos(u * PI / 2 * .98), .85) + 5 * q * smooth(.75, 1, u) * .9, 42 * r * sin(a) * b]; };
@@ -97,18 +87,13 @@ function scaled(M, b, p, k, buf) { buf.set(M); const o = b * 12, q = point(M, b,
 /* what a pet is wearing and using right now: things to draw with it, which of its own parts that hides, how far they reach,
    and anything to draw behind it */
 export function kit(rig, m, R0, now, rest) {
-  const things = [], out = {things, hide:false, box:null, behind:null, wait:null}, w = CLOTHES[rig.outfit], s = rig.s, T = rig.kitBuf ||= [0, 1, 2].map(() => new Float32Array(rig.M.length));
+  const things = [], out = {things, hide:false, box:null, behind:null, wait:null}, w = CLOTHES[rig.outfit], s = rig.s, T = rig.kitBuf ||= new Float32Array(rig.M.length);
   if (w && !sewn(rig.outfit, m)) out.wait = rig.outfit;
   else if (w) { things.push(...get(rig.outfit, m)); out.hide = !w.tuft; out.bare = w.at === 'low'; if (w.at === 'hat') out.box = grow(out.box, [[-40, 60], [40, 110]].map(([x, y]) => point(rig.M, B.head, [x, y, 0]))); }
   if (rig.prop === 'book' && !rig.lift) { things.push(...get('book', m)); out.box = grow(out.box, [point(rig.M, B.body, [-28, 11, 34]), point(rig.M, B.body, [28, 43, 34])]); }
-  const jk = clamp(s.jk.x, 0, 1.2), ck = clamp(s.ck.x, 0, 1.3), th = clamp(s.th.x, 0, 1.3);
-  if (jk > .02 || rig.jetOn) {
-    const M = scaled(rig.M, B.body, [0, 34, -18], max(.02, jk), T[0]); for (const t of get('jet', m)) things.push({...t, M});
-    if (th > .02) { const f = rest ? 1 : .8 + .4 * Math.random(), F = scaled(M, B.body, [0, 14, -20], [1, max(.05, th * f), 1], T[1]); for (const t of get('flame', m)) things.push({...t, M:F, glow:min(1, .5 + th * .6)}); }
-    out.box = grow(out.box, [[-31, -26, -20], [31, 60, -20]].map(p => point(rig.M, B.body, p)));
-  }
+  const ck = clamp(s.ck.x, 0, 1.3);
   if (ck > .02 || rig.chuteOn) {
-    const k = max(.02, ck), b = rest ? 1 : 1 + .03 * sin(now / 180), M = scaled(rig.M, B.root, [0, 62, 0], [k, k * b, k], T[2]); for (const t of get('chute', m)) things.push({...t, M});
+    const k = max(.02, ck), b = rest ? 1 : 1 + .03 * sin(now / 180), M = scaled(rig.M, B.root, [0, 62, 0], [k, k * b, k], T); for (const t of get('chute', m)) things.push({...t, M});
     out.box = grow(out.box, [[-56, 128], [56, 128], [-56, 176], [56, 176]].map(([x, y]) => point(M, B.root, [x, y, 0])));
     /* the strings, from the edge of the canopy to its paws and shoulders */
     out.behind = (x, u, ox, oy) => {

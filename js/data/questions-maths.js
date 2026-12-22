@@ -253,12 +253,12 @@ export default {
     ["A1", "½xe^(2x) − ¼e^(2x) + c", /1\/4e\^\(?2x|0\.25e\^\(?2x|e\^\(?2x\)?\/4/]],
    model:"u = x, dv/dx = e^(2x), so du/dx = 1 and v = ½e^(2x).\n∫ x e^(2x) dx = ½xe^(2x) − ∫ ½e^(2x) dx = ½xe^(2x) − ¼e^(2x) + c",
    tip:"Choose u to be the part that gets simpler when differentiated (here x)."},
-  {m:4, q:"Use the substitution u = 1 + x² to find the exact value of ∫ x(1 + x²)³ dx between x = 0 and x = 1.", ms:[
+  {m:4, q:"Use the substitution u = 1 + x² to find the exact value of ∫₀¹ x(1 + x²)³ dx.", ms:[
     ["M1", "du/dx = 2x, so x dx = ½ du", /du=2xdx|du\/dx=2x|1\/2du/],
     ["M1", "Integrates ½u³ to u⁴/8", /u\^?4\/8|1\/8u\^?4/],
     ["M1", "Uses limits u = 1 to u = 2 (or back-substitutes)", /\b16\b|2\^?4/],
     ["A1", "15/8", /15\/8|1\.875/]],
-   model:"u = 1 + x², du = 2x dx. When x = 0, u = 1; when x = 1, u = 2.\n∫ x(1 + x²)³ dx = ∫ ½u³ du = [u⁴/8] from 1 to 2 = 16/8 − 1/8 = 15/8",
+   model:"u = 1 + x², du = 2x dx. When x = 0, u = 1; when x = 1, u = 2.\n∫₀¹ x(1 + x²)³ dx = ∫₁² ½u³ du = [u⁴/8]₁² = 16/8 − 1/8 = 15/8",
    tip:"Change the limits to u values so you don't have to substitute back."},
   {m:6, q:"The curve C passes through (1, 1) and has gradient dy/dx = 3x² − 8x + 4.\n(a) Find the equation of C.\n(b) C touches the x-axis at x = 2 and passes through the origin. Find the area enclosed by C and the x-axis between x = 0 and x = 2.", ms:[
     ["M1", "Integrates, raising a power by one", /x\^3-4x\^2/],
@@ -267,7 +267,7 @@ export default {
     ["M1", "Integrates y between 0 and 2", /x\^4\/4|1\/4x\^4|\(1\/4\)x\^4/],
     ["A1", "x⁴/4 − 4x³/3 + 2x²", /4x\^3\/3\+2x\^2|4\/3x\^3\+2x\^2|\(4\/3\)x\^3\+2x\^2/],
     ["A1", "4/3", /=4\/3|1\.33/]],
-   model:"(a) y = x³ − 4x² + 4x + c. At (1, 1): 1 = 1 − 4 + 4 + c, so c = 0.\ny = x³ − 4x² + 4x.\n(b) Area = ∫ (x³ − 4x² + 4x) dx from 0 to 2 = [x⁴/4 − 4x³/3 + 2x²].\n= 4 − 32/3 + 8 = 4/3.",
+   model:"(a) y = x³ − 4x² + 4x + c. At (1, 1): 1 = 1 − 4 + 4 + c, so c = 0.\ny = x³ − 4x² + 4x.\n(b) Area = ∫₀² (x³ − 4x² + 4x) dx = [x⁴/4 − 4x³/3 + 2x²]₀²\n= 4 − 32/3 + 8 = 4/3.",
    tip:"Don’t forget + c in part (a): the point on the curve is there so you can find it."}],
  "ma-numerical-methods":[
   {m:3, q:"Show that the equation x³ − 3x − 5 = 0 has a root between x = 2 and x = 3.", ms:[
@@ -289,7 +289,7 @@ export default {
     ["A1", "x₁ = 2.333 (7/3)", /2\.33|7\/3/]],
    model:"f′(x) = 3x² − 3, so f′(2) = 9, and f(2) = −3.\nx₁ = 2 − (−3)/9 = 2 + 1/3 = 2.333",
    tip:"Write the formula with numbers in it before you evaluate it. The method mark needs it."},
-  {m:5, q:"(a) Use the trapezium rule with 4 strips of equal width to estimate ∫ ln x dx between x = 1 and x = 3. Give your answer to 3 decimal places.\n(b) State, with a reason, whether your answer is an overestimate or an underestimate.", ms:[
+  {m:5, q:"(a) Use the trapezium rule with 4 strips of equal width to estimate ∫₁³ ln x dx. Give your answer to 3 decimal places.\n(b) State, with a reason, whether your answer is an overestimate or an underestimate.", ms:[
     ["B1", "(a) y-values 0, 0.4055, 0.6931, 0.9163, 1.0986", /0\.405|0\.693|0\.916/],
     ["M1", "(a) Uses ½ × 0.5 × [0 + 1.0986 + 2(0.4055 + 0.6931 + 0.9163)]", /0\.25|1\/2\*0\.5|h\/2/],
     ["A1", "(a) 1.282", /1\.282/],
@@ -853,14 +853,14 @@ export default {
    tip:"Say at the start that a/b has no common factors. Without it there is nothing to contradict at the end."}],
 
  "ma-partial-fractions":[
-  {m:6, q:"f(x) = (11 − x)/((1 + x)(2 − x))\n(a) Express f(x) in partial fractions.\n(b) Hence show that the integral of f(x) from x = 0 to x = 1 is a ln 2, where a is an integer to be found.", ms:[
+  {m:6, q:"f(x) = (11 − x)/((1 + x)(2 − x))\n(a) Express f(x) in partial fractions.\n(b) Hence show that ∫₀¹ f(x) dx = a ln 2, where a is an integer to be found.", ms:[
     ["M1", "Writes 11 − x = A(2 − x) + B(1 + x) and puts in a value of x", /a\(2-x\)\+b\(1\+x\)/],
     ["A1", "A = 4", /a=4|4\/\(1\+x\)/],
     ["A1", "B = 3", /b=3|3\/\(2-x\)/],
     ["M1", "Integrates to get logs", /ln/],
     ["A1", "4 ln(1 + x) − 3 ln(2 − x)", /4ln\|?\(?1\+x\|?\)?-3ln/],
     ["A1", "7 ln 2, so a = 7", /7ln\(?2/]],
-   model:"(a) 11 − x = A(2 − x) + B(1 + x).\nx = −1: 12 = 3A, so A = 4. x = 2: 9 = 3B, so B = 3.\nf(x) = 4/(1 + x) + 3/(2 − x).\n(b) ∫ f(x) dx = 4 ln(1 + x) − 3 ln(2 − x).\nFrom 0 to 1: (4 ln 2 − 3 ln 1) − (4 ln 1 − 3 ln 2) = 4 ln 2 + 3 ln 2 = 7 ln 2.",
+   model:"(a) 11 − x = A(2 − x) + B(1 + x).\nx = −1: 12 = 3A, so A = 4. x = 2: 9 = 3B, so B = 3.\nf(x) = 4/(1 + x) + 3/(2 − x).\n(b) ∫₀¹ f(x) dx = [4 ln(1 + x) − 3 ln(2 − x)]₀¹\n= (4 ln 2 − 3 ln 1) − (4 ln 1 − 3 ln 2) = 4 ln 2 + 3 ln 2 = 7 ln 2.",
    tip:"∫ 3/(2 − x) dx is −3 ln(2 − x). The minus sign comes from the −x, and it’s easy to lose."}],
 
  "ma-functions-and-modulus":[
@@ -945,10 +945,10 @@ export default {
   {m:5, q:"The curve C has parametric equations x = 4cos t, y = 2sin 2t, for 0 ≤ t ≤ π/2.\n(a) Find the coordinates of the two points where C meets the x-axis.\n(b) Find the exact area of the region enclosed by C and the x-axis.", ms:[
     ["B1", "(4, 0) when t = 0 and (0, 0) when t = π/2", /\(4,0\).*\(0,0\)|\(0,0\).*\(4,0\)/],
     ["M1", "Uses ∫ y (dx/dt) dt with dx/dt = −4sin t", /-4sint/],
-    ["A1", "Gets ∫ 16sin²t cos t dt from 0 to π/2", /16sin\^2tcost/],
+    ["A1", "Gets ∫₀^(π/2) 16sin²t cos t dt", /16sin\^2tcost/],
     ["M1", "Integrates to (16/3)sin³t", /16\/3\)?sin\^3t/],
     ["A1", "16/3", /=16\/3/]],
-   model:"(a) y = 0 when sin 2t = 0: t = 0 gives (4, 0) and t = π/2 gives (0, 0).\n(b) dx/dt = −4sin t. x goes from 0 to 4 as t goes from π/2 to 0, which takes care of the minus sign.\nArea = ∫ 2sin 2t × 4sin t dt from 0 to π/2. sin 2t = 2sin t cos t, so this is ∫ 16sin²t cos t dt.\n= [(16/3)sin³t] from 0 to π/2 = 16/3.",
+   model:"(a) y = 0 when sin 2t = 0: t = 0 gives (4, 0) and t = π/2 gives (0, 0).\n(b) dx/dt = −4sin t. x goes from 0 to 4 as t goes from π/2 to 0, which takes care of the minus sign.\nArea = ∫₀^(π/2) 2sin 2t × 4sin t dt. sin 2t = 2sin t cos t, so this is ∫₀^(π/2) 16sin²t cos t dt.\n= [(16/3)sin³t]₀^(π/2) = 16/3.",
    tip:"Change the limits from x-values to t-values. If your area comes out negative, the limits are the wrong way round."}],
 
  "ma-further-differentiation":[
@@ -970,13 +970,13 @@ export default {
    tip:"Write down the rate you want, dr/dt, then use the chain rule to link it to the one you’re given."}],
 
  "ma-further-integration":[
-  {m:5, q:"Use integration by parts to show that the integral of x² ln x from x = 1 to x = e is (2e³ + 1)/9.", ms:[
+  {m:5, q:"Use integration by parts to show that ∫₁ᵉ x² ln x dx = (2e³ + 1)/9.", ms:[
     ["M1", "Uses parts with u = ln x and dv/dx = x²", /u=lnx|\(x\^3\/3\)lnx|x\^3\/3\*?lnx/],
     ["A1", "(x³/3) ln x − ∫ (x²/3) dx", /lnx-∫\(?x\^2\/3|lnx-int\w*\(?x\^2\/3/],
     ["A1", "(x³/3) ln x − x³/9", /lnx-x\^3\/9/],
     ["M1", "Puts in both limits: (e³/3 − e³/9) − (0 − 1/9)", /e\^3\/3-e\^3\/9/],
     ["A1", "(2e³ + 1)/9", /\(2e\^3\+1\)\/9/]],
-   model:"Let u = ln x and dv/dx = x². Then du/dx = 1/x and v = x³/3.\n∫ x² ln x dx = (x³/3) ln x − ∫ (x³/3)(1/x) dx = (x³/3) ln x − ∫ (x²/3) dx\n= (x³/3) ln x − x³/9.\nFrom 1 to e: (e³/3 − e³/9) − (0 − 1/9) = 2e³/9 + 1/9 = (2e³ + 1)/9.",
+   model:"Let u = ln x and dv/dx = x². Then du/dx = 1/x and v = x³/3.\n∫ x² ln x dx = (x³/3) ln x − ∫ (x³/3)(1/x) dx = (x³/3) ln x − ∫ (x²/3) dx\n= (x³/3) ln x − x³/9 + c.\n∫₁ᵉ x² ln x dx = [(x³/3) ln x − x³/9]₁ᵉ = (e³/3 − e³/9) − (0 − 1/9) = 2e³/9 + 1/9 = (2e³ + 1)/9.",
    tip:"With ln x in a product, make u = ln x. You can’t easily integrate it, but it differentiates to 1/x and cancels a power."}],
 
  "ma-differential-equations":[

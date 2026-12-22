@@ -9,12 +9,12 @@ const FILES = [
   'js/data/cards-maths.js', 'js/data/cards-physics.js', 'js/data/cards-geography.js', 'js/data/cards-chemistry.js',
   'js/data/cards-biology.js', 'js/data/cards-psychology.js', 'js/data/specs.js',
   'js/wrong.js', 'js/data/wrong-physics.js', 'js/data/wrong-geography.js', 'js/data/wrong-chemistry.js', 'js/data/wrong-biology.js', 'js/data/wrong-psychology.js', 'js/data/lend-questions.js',
-  'js/questions.js', 'js/data/questions-maths.js', 'js/data/questions-physics.js', 'js/data/questions-geography.js',
+  'js/maths.js', 'js/questions.js', 'js/data/questions-maths.js', 'js/data/questions-physics.js', 'js/data/questions-geography.js',
   'js/data/questions-chemistry.js', 'js/data/questions-biology.js', 'js/data/questions-psychology.js',
   'js/sync/items.js', 'js/sync/cloud.js', 'js/views/account.js',
   'js/views/today.js', 'js/views/dayplan.js', 'js/views/subjects.js', 'js/views/study.js', 'js/views/homework.js', 'js/views/importer.js',
   'js/views/exams.js', 'js/views/filldates.js', 'js/views/progress.js', 'js/views/settings.js', 'js/views/cloud.js', 'js/views/welcome.js', 'js/views/exam.js', 'js/views/focus.js', 'js/views/quiz.js', 'js/views/match.js', 'js/views/mock.js', 'js/views/options.js', 'js/views/years.js', 'js/xp.js', 'js/parsecards.js', 'js/decks.js', 'js/notes.js', 'js/ai.js', 'js/look.js', 'js/look-boot.js', 'js/views/flashcards.js', 'js/views/deckpage.js', 'js/views/maker.js', 'js/views/video.js', 'js/ocr.js', 'js/tidyphoto.js', 'js/readpdf.js', 'js/files.js', 'js/whichdeck.js', 'js/layout.js', 'js/examdates.js', 'js/views/questionbank.js', 'js/views/timetable.js', 'js/views/calendar.js', 'js/events.js', 'js/views/features.js', 'js/views/buddy.js',
-  'js/pet/shape.js', 'js/pet/gl.js', 'js/pet/puppet.js', 'js/pet/models.js', 'js/pet/colours.js', 'js/pet/kit.js',
+  'js/pet/shape.js', 'js/pet/gl.js', 'js/pet/puppet.js', 'js/pet/models.js', 'js/pet/colours.js', 'js/pet/kit.js', 'js/pet/walk.js',
   'img/logo.png', 'img/apple-touch-icon.png', 'img/icon-192.png', 'manifest.json'
 ];
 /* other sites whose files are worth keeping: the pinned Supabase library and the fonts */

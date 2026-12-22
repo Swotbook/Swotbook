@@ -10,14 +10,16 @@
    mountPips() fills the [data-pip] slots on the intro page, and paintPortraits() the still pictures in the menus.
    One animation frame drives every pet on the page: about 24 frames a second while nothing much is moving, and none while
    no pet is on screen. With reduced motion, a pet still changes expression but holds still.
-   Each grows up through STAGES (baby to wise). Flung about, it can open a parachute or strap on a jetpack (gear()).
+   Each grows up through STAGES (baby to wise). Dropped from high up, it can open a parachute (chute()); put down away from
+   home, it walks back on its own feet (walk(); js/pet/walk.js plans every step).
    Places are in "pip units": the pet's box is 120 square, x from the left, y down from the top, feet at the bottom edge. */
 import { reduced } from './motion.js';
 import { gl } from './pet/gl.js';
-import { B, RX, RY, RZ, SX, SY, SZ, TX, TY, TZ, newPose, bonesOf, point, paint as draw3d, calmFace } from './pet/puppet.js';
-import { build, SHAPE } from './pet/models.js';
+import { B, RX, RY, RZ, SX, SY, SZ, TX, TY, newPose, bonesOf, point, paint as draw3d, calmFace } from './pet/puppet.js';
+import { build } from './pet/models.js';
 import { recolour } from './pet/colours.js';
 import { kit, sew, sewn, CLOTHES } from './pet/kit.js';
+import { plan, at as strideAt, feetAt, leap, aloft } from './pet/walk.js';
 
 const {sin, cos, min, max, abs, sqrt, hypot, PI} = Math;
 export const FOOT = 120;     // where the ground is, in pip units
@@ -71,6 +73,9 @@ export const PETS = {
   cat:{name:'Biscuit', kind:'cat', ears:true},
   dragon:{name:'Fig', kind:'dragon'},
 };
+/* how each one walks: how brisk its steps are, how much it rolls from side to side and turns at the hips, how far its arms
+   swing. Pip waddles, Biscuit is light on its feet and Fig is a bit heavier */
+const GAIT = {pip:{quick:1, roll:7.5, twist:6, arm:1}, cat:{quick:1.09, roll:4, twist:5, arm:.85}, dragon:{quick:.95, roll:6, twist:5, arm:.9}};
 /* growing up: each stage starts at a number of growth points (js/views/buddy.js counts them); sc is the size.
    The rest of what changes (longer legs, bigger ears, a flower) is in js/pet/models.js */
 export const STAGES = [
@@ -139,7 +144,7 @@ function frame(now) {
   /* drawn by the processor (no graphics card), it's given fewer frames so the page stays quick */
   const G3 = gl();
   if (calm) idle = setTimeout(() => { idle = 0; kick(); }, G3?.slow ? 110 : now - act > 30000 ? 70 : 38);
-  else if (G3?.slow) idle = setTimeout(() => { idle = 0; kick(); }, on.some(r => r.lift) ? clamp(slowT * 3, 34, 100) : clamp(slowT * 1.5, 12, 60));
+  else if (G3?.slow) idle = setTimeout(() => { idle = 0; kick(); }, on.some(r => r.lift || r.trip) ? clamp(slowT * 3, 34, 100) : clamp(slowT * 1.5, 12, 60));
   else { chain = true; raf = requestAnimationFrame(frame); }
 }
 /* the pointer (for the eyes) and any sign of life (to wake a dozing pet) */
@@ -183,7 +188,7 @@ class Rig {
       rd:sp(M.rd, 240, 24), wd:sp(M.wd, 220, 22), bL:sp(M.bL, 240, 24), bR:sp(M.bR, 240, 24), bt:sp(M.bt, 240, 24), bl:sp(M.bl, 120, 18),
       gx:sp(0, 650, 44), gy:sp(0, 650, 44), hy:sp(0, 85, 15), hx:sp(0, 85, 15), hr:sp(M.hr, 90, 13), hp:sp(M.hp, 110, 15), yb:sp(0, 60, 12),
       tp:sp(M.tp, 130, 12), tu:sp(0, 190, 7), tt:sp(0, 260, 9), tv:sp(0, 210, 8), lg:sp(0, 120, 6), lk:sp(0, 150, 12), sw:sp(0, 55, 3.4), wg:sp(0, 80, 12),
-      tl:sp(0, 120, 14), ck:sp(0, 150, 10), jk:sp(0, 260, 20), th:sp(0, 400, 30), gs:sp(1, 90, 9)};
+      tl:sp(0, 120, 14), lw:sp(0, 210, 26), pl:sp(1, 1100, 62), ck:sp(0, 150, 10), gs:sp(1, 90, 9)};
     this.hand = [0, 1].map(() => ({p:null, v:V()}));      // where each hand is: springs in space
     this.J = newPose(); this.M = null; this.face = calmFace(); this.was = null;
     this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 38]; this.flapTo = 0;
@@ -194,7 +199,7 @@ class Rig {
     this.see_ = null; this.lookTo = 0; this.lp = null; this.rect = null; this.eyes = null;
     this.asleep = false; this.slept = 0; this.zAt = 0;
     this.jobs = []; this.parts = []; this.vis = true; this.calm = false; this.still = false;
-    this.chuteOn = this.jetOn = false; this.twitch = null; this.twAt = now + rnd(2500, 7000); this.prop = null;
+    this.chuteOn = false; this.trip = this.W = null; this.facing = 0; this.twitch = null; this.twAt = now + rnd(2500, 7000); this.prop = null;
     this.outfit = null; this.species(o.species); this.grow(o.stage ?? 3, true); if (o.wear) this.wear(o.wear);
     rigs.add(this); watch(this); this.touch();
   }
@@ -253,7 +258,7 @@ class Rig {
   /* picked up at (x, y), in pip units: it hangs from there and swings as it's carried. hold(null) lets go, but
      it's still in the air until thud() */
   hold(at) {
-    if (at) { this.held = at; this.piv = at; this.lift = true; this.air = false; this.pend = this.flip = this.gest = null; this.jy = this.jv = 0; this.asleep = false; this.press = false; }
+    if (at) { this.halt(); this.held = at; this.piv = at; this.lift = true; this.air = false; this.pend = this.flip = this.gest = null; this.jy = this.jv = 0; this.asleep = false; this.press = false; }
     else this.held = null;
     return this.touch();
   }
@@ -290,22 +295,42 @@ class Rig {
     if (this.outfit && !sewn(this.outfit, m)) { make1(this.outfit, m, then); return false; }
     return true;
   }
-  /* has its parachute and jetpack ready before they're wanted */
-  pack() { if (this.model) for (const k of ['chute', 'jet', 'flame']) make1(k, this.model, null, true); return this; }
-  /* 'chute' (a parachute), 'jet' (a jetpack) or null to put it away */
-  gear(k) {
-    const s = this.s;
-    this.chuteOn = k === 'chute'; this.jetOn = k === 'jet';
-    s.ck.t = this.chuteOn ? 1 : 0; s.jk.t = this.jetOn ? 1 : 0;
-    if (this.chuteOn) { s.ck.x = max(s.ck.x, .08); s.ck.v += 2; }
-    if (!this.jetOn) s.th.t = 0;
-    if (reduced()) for (const q of [s.ck, s.jk, s.th]) { q.x = q.t; q.v = 0; }
-    this.lift = !!k || !!this.held;
+  /* has its parachute ready before it's wanted */
+  pack() { if (this.model) make1('chute', this.model, null, true); return this; }
+  /* opens its parachute, or puts it away */
+  chute(on) {
+    const p = this.s.ck; this.chuteOn = !!on; p.t = on ? 1 : 0;
+    if (on) { p.x = max(p.x, .08); p.v += 2; }
+    if (reduced()) { p.x = p.t; p.v = 0; }
+    this.lift = !!on || !!this.held;
     return this.touch();
   }
-  /* the jetpack's flames, 0 to 1 */
-  thrust(v) { this.s.th.t = this.jetOn ? clamp(v, 0, 1.2) : 0; return this.touch(); }
-  /* leaning in flight, in degrees: into the turn on a jetpack, swinging under a parachute */
+  /* off to a place dx pip units away (minus is to the left) on its own feet: it turns to face the way it's going, and back
+     to you at the end (stay: it doesn't turn back). on(x, y) is called with how far it has got as each frame is drawn, so
+     whoever moves the canvas keeps in step with its feet; step() as a foot comes down; then() when it's there */
+  walk(dx, o = {}) {
+    if (reduced() || abs(dx) < 2) { o.on?.(dx, 0); o.then?.(); return this; }
+    const g = this.sc, w = GAIT[this.pet];
+    this.asleep = false; this.press = false; this.pend = this.gest = null;
+    this.trip = {...o, g, t0:performance.now(), n:[0, 0], p:plan(dx / g, {quick:w.quick / sqrt(g), leg:this.model?.shape.leg, wide:this.model?.piv[B.footR][0], yaw:this.facing || clamp(this.s.yb.x, -20, 20), stay:o.stay})};
+    this.facing = 0; return this.touch();
+  }
+  /* jumps to a place dx across and dy up */
+  spring(dx, dy, o = {}) {
+    if (reduced()) { o.on?.(dx, dy); o.then?.(); return this; }
+    const g = this.sc; this.pend = this.gest = null; this.trip = {...o, g, up:true, t0:performance.now(), p:leap(dx / g, dy / g)}; return this.touch();
+  }
+  /* changes its mind: slows down over a step or two, turns to you, then() */
+  stop(then) {
+    const T = this.trip; if (!T) { then?.(); return this; }
+    if (T.up) { T.then = then; return this; }      // it can't stop in mid-air
+    const t = clamp((performance.now() - T.t0) / 1000, 0, T.p.T), W = strideAt(T.p, t), x0 = (T.x0 || 0) + W.x;
+    this.trip = {...T, x0, then, t0:performance.now(), n:[0, 0], p:plan(T.p.dir, {quick:GAIT[this.pet].quick / sqrt(T.g), leg:this.model?.shape.leg, wide:this.model?.piv[B.footR][0], yaw:W.yaw, v:max(1, abs(W.v)), phase:T.p.phase(t) % 2, feet:feetAt(T.p, t)})};
+    return this.touch();
+  }
+  /* stops dead, wherever it is (it's been picked up, or it's gone) */
+  halt() { this.trip = this.W = null; this.facing = 0; return this; }
+  /* leaning in flight, in degrees: swinging under a parachute */
   fly(deg) { this.s.tl.t = reduced() ? 0 : clamp(deg, -35, 35); return this.touch(); }
   /* wake up: with a start after a proper nap */
   poke() {
@@ -327,7 +352,7 @@ class Rig {
   launch(now) {
     const {h, flip} = this.pend; this.pend = null;
     this.air = true; this.jv = -sqrt(2 * G * h); this.jy = -.01;
-    this.s.sq.v -= 4;
+    this.s.sq.v -= 2.6;
     if (flip) this.flip = {t0:now, dur:-2 * this.jv / G * 1000};
   }
   land() {
@@ -361,20 +386,23 @@ class Rig {
     if (this.air) { const w = clamp(this.jv * .1, -26, 70); aL += w; aR -= w; }
     if (this.lift) { const w = clamp(s.sw.v * .05, -25, 25); aL = max(aL, 48) + w; aR = min(aR, -48) + w; s.tp.t = min(s.tp.t, .2); }
     if (now < this.flapTo) { const w = sin(now / 42); aL = 75 + 45 * w; aR = -75 - 45 * w; }
-    if (this.jetOn) { const w = 5 * sin(now / 95); aL = 24 + w; aR = -24 + w; f = -34; }
+    /* a jump to somewhere: arms back in the crouch, up and forward to take off, out to the sides to land */
+    const go = this.trip?.up ? this.trip : null, up = go && this.air ? this.jv < 0 ? 1 : 2 : 0;
+    if (go) { const off = up === 1 || !up && now - go.t0 > go.p.crouch * 560; f = off ? 96 : up ? 30 : -46; aL = off ? 20 : up ? 50 : 6; aR = -aL; }
     s.aL.t = aL; s.aR.t = aR; s.fw.t = f; s.rc.t = rc; s.ln.t = ln; s.hr.t = hr;
-    s.sq.t = g === 'stretch' ? -.09 : this.chuteOn || this.jetOn ? -.03 : this.lift ? -.06 : this.press ? .2 : this.air ? -clamp(abs(this.jv) / 2600, 0, .12) : clamp(s.by.v / 2600, -.1, .1);
+    s.sq.t = g === 'stretch' ? -.09 : this.chuteOn ? -.03 : this.lift ? -.06 : this.press ? .2 : this.air ? -clamp(abs(this.jv) / 3600, 0, .07) : clamp(s.by.v / 2600, -.1, .1);
     s.dz.t = this.asleep || g === 'chin' ? 8 : 0;
     /* its paws hold the edge while it's peeking over it */
     s.gr.t = this.o.ledge && !this.lift && !this.air && s.by.t > 14 && s.by.t < 78 ? 1 : 0;
-    s.lk.t = this.air ? clamp(this.jv * .05, -24, 16) : this.lift ? 6 : 0;
-    s.wg.t = this.jetOn || this.chuteOn || now < this.flapTo || this.air ? 1 : 0;
+    s.lk.t = up ? up === 1 ? 34 : -20 : this.air ? clamp(this.jv * .05, -24, 16) : this.lift ? 6 : 0; s.pl.t = this.air || this.lift ? 0 : 1;
+    s.wg.t = this.chuteOn || now < this.flapTo || this.air ? 1 : this.W ? .42 * this.W.run : 0;
     s.tt.t = s.tu.x;
   }
   /* where the eyes want to be */
   gaze(now) {
     const M = MOODS[this.mood];
     if (now < this.dizzyTo) { const a = now / 118; return [.75 * cos(a), .6 * sin(a)]; }
+    if (this.trip) return this.ahead(now);
     if (this.eyes) return this.eyes;
     if (this.held) return [clamp(-this.s.sw.x / 30, -.9, .9), -.3];       // where it's being taken, and up at your finger
     if (this.glance && now < this.glance.to) return this.glance.g;
@@ -390,6 +418,13 @@ class Rig {
     }
     return this.wander;
   }
+  /* on its way somewhere: eyes on where it's going, with a look at you now and then */
+  ahead(now) {
+    const T = this.trip, d = T.up ? Math.sign(T.p.dx) || 1 : T.p.dir, t = (now - T.t0) / 1000;
+    if (T.up) return [.3 * d, t < T.p.crouch + .1 ? -.7 : .4];
+    const you = t > T.p.back - .1 || (t - .9) % 3.1 > 2.2 && t < T.p.back - .5; T.you = you;
+    return you ? [-.42 * d, -.1] : [.34 * d, .06];
+  }
   /* reading: along the line in little jumps, back to the start of the next one, and now and then a look up at you */
   along(now) {
     const line = 2700, n = Math.floor(now / line), t = now % line / line; if (n % 9 === 8) return [0, -.12];
@@ -403,7 +438,7 @@ class Rig {
   }
   read(now) {
     if (this.see_ && now >= this.lookTo) { this.see_ = null; this.lp = null; }
-    if (!this.lift && (this.see_ || (this.o.follow && now - ptr.t < 2600))) this.rect = this.el.getBoundingClientRect();      // (not while it's being moved: see measure() in buddy.js)
+    if (!this.lift && !this.trip && (this.see_ || (this.o.follow && now - ptr.t < 2600))) this.rect = this.el.getBoundingClientRect();      // (not while it's being moved: see measure() in buddy.js)
     if (this.see_) { const t = this.see_; if (t.getBoundingClientRect) { const b = t.getBoundingClientRect(); this.lp = {x:b.left + b.width / 2, y:b.top + b.height / 2}; } else this.lp = t; }
     if (!this.css) this.css = this.el.clientWidth;
   }
@@ -420,14 +455,21 @@ class Rig {
     if (now >= this.blinkAt) { this.blink(now); this.blinkAt = now + rnd(2200, 5800); }
     if (now >= this.twAt) { this.twitch = {i:Math.random() < .5 ? 0 : 1, t0:now}; this.twAt = now + rnd(3000, 9000); }
     if (this.pend && now >= this.pend.at) this.launch(now);
+    if (this.trip) this.travel(now);
     this.targets(now);
     const g = this.gaze(now); s.gx.t = g[0]; s.gy.t = g[1];
     s.hy.t = clamp(g[0], -1, 1) * 26; s.hx.t = clamp(g[1], -1, 1) * 15;      // the head turns after the eyes
-    s.yb.t = this.jetOn || this.chuteOn ? clamp(s.tl.x * 2.2, -52, 52) : this.lift ? clamp(-s.sw.x * .5, -30, 30) : clamp(g[0], -1, 1) * 6;
+    s.yb.t = this.chuteOn ? clamp(s.tl.x * 2.2, -52, 52) : this.lift ? clamp(-s.sw.x * .5, -30, 30) : this.facing || clamp(g[0], -1, 1) * 6;
+    /* hanging or floating, it swings; falling or on its feet, it straightens up */
+    const hung = this.held || this.chuteOn; s.sw.k = hung ? 55 : 150; s.sw.d = hung ? 3.4 : 19;
+    const W = this.W; s.lw.t = W ? W.lean : this.trip?.up ? this.air ? this.jv < 0 ? 9 : -5 : 13 : 0;
+    if (W) {      // walking: the body turns as planned, and the head not quite so far, so you still see its face
+      s.yb.x = s.yb.t = W.yaw; s.yb.v = 0; s.hy.t = this.trip.you ? -W.yaw * .72 : -W.yaw * .37; s.hx.t = this.trip.you ? -2 : 3;
+    } else if (this.facing) s.hy.t = -this.facing * .37;
     for (let h = dt; h > 1e-6;) {
       const d = min(h, 1 / 120); h -= d;
       for (const k in s) { const p = s[k]; p.v += (p.k * (p.t - p.x) - p.d * p.v) * d; p.x += p.v * d; }
-      if (this.air) { this.jv += G * d; this.jy += this.jv * d; if (this.jy >= 0) this.land(); }
+      if (this.air && !this.trip) { this.jv += G * d; this.jy += this.jv * d; if (this.jy >= 0) this.land(); }
     }
     this.dt = dt;
     let e = 0;
@@ -438,41 +480,55 @@ class Rig {
       for (const t0 of this.blinks) { const t = now - t0; if (t >= 0) b = max(b, t < 70 ? ease(t / 70) : t < 110 ? 1 : 1 - ease((t - 110) / 140)); }
     }
     this.bk = b;
-    this.calm = e < .5 && !this.held && !this.chuteOn && !this.jetOn && !this.gest && !(this.twitch && now - this.twitch.t0 < 300) && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to) && this.mood !== 'cheer';
+    this.calm = e < .5 && !this.held && !this.chuteOn && !this.trip && !this.gest && !(this.twitch && now - this.twitch.t0 < 300) && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to) && this.mood !== 'cheer';
     this.still = false;
   }
 
+  /* one frame of a trip on foot, or of a jump to somewhere */
+  travel(now) {
+    const T = this.trip, t = max(0, (now - T.t0) / 1000), s = this.s, done = t >= T.p.T;
+    if (T.up) {
+      const a = aloft(T.p, t); T.on?.(a.x * T.g, a.y * T.g);
+      if (t < T.p.crouch) s.sq.t = .22; else if (!this.air) { this.air = true; s.sq.v -= 2.4; }
+      this.jv = a.v * T.g; if (done) { this.trip = null; this.land(); T.then?.(); }
+      return;
+    }
+    const W = this.W = strideAt(T.p, min(t, T.p.T)); T.on?.(((T.x0 || 0) + W.x) * T.g, 0);
+    for (const i of [0, 1]) if (W.feet[i].down && T.n[i] !== W.feet[i].n) { T.n[i] = W.feet[i].n; T.step?.(W.run); }
+    if (done) { this.trip = this.W = null; if (T.stay) { this.facing = W.yaw; s.yb.x = s.yb.t = W.yaw; } T.then?.(); }
+  }
   /* ---------- the pose: springs to joints ---------- */
   pose(now, rest) {
-    const s = this.s, m = this.model, J = this.J, t = now / 1000, Q = m.shape, set = (b, i, v) => { J[b * 9 + i] = v; };
+    const s = this.s, m = this.model, J = this.J, t = now / 1000, Q = m.shape, W = this.W, gait = GAIT[this.pet], set = (b, i, v) => { J[b * 9 + i] = v; };
     J.fill(0); for (let i = 0; i < J.length; i += 9) J[i + 3] = J[i + 4] = J[i + 5] = 1;
     /* breathing: slower and deeper asleep; the chest first, then the shoulders and the head */
     const bw = this.asleep ? 1.45 : 1.9, ba = rest ? 0 : this.asleep ? 1.7 : 1, br = ba * sin(t * bw), br2 = ba * sin(t * bw - .7);
     const lean = s.ln.x + (rest ? 0 : .8 * sin(t * .53) * (this.lift ? 0 : 1)), gx = clamp(s.gx.x, -1.2, 1.2), gy = clamp(s.gy.x, -1.2, 1.2);
-    /* the body: most of a lean is in the hips, and the feet stay flat */
-    const roll = -lean * .65;
-    set(B.body, RY, s.yb.x); set(B.body, RZ, roll); set(B.body, RX, this.jetOn ? 16 * clamp(s.jk.x, 0, 1) : 0); set(B.body, SX, 1 + .012 * br); set(B.body, SZ, 1 + .022 * br); set(B.body, SY, 1 + .008 * br); set(B.body, TY, -12.5 * (1 - (Q.leg || 1)));
-    set(B.head, RY, s.hy.x + (this.jetOn ? -s.yb.x * .25 : 0)); set(B.head, RX, s.hx.x + s.hp.x + s.nod.x * .5 + .5 * br2 - (this.jetOn ? 14 * clamp(s.jk.x, 0, 1) : 0)); set(B.head, RZ, -s.hr.x + lean * .25);
-    set(B.head, TY, .45 * br2 + (Q.neck || 0)); set(B.head, TX, gx * .9); for (const i of [SX, SY, SZ]) set(B.head, i, Q.head || 1);
+    /* the body: most of a lean is in the hips, and the feet stay flat. Its knees bend when it crouches, lands or is pressed:
+       the body comes down over its feet, and only a little of it is squash */
+    const roll = -lean * .65, knee = clamp(s.sq.x * 34, -1, 6.8 * (Q.leg || 1) ** 2) * clamp(s.pl.x, 0, 1);
+    set(B.body, RY, s.yb.x + (W ? W.twist * gait.twist : 0)); set(B.body, RZ, roll - (W ? W.roll * gait.roll * (1 - .5 * W.run) : 0)); set(B.body, RX, s.lw.x); set(B.body, SX, 1 + .012 * br); set(B.body, SZ, 1 + .022 * br); set(B.body, SY, 1 + .008 * br); set(B.body, TY, -12.5 * (1 - (Q.leg || 1)) + (W ? W.up : 0) - knee);
+    set(B.head, RY, s.hy.x - (W ? W.twist * gait.twist * .7 : 0)); set(B.head, RX, s.hx.x + s.hp.x + s.nod.x * .5 + .5 * br2 + (W ? 2.4 * W.nod : 0) - .75 * s.lw.x); set(B.head, RZ, -s.hr.x + lean * .25 + (W ? W.roll * gait.roll * .45 : 0));
+    set(B.head, TY, .45 * br2 + (Q.neck || 0) - (W ? .22 * (W.up - W.w) : 0)); set(B.head, TX, gx * .9); for (const i of [SX, SY, SZ]) set(B.head, i, Q.head || 1);
     /* legs: hanging in the air, planted on the ground */
     const lag = clamp(s.lg.x, -50, 50);
     for (const [L, F, d] of [[B.legL, B.footL, -1], [B.legR, B.footR, 1]]) {
       const kickS = this.held && !rest ? 10 * sin(t * 6 + d) : this.lift && !rest ? 5 * sin(t * 3 + d * 1.3) : 0;
-      set(L, RX, s.lk.x + kickS); set(L, RZ, (this.lift ? lag * .8 : -roll) + (this.lift ? d * 3 : 0)); set(F, RX, this.air || this.lift ? 14 : 0); set(L, SY, Q.leg || 1);
+      set(L, RX, s.lk.x + kickS + (this.trip?.up ? d * 13 * (1 - clamp(s.pl.x, 0, 1)) : 0)); set(L, RZ, (this.lift ? lag * .8 : -roll) + (this.lift ? d * 3 : 0)); set(F, RX, this.air || this.lift ? 14 : 0); set(L, SY, Q.leg || 1);
     }
     /* ears or leaves: up with a good mood, down with a bad one, and dragged behind the head as it moves */
     const top = s.tp.x, tu = clamp(s.tu.x, -55, 55), tt = clamp(s.tt.x, -60, 60), tv = clamp(s.tv.x, -40, 50), T = m.top;
     for (const d of [-1, 1]) {
       const A = d < 0 ? B.topL : B.topR, K = d < 0 ? B.tipL : B.tipR, tw = this.twitch && this.twitch.i === (d < 0 ? 0 : 1) && !rest ? sin(PI * clamp((now - this.twitch.t0) / 280, 0, 1)) : 0;
-      const sway = rest ? 0 : T.sway * sin(t * 1.3 + d), dn = -top;
-      set(A, RZ, -d * dn * T.drop[dn > 0 ? 0 : 1] + tu * T.lag - d * tv * T.lag * .8 + sway - d * tw * T.twitch); set(A, RX, T.back * max(0, dn) + T.fwd * max(0, top) - tw * T.twitch * .6);
+      const sway = rest ? 0 : T.sway * sin(t * 1.3 + d), dn = -top, blow = W ? min(1.1, abs(W.v) / 290) * 15 : 0;      // (blown back as it runs)
+      set(A, RZ, -d * dn * T.drop[dn > 0 ? 0 : 1] + tu * T.lag - d * tv * T.lag * .8 + sway - d * tw * T.twitch); set(A, RX, T.back * max(0, dn) + T.fwd * max(0, top) - tw * T.twitch * .6 - blow);
       set(K, RZ, tt * T.lag * .9 - d * tv * T.lag * .7 + sway * .8 - d * max(0, dn) * T.drop[0] * .4);
       for (const i of [SX, SY, SZ]) set(A, i, Q.top || 1);
     }
     /* the tail: a wave that runs along it, quick when happy; it curls round to one side so you can see it */
     if (m.tail) {
       const glad = ['happy', 'cheer', 'love', 'giggle', 'hi', 'proud'].includes(this.mood), w = glad ? 7.5 : 1.7, a = rest ? 0 : (this.asleep ? .3 : glad ? 1.5 : 1) * m.wag, up = clamp(top, -1, 1);
-      [B.tail1, B.tail2, B.tail3].forEach((b, i) => { set(b, RY, (i ? m.curl[i] : m.curl[0]) + a * (.7 + .5 * i) * sin(t * w - i * .8) - tu * .3); set(b, RX, (i ? 5 : 9) * up * m.wag * .16 - tv * .25); });
+      [B.tail1, B.tail2, B.tail3].forEach((b, i) => { set(b, RY, (i ? m.curl[i] : m.curl[0]) + a * (.7 + .5 * i) * sin(t * w - i * .8) - tu * .3); set(b, RX, (i ? 5 : 9) * up * m.wag * .16 - tv * .25 + (W ? (i ? 3 : 10) * W.run : 0)); });
       const tuck = this.o.ledge && !this.lift ? clamp(1 - (s.by.x - 12) / 24, .02, 1) : 1;      // out of sight when it's behind an edge
       for (const i of [SX, SY, SZ]) set(B.tail1, i, (Q.tail || 1) * tuck);
     }
@@ -487,11 +543,13 @@ class Rig {
     for (const i of [0, 1]) {
       const d = i ? 1 : -1, S0 = m.piv[i ? B.armR : B.armL], H0 = [m.hand[0] * d, m.hand[1], m.hand[2]], Sh = point(this.M, B.body, S0), L = hypot(H0[0] - S0[0], H0[1] - S0[1], H0[2] - S0[2]) * s.rc.x;
       let w = null, k = gest === 'clap' ? 'chest' : gest === 'yawn' && i ? 'mouth' : now < this.waveTo && i ? null : this.lift || this.air || gest === 'stretch' ? null : spec?.[i];
-      if (this.chuteOn) k = 'strings'; if (this.prop === 'book' && !this.lift) k = 'book';
+      if (W) k = null; if (this.chuteOn) k = 'strings'; if (this.prop === 'book' && !this.lift) k = 'book';
       if (k) { const [b, p] = HANDS[k], q = Q.head && b === B.head ? 1 : 1; w = point(this.M, b, [p[0] * d * q, p[1], p[2]]); if (gest === 'clap') w[0] += d * 7 * abs(sin(now / 90)); }
       else {
-        const a = ((m.armOut ?? 32) + ups[i] * .8 + 2 * br2) * PI / 180, f = (18 + s.fw.x + (this.air || this.lift ? 0 : clamp(s.lg.x, -20, 20))) * PI / 180, b = this.M, o = B.body * 12;
-        const v = [d * sin(a) * cos(f) * L, -cos(a) * cos(f) * L, sin(f) * L]; w = [Sh[0] + b[o] * v[0] + b[o + 1] * v[1] + b[o + 2] * v[2], Sh[1] + b[o + 4] * v[0] + b[o + 5] * v[1] + b[o + 6] * v[2], Sh[2] + b[o + 8] * v[0] + b[o + 9] * v[1] + b[o + 10] * v[2]];
+        /* on the move, each arm swings with the opposite leg, and they're tucked up a little at a trot */
+        const sw = W ? -d * W.swing * gait.arm : 0, go = sw * lerp(26, sw > 0 ? 44 : 30, W ? W.run : 0) + (W ? 16 * W.run : 0), L1 = L * (W ? 1 - .1 * W.run : 1);
+        const a = ((m.armOut ?? 32) + ups[i] * .8 + 2 * br2 + (W ? 7 * W.w + 6 * max(0, -sw) : 0)) * PI / 180, f = (18 + s.fw.x + go + (this.air || this.lift || W ? 0 : clamp(s.lg.x, -20, 20))) * PI / 180, b = this.M, o = B.body * 12;
+        const v = [d * sin(a) * cos(f) * L1, -cos(a) * cos(f) * L1, sin(f) * L1]; w = [Sh[0] + b[o] * v[0] + b[o + 1] * v[1] + b[o + 2] * v[2], Sh[1] + b[o + 4] * v[0] + b[o + 5] * v[1] + b[o + 6] * v[2], Sh[2] + b[o + 8] * v[0] + b[o + 9] * v[1] + b[o + 10] * v[2]];
       }
       /* holding on to the edge: a place on the screen, whatever the body does */
       const gr = clamp(s.gr.x, 0, 1); let elbow = null;
@@ -503,16 +561,17 @@ class Rig {
       }
       const H = this.hand[i];
       if (!H.p || rest) { H.p = w.slice(); H.v = V(); }
-      else { const hk = 260, hd = 24; for (let h = min(this.dt || .016, .05); h > 1e-6;) { const e = min(h, 1 / 120); h -= e; for (let j = 0; j < 3; j++) { H.v[j] += (hk * (w[j] - H.p[j]) - hd * H.v[j]) * e; H.p[j] += H.v[j] * e; } } }
+      else { const hk = W ? 900 : 260, hd = W ? 44 : 24; for (let h = min(this.dt || .016, .05); h > 1e-6;) { const e = min(h, 1 / 120); h -= e; for (let j = 0; j < 3; j++) { H.v[j] += (hk * (w[j] - H.p[j]) - hd * H.v[j]) * e; H.p[j] += H.v[j] * e; } } }
       if (gr > .97) H.p = w.slice();
       this.reach(i, Sh, H.p, H0, elbow, gr);
     }
+    if (W || !rest && s.pl.x > .02 && s.by.x < 30) this.tread(W, R0);
     R0.apply(this.M);
     /* how the head is speeding up, for everything that hangs off it */
     const p = point(this.M, B.head, m.piv[B.topR]), f = point(this.M, B.body, [0, 10, 0]);
     if (this.was && !rest && this.dt) {
       const W = this.was, dt = max(.008, this.dt), vx = (p[0] - W.p[0]) / dt, vy = (p[1] - W.p[1]) / dt, fx = (f[0] - W.f[0]) / dt, soft = 1 - Math.pow(.0008, dt), a = (n, o) => clamp((n - o) / dt, -5200, 5200);
-      const ax = a(vx, W.vx), ay = a(vy, W.vy), lx = a(fx, W.fx);
+      const own = this.W ? this.W.a * this.trip.g : 0, ax = a(vx, W.vx) + own, ay = a(vy, W.vy), lx = a(fx, W.fx) + own;
       s.tu.v += ax * dt * 1.35 * soft * 2; s.tv.v += ay * dt * .8 * soft * 2; s.lg.v -= lx * dt * .9 * soft * 2;
       this.was = {p, f, vx, vy, fx};
     } else this.was = {p, f, vx:0, vy:0, fx:0};
@@ -520,7 +579,7 @@ class Rig {
   }
   /* what's done to the whole body on screen: size, squash, lean, somersaults, swinging, and where it is */
   root(now, rest) {
-    const s = this.s, g = max(.3, s.gs.x), q = clamp(s.sq.x, -.3, .38), sx = g * (1 + .5 * q), sy = g * (1 - q), Rr = PI / 180;
+    const s = this.s, g = max(.3, s.gs.x), q = clamp(s.sq.x * .5 + (this.W ? this.W.sq : 0), -.2, .2), sx = g * (1 + .5 * q), sy = g * (1 - q), Rr = PI / 180;
     let a = 0, tx = 0, ty = .9 * g; const spin = (deg, px, py) => { if (!deg) return; const c = cos(deg * Rr), n = sin(deg * Rr), x = tx - px, y = ty - py; tx = px + c * x - n * y; ty = py + n * x + c * y; a += deg; };
     spin(-s.ln.x * .35, 0, 0);
     if (this.flip) spin(-360 * ease(clamp((now - this.flip.t0) / this.flip.dur, 0, 1)), 0, 54 * g);
@@ -534,6 +593,23 @@ class Rig {
       to:([x, y, z]) => [c * x * sx - n * y * sy + tx, n * x * sx + c * y * sy + ty, z * sx],
       apply:M => { for (let o = 0; o < M.length; o += 12) for (let j = 0; j < 4; j++) { const x = M[o + j], y = M[o + 4 + j], z = M[o + 8 + j]; M[o + j] = c * sx * x - n * sy * y + (j === 3 ? tx : 0); M[o + 4 + j] = n * sx * x + c * sy * y + (j === 3 ? ty : 0); M[o + 8 + j] = sx * z; } },
     };
+  }
+  /* feet on the ground. Walking, each goes where the trip puts it, there or on its way there; standing, they stay side by side
+     while the body moves over them. The leg reaches for its foot from high up inside the body, so a long step swings the whole
+     leg rather than stretching what shows of it, and a crouch folds it away */
+  tread(W, R0) {
+    const m = this.model, M = this.M, leg = m.shape.leg || 1, g = W ? this.trip.g : R0.g, s = this.s, floor = .9 * R0.g - s.by.x - s.dz.x, on1 = W ? 1 : clamp(s.pl.x, 0, 1), turn = W ? 0 : this.facing || 0, wide = m.piv[B.footR][0];
+    for (const i of [0, 1]) {
+      const d = i ? 1 : -1, f = W ? W.feet[i] : {x:cos(turn * PI / 180) * d * wide, z:-sin(turn * PI / 180) * d * wide, y:0, pitch:0, yaw:turn}, L = i ? B.legR : B.legL, F = i ? B.footR : B.footL, H0 = m.piv[L], A0 = m.piv[F], a = f.pitch * PI / 180, y = f.yaw * PI / 180, ca = cos(a), sa = sin(a), cy = cos(y), sy = sin(y);
+      /* it rolls over the ball of the foot, or lands on the heel */
+      const h = A0[1] * leg, z = a > 0 ? 11 : -4, on = z * (1 - ca) + h * sa, w = R0.un([(f.x + sy * on) * g + s.bx.x, floor + (h * ca + z * sa + f.y) * g, (f.z + cy * on) * g]);
+      const o = F * 12, R = [cy, sy * sa * leg, sy * ca, 0, ca * leg, -sa, -sy, cy * sa * leg, cy * ca];
+      if (on1 < 1) { const p = point(M, F, A0); for (let j = 0; j < 3; j++) w[j] = lerp(p[j], w[j], on1); for (let j = 0; j < 9; j++) R[j] = lerp(M[o + (j / 3 | 0) * 4 + j % 3], R[j], on1); }      // just landing
+      const A1 = [A0[0], H0[1] + (A0[1] - H0[1]) * leg, A0[2]], k = 11 / (H0[1] - A1[1]), up = H0.map((c, j) => c + (c - A1[j]) * k), v = point(M, B.body, up), len = (p, q) => hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      const D = len(w, v) || 1, own = len(A1, H0) * clamp(D / len(A1, up), .8, 1.2);
+      this.aim(L, H0, A0, w.map((c, j) => c + (v[j] - c) / D * own), w);
+      for (let r = 0; r < 3; r++) { for (let j = 0; j < 3; j++) M[o + r * 4 + j] = R[r * 3 + j]; M[o + r * 4 + 3] = w[r] - (R[r * 3] * A0[0] + R[r * 3 + 1] * A0[1] + R[r * 3 + 2] * A0[2]); }
+    }
   }
   /* bends an arm so its hand is at H: two bones and an elbow that points down and out (or is at el, by gr: 0 to 1) */
   reach(i, S, H, H0, el, gr) {
@@ -584,7 +660,7 @@ class Rig {
     const mg = 13 * R0.g, sc = kit(this, m, R0, now, rest); if (sc.wait) make1(sc.wait, m, () => this.touch());
     if (sc.box) { x0 = min(x0, sc.box[0]); x1 = max(x1, sc.box[1]); y0 = min(y0, sc.box[2]); y1 = max(y1, sc.box[3]); }
     x0 = max(x0 - mg, -ox); x1 = min(x1 + mg, box - ox); y1 = min(y1 + mg, oy); y0 = max(y0 - mg, oy - box);
-    const ledge = this.o.ledge && !this.lift && this.jy > -60; if (ledge) y0 = max(y0, -11 * R0.g);
+    const ledge = this.o.ledge && !this.lift && this.jy > -60 && !(this.trip?.up && this.air); if (ledge) y0 = max(y0, -11 * R0.g);
     x2.setTransform(1, 0, 0, 1, 0, 0); x2.clearRect(0, 0, px, px);
     if (x1 > x0 && y1 > y0) {
       const ss = slow || this.o.fine ? 1 : clamp(2 / dpr, 1, 2) * [1, .85, .72, .6][lite], L = Math.floor((x0 + ox) * u), T = Math.floor((oy - y1) * u), W = Math.ceil((x1 - x0) * u), H = Math.ceil((y1 - y0) * u), w = Math.round(W * ss), h = Math.round(H * ss);
@@ -602,7 +678,8 @@ class Rig {
   /* a soft shadow where it meets the ground */
   shade(x, u, ox, oy, R0, ledge) {
     if (this.lift || this.o.shadow === false) return;
-    const up = clamp(-this.jy / 60, 0, 1), dark = document.documentElement.dataset.look === 'dark', down = this.s.by.x + this.s.dz.x; if (down > 12) return;
+    if (this.trip?.up && this.air) return;
+    const up = clamp((this.W ? max(0, this.W.up - 1) * 1.6 : 0) / 60 - this.jy / 60, 0, 1), dark = document.documentElement.dataset.look === 'dark', down = this.s.by.x + this.s.dz.x; if (down > 12) return;
     const w = 31 * R0.g * (1 - .45 * up), h = 4.6 * R0.g, cx = (ox + this.s.bx.x) * u, cy = (oy - 1.7 * R0.g) * u, a = (dark ? .55 : .3) * (1 - .7 * up) * (1 - down / 12);
     x.save(); if (ledge) { x.beginPath(); x.rect(0, 0, 1e4, cy); x.clip(); }
     x.translate(cx, cy); x.scale(w * u, h * u); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(10,14,24,${a})`); g.addColorStop(.45, `rgba(10,14,24,${a * .55})`); g.addColorStop(1, 'rgba(10,14,24,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore();
@@ -619,7 +696,7 @@ class Rig {
   settle() {
     const now = performance.now(), s = this.s;
     this.jy = this.jv = 0; this.air = false; this.pend = this.flip = this.glance = this.gest = null; this.blinks.length = 0; this.bk = 0; this.talkTo = 0; this.tilt = 0; this.waveTo = 0; this.dizzyTo = 0;
-    this.parts.length = 0; this.jobs.length = 0;
+    this.parts.length = 0; this.jobs.length = 0; if (this.trip) { const T = this.trip; this.halt(); T.on?.(T.up ? T.p.dx * T.g : ((T.x0 || 0) + T.p.dir * T.p.far) * T.g, T.up ? T.p.dy * T.g : 0); T.then?.(); }
     if (this.until && now >= this.until) { this.until = 0; this.mood = this.asleep ? 'doze' : this.base; }
     this.rested(now); this.read(now);
     this.drawn = false; this.paint(now, true); this.still = this.drawn || !this.css && !this.el.clientWidth;
@@ -627,7 +704,7 @@ class Rig {
   }
   /* every spring at its target */
   rested(now) {
-    const s = this.s; this.targets(now);
+    const s = this.s; this.targets(now); s.pl.t = 1;
     const g = MOODS[this.mood].g || [0, 0]; s.gx.t = g[0]; s.gy.t = g[1]; s.hy.t = g[0] * 26; s.hx.t = g[1] * 15; s.tu.t = s.tt.t = s.tv.t = s.lg.t = 0;
     for (const k in s) { s[k].x = s[k].t; s[k].v = 0; }
     this.hand[0].p = this.hand[1].p = null;
@@ -639,7 +716,8 @@ class Rig {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px); this.drawn = true; if (!pic) return;
     const ox = room ? ROOM.x + 60 : 65, oy = room ? ROOM.y + FOOT : 127;
     x.save(); if (this.o.ledge && !this.lift) { x.beginPath(); x.rect(0, 0, px, oy * u); x.clip(); }
-    this.shade(x, u, ox, oy, R0, false); x.translate((ox + R0.tx) * u, (oy - R0.ty) * u); x.rotate(-R0.a * PI / 180); const q = clamp(this.s.sq.x, -.3, .38), w = 130 * R0.g * u; x.scale(1 + .5 * q, 1 - q); x.drawImage(pic, -w / 2, -w * 127 / 130, w, w); x.restore();
+    const W = this.W;
+    this.shade(x, u, ox, oy, R0, false); x.translate((ox + R0.tx) * u, (oy - R0.ty - (W ? W.up * R0.g : 0)) * u); x.rotate((W ? W.roll * 6 : 0) * PI / 180 - R0.a * PI / 180); const q = clamp(this.s.sq.x, -.3, .38), w = 130 * R0.g * u; x.scale(1 + .5 * q, 1 - q); x.drawImage(pic, -w / 2, -w * 127 / 130, w, w); x.restore();
     if (this.parts.length) this.effects(now, u, ox, oy);
   }
   /* little effects round the pet: each is {t0, life, f(k)} giving where, how big, turned and see-through */
