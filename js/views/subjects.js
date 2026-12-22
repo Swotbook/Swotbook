@@ -7,7 +7,7 @@ import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards, startCheck, checkTopics } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
-import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
+import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, parseScheme } from '../questions.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
 import { toast, notice } from '../xp.js';
 import { makeCards, aiMsg, imgMax, imgTypes } from '../ai.js';
@@ -16,6 +16,8 @@ let lSubj = '', lTopic = '', blurt = null;
 /* after the subjects change: start on the first topic of the first subject */
 export function resetSubjects() { if (KEYS.includes(lSubj) && topicRef(lTopic)) return; lSubj = KEYS[0] || ''; lTopic = lSubj ? SUBJ[lSubj].papers[0].ids[0] : ''; blurt = null; }
 const meter = c => '<span class="mfill">' + [3, 2, 1].map(r => `<i style="width:${c[r] / c.reduce((a, b) => a + b, 0) * 100}%;background:var(--${['', 'red', 'amb', 'grn'][r]})"></i>`).join('') + '</span>';
+/* "2 green, 1 red, 17 to rate" */
+export const confText = c => !c[1] && !c[2] && !c[3] ? `${c[0]} topics to rate` : [c[3] && `${c[3]} green`, c[2] && `${c[2]} amber`, c[1] && `${c[1]} red`, c[0] && `${c[0]} to rate`].filter(Boolean).join(', ');
 export const confCounts = ids => { const c = [0, 0, 0, 0]; ids.forEach(id => c[S.conf[id] || 0]++); return c; };
 export { meter };
 
@@ -32,7 +34,7 @@ export function renderSubjects() {
   const q = queueSize(lSubj), n = q.due + q.nw;
   $('subbar').innerHTML = `<div><h3>${S1.name} <span style="font:400 14px Inter,sans-serif;color:var(--mut)">${S1.board}</span></h3>
     <div class="meter" aria-hidden="true">${meter(c)}</div>
-    <div class="mstat">${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</div></div>
+    <div class="mstat">${confText(c)}</div></div>
     <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button>${quizCards(lSubj) >= 4 ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}</div>
     <details class="sb-more" ${aboutOpen ? 'open' : ''}><summary>About the exam, past papers and more</summary>${SP.sum ? `<p>${esc(SP.sum)}</p>` : ''}<div class="row">${checkTopics(lSubj).length >= 3 ? '<button type="button" class="ghost" id="subCheck">Find weak spots</button>' : ''}<span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div></details>`;
   $('lList').innerHTML = S1.papers.map(p => `<h4>${esc(p.p)}</h4>` + p.ids.map((id, i) => {
@@ -55,7 +57,7 @@ function examBlock() {
   const k = lSubj;
   if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
   const qs = questionsFor(lTopic);
-  const rows = qs.map((q, i) => { const b = bestOf(q.id), first = q.q.split('\n')[0]; return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(k, q.m))}${q.v ? ' · ' + esc(q.v) : ''}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 140 ? first.slice(0, 137) + '…' : first)}</span></div><em>${b ? `best ${b.s}/${b.m}` : 'not tried'}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
+  const rows = qs.map((q, i) => { const b = bestOf(q.id), first = q.q.split('\n')[0]; return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'}${yours(q) ? '' : ' · ' + esc(q.v)}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 140 ? first.slice(0, 137) + '…' : first)}</span></div><em>${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
   return `<div class="block"><h4>Exam questions</h4>
     ${qs.length ? `<ol class="xlist">${rows}</ol>` : `<p style="margin:0 0 12px">${hasBank(k) ? 'No built-in exam questions for this topic yet.' : 'No built-in exam questions for this subject yet.'} Add one from a real past paper below, with its mark scheme.</p>`}
     <p class="note">Timed at about the pace of the real papers. You mark each answer against its mark scheme. For full papers: <a href="${esc(PAST[k] || SPECS[k]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[k].board)} past papers and mark schemes ↗</a></p>

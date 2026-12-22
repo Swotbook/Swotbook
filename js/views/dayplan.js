@@ -13,7 +13,7 @@ import { $, esc, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
-import { bankReady, loadBank, questionsFor, findQuestion, topicOf, bestOf, timeFor } from '../questions.js';
+import { bankReady, loadBank, questionsFor, yours, findQuestion, topicOf, bestOf, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
 import { confetti, reduced } from '../motion.js';
 import { summary, xpNow, gain, notice } from '../xp.js';
@@ -23,6 +23,8 @@ import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
 import { openQuestion, started } from './exam.js';
 import { mockOn, resumeMock, openMock } from './mock.js';
 import { openTopic } from './subjects.js';
+import { openOptions } from './welcome.js';
+import { unset } from './options.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
@@ -76,7 +78,7 @@ function question() {
   const pc = q => { const b = bestOf(q.id); return b ? b.s / b.m : -1; }, long = q => q.m >= 3 && q.m <= 9 ? 0 : 1;
   for (const id of new Set([...topics(), ...sugg().map(s => s.id)])) {
     if (!ready(id)) return null;
-    const L = questionsFor(id).filter(q => !day.nq.includes(q.id) && pc(q) < .8).map(q => [q, Math.random()])
+    const L = questionsFor(id).filter(q => yours(q) && !day.nq.includes(q.id) && pc(q) < .8).map(q => [q, Math.random()])
       .sort(([a, r], [b, s]) => (pc(a) >= 0) - (pc(b) >= 0) || long(a) - long(b) || pc(a) - pc(b) || r - s);
     if (L.length) { day.q = L[0][0].id; save(); return L[0][0]; }
   }
@@ -94,6 +96,10 @@ export function items() {
   const cn = S.prefs.diag ? 0 : Math.min(12, checkTopics().length), first = cn >= 4;
   choose(first);
   const L = [], d = T0(), ck = S.qz.find(z => z.sc === 'check' && z.d === d && z.fin);
+  const op = S.prefs.opts ? [] : unset(), ok = [...new Set(op.map(o => SUBJ[o.k].name))];
+  if (op.length) L.push({id:'opts', t:'Choose your options', b:ok.join(', '), m:1, done:false,
+    s:`Schools pick one option for ${op.length === 1 ? `part of ${ok[0]}` : `parts of ${ok.join(' and ')}`}. Choose yours to get its flashcards and questions.`,
+    go:['Choose', () => openOptions('today')], more:[['Not now', () => { S.prefs.opts = 'later'; putPrefs(); refresh(); }]]});
   if (first || ck) L.push({id:'check', t:'Find your weak spots', b:'Rates your topics for you', m:Math.max(2, Math.round(cn / 4)), done:!first, note:ck ? `${ck.ok} of ${ck.n} right` : '',
     s:`${cn} quick questions across your subjects, about ${Math.max(2, Math.round(cn / 4))} min. Each one rates a topic, so your plan starts where you need it most.`,
     go:['Start the check', () => startCheck('mix', 'today')], more:[['Not now', () => { S.prefs.diag = 'skip'; putPrefs(); refresh(); }]]});
@@ -166,7 +172,7 @@ const startNext = id => { const x = items().find(y => y.id === id && !y.done && 
 /* ---------- drawing it ---------- */
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-const IC = {check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
+const IC = {opts:svg('<path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/>'), check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
   exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), mock:svg('<path d="M15 3.5H9.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V7z"/><path d="M15 3.5V7h3.5M11 11h4M11 14h3M5 8v10.5a2 2 0 0 0 2 2h8"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
 /* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
 const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
@@ -176,7 +182,7 @@ function row(x, open, fresh) {
   if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || x.id.startsWith('mock-') ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
   if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? `${x.m} min` : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
-    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && x.id !== 'check' ? ` · about ${x.m} min` : ''}</p>
+    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && x.id !== 'check' && x.id !== 'opts' ? ` · about ${x.m} min` : ''}</p>
     <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;
 }
 

@@ -6,7 +6,7 @@ import { S, put, refresh, topicLabel } from '../store.js';
 import { allCards, learned, isDue, week7, queueSize } from '../srs.js';
 import { weekOf, weekTarget } from '../derive.js';
 import { go } from '../router.js';
-import { confCounts, meter, openTopic } from './subjects.js';
+import { confCounts, confText, meter, openTopic } from './subjects.js';
 import { pastRow, openResult } from './mock.js';
 import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
 
@@ -93,11 +93,10 @@ function renderSubj() {
     const ids = SUBJ[k].papers.flatMap(p => p.ids), c = confCounts(ids), cs = allCards(k), ln = cs.filter(learned).length;
     /* exam questions: each question's latest mark counts, so redoing one shows improvement */
     const X = Object.values(S.exq.filter(a => a.k === k).reduce((o, a) => { if (!o[a.q] || a.at > o[a.q].at) o[a.q] = a; return o; }, {})), pct = X.length ? Math.round(X.reduce((a, x) => a + x.s / x.m, 0) / X.length * 100) : 0;
-    const topics = c[0] === ids.length ? `${ids.length} to rate` : [c[3] && `${c[3]} green`, c[2] && `${c[2]} amber`, c[1] && `${c[1]} red`, c[0] && `${c[0]} to rate`].filter(Boolean).join(', ');
     return `<tr><th scope="row"><button type="button" class="pg-s" data-sub="${k}"><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)}</button></th>
-      <td data-l="Topics"><div class="meter" aria-hidden="true">${meter(c)}</div><small>${topics}</small></td>
+      <td data-l="Topics"><div class="meter" aria-hidden="true">${meter(c)}</div><small>${confText(c).replace(' topics', '')}</small></td>
       <td data-l="Flashcards">${bar(cs.length ? ln / cs.length * 100 : 0, `var(--${k})`)}<small>${ln} of ${cs.length} learned</small></td>
-      <td data-l="Exam questions">${bar(pct, `var(--${k})`)}<small>${X.length ? `${pct}% on ${X.length}` : 'None yet'}</small></td>
+      <td data-l="Questions">${bar(pct, `var(--${k})`)}<small>${X.length ? `${pct}% on ${X.length}` : 'None yet'}</small></td>
       <td data-l="This week" class="n">${hrs(w.sum[k])}</td></tr>`;
   }).join('');
 }

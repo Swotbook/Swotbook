@@ -3,7 +3,7 @@
    Learn takes a handful of new cards through three steps: read it, choose its answer out of four ('pick'), recall it.
    Reading and choosing don't count as reviews and earn no XP: only recalling does. */
 import { $, esc, T0, emit } from '../util.js';
-import { SUBJ, topicRef } from '../course.js';
+import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
 import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short, deck, newCards, learnNext, BATCH } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';

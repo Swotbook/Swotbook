@@ -11,7 +11,7 @@
    Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
    Your own questions are 'u:<id>'. */
 import { topicRef, HOME } from './course.js';
-import { S } from './store.js';
+import { S, topicLabel } from './store.js';
 import { LENT } from './data/lend-questions.js';
 
 const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
@@ -50,6 +50,11 @@ export function questionsFor(id) {
   const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
 }
+/* false for a question on an option when you haven't chosen yours: you can look at it, but mocks, random questions and
+   Today's plan leave it out */
+export const yours = q => !q.v || !!S.prefs.choice?.[q.k + '-' + topicRef(q.topic)?.t];
+/* where a question comes from, by name: your option, or the option it belongs to if you haven't chosen one */
+export const placeOf = q => q.v && !yours(q) ? q.v : topicLabel(q.topic);
 export function findQuestion(qid) { const t = topicOf(qid); return t && topicRef(t) ? questionsFor(t).find(y => y.id === qid) || null : null; }
 /* the topic a question is listed under on your board */
 export function topicOf(qid) {

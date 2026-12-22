@@ -83,7 +83,7 @@ function agenda(I) {
   } else if (ds >= T0()) {
     const last = Object.keys(I.plan).sort().pop();
     plan = D.kind === 'busy' ? '<p class="cal-none">Busy: no revision planned.</p>'
-      : !hasPlan() ? '<p class="cal-none">No revision planned yet.</p><button type="button" class="ghost x" data-cmk>Make my plan</button>'
+      : !hasPlan() ? '<p class="cal-none">No revision planned yet.</p>'
       : ds > last ? `<p class="cal-none">Your plan runs to ${esc(dm(last))}. Plan further ahead with Change times, or make a new plan nearer the day.</p>` : '';
   }
   const done_ = D.log.length ? `<h4>Revision done <span class="h2n">${short(D.mins)}</span></h4><ul class="cal-done">${D.log.map(s => `<li${sc(s.subj)}><span class="sw"></span><span>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}<small>${esc(s.mins)} min · ${esc(s.kind || '')}</small></span></li>`).join('')}</ul>` : '';
@@ -227,7 +227,6 @@ export function initCal() {
     else if (b.dataset.cm) { const n = +b.dataset.cm; show(n ? shiftMonth(pick, n) : T0()); }
     else if (b.dataset.ce) openForm(S.ev.find(x => x.id === b.dataset.ce));
     else if (b.dataset.et) setType(b.dataset.et);
-    else if ('cmk' in b.dataset) { makePlan(); refresh(); notice('Your plan is ready. Tick sessions off as you go.'); }
     else if ('cst' in b.dataset) startSession('mix', 'plan');
     else if (b.id === 'calAdd') openForm(null);
     else if (b.id === 'cCancel') closeForm();

@@ -5,7 +5,7 @@ import { $, esc, T0, parseISO } from '../util.js';
 import { KEYS, SUBJ, ALL_TOPICS, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { allCards, queueSize } from '../srs.js';
-import { hasBank, loadBank, bankReady, questionsFor } from '../questions.js';
+import { hasBank, loadBank, bankReady, questionsFor, placeOf } from '../questions.js';
 import { openQuestion } from './exam.js';
 import { openMock } from './mock.js';
 import { startSession } from './study.js';
@@ -157,7 +157,7 @@ function results(words, raw) {
   const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90), mark(c.a, words, 90), ` style="--c:var(--${c.k})"`));
   const qs = [];
   for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of SUBJ[k].papers.flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
-  const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110), `${esc(SUBJ[x.k].name)} · ${esc(topicLabel(x.topic))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
+  const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
   const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
     .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
   const evs = S.ev.filter(v => EV[v.t] && has(evName(v) + ' ' + EV[v.t].n + ' ' + (SUBJ[v.k]?.name || ''), words)).sort((a, b) => (evEnd(a) < T0()) - (evEnd(b) < T0()) || a.d.localeCompare(b.d)).slice(0, 4)

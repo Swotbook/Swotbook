@@ -4,6 +4,8 @@ import { S, put, putAll, putPrefs, refresh, replaceS, setStatus, reloaded } from
 import { SUBJ, KEYS } from '../course.js';
 import { FEEDBACK_URL } from '../config.js';
 import { openPicker } from './welcome.js';
+import { optionTopics } from '../srs.js';
+import { optionMenu } from './options.js';
 import { weekTarget } from '../derive.js';
 import { focusMins } from './focus.js';
 import { goal } from '../xp.js';
@@ -26,7 +28,8 @@ function showGoal(n) { $('goalOut').textContent = n + ' XP'; $('goalSet').setAtt
 const setGoal = i => { S.prefs.goal = GL[i]; putPrefs(); refresh(); };
 
 export function renderPrefs() {
-  $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${SUBJ[k].name}</b> <span>${esc(SUBJ[k].board)}</span></li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
+  const opts = optionTopics();
+  $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${SUBJ[k].name}</b> <span>${esc(SUBJ[k].board)}</span>${opts.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
   if (document.activeElement !== $('setTarget')) { const t = weekTarget(); $('setTarget').value = Math.min(30, t); showTarget(t); }
   if (document.activeElement !== $('newPer')) { const n = +S.prefs.newPerDay || 15; $('newPer').value = nearest(n); showNew(n); }
   $('newMeet').checked = S.prefs.meet !== 'off';

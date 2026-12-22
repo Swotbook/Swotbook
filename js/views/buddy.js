@@ -79,8 +79,8 @@ const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
 /* a dialog is open, a timed exam question is running, or you're typing: a hello can wait */
 const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select');
 
-/* how far down Pip sits, in Pip units: out of sight, peeking (eyes over the edge), curious, standing */
-const Y = {hide:134, peek:50, hover:31, up:0, held:0};
+/* how far down Pip sits, in Pip units: out of sight, ducked (only the leaf or ears), peeking (eyes over the edge), curious, standing */
+const Y = {hide:134, low:92, peek:50, hover:31, up:0, held:0};
 let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
 let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, fly = 0, flying = false, flights = 0, dragged = 0;
 /* keys: the last thing you did was a key that moves around the page. Only then does the focus follow the bubble:
@@ -99,15 +99,26 @@ function setPos(p, how) {
   rig.place(yAt(p), how);
 }
 /* a younger (smaller) buddy has its eyes lower down, so it comes up a little further to peek */
-const yAt = p => Y[p] - (p === 'peek' || p === 'hover' ? rig.low : 0);
+const yAt = p => Y[p] - (p === 'peek' || p === 'hover' || p === 'low' ? rig.low : 0);
+/* is there a button or link behind Pip that you'd want to tap? (Wide rows don't count: there's plenty left to tap.) */
+const TAPS = 'a[href],button,input,select,textarea,summary,label';
+function inWay() {
+  const r = me.getBoundingClientRect(), top = r.top + r.height * .42, hit = new Set();   // above that is clear when Pip's peeking
+  for (const x of [.15, .38, .62, .85]) for (const y of [.45, .65, .88]) { const el = document.elementsFromPoint(r.left + r.width * x, r.top + r.height * y).find(e => !dock.contains(e))?.closest(TAPS); if (el) hit.add(el); }
+  return [...hit].some(el => { const b = el.getBoundingClientRect(), w = Math.min(b.right, r.right) - Math.max(b.left, r.left), h = Math.min(b.bottom, r.bottom) - Math.max(b.top, top); return w > 0 && h > 0 && w * h > b.width * b.height * .22; });
+}
+/* back in the corner: peeking, or ducked if that would cover something you'd tap */
+function rest() { dock.hidden = false; setPos(inWay() ? 'low' : 'peek'); }
+let wayT = 0;
+const lookUnder = (ms = 200) => { clearTimeout(wayT); wayT = setTimeout(() => { if ((pos === 'peek' || pos === 'low') && !cur && !drag && !flying) rest(); }, ms); };
 /* called whenever the screen changes: out of the way, or back in the corner */
 function place() {
   if (!dock || !ready || drag || flying) return;
   if (!canShow()) { if (cur) close(true); setPos('hide'); return; }
-  if (pos !== 'hide') { if (!cur && queue.length) flush(); return; }
+  if (pos !== 'hide') { if (!cur && queue.length) flush(); else lookUnder(60); return; }
   if (queue.length) return flush();
-  setPos('peek');
-  if (!reduced()) { rig.feel('curious', 1500); setTimeout(() => { if (pos === 'peek' && !cur) rig.do('glance'); }, 500); }
+  rest();
+  if (!reduced() && pos === 'peek') { rig.feel('curious', 1500); setTimeout(() => { if (pos === 'peek' && !cur) rig.do('glance'); }, 500); }
 }
 /* now and then, while peeking: duck down and pop back up, or have a look around */
 function idlePeek() {
@@ -196,7 +207,7 @@ function close(quick) {
   if (quick || reduced()) bub.hidden = true;
   else { bub.classList.remove('in', 'again'); bub.classList.add('out'); setTimeout(() => { if (!cur) bub.hidden = true; bub.classList.remove('out'); }, 180); }
   rig.talk(0).feel('idle');
-  if (canShow()) setPos('peek');
+  if (canShow()) rest();
   if (back) { if (keys && !dock.hidden) me.focus({preventScroll:true}); else document.activeElement.blur(); }
   if (queue.length) setTimeout(flush, 700);
 }
@@ -564,7 +575,7 @@ function drop() {
     pos = 'up'; dock.dataset.pos = 'up';
     if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa…', d:'Everything’s spinning.', mood:'oops', ttl:3000}); }
     else { rig.feel('happy', 1100); if (Math.random() < .3) rig.do('heart'); sfx('land'); }
-    setTimeout(() => { if (!cur && pos === 'up' && !drag && !flying) { setPos(canShow() ? 'peek' : 'hide'); place(); } }, dizzy ? 3300 : 1000);
+    setTimeout(() => { if (!cur && pos === 'up' && !drag && !flying) { if (canShow()) rest(); else setPos('hide'); place(); } }, dizzy ? 3300 : 1000);
   };
   /* the jetpack: it lights up and hovers a moment, then follows a curve that rises, crosses and comes down
      into the corner, leaning into the way it's going, with puffs of exhaust behind it */
@@ -732,7 +743,7 @@ export function renderBuddy() {
   const w = outfit(), k = petKey(), g = growth();
   for (const r of rigs()) { if (r.pet !== k) r.species(k); if (r.outfit !== w) r.wear(w); if (r.stage !== g.i) r.grow(g.i); }
   label();
-  if (pos === 'peek' || pos === 'hover') rig.place(yAt(pos));
+  if (pos === 'peek' || pos === 'hover' || pos === 'low') rig.place(yAt(pos));
   /* grown up a stage since last time: say so (a jump of more than one is old progress arriving from another device) */
   if (mem.stage == null || g.i < mem.stage || g.i > mem.stage + 1) { mem.stage = g.i; keep(); }
   else if (g.i > mem.stage) {
@@ -771,12 +782,15 @@ export function initBuddy() {
   const letGo = e => { if (drag && e.pointerId === drag.id) drop(); unpress(); };
   me.addEventListener('pointerup', letGo); me.addEventListener('pointercancel', letGo); me.addEventListener('lostpointercapture', letGo);
   addEventListener('resize', aim);
+  /* when the page stops moving or something on it opens, see what's behind Pip now */
+  addEventListener('scroll', () => lookUnder(), {passive:true}); addEventListener('resize', () => lookUnder()); document.addEventListener('click', () => lookUnder(350));
+  me.addEventListener('focus', () => { if (pos === 'low' && keys) { clearTimeout(wayT); setPos('peek'); } }); me.addEventListener('blur', () => lookUnder());
   me.addEventListener('click', tap);
   /* the mouse over Pip: a curious look up */
   me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || drag || flying) return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } });
   me.addEventListener('pointerleave', () => {
     unpress(); clearTimeout(hoverT);
-    hoverT = setTimeout(() => { if (pos === 'hover' && !cur && !drag) { setPos('peek'); if (!rig.asleep) rig.feel('idle'); } }, 400);
+    hoverT = setTimeout(() => { if (pos === 'hover' && !cur && !drag) { rest(); if (!rig.asleep) rig.feel('idle'); } }, 400);
   });
   bub.addEventListener('click', e => {
     if (typed) stopType(true);

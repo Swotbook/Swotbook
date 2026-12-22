@@ -5,7 +5,7 @@ import { $, esc, iso, addDays, today } from '../util.js';
 import { SUBJ, KEYS, PAST, PMT, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { go, onEnter } from '../router.js';
-import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur } from '../questions.js';
+import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, placeOf } from '../questions.js';
 import { openQuestion, started, lastStarted } from './exam.js';
 import { openMock, resumeMock, mockOn } from './mock.js';
 import { openTopic, currentTopic } from './subjects.js';
@@ -43,7 +43,7 @@ const WORDS = [
 
 const row = q => {
   const b = bestOf(q.id), first = q.q.split('\n')[0];
-  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(SUBJ[q.k].name)}</b> · ${esc(topicLabel(q.topic))} · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(q.k, q.m))}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
+  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(F.k ? placeOf(q) : SUBJ[q.k].name)}</b>${F.k ? '' : ` · ${esc(placeOf(q))}`} · ${q.m} mark${q.m === 1 ? '' : 's'}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
 };
 /* a paper or an answer you're part way through, with the way back to it */
 function renderOn() {
@@ -93,7 +93,7 @@ export function initQs() {
     else if (b.dataset.on) b.dataset.on === 'mock' ? resumeMock('questions') : openQuestion(b.dataset.on, 'questions', true);
     else if (b.id === 'qbMock') openMock(F.k);
     else if (b.id === 'qbMore') { F.shown += PAGE; renderQs(); $('qbList').querySelectorAll('li')[F.shown - PAGE]?.querySelector('button')?.focus(); }
-    else if (b.id === 'qbRand') { const l = shown(), fresh = l.filter(q => !bestOf(q.id)), from = fresh.length ? fresh : l; if (from.length) openQuestion(from[Math.floor(Math.random() * from.length)].id, 'questions'); }
+    else if (b.id === 'qbRand') { const all = shown(), mine = all.filter(yours), l = mine.length ? mine : all, fresh = l.filter(q => !bestOf(q.id)), from = fresh.length ? fresh : l; if (from.length) openQuestion(from[Math.floor(Math.random() * from.length)].id, 'questions'); }
     else if (b.id === 'qbAdd') { openTopic(F.topic || currentTopic()); go('subjects'); const d = document.querySelector('#lDetail .addq'); if (d) { d.open = true; reveal(d, $('qQ')); } }
   });
   $('qbTopic').addEventListener('change', e => { F.topic = e.target.value; if (F.topic) F.k = topicRef(F.topic).k; redraw(); });

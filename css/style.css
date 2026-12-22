@@ -297,10 +297,6 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ma)
 .ampm button{flex:1;min-height:36px;padding:0 8px;background:transparent;border:0;color:var(--mut);font-size:14px}
 .ampm button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 /* homework tick boxes */
-.hw input[type=checkbox],.hwl input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:2px solid var(--mut);border-radius:8px;background:transparent;cursor:pointer}
-.hw input[type=checkbox]::after,.hwl input[type=checkbox]::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid var(--on-c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0)}
-.hw input:checked,.hwl input:checked{background:var(--grn);border-color:var(--grn)}
-.hw input:checked::after,.hwl input:checked::after{transform:rotate(45deg) scale(1)}
 .ticked .t{text-decoration:line-through;color:var(--mut)}
 /* flashcard: two faces that turn over */
 .flip{perspective:1600px}
@@ -359,7 +355,6 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .big-btn{min-height:52px;padding:0 30px;font-size:17px}
 .privacy{font-size:14px;font-weight:500;color:var(--mut);margin:14px 0 0}
 .picker{max-width:760px}
-.picker h2{font-size:28px}
 .subjects{display:grid;gap:8px}
 .srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
 .srow.on{border-color:var(--c);box-shadow:inset 4px 0 0 var(--c)}
@@ -379,6 +374,12 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .mysubj li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mysubj .sw{background:var(--c)}
 .mysubj span:not(.sw){color:var(--mut);font-size:14px;font-weight:500}
+/* a topic where your school picks one of several options, with a menu to say which (js/views/options.js) */
+.ms-opt{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:4px 14px;padding-left:18px;margin:2px 0}
+.optr{display:block}
+.optr .ms-opt{margin-top:10px;font-size:15px}
+.lrow .lab small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+@media(max-width:600px){.ms-opt{grid-template-columns:minmax(0,1fr);padding-left:0;margin-top:4px}}
 /* footer */
 .foot{padding-top:8px;border-top:1px solid var(--line);margin-top:24px}
 .foot .privacy{margin:0}
@@ -423,7 +424,7 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .clock[data-st=over]{color:var(--red-t)}
 .xtrack{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .xtrack i{display:block;height:100%;background:var(--c);transform-origin:left;transform:scaleX(var(--k,0))}
-.paper{background:var(--card);border:1px solid hsl(221 25% 84%);border-radius:6px;padding:clamp(20px,4vw,40px);box-shadow:0 2px 0 hsl(221 25% 90%),var(--shadow)}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,4vw,40px);box-shadow:var(--shadow)}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .qn{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border:2px solid var(--ink);font:700 21px/1 var(--hfont)}
 .qm{font-weight:700;white-space:nowrap}
@@ -689,8 +690,8 @@ html[data-look=dark] .swatches button{border-color:rgb(255 255 255 / .2)}
 .lrow{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .lrow .lab{font-size:15px;font-weight:600}
 @media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr)}}
-.swatches{display:flex;flex-wrap:wrap;gap:8px}
-.swatches button,.swatches button:hover{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--sw);border:1px solid rgb(0 0 0 / .12);filter:none}
+.swatches{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:8px}
+.swatches button,.swatches button:hover{width:100%;height:auto;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--sw);border:1px solid rgb(0 0 0 / .12);filter:none}
 .swatches button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
 .look .seg button{min-height:40px}
 label.lchk{flex:none;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;color:var(--ink)}
@@ -908,7 +909,6 @@ i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{
 .tt-blocks li.done .tt-main{opacity:.55}
 .tt-blocks li.done .tt-topic{text-decoration:line-through}
 .tt-tick{display:flex;flex:none}
-.tt-tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink);cursor:pointer}
 .tt-tick input:disabled{cursor:default}
 .tt-main{display:grid;gap:2px;min-width:0}
 .tt-time{font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -1215,6 +1215,8 @@ body.pip-held{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .pip-me:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .pip-stage{position:absolute;left:0;bottom:0;width:92px;height:92px;pointer-events:none;clip-path:polygon(-400% -500%,500% -500%,500% 100%,-400% 100%)}
 .pip-me .pip-all{pointer-events:visiblePainted}
+/* peeking, only what you can see of Pip takes a tap: whatever's round it is the page's. Ducked, nothing does */
+.pip-dock[data-pos=peek] .pip-me,.pip-dock[data-pos=low] :is(.pip-me,.pip-all){pointer-events:none}
 body.setup .pip-dock{display:none}
 body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px));right:max(26px,env(safe-area-inset-right))}
 /* what Pip says, above Pip */
@@ -1422,7 +1424,7 @@ body.setup .side{display:none}
 /* the picker, under the same top bar */
 #wlc .picker{padding:clamp(24px,5vw,52px) 0 64px}
 .lp-back,.lp-back:hover{display:inline-flex;align-items:center;min-height:0;margin:0 0 16px -8px;padding:6px 8px;border:0;background:none;color:var(--mut);font-weight:500;filter:none}
-.lp-back::before{content:"← "}
+.lp-back::before{content:"←";margin-right:6px}
 .lp-back:hover{color:var(--ink)}
 @media(max-width:959.98px){
   .lp-links{display:none}
@@ -1900,11 +1902,13 @@ body>.sr{top:0;margin:0}
   .pg-by{padding:4px 16px}
   .pg-t,.pg-t tbody{display:block}
   .pg-t thead{display:none}
-  .pg-t tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+  .pg-t tr{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
   .pg-t tr:last-child{border-bottom:0}
-  .pg-t tbody th{grid-column:1/-1;padding:0;border:0;font-size:16px}
-  .pg-t td,.pg-t td.n,.pg-t td:last-child{display:block;width:auto;padding:0;border:0;text-align:left;font-size:14px}
-  .pg-t td::before{content:attr(data-l);display:block;margin-bottom:5px;font-size:13px;font-weight:500;color:var(--mut)}
+  .pg-t tbody th{margin-bottom:2px;padding:0;border:0;font-size:16px}
+  .pg-t td,.pg-t td.n,.pg-t td:last-child{display:grid;grid-template-columns:80px minmax(0,1fr) 122px;gap:0 12px;align-items:center;width:auto;padding:0;border:0;text-align:left;font-size:14px}
+  .pg-t td.n{grid-template-columns:80px minmax(0,1fr)}
+  .pg-t td::before{content:attr(data-l);font-size:13px;font-weight:500;color:var(--mut)}
+  .pg-t .meter{margin:0}
 }
 
 /* ===== the end of a flashcard session ===== */
@@ -2043,3 +2047,15 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
   .tt-day.now{background:none;margin:0;padding:6px 0}
   .tt-blocks li{padding:6px 10px}
 }
+
+/* ===== things you tick off are round everywhere, like Today's plan; settings keep square boxes ===== */
+.hw input[type=checkbox],.hwl input[type=checkbox],.tt-tick input,.cal-li>input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;display:grid;place-items:center;width:24px;height:24px;min-height:0;margin:0;padding:0;border:2px solid var(--lines);border-radius:50%;background:transparent;cursor:pointer}
+.hw input[type=checkbox]::after,.hwl input[type=checkbox]::after,.tt-tick input::after,.cal-li>input[type=checkbox]::after{content:'';width:5px;height:10px;margin-top:-2px;border:solid var(--on-tint);border-width:0 2.4px 2.4px 0;transform:rotate(45deg) scale(0)}
+.hw input:checked,.hwl input:checked,.tt-tick input:checked,.cal-li>input:checked{border-color:var(--tint);background:var(--tint)}
+.hw input:checked::after,.hwl input:checked::after,.tt-tick input:checked::after,.cal-li>input:checked::after{transform:rotate(45deg) scale(1)}
+.tt-tick input:disabled{opacity:.5;cursor:default}
+
+/* a title that takes the focus when a page opens never shows a ring */
+:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+#wlc .picker h2{margin:0 0 6px;font-size:clamp(26px,3.6vw,32px);line-height:1.2;letter-spacing:-.02em}
+#syncSec>.panel,#installSec>.panel{margin-bottom:12px}

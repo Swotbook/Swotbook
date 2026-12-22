@@ -1,6 +1,6 @@
 /* Flashcard decks and spaced repetition. */
 import { slug, iso, addDays, today, T0 } from './util.js';
-import { KEYS, SUBJ, LEARN, HOME, topicRef } from './course.js';
+import { KEYS, SUBJ, LEARN, HOME, ALL_TOPICS, topicRef } from './course.js';
 import { S } from './store.js';
 
 /* all cards for a topic: built-in cards (for the chosen option, if any) plus your own */
@@ -20,6 +20,11 @@ export function deck(id) {
   cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
+/* the topics where schools choose one of several options: [{id, k, t, key, choices, v: yours}] */
+export const optionTopics = () => ALL_TOPICS.flatMap(id => {
+  const r = topicRef(id), V = LEARN[id]?.xv || (HOME[r.k] && LEARN[id]?.v), key = r.k + '-' + r.t;
+  return V ? [{id, k:r.k, t:r.t, key, choices:Object.keys(V), v:S.prefs.choice?.[key] || ''}] : [];
+});
 /* what a card's answer is in a few words: a practice question's short answer, otherwise the answer itself */
 export const short = c => c.s || c.a;
 /* every card in your subjects, once each (a card lent to two topics counts once) */

@@ -5,7 +5,7 @@ import { $, esc, T0, uid, topOffset, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, put, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { questionsFor, findQuestion, topicOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf } from '../questions.js';
+import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf } from '../questions.js';
 import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
 import { logTime } from './today.js';
@@ -116,7 +116,7 @@ const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
-  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(topicLabel(q.topic))} · question ${n} of ${of}${q.src ? ' · ' + esc(q.src) : ''}</span></p>`;
+  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))} · question ${n} of ${of}${q.src ? ' · ' + esc(q.src) : ''}</span></p>`;
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
 
   if (X.state === 'intro' && D[q.id]) {
@@ -133,7 +133,7 @@ function render() {
       <h2>${plural(q.m, 'mark')}, ${t ? dur(t) : 'no time limit'}</h2>
       <p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. When time runs out it’s pens down, then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>
       ${timerSeg()}
-      <ul class="xtips">${q.k === 'ma' ? '<li>Type powers as x^2 and roots as sqrt(x). Show your working: most of the marks are for method.</li>' : ''}<li>Write in full sentences and use the key terms. Each mark needs its own point.</li></ul>
+      <ul class="xtips">${q.k === 'ma' ? '<li>Show your working: most of the marks are for method.</li><li>Type powers as x^2 and roots as sqrt(x).</li>' : '<li>Use the key terms, and make a separate point for each mark.</li>'}</ul>
       <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">${backLabel()}</button></div>
     </article>`;
     $('xStart').focus({preventScroll:true});

@@ -10,10 +10,11 @@ import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
-import { hasBank, loadBank, questionsFor, findQuestion, bestOf, timeFor, dur, clock } from '../questions.js';
+import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, timeFor, dur, clock } from '../questions.js';
 import { openQuestion, plural, since, timerSeg, toTop, questionHead, questionBody, answerLines, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI } from './exam.js';
 import { deckSteps } from './study.js';
 import { openTopic } from './subjects.js';
+import { unset, optionMenu } from './options.js';
 import { logTime } from './today.js';
 import { renderDay } from './dayplan.js';
 import { confetti, reduced } from '../motion.js';
@@ -49,7 +50,7 @@ const papers = k => k === 'ma' ? ['Pure', 'Statistics', 'Mechanics'].map(name =>
 /* what a paper can cover: the whole course, topics you've started, your weak ones, or one paper. Topics you've said you
    haven't learned yet are left out, unless you ask for the paper they're on */
 function scopes(k) {
-  const all = SUBJ[k].papers.flatMap(p => p.ids.flatMap(id => questionsFor(id))), later = S.prefs.later || {}, tried = new Set(S.exq.map(a => a.topic));
+  const all = SUBJ[k].papers.flatMap(p => p.ids.flatMap(id => questionsFor(id))).filter(yours), later = S.prefs.later || {}, tried = new Set(S.exq.map(a => a.topic));
   const known = all.filter(q => S.conf[q.topic] || !later[q.topic]), begun = {}, has = id => begun[id] ??= !!S.conf[id] || tried.has(id) || deck(id).cards.some(c => S.srs[c.id]);
   const L = [['all', 'Whole course', known], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
   papers(k).forEach((p, i) => { const own = all.filter(q => p.ids.includes(q.topic)); if (own.length) L.push(['p' + i, p.name, p.wide ? [...new Set([...known, ...own])] : own, p.wide ? p.ids : null]); });
@@ -94,6 +95,7 @@ async function renderSet() {
     <div class="panel mm-set">
       ${subj.length > 1 ? `<div class="lrow"><span class="lab">Subject</span><div class="seg fc-subj" role="group" aria-label="Subject">${subj.map(x => `<button type="button" data-mk="${x}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('')}</div></div>` : ''}
       <div class="lrow"><label class="lab" for="mmScope">Topics</label><select id="mmScope">${L.map(x => `<option value="${x.id}" ${x === sc ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+      ${unset(k).map(o => `<div class="lrow"><span class="lab">${esc(o.t)}<small>Choose your option to include it</small></span>${optionMenu(o)}</div>`).join('')}
       <div class="lrow"><span class="lab">Length</span><div class="mm-size" role="group" aria-label="Length">${sizes.map(n => `<button type="button" data-ms="${n}" aria-pressed="${n === O.size}"><b>${n} marks</b><small>${mode() === 'off' ? 'no limit' : mins(limit(k, n))}</small></button>`).join('')}</div></div>
       <div class="lrow"><span class="lab">Timer</span>${timerSeg()}</div>
       <div class="row mm-start"><button type="button" class="big-btn" id="mmStart">Start${on ? ' a new one' : ''}</button><button type="button" class="ghost" id="mmBack">Back</button></div>
@@ -267,7 +269,8 @@ export function initMock() {
     if (d.mz) openResult(d.mz); else if (x.id === 'mmBack') go(from);
   });
   b.addEventListener('change', e => {
-    if (e.target.id === 'mmScope') { O.scope = e.target.value; renderSet().then(() => $('mmScope')?.focus({preventScroll:true})); }
+    if (e.target.dataset.opt) renderSet().then(() => $('mmScope')?.focus({preventScroll:true}));   // the option you've just chosen can now come up
+    else if (e.target.id === 'mmScope') { O.scope = e.target.value; renderSet().then(() => $('mmScope')?.focus({preventScroll:true})); }
     else if (view === 'paper' && M?.state === 'mark' && sheetChange(cur, e.target, 'mm', drawSheet)) hold();
   });
   b.addEventListener('input', e => { if (e.target.id === 'mmIn' && M) { M.a[M.i] = e.target.value; grow(e.target); b.querySelector('[aria-current]')?.classList.toggle('ok', typed(M.i)); } });

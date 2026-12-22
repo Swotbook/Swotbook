@@ -3,11 +3,14 @@
    marked by level: the points marked • are what a good answer is likely to include.
    The third item in a point spots it in a typed answer: patterns are checked against the answer in lower
    case with the spaces taken out, and 10⁻¹⁹ typed as 10^-19.
-   Keys are topic ids. Only ever ADD questions to the end of a list: saved marks follow each position. */
+   v is the topic option a question belongs to. Keys are topic ids. Only ever ADD questions to the end of
+   a list: saved marks follow each position. */
 const L6 = [
  ["Level 3", 5, 6, "A full, logical answer that covers the main points with correct physics and key terms. No important gaps."],
  ["Level 2", 3, 4, "Covers several of the main points with mostly correct physics, but has gaps or some unclear reasoning."],
  ["Level 1", 1, 2, "A few relevant points, with little explanation or linking between them."]];
+
+const AS = "Astrophysics", ME = "Medical physics", EN = "Engineering physics", TP = "Turning points in physics", EL = "Electronics";
 
 export default {
  "ph-measurements-and-their-errors":[
@@ -353,5 +356,188 @@ export default {
     ["1", "Mean = 2.32 s", /2\.32/],
     ["1", "Uncertainty = half the range = ±0.04 s (0.035 s)", /0\.035|0\.04/]],
    model:"Mean = (2.31 + 2.35 + 2.28 + 2.34) ÷ 4 = 2.32 s\nUncertainty = half the range = (2.35 − 2.28) ÷ 2 = ±0.04 s",
-   tip:"Give the uncertainty to the same number of decimal places as the mean."}]
+   tip:"Give the uncertainty to the same number of decimal places as the mean."}],
+
+ /* Paper 3 Section B: a list for each option, one after the other */
+ "ph-option-topic":[
+  {v:AS, m:4, q:"A red giant has a surface temperature of 3600 K and a power output of 3.2 × 10³⁰ W.\n(a) Calculate the wavelength at which its black-body radiation peaks.\n(b) Calculate the radius of the star.", d:"λ_max T = 2.9 × 10⁻³ m K    σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴", ms:[
+    ["1", "(a) λ_max = 2.9 × 10⁻³ ÷ 3600 = 8.1 × 10⁻⁷ m", /8\.(1|0[56]\d*)(\*10\^|e)-7|80[56](\.\d+)? ?nm/],
+    ["1", "(b) Uses P = σAT⁴ to find the surface area: A = 3.4 × 10²³ m²", /3\.(4|36)\d*(\*10\^|e\+?)23|(σ|sigma)a?t\^4/],
+    ["1", "(b) Uses A = 4πr²", /4pir\^?2/],
+    ["1", "(b) r = 1.6 × 10¹¹ m", /1\.6\d*(\*10\^|e\+?)11/]],
+   model:"(a) λ_max = 2.9 × 10⁻³ ÷ 3600 = 8.1 × 10⁻⁷ m (in the infrared)\n(b) P = σAT⁴, so A = P ÷ σT⁴ = 3.2 × 10³⁰ ÷ (5.67 × 10⁻⁸ × 3600⁴) = 3.4 × 10²³ m²\nA = 4πr², so r = √(3.4 × 10²³ ÷ 4π) = 1.6 × 10¹¹ m",
+   tip:"T is raised to the power of 4, so check you haven't typed 3600 on its own. A star is a sphere: its surface area is 4πr², not πr²."},
+  {v:AS, m:4, q:"A line in the hydrogen spectrum has a wavelength of 656 nm when it is measured in a laboratory. In the light from a distant galaxy the same line is at 684 nm.\n(a) Calculate the speed at which the galaxy is moving away.\n(b) Calculate the distance to the galaxy in Mpc.", d:"c = 3.00 × 10⁸ m s⁻¹    H = 65 km s⁻¹ Mpc⁻¹", ms:[
+    ["1", "(a) Uses Δλ/λ = v/c with Δλ = 28 nm and λ = 656 nm", /28\/656|684-656|0\.042|0\.043/],
+    ["1", "(a) v = 1.3 × 10⁷ m s⁻¹", /1\.(3|28)\d*(\*10\^|e\+?)7|1\.28\d*(\*10\^|e\+?)4km|12,?80\d/],
+    ["1", "(b) Uses d = v/H with v in km s⁻¹ (1.28 × 10⁴ km s⁻¹)", /v\/h|\/65/],
+    ["1", "(b) d = 197 Mpc (allow 200 Mpc)", /19[678]|\b200\b|200mpc/]],
+   model:"(a) Δλ = 684 − 656 = 28 nm\nv = cΔλ/λ = 3.00 × 10⁸ × 28 ÷ 656 = 1.28 × 10⁷ m s⁻¹\n(b) v = Hd, and v = 1.28 × 10⁴ km s⁻¹\nd = v/H = 1.28 × 10⁴ ÷ 65 = 197 Mpc",
+   tip:"Divide by the wavelength measured in the laboratory, not the shifted one. H is in km s⁻¹ Mpc⁻¹, so change the speed to km s⁻¹ before you use it."},
+  {v:AS, m:3, q:"Star P has an apparent magnitude of +1.2 and is 25 pc from Earth. Star Q has an absolute magnitude of +1.8.\n(a) Calculate the absolute magnitude of star P.\n(b) State, with a reason, which star gives out more light.", d:"m − M = 5 log(d/10)", ms:[
+    ["1", "(a) Uses m − M = 5 log(d/10) with d = 25 pc", /5log|1\.99|25\/10|log\(?2\.5/],
+    ["1", "(a) M = −0.79 (allow −0.8)", /-0\.(79|8)/],
+    ["1", "(b) Star P: a lower (more negative) absolute magnitude means a brighter star when both are seen from the same distance", /\bp\b.*(lower|smaller|negative|less|brighter)|(lower|smaller|negative|less|brighter).*\bp\b/]],
+   model:"(a) M = m − 5 log(d/10) = 1.2 − 5 log(25/10) = 1.2 − 1.99 = −0.79\n(b) Star P. Absolute magnitude compares stars as if they were all 10 pc away, and the lower the magnitude the brighter the star: −0.79 is lower than +1.8.",
+   tip:"The magnitude scale runs backwards: the brighter the star, the lower the number."},
+  {v:AS, m:4, q:"A radio telescope has a dish 76 m in diameter and detects radio waves of wavelength 0.21 m.\n(a) Calculate its minimum angular resolution.\n(b) An optical telescope only 0.10 m in diameter can show much finer detail. Explain why.", ms:[
+    ["1", "(a) Uses θ ≈ λ/D", /lambda\/d|0\.21\/76/],
+    ["1", "(a) θ = 2.8 × 10⁻³ rad", /2\.(8|76)\d*(\*10\^|e)-3|0\.002(8|76)/],
+    ["1", "(b) Visible light has a much shorter wavelength than radio waves (about 5 × 10⁻⁷ m)", /(short|small|less|low).{0,40}wavelength|wavelength.{0,60}(short|small|less|low)/],
+    ["1", "(b) So λ/D is much smaller for the optical telescope (about 5 × 10⁻⁶ rad), and a smaller angle means finer detail", /(lambda\/d|angle|theta|resol).{0,80}(small|less|fine|better)|(small|less|fine|better).{0,60}(lambda\/d|angle|theta|resol)/]],
+   model:"(a) θ ≈ λ/D = 0.21 ÷ 76 = 2.8 × 10⁻³ rad\n(b) Visible light has a wavelength of about 5 × 10⁻⁷ m, which is hundreds of thousands of times shorter than the radio waves. So λ/D is much smaller for the optical telescope (about 5 × 10⁻⁷ ÷ 0.10 = 5 × 10⁻⁶ rad), even though its diameter is smaller. A smaller minimum angular resolution means it can separate objects that are closer together.",
+   tip:"“Better resolution” means a smaller angle, so say which way θ changes."},
+  {v:AS, m:6, q:"Thousands of planets have been found orbiting other stars, although very few have been seen directly.\nExplain why these planets are so hard to see, and describe how the radial velocity method and the transit method are used to detect them.", lv:L6, ms:[
+    ["•", "Hard to see: a planet only reflects light, so it is far dimmer than its star and is lost in the star's glare", /glare|dim|reflect|bright/],
+    ["•", "Hard to see: from so far away, the angle between the planet and its star is too small to resolve", /resol|angle|far away|distan/],
+    ["•", "Radial velocity: the star and planet orbit their common centre of mass, so the star wobbles towards and away from us", /wobble|centre of mass|center of mass/],
+    ["•", "The star's spectral lines are Doppler shifted, to shorter wavelengths as it approaches and longer as it moves away", /doppler|red ?shift|blue ?shift|spectral/],
+    ["•", "The shift repeats regularly: its period is the planet's orbital period, and a bigger shift means a more massive planet", /period|repeat|regular/],
+    ["•", "Transit: the planet passes in front of the star as seen from Earth and blocks some of its light", /passes in front|in front of|block|transit/],
+    ["•", "The light curve shows small regular dips in brightness; the size of the dip gives the planet's radius", /dip|light curve|intensity (drops|falls)/],
+    ["•", "Limits: a transit is only seen if the orbit is lined up with Earth; the wobble is easiest to detect for a massive planet close to its star", /line of sight|lined up|align|massive/]],
+   model:"A planet gives out no light of its own. It only reflects its star's light, so it is far dimmer than the star and hidden by its glare. The planet and star are also so far away that the angle between them is too small for most telescopes to resolve.\nRadial velocity method: the star and its planet both orbit their common centre of mass, so the star moves in a small circle or “wobbles”. As it moves towards us its spectral lines shift to shorter wavelengths, and as it moves away they shift to longer ones (the Doppler effect). The shift repeats with the same period as the planet's orbit, and a larger shift suggests a more massive planet.\nTransit method: if the orbit is lined up with our view, the planet passes in front of the star and blocks a little of its light. The light curve shows a small dip at regular intervals. The time between dips is the orbital period, and the size of the dip gives the planet's radius.",
+   tip:"There are three jobs here. For each method, say what is measured, why it changes and what it tells you."},
+  {v:AS, m:6, q:"A star has about 20 times the mass of the Sun.\nDescribe what happens to it from the time the hydrogen in its core runs out until it reaches its final state.", lv:L6, ms:[
+    ["•", "Hydrogen fusion stops in the core, so there is less outward pressure and gravity makes the core contract and heat up", /contract|collaps|gravity|gravitation/],
+    ["•", "The outer layers expand and cool, and the star becomes a red supergiant", /super ?giant/],
+    ["•", "The core gets hot enough to fuse helium, then heavier and heavier elements, up to iron", /iron|heavier elements|helium/],
+    ["•", "Fusing iron would take in energy instead of releasing it, so fusion stops and the core collapses in seconds", /iron|fusion (stops|ends)|collapse/],
+    ["•", "The outer layers are thrown off in a supernova, with a sudden, enormous increase in brightness", /supernova/],
+    ["•", "The core left behind becomes a neutron star: tiny, extremely dense and made of neutrons (it may be seen as a pulsar)", /neutron star|pulsar/],
+    ["•", "If the core is massive enough (more than about 3 solar masses) it becomes a black hole, whose escape velocity is greater than the speed of light", /black hole|escape velocity|event horizon/]],
+   model:"When the hydrogen in the core runs out, fusion there stops. The pressure pushing outwards falls, so gravity makes the core contract and heat up. The outer layers expand and cool, and the star becomes a red supergiant.\nThe core becomes hot enough to fuse helium and then heavier and heavier elements, in shells, until an iron core has formed. Fusing iron doesn't release energy, so fusion stops and the core collapses suddenly. The outer layers are blasted off in a supernova, which can briefly outshine a whole galaxy.\nThe core that is left becomes a neutron star, which is very small and has about the density of an atomic nucleus. If its mass is more than about three times the mass of the Sun, it collapses further into a black hole, where the escape velocity is greater than the speed of light.",
+   tip:"Put the stages in order and give a reason for each change: what stops, what collapses, what expands. A list of names alone stays in the lowest level."},
+
+  {v:ME, m:4, q:"A student can only see objects clearly if they are less than 2.5 m away.\n(a) Name this defect of vision.\n(b) State the type of lens that corrects it, and calculate the power it needs.", d:"1/f = 1/u + 1/v", ms:[
+    ["1", "(a) Myopia (short sight)", /myopi|short[- ]?sight/],
+    ["1", "(b) A diverging (concave) lens", /diverg|concave/],
+    ["1", "(b) An object very far away (u = ∞) must form a virtual image at the far point, so v = −2.5 m", /-2\.5|-1\/2\.5|infinit|far point|∞/],
+    ["1", "(b) Power = −0.40 D", /-0\.40?\b/]],
+   model:"(a) Myopia (short sight)\n(b) A diverging lens. It must make an object very far away (u = ∞) form a virtual image at the student's far point, so v = −2.5 m.\n1/f = 1/∞ + 1/(−2.5) = −0.40, so the power is −0.40 D",
+   tip:"A diverging lens has a negative power. The image is virtual, so v is negative too."},
+  {v:ME, m:4, q:"Ultrasound is used to scan a patient. The acoustic impedance of air is 429 kg m⁻² s⁻¹ and that of soft tissue is 1.63 × 10⁶ kg m⁻² s⁻¹.\n(a) Calculate the fraction of the ultrasound intensity reflected where air meets soft tissue.\n(b) Explain why a gel is spread between the probe and the patient's skin.", d:"I_r/I₀ = ((Z₂ − Z₁)/(Z₂ + Z₁))²", ms:[
+    ["1", "(a) Substitutes both impedances into the equation", /429/],
+    ["1", "(a) 0.999 (99.9%)", /0\.99[89]|99\.[89]/],
+    ["1", "(b) Without gel there is air between the probe and the skin, so almost all the ultrasound is reflected and hardly any enters the body", /\bair\b/],
+    ["1", "(b) The gel's acoustic impedance is close to that of skin, so very little is reflected", /(similar|close|match|same|nearly equal).{0,50}(impedance|skin|tissue)|impedance.{0,60}(similar|close|match|same)/]],
+   model:"(a) I_r/I₀ = ((1.63 × 10⁶ − 429) ÷ (1.63 × 10⁶ + 429))² = 0.999\n(b) Without gel, a thin layer of air is trapped between the probe and the skin. Almost all the ultrasound (99.9%) would be reflected there, so hardly any would enter the body. The gel removes the air and has an acoustic impedance close to that of skin, so very little is reflected and most of the ultrasound passes into the body.",
+   tip:"The bigger the difference between the two impedances, the more is reflected. Use your answer to (a) in (b)."},
+  {v:ME, m:4, q:"A 12 mm thickness of bone halves the intensity of a beam of X-rays.\n(a) Calculate the attenuation coefficient of the bone.\n(b) Calculate the fraction of the intensity that gets through 30 mm of the same bone.", d:"I = I₀e^(−μx)", ms:[
+    ["1", "(a) Uses ½ = e^(−μx), so μ = ln 2 ÷ x", /ln\(?2|0\.693|ln\(?(0\.5|1\/2)/],
+    ["1", "(a) μ = 58 m⁻¹ (0.058 mm⁻¹)", /\b5[78](\.\d+)? ?m|=5[78](\.\d+)?|0\.05[78]/],
+    ["1", "(b) Uses I/I₀ = e^(−μx) with x = 30 mm (or 2.5 half-value thicknesses)", /e\^\(?-|exp\(?-|2\.5|1\.7[34]/],
+    ["1", "(b) 0.18 (18%)", /0\.1[78]|1[78](\.\d)?%/]],
+   model:"(a) When I = ½I₀, e^(−μx) = ½, so μx = ln 2\nμ = 0.693 ÷ 0.012 = 58 m⁻¹\n(b) I/I₀ = e^(−58 × 0.030) = 0.18, so 18% of the intensity gets through",
+   tip:"Keep the units of μ and x in step: m⁻¹ with m, or mm⁻¹ with mm."},
+  {v:ME, m:6, q:"Describe how a CT scanner produces an image, and compare a CT scan with an ordinary X-ray image, giving advantages and disadvantages.", lv:L6, ms:[
+    ["•", "An X-ray tube rotates around the patient, sending a narrow (fan-shaped) beam through the body", /rotat|narrow|fan|around/],
+    ["•", "Detectors on the opposite side measure the intensity that gets through, at many different angles", /detector|angle/],
+    ["•", "A computer combines the readings into an image of a slice (cross-section) of the body, and can build slices into a 3D image", /slice|cross[- ]?section|3d|computer/],
+    ["•", "Advantage of CT: it shows depth, so organs that would overlap on an ordinary X-ray can be separated", /overlap|depth|3d|cross[- ]?section/],
+    ["•", "Advantage of CT: it can tell apart soft tissues whose attenuation is only slightly different", /soft tissue|contrast|attenuat/],
+    ["•", "Disadvantage of CT: a much larger dose of ionising radiation, so a higher risk of damage to cells", /dose|ioni[sz]ing|cancer/],
+    ["•", "Disadvantage of CT: it costs more and takes longer, and the patient must keep still", /cost|expensive|longer|still/],
+    ["•", "An ordinary X-ray is quick, cheap and widely available, and shows broken bones well, but gives only a flat 2D image", /quick|cheap|2d|flat|bone/]],
+   model:"In a CT scanner, an X-ray tube moves in a circle around the patient and sends a narrow fan-shaped beam through the body. Detectors on the opposite side measure the intensity that gets through at many different angles. A computer combines these readings into an image of one slice through the body. The patient is moved along, more slices are taken, and they can be put together into a 3D image.\nAn ordinary X-ray image is a flat shadow of everything the beam passed through, so structures overlap. A CT scan separates them and shows how deep they are. It can also tell apart soft tissues that attenuate X-rays by almost the same amount.\nHowever, a CT scan gives the patient a much larger dose of ionising radiation, costs more and takes longer. An ordinary X-ray is quick, cheap and good enough to show most broken bones.",
+   tip:"“Compare” needs both sides of each point: say what CT does and what an ordinary X-ray does."},
+  {v:ME, m:3, q:"A radioactive tracer with a physical half-life of 6.0 hours is injected into a patient. Its biological half-life is 24 hours.\n(a) Calculate the effective half-life of the tracer in the patient's body.\n(b) Calculate the fraction of the original activity left in the body after 9.6 hours.", d:"1/T_E = 1/T_B + 1/T_P", ms:[
+    ["1", "(a) Substitutes into 1/T_E = 1/24 + 1/6", /1\/24|1\/6|5\/24/],
+    ["1", "(a) T_E = 4.8 hours", /4\.8/],
+    ["1", "(b) 9.6 hours is two effective half-lives, so ¼ (25%) is left", /1\/4|0\.25|25%|quarter/]],
+   model:"(a) 1/T_E = 1/24 + 1/6 = 5/24, so T_E = 24 ÷ 5 = 4.8 hours\n(b) 9.6 ÷ 4.8 = 2 half-lives, so the fraction left is (½)² = ¼",
+   tip:"The effective half-life is always shorter than both of the others, because the tracer is decaying and being removed at the same time."},
+
+  {v:EN, m:4, q:"A flywheel with a moment of inertia of 0.45 kg m² rotates at 3000 revolutions per minute.\n(a) Calculate its rotational kinetic energy.\n(b) A constant braking torque brings it to rest in 25 s. Calculate the size of the torque.", ms:[
+    ["1", "(a) ω = 3000 × 2π ÷ 60 = 314 rad s⁻¹", /31[45]|100pi/],
+    ["1", "(a) E = ½Iω² = 2.2 × 10⁴ J", /2\.2\d*(\*10\^|e\+?)4|22,?\d{3}|22(\.\d)?kj/],
+    ["1", "(b) Angular deceleration = 314 ÷ 25 = 12.6 rad s⁻² (or uses change in angular momentum ÷ time)", /12\.[56]|31[45](\.\d+)?\/25|angular momentum|1(41|42)(\.\d)?/],
+    ["1", "(b) T = Iα = 5.7 N m", /5\.[67]/]],
+   model:"(a) ω = 3000 × 2π ÷ 60 = 314 rad s⁻¹\nE = ½Iω² = ½ × 0.45 × 314² = 2.2 × 10⁴ J\n(b) α = 314 ÷ 25 = 12.6 rad s⁻²\nT = Iα = 0.45 × 12.6 = 5.7 N m",
+   tip:"Change revolutions per minute to rad s⁻¹ first: multiply by 2π and divide by 60."},
+  {v:EN, m:3, q:"An ice skater spins at 3.0 rad s⁻¹ with their arms stretched out. When they pull their arms in, their moment of inertia falls from 4.2 kg m² to 1.5 kg m².\n(a) Calculate the skater's new angular speed, and name the principle you used.\n(b) The skater's rotational kinetic energy increases. Explain where this energy comes from.", ms:[
+    ["1", "(a) Angular momentum is conserved, because no external torque acts: I₁ω₁ = I₂ω₂", /angular momentum|conserv/],
+    ["1", "(a) ω = 8.4 rad s⁻¹", /8\.4/],
+    ["1", "(b) The skater does work pulling their arms inwards, transferring energy from their muscles", /work|muscle|chemical/]],
+   model:"(a) Angular momentum is conserved because there is no external torque.\n4.2 × 3.0 = 1.5 × ω, so ω = 8.4 rad s⁻¹\n(b) The skater has to do work to pull their arms in towards the axis. This transfers energy from the chemical store in their muscles to the rotational kinetic energy store.",
+   tip:"Angular momentum stays the same but kinetic energy doesn't. Work it out both ways if you're unsure: 19 J before, 53 J after."},
+  {v:EN, m:5, q:"In each cycle a heat engine takes in 2.4 kJ of energy from a source at 850 K and does 0.90 kJ of useful work. It transfers energy to a sink at 320 K.\n(a) Calculate the maximum theoretical efficiency of an engine running between these temperatures.\n(b) Calculate the actual efficiency of this engine.\n(c) Give two reasons why the actual efficiency is lower.", ms:[
+    ["1", "(a) Uses (T_H − T_C)/T_H with both temperatures in kelvin", /850-320|530\/850|1-320\/850/],
+    ["1", "(a) 0.62 (62%)", /0\.62|62(\.\d)?%/],
+    ["1", "(b) 0.90 ÷ 2.4 = 0.38 (38%)", /0\.3[78]|3[78](\.\d)?%/],
+    ["1", "(c) Work is done against friction between moving parts", /friction/],
+    ["1", "(c) Another reason: energy is transferred to the surroundings by heating, the fuel doesn't burn completely, or the real changes aren't perfectly adiabatic or isothermal", /surround|heat ?loss|lost|incomplete|completely|ideal|adiabatic|isothermal|valve/]],
+   model:"(a) Maximum efficiency = (T_H − T_C)/T_H = (850 − 320) ÷ 850 = 0.62\n(b) Actual efficiency = work out ÷ energy in = 0.90 ÷ 2.4 = 0.38\n(c) Work is done against friction between the moving parts. Energy is also transferred to the surroundings by heating, because the cylinder walls aren't perfect insulators.",
+   tip:"The maximum depends only on the two temperatures. A bigger gap between them gives a higher maximum efficiency."},
+  {v:EN, m:4, q:"A gas in a cylinder is supplied with 600 J of energy by heating. It expands from 3.0 × 10⁻³ m³ to 5.0 × 10⁻³ m³ at a constant pressure of 1.2 × 10⁵ Pa.\n(a) Calculate the work done by the gas.\n(b) Calculate the change in its internal energy, and state what happens to its temperature.", ms:[
+    ["1", "(a) Uses W = pΔV with ΔV = 2.0 × 10⁻³ m³", /p(δ|delta)?v|2(\.0)?(\*10\^|e)-3/],
+    ["1", "(a) W = 240 J", /240/],
+    ["1", "(b) Uses Q = ΔU + W: ΔU = 600 − 240 = 360 J", /360/],
+    ["1", "(b) The temperature rises, because the internal energy has increased", /temperature.{0,50}(ris|increas|higher|goes up|up)|(ris|increas|higher).{0,40}temperature|hotter/]],
+   model:"(a) W = pΔV = 1.2 × 10⁵ × (5.0 − 3.0) × 10⁻³ = 240 J\n(b) Q = ΔU + W, so ΔU = 600 − 240 = 360 J\nThe internal energy has increased, so the temperature of the gas rises.",
+   tip:"W is the work done by the gas, so it is positive when the gas expands."},
+
+  {v:TP, m:4, q:"Muons are created about 10 km above the ground and travel towards it at 0.995c. At rest, their mean lifetime is 2.2 μs.\n(a) Calculate their mean lifetime as measured by an observer on the ground.\n(b) Explain why finding large numbers of muons at ground level is evidence for special relativity.", d:"c = 3.00 × 10⁸ m s⁻¹    t = t₀/√(1 − v²/c²)", ms:[
+    ["1", "(a) Substitutes v = 0.995c into t = t₀/√(1 − v²/c²)", /0\.995\^?2|0\.0998|0\.00997|sqrt\(?1-/],
+    ["1", "(a) t = 22 μs", /22(\.0\d*)? ?(u|\*10\^-6|micro|e-6)|2\.2\d*(\*10\^|e)-5/],
+    ["1", "(b) In 2.2 μs a muon would travel only about 660 m, so without time dilation almost none would reach the ground", /6[56]\d ?m|0\.66 ?km|without|should (have )?decay|before reaching|before they reach/],
+    ["1", "(b) Many do reach it, because to an observer on the ground they live about ten times longer (time dilation)", /(10|ten) times|dilat|longer/]],
+   model:"(a) t = 2.2 ÷ √(1 − 0.995²) = 2.2 ÷ 0.0999 = 22 μs\n(b) In 2.2 μs a muon travels only 0.995 × 3.00 × 10⁸ × 2.2 × 10⁻⁶ = 660 m, so without relativity almost all of them would decay long before reaching the ground. In fact many are detected there. To an observer on the ground their lifetime is about ten times longer because of time dilation, so they travel several kilometres before they decay.",
+   tip:"Compare the distance a muon could travel with and without time dilation. The numbers make the argument."},
+  {v:TP, m:4, q:"In Millikan's experiment, a charged oil drop of weight 3.2 × 10⁻¹⁴ N is held still between two horizontal plates 6.0 mm apart. The potential difference between the plates is 600 V.\n(a) Calculate the charge on the drop.\n(b) Explain what Millikan's results for many different drops showed about electric charge.", ms:[
+    ["1", "(a) The electric force balances the weight: QV/d = mg", /qv\/d|balanc|=mg|v\/d|600\/|equal/],
+    ["1", "(a) Q = 3.2 × 10⁻¹⁹ C", /3\.2\d*(\*10\^|e)-19/],
+    ["1", "(b) The charge on every drop was a whole-number multiple of 1.6 × 10⁻¹⁹ C", /multiple|1\.6\d*(\*10\^|e)-19/],
+    ["1", "(b) So charge is quantised: 1.6 × 10⁻¹⁹ C is the smallest amount, the charge of one electron", /quanti[sz]ed|smallest|electron/]],
+   model:"(a) The drop is still, so the electric force equals its weight: QV/d = mg\nQ = 3.2 × 10⁻¹⁴ × 6.0 × 10⁻³ ÷ 600 = 3.2 × 10⁻¹⁹ C\n(b) The charge on every drop was a whole-number multiple of 1.6 × 10⁻¹⁹ C. This showed that charge is quantised: it comes in lumps, and the smallest is the charge of one electron.",
+   tip:"The drop here carries two extra electrons: 3.2 × 10⁻¹⁹ is 2 × 1.6 × 10⁻¹⁹."},
+  {v:TP, m:3, q:"Electrons are accelerated from rest through a potential difference of 2.5 kV.\nCalculate their de Broglie wavelength. Ignore relativistic effects.", d:"h = 6.63 × 10⁻³⁴ J s    e = 1.60 × 10⁻¹⁹ C    mass of electron = 9.11 × 10⁻³¹ kg", ms:[
+    ["1", "Uses eV = ½mv² (or p = √(2meV))", /ev=|(1\/2|0\.5)mv|2mev/],
+    ["1", "v = 3.0 × 10⁷ m s⁻¹ (or p = 2.7 × 10⁻²³ kg m s⁻¹)", /(2\.9\d*|3(\.0)?)(\*10\^|e\+?)7|2\.7\d*(\*10\^|e)-23/],
+    ["1", "λ = h/p = 2.5 × 10⁻¹¹ m", /2\.[45]\d*(\*10\^|e)-11|0\.025 ?nm|25 ?pm/]],
+   model:"eV = ½mv², so v = √(2 × 1.60 × 10⁻¹⁹ × 2500 ÷ 9.11 × 10⁻³¹) = 2.96 × 10⁷ m s⁻¹\nλ = h/mv = 6.63 × 10⁻³⁴ ÷ (9.11 × 10⁻³¹ × 2.96 × 10⁷) = 2.5 × 10⁻¹¹ m",
+   tip:"There are two steps: potential difference → speed, then speed → wavelength. Change kV to V first."},
+  {v:TP, m:6, q:"Describe the Michelson–Morley experiment. Include what they expected to find, what they found and why the result was important.", lv:L6, ms:[
+    ["•", "Aim: to detect the Earth's motion through the ether, the substance light was thought to travel through", /ether|aether/],
+    ["•", "A beam of light is split into two at right angles by a semi-silvered glass block (beam splitter)", /split|semi-?silver|half-?silver|right angle|perpendicular/],
+    ["•", "The beams travel equal distances to mirrors and back, then overlap to make an interference pattern", /interfer|fringe|mirror/],
+    ["•", "They expected light to take slightly different times along and across the Earth's motion", /different time|time difference|longer|parallel|across/],
+    ["•", "So turning the apparatus through 90° should have shifted the fringes", /rotat|turn|90/],
+    ["•", "No shift was seen, however carefully it was repeated (a null result)", /no (fringe )?shift|null|no change|did not shift|didn't shift/],
+    ["•", "So the ether could not be detected, and the speed of light doesn't depend on the motion of the observer or source: one of Einstein's postulates", /invarian|same (speed )?for all|constant|postulate|einstein|does ?n[o']t depend|no ether/]],
+   model:"The aim was to detect the Earth's motion through the ether, the substance that light waves were thought to travel through.\nA beam of light was split by a semi-silvered glass block into two beams at right angles. They travelled the same distance to two mirrors and back, then overlapped to give interference fringes. If the Earth moved through the ether, light travelling along the direction of motion should take a slightly different time from light travelling across it. Turning the whole apparatus through 90° would swap the two paths, so the fringes were expected to shift by an amount they could measure.\nNo shift was seen, however often the experiment was repeated. This meant that the ether could not be detected, and suggested that the speed of light is the same whatever the motion of the source or observer. Einstein made this one of the two postulates of special relativity.",
+   tip:"Answer all three parts: expected, found, important. The “no result” is the result, so explain what it ruled out."},
+
+  {v:EL, m:3, q:"An operational amplifier is used as an inverting amplifier, with an input resistor of 10 kΩ and a feedback resistor of 220 kΩ. Its power supply is ±15 V.\n(a) Calculate the voltage gain.\n(b) Calculate the output voltage when the input is +0.30 V.\n(c) State the approximate output voltage when the input is +1.0 V, and give a reason.", ms:[
+    ["1", "(a) Gain = −R_f/R_in = −22", /-22/],
+    ["1", "(b) V_out = −22 × 0.30 = −6.6 V", /-6\.6/],
+    ["1", "(c) About −15 V: the output can't go beyond the supply voltage, so the amplifier saturates", /saturat|-1[345]\b/]],
+   model:"(a) Gain = −R_f/R_in = −220 ÷ 10 = −22\n(b) V_out = −22 × 0.30 = −6.6 V\n(c) About −15 V. The gain would give −22 V, but the output can't go beyond the supply voltage, so the amplifier is saturated.",
+   tip:"Always compare your output voltage with the supply. If it's bigger, the amplifier has saturated."},
+  {v:EL, m:3, q:"The tuning circuit of a radio has an inductor of 0.25 mH and a capacitor of 100 pF.\n(a) Calculate its resonant frequency.\n(b) The bandwidth of the circuit is 10 kHz. Calculate its Q factor.", d:"f₀ = 1/(2π√(LC))", ms:[
+    ["1", "(a) Substitutes L = 0.25 × 10⁻³ H and C = 100 × 10⁻¹² F", /0\.25(\*10\^|e)-3|2\.5(\*10\^|e)-4|10\^-12|e-12|1(\.0)?(\*10\^|e)-10/],
+    ["1", "(a) f₀ = 1.0 × 10⁶ Hz (1.0 MHz)", /1(\.0\d*)?((\*10\^|e\+?)6| ?mhz)|1,?00\d,?\d{3}/],
+    ["1", "(b) Q = f₀ ÷ bandwidth = 100", /q=.*10[01]\b|=10[01](\.\d)?\b/]],
+   model:"(a) f₀ = 1 ÷ (2π√(0.25 × 10⁻³ × 100 × 10⁻¹²)) = 1.0 × 10⁶ Hz\n(b) Q = f₀ ÷ bandwidth = 1.0 × 10⁶ ÷ 10 × 10³ = 100",
+   tip:"Milli is 10⁻³ and pico is 10⁻¹². Convert both before you take the square root."},
+  {v:EL, m:4, q:"Music with frequencies up to 20 kHz is changed into a digital signal, using 16 bits for each sample.\n(a) State the minimum sampling rate.\n(b) Calculate the bit rate at this sampling rate.\n(c) Give one advantage and one disadvantage of digital signals compared with analogue signals.", ms:[
+    ["1", "(a) 40 kHz: twice the highest frequency", /40/],
+    ["1", "(b) 40 000 × 16 = 640 000 bits per second (640 kbit s⁻¹)", /640/],
+    ["1", "(c) Advantage: noise can be removed, because a receiver only has to tell 0 from 1 (or they are easy to store, process or encrypt)", /noise|regenerat|encrypt|compress|store|process/],
+    ["1", "(c) Disadvantage: sampling loses some of the original signal (or a larger bandwidth is needed)", /bandwidth|lose|lost|loss|not exact|approximat|quanti[sz]/]],
+   model:"(a) 40 kHz, which is twice the highest frequency\n(b) Bit rate = samples per second × bits per sample = 40 000 × 16 = 640 000 bits per second (640 kbit s⁻¹)\n(c) Advantage: noise can be removed, because the receiver only has to decide whether each pulse is a 0 or a 1. Disadvantage: sampling can't record every value, so some of the original signal is lost.",
+   tip:"Bit rate = sampling rate × bits per sample. Check whether a question means one channel or two (stereo)."},
+  {v:EL, m:4, q:"An N-channel enhancement MOSFET is used to switch on a heater when the output voltage of a sensor circuit rises.\nExplain how the MOSFET works as a switch, and give two reasons why it suits this job.", ms:[
+    ["1", "While the gate–source voltage is below the threshold there is almost no drain–source current, so the heater is off", /threshold|v_?th\b|v_?gs/],
+    ["1", "Above the threshold the MOSFET conducts between drain and source, so the heater is on", /conduct|turns? on|switch(es)? on|current (flows|in|through)/],
+    ["1", "The gate is insulated and draws almost no current, so the sensor circuit isn't affected (very high input resistance)", /(no|little|small|zero|tiny|negligible).{0,30}current|high (input )?(resistance|impedance)|insulat/],
+    ["1", "When it is on, its drain–source resistance is very low, so little energy is wasted (or it can switch a large current)", /low.{0,30}resistance|resistance.{0,40}(low|small)|(large|high|big) current|little (power|energy)/]],
+   model:"The sensor's output is connected to the gate. While the gate–source voltage is below the threshold voltage, there is almost no current between the drain and the source, so the heater is off. When it rises above the threshold, a conducting channel forms between the drain and the source, and there is a current in the heater.\nIt suits the job because the gate is insulated, so it draws almost no current from the sensor circuit. When the MOSFET is on, its resistance is very low, so little energy is wasted in it and it can carry the large current that the heater needs.",
+   tip:"Use the words threshold, gate, drain and source. “It switches on” isn't enough on its own."},
+  {v:EL, m:3, q:"A car's alarm sounds (Q = 1) when the alarm has been set (A = 1) and either a door (B = 1) or the boot (C = 1) is opened.\n(a) Write a Boolean expression for Q.\n(b) Describe how logic gates can be connected to do this.", ms:[
+    ["1", "(a) Q = A·(B + C)", /a[.*·⋅]?\(b(\+|or)c\)|\(b(\+|or)c\)[.*·⋅]?a|aand\(?bor|a[.*·⋅]b\+a[.*·⋅]c/],
+    ["1", "(b) B and C are the inputs of an OR gate", /or gate/],
+    ["1", "(b) Its output and A are the inputs of an AND gate, whose output is Q", /and gate/]],
+   model:"(a) Q = A·(B + C)\n(b) B and C go into an OR gate. The output of the OR gate and A go into an AND gate, and the output of the AND gate is Q.",
+   tip:"In Boolean algebra + means OR and · means AND. The brackets matter: A·B + C would sound whenever the boot is opened."}]
 };

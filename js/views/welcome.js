@@ -1,16 +1,18 @@
 /* First visit: the intro page (what Swotbook is, how it works, questions people ask), then pick your
-   subjects, exam boards and exam year. The same picker opens from Settings to change them later.
+   subjects, exam boards and exam year, and any options your school chose. The same picker opens from Settings.
    Everything the intro says is true of this site: no reviews, user numbers or board logos, and the
    card and question counts are rounded down from the built-in decks (decks only ever grow). */
 import { $, esc } from '../util.js';
 import { CATALOGUE, SUBJECT_ORDER } from '../boards.js';
 import { S, putPrefs } from '../store.js';
+import { optionTopics } from '../srs.js';
 import { go } from '../router.js';
 import { applyCourse } from '../setup.js';
 import { reduced } from '../motion.js';
 import { configured, cloud, onCloud } from '../sync/cloud.js';
 import { FEEDBACK_URL } from '../config.js';
 import { mountPips } from '../pip.js';
+import { unset, optionMenu } from './options.js';
 
 let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs';
 
@@ -156,6 +158,23 @@ export function openPicker(to) {
   $('wlc').querySelector('h2')?.focus();
 }
 
+/* the options step on its own. to: the tab to go back to */
+export function openOptions(to) {
+  editing = true; step = 'opts'; back = to || 'prefs';
+  renderWelcome(); go('welcome'); $('wlc').querySelector('h2')?.focus();
+}
+/* which subjects have topics with a choice of options, so the button can say there's another step */
+const OPTS = {ph:['aqa'], ge:['aqa', 'edexcel', 'ocr'], ps:['aqa', 'edexcel', 'ocr']};
+const more = () => !editing && Object.entries(draft).some(([k, b]) => OPTS[k]?.includes(b));
+function options() {
+  const L = optionTopics();
+  return `<h2 tabindex="-1">Your options</h2>
+    <p class="note" style="margin:0 0 14px">Schools choose one of several options for ${L.length === 1 ? 'this topic' : 'these topics'}. Pick yours, so your flashcards, questions and mini mocks match what you’re taught. Not sure yet? Leave it and set it later in Settings.</p>
+    <div class="subjects">${[...new Set(L.map(o => o.k))].map(k => `<div class="srow on optr" style="--c:var(--${k})"><span class="sname"><span class="sw"></span>${esc(CATALOGUE[k].name)}</span>
+      ${L.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</div>`).join('')}</div>
+    <div class="row" style="margin-top:22px"><button type="button" id="wOpt">${editing ? 'Done' : 'Start revising'}</button></div>`;
+}
+
 function warnings() {
   const out = [];
   for (const [k, b] of Object.entries(draft)) {
@@ -168,6 +187,7 @@ function warnings() {
 export function renderWelcome() {
   const W = $('wlc');
   if (step === 'intro') { W.innerHTML = intro(); mountPips(W); return; }
+  if (step === 'opts') { W.innerHTML = `${top()}<div class="lp-in"><div class="picker">${options()}</div></div>`; return; }
   const n = Object.keys(draft).length, w = warnings();
   W.innerHTML = `${top()}<div class="lp-in"><div class="picker">
     ${editing ? '' : '<button type="button" class="lp-back" id="wBack">Back</button>'}
@@ -182,7 +202,7 @@ export function renderWelcome() {
     <h3 class="yh">When do you sit your exams? <span class="note">(summer)</span></h3>
     <div class="seg years" role="group" aria-label="Exam year">${years().map(y => `<button type="button" data-y="${y}" aria-pressed="${year === y}">${y}</button>`).join('')}</div>
     ${w.length ? `<p class="warn" role="status">${w.map(esc).join('<br>')}</p>` : ''}
-    <div class="row" style="margin-top:22px"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : 'Start revising'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
+    <div class="row" style="margin-top:22px"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : more() ? 'Next' : 'Start revising'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
       <span class="note" style="margin:0">${n ? `${n} subject${n === 1 ? '' : 's'}` : 'Pick at least one subject'}${n && !year ? ' · pick your exam year' : ''}</span></div>
     ${editing ? '<p class="note">Removing a subject hides it but keeps its progress, so you can add it back.</p>' : `<p class="privacy">${configured ? 'Your progress saves on this device. Sign in to back it up and use it on your other devices.' : 'Your progress is saved on this device only. Nothing is uploaded.'}</p>`}</div></div>`;
 }
@@ -201,8 +221,10 @@ export function initWelcome() {
     if (t.id === 'wGo' && Object.keys(draft).length && year) {
       S.prefs.course = {...draft}; S.prefs.year = year; putPrefs();
       await applyCourse();
+      if (unset().length) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
       go(editing ? back : 'today');
     }
+    if (t.id === 'wOpt') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); } go(editing ? back : 'today'); }
   });
 }
 const keepFocus = sel => $('wlc').querySelector(sel)?.focus();
