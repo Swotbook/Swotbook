@@ -15,7 +15,7 @@
    Places are in "pip units": the pet's box is 120 square, x from the left, y down from the top, feet at the bottom edge. */
 import { reduced } from './motion.js';
 import { gl } from './pet/gl.js';
-import { B, RX, RY, RZ, SX, SY, SZ, TX, TY, newPose, bonesOf, point, paint as draw3d, calmFace } from './pet/puppet.js';
+import { B, RX, RY, RZ, SX, SY, SZ, TX, TY, newPose, bonesOf, point, paint as draw3d, calmFace, FAR } from './pet/puppet.js';
 import { build } from './pet/models.js';
 import { recolour } from './pet/colours.js';
 import { kit, sew, sewn, CLOTHES } from './pet/kit.js';
@@ -656,8 +656,13 @@ class Rig {
     const ox = room ? ROOM.x + 60 : 65 / zoom, oy = room ? ROOM.y + FOOT : (this.o.foot || 127) / zoom;   // where the feet are on the canvas, in units
     const R0 = this.pose(now, rest); this.look();
     /* just the part of the picture the body is in */
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [b, p] of m.hull) { const q = point(this.M, b, p); x0 = min(x0, q[0]); x1 = max(x1, q[0]); y0 = min(y0, q[1]); y1 = max(y1, q[1]); }
-    const mg = 13 * R0.g, sc = kit(this, m, R0, now, rest); if (sc.wait) make1(sc.wait, m, () => this.touch());
+    const M = this.M, E = m.hull, vx = R0.tx, vy = R0.ty + 58 * R0.g; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < E.length; i += 4) {
+      const o = E[i] * 12, a = E[i + 1], b = E[i + 2], c = E[i + 3], k = 1 / (1 - (M[o + 8] * a + M[o + 9] * b + M[o + 10] * c + M[o + 11]) / FAR);      // what's nearer looks bigger
+      const X = vx + (M[o] * a + M[o + 1] * b + M[o + 2] * c + M[o + 3] - vx) * k, Y = vy + (M[o + 4] * a + M[o + 5] * b + M[o + 6] * c + M[o + 7] - vy) * k;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    const mg = 8 * R0.g, sc = kit(this, m, R0, now, rest); if (sc.wait) make1(sc.wait, m, () => this.touch());
     if (sc.box) { x0 = min(x0, sc.box[0]); x1 = max(x1, sc.box[1]); y0 = min(y0, sc.box[2]); y1 = max(y1, sc.box[3]); }
     x0 = max(x0 - mg, -ox); x1 = min(x1 + mg, box - ox); y1 = min(y1 + mg, oy); y0 = max(y0 - mg, oy - box);
     const ledge = this.o.ledge && !this.lift && this.jy > -60 && !(this.trip?.up && this.air); if (ledge) y0 = max(y0, -11 * R0.g);
@@ -668,7 +673,7 @@ class Rig {
       this.shade(x2, u, ox, oy, R0, ledge);
       if (ledge && this.o.over && this.s.gr.x > .4) this.grips(x2, u, ox, oy, R0);
       if (sc.behind) sc.behind(x2, u, ox, oy);
-      const G3 = draw3d(m, {M:this.M, f:this.face, w, h, cx:cx0 + W / u / 2, cy:cy1 - H / u / 2, hw:W / u / 2, hh:H / u / 2, vx:R0.tx, vy:R0.ty + 58 * R0.g, line:ledge ? 0 : this.o.cut ?? -999, paw:m.hand, extra:sc.things, hide:sc.hide, bare:sc.bare, shells:this.o.fine ? 26 : slow ? 4 : [R0.g * u * ss > 2.2 ? 14 : 10, 9, 7, 5][lite], size:R0.g, comb:[-s_(this.s.lg.x), -.5, 0]});
+      const G3 = draw3d(m, {M:this.M, f:this.face, w, h, cx:cx0 + W / u / 2, cy:cy1 - H / u / 2, hw:W / u / 2, hh:H / u / 2, vx, vy, line:ledge ? 0 : this.o.cut ?? -999, paw:m.hand, extra:sc.things, hide:sc.hide, bare:sc.bare, shells:this.o.fine ? 26 : slow ? 4 : [R0.g * u * ss > 2.2 ? 14 : 10, 9, 7, 5][lite], size:R0.g, comb:[-s_(this.s.lg.x), -.5, 0]});
       if (G3) { x2.drawImage(G3.c, 0, 0, w, h, L, T, W, H); }
     }
     if (this.parts.length) this.effects(now, u, ox, oy);

@@ -727,10 +727,10 @@ function vanish() {
 function tap(e) {
   if (!canShow() || drag || flying || Date.now() - dragged < 400) return;      // (on its way home, a tap stops it and opens its menu there)
   const now = Date.now();
-  taps = taps.filter(t => now - t < 1500); taps.push(now);
+  taps = taps.filter(t => now - t < 2400); taps.push(now);
   rig.poke();
   if (taps.length >= 6) { taps = []; sfx('bonk'); return show({mode:'say', t:'Whoa…', d:'Everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
-  if (taps.length >= 3) { sfx('giggle'); return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800}); }
+  if (taps.filter(t => now - t < 1500).length >= 3) { sfx('giggle'); return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800}); }
   if (cur && cur.mode !== 'say') return close();
   menu(true);
 }

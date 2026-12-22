@@ -5,6 +5,7 @@ import { gl, BONES } from './gl.js';
 
 /* the bones, and what each hangs from. L is on the left as you look at it */
 export const B = {root:0, body:1, head:2, armL:3, foreL:4, armR:5, foreR:6, legL:7, legR:8, footL:9, footR:10, topL:11, topR:12, tipL:13, tipR:14, tail1:15, tail2:16, tail3:17, wingL:18, wingR:19};
+export const FAR = 520;      // how far away you're looking from
 const UP = [-1, 0, 1, 1, 3, 1, 5, 1, 1, 7, 8, 2, 2, 11, 12, 1, 15, 16, 1, 1];
 /* a joint's nine numbers: turns about x, y and z (degrees), stretches, shifts */
 export const RX = 0, RY = 1, RZ = 2, SX = 3, SY = 4, SZ = 5, TX = 6, TY = 7, TZ = 8;
@@ -60,6 +61,17 @@ export function solid(M, b, col, b2, k) {
   }
   return {...M, C, B:W};
 }
+/* the points of a body that stick out furthest, bone by bone and all the way round, as one list of bone, x, y, z. However it
+   turns or bends these are its edges, so each picture can be drawn just big enough for it */
+const ROUND = []; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) ROUND.push([x, y, z]);
+export function outline(meshes) {
+  const n = ROUND.length, far = new Float32Array(BONES * n).fill(-1e9), at = new Array(BONES * n);
+  for (const M of meshes) if (M) for (let i = 0; i < M.P.length / 3; i++) {
+    const x = M.P[3 * i], y = M.P[3 * i + 1], z = M.P[3 * i + 2], w = M.B[4 * i + 2];
+    for (const b of [w > 12 ? M.B[4 * i] : -1, w < 243 ? M.B[4 * i + 1] : -1]) if (b >= 0) for (let d = 0; d < n; d++) { const r = ROUND[d], v = r[0] * x + r[1] * y + r[2] * z, j = b * n + d; if (v > far[j]) { far[j] = v; at[j] = [b, x, y, z]; } }
+  }
+  return new Float32Array([...new Set(at.filter(Boolean).map(p => p.join()))].flatMap(p => p.split(',').map(Number)));
+}
 let BALL = null;
 export const theBall = () => BALL ||= solid(ball(28, 20), 0);
 
@@ -80,7 +92,7 @@ const EB = new Float32Array(BONES * 12);
 export function paint(m, o) {
   const R = gl(); if (!R) return null;
   const {M, f} = o, px = o.hw * 2 / o.w;
-  R.begin(o.w, o.h, {uCam:[o.cx, o.cy, o.hw, o.hh], uVan:[o.vx ?? 0, o.vy ?? 58], uDist:520, uLine:o.line ?? -999, uPx:px, uGrip:[B.foreL, B.foreR, 0, 0], uPaw:o.paw || [0, 0, 0], uComb:[0, 0, 0], uFur:0});
+  R.begin(o.w, o.h, {uCam:[o.cx, o.cy, o.hw, o.hh], uVan:[o.vx ?? 0, o.vy ?? 58], uDist:FAR, uLine:o.line ?? -999, uPx:px, uGrip:[B.foreL, B.foreR, 0, 0], uPaw:o.paw || [0, 0, 0], uComb:[0, 0, 0], uFur:0});
   const fur = (m.fur || 0) * (o.size || 1), skin = {uB:M, uFur:fur, uPal:m.palFlat, uFace:1, uDens:m.dens || .8, uSoft:m.soft ?? .45, uGloss:m.gloss || 0, uComb:o.comb || [0, -.5, 0],
     uM1:[0, m.mouth.y + f.mouth.up, f.mouth.w, f.mouth.sm], uM2:[f.mouth.open, f.mouth.round, m.mouth.z, f.mouth.teeth || 0],
     uBrow:[m.brow.x, m.brow.y, m.brow.w, m.brow.t], uBrow2:[f.browL, f.browR, f.browTilt, m.brow.a * (f.brow ?? 1)], uCheek:[m.cheek.x, m.cheek.y, m.cheek.r, f.blush], uLip:m.lip, uScale:m.scale || [0, 1, 1, 0]};

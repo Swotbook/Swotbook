@@ -1,7 +1,7 @@
 /* What the pets look like. Each is sculpted from rounded lumps (js/pet/shape.js) round one skeleton (B in puppet.js), with
    its own colours, face and extras. All three are Swotbook's own characters. */
 import { egg, limb, ring, both, blend, meshOf, now, sheet, smooth, mix, clamp } from './shape.js';
-import { B, sculpt, solid, lin } from './puppet.js';
+import { B, sculpt, solid, lin, outline } from './puppet.js';
 
 /* how each stage of growing up is built: a baby has a big head and eyes, short legs, and small ears, tail and wings */
 export const SHAPE = [
@@ -59,7 +59,6 @@ function pip(st) {
     /* the skin's four colours: body, pale, deep, spare */
     pal:['#7fb36a', '#eef2d2', '#3b7a48', '#f2a0a0'], iris:['#33561f', '#b4dc62', '#0d160a'], lidc:'#e2eac6', lashc:'#101a0d', lipc:'#45291d', scl:'#fbfaf2',
     top:{drop:[46, 14], lag:1, sway:3.2, twitch:9, back:0, fwd:0}, hold:25, hand:armAt(18.5).hand, neck:[43, 19.5], shape:{...SHAPE[st], top:1},
-    hull:[[B.head, [0, 95, -3]], [B.head, [-32, 62, 0]], [B.head, [32, 62, 0]], [B.head, [0, 40, 24]], [B.body, [-24, 10, 0]], [B.body, [24, 10, 0]], [B.foreL, [-38, 27, 5]], [B.foreR, [38, 27, 5]], [B.footL, [-14, 1, 8]], [B.footR, [14, 1, 8]], [B.tipR, [28, 112, -3]], [B.tipR, [16, 122, -3]], [B.tipL, [-24, 112, -3]], [B.topR, [0, st > 3 ? 126 : 110, 0]]],
     solids:() => [() => sprout(st)],
   };
 }
@@ -142,7 +141,6 @@ function cat(st) {
     piv:piv({body:[0, 14, 0], head:[0, 42, 0], ...armAt(16.5), leg:[10.5, 13, 0], foot:[11.5, 6, 0], top:[17, 83, -2], tip:[22, 97, -3], tail:[0, 13, -13], tail2:[0, 17, -26], tail3:[0, 27, -36], wing:[8, 36, -12]}),
     eye:{at:[13.2, 65.2, 19.6], r:[8, 8.8, 7.2], out:13, up:3, iris:1.12, hood:.16, slit:.72}, mouth:{y:52.6, z:14, cat:1}, brow:{x:13.4, y:78, w:4.4, t:.85, a:.4}, cheek:{x:22, y:54.5, r:5.5},
     top:{drop:[34, 9], lag:.22, sway:.5, twitch:13, back:-16, fwd:5}, hold:24, hand:armAt(16.5).hand, neck:[42, 19.5], specs:10.4, shape:SHAPE[st], wag:15, curl:[-58, -26, -30],
-    hull:[[B.head, [0, 92, 0]], [B.head, [-34, 60, 0]], [B.head, [34, 60, 0]], [B.head, [0, 40, 24]], [B.head, [-36, 54, 12]], [B.head, [36, 54, 12]], [B.tipL, [-27, 112, -5]], [B.tipR, [27, 112, -5]], [B.body, [-23, 10, 0]], [B.body, [23, 10, 0]], [B.foreL, [-37, 27, 5]], [B.foreR, [37, 27, 5]], [B.footL, [-13, 1, 8]], [B.footR, [13, 1, 8]], [B.tail2, [0, 22, -30]], [B.tail3, [0, 34, -40]], [B.tail3, [0, 50, -45]]],
     pal:['#e79a4c', '#fff6e8', '#b8611f', '#f3a3a0'], iris:['#6d6a18', '#e6e06a', '#1c1a06'], lidc:'#eeb06c', lashc:'#2a1608', lipc:'#4b2a1a', scl:'#fdfbf4',
     tailOf:{lo:[-9, 4, -54], hi:[9, 58, -4], h:1.8,
       parts:[{d:limb([0, 13, -13], 5.2, [0, 17, -26], 5.6), k:0, b:B.tail1}, {d:limb([0, 17, -26], 5.6, [0, 27, -36], 5.8), k:4, b:B.tail2}, {d:limb([0, 27, -36], 5.8, [0, 44, -42], 4.6), k:4, b:B.tail3}],
@@ -195,7 +193,6 @@ function dragon(st) {
     piv:piv({body:[0, 14, 0], head:[0, 43, 0], ...armAt(16), leg:[11, 13, 0], foot:[12, 6, 0], top:[27, 66, -5], tip:[35, 72, -8], tail:[0, 13, -13], tail2:[0, 13, -27], tail3:[0, 19, -39], wing:[9, 37, -13]}),
     eye:{at:[13, 66, 19.6], r:[8, 9, 7.2], out:13, up:3, iris:1.1, hood:.17, slit:.55}, mouth:{y:52.6, z:10, wide:1.25}, brow:{x:13, y:78.4, w:4.6, t:.9, a:.35}, cheek:{x:21, y:56, r:5.5},
     top:{drop:[36, 16], lag:.4, sway:1.5, twitch:10, back:-10, fwd:4}, hold:24, hand:armAt(16).hand, neck:[42.5, 18], specs:9.6, shape:SHAPE[st], wag:12, curl:[-62, -24, -34], wings:true, fold:30,
-    hull:[[B.head, [0, 97, 0]], [B.head, [-31, 62, 0]], [B.head, [31, 62, 0]], [B.head, [0, 40, 26]], [B.head, [-20, 114, -17]], [B.head, [20, 114, -17]], [B.topL, [-44, 68, -8]], [B.topL, [-40, 82, -8]], [B.topR, [44, 68, -8]], [B.topR, [40, 82, -8]], [B.body, [-22, 8, 0]], [B.body, [22, 8, 0]], [B.foreL, [-37, 27, 5]], [B.foreR, [37, 27, 5]], [B.footL, [-14, 1, 8]], [B.footR, [14, 1, 8]], [B.wingL, [-30, 74, -18]], [B.wingR, [30, 74, -18]], [B.wingL, [-46, 52, -18]], [B.wingR, [46, 52, -18]], [B.wingL, [-40, 24, -18]], [B.wingR, [40, 24, -18]], [B.tail2, [0, 18, -34]], [B.tail3, [0, 34, -46]], [B.tail3, [0, 48, -48]]],
     pal:['#9179d6', '#f6e3cf', '#54399c', '#d79be0'], iris:['#94510a', '#ffd257', '#2a1503'], lidc:'#a48fe0', lashc:'#1f1236', lipc:'#35204f', scl:'#fdfaf0',
     tailOf:{lo:[-10, 1, -62], hi:[10, 50, -4], h:1.8,
       parts:[{d:limb([0, 13, -12], 9, [0, 13, -27], 6.4), k:0, b:B.tail1}, {d:limb([0, 13, -27], 6.4, [0, 19, -39], 4.6), k:4, b:B.tail2}, {d:limb([0, 19, -39], 4.6, [0, 32, -47], 2.6), k:4, b:B.tail3}],
@@ -259,6 +256,7 @@ export function* build(k, st = 3, o = {}) {
   /* the hard parts, one at a time */
   const L = []; for (const f of m.solids()) { const r = typeof f === 'function' ? f() : f; L.push(...[r].flat()); yield; }
   m.solids = L; for (const s of L) s.palFlat = flat(s.pal);
+  yield; m.hull = outline([m.skin, m.tail, ...L.map(s => s.m)]);
   colour(m, m); return m;
 }
 /* its colours, ready for the renderer; again when the theme changes */
