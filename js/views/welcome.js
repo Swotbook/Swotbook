@@ -219,9 +219,11 @@ export function initWelcome() {
     if (t.dataset.y) { year = +t.dataset.y; renderWelcome(); keepFocus(`[data-y="${year}"]`); return; }
     if (t.id === 'wCancel') { go(back); return; }
     if (t.id === 'wGo' && Object.keys(draft).length && year) {
+      const was = S.prefs.course || {};
       S.prefs.course = {...draft}; S.prefs.year = year; putPrefs();
       await applyCourse();
-      if (unset().length) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
+      /* options are asked for only after picking a new subject or exam board */
+      if (unset().some(o => was[o.k] !== draft[o.k])) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
       go(editing ? back : 'today');
     }
     if (t.id === 'wOpt') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); } go(editing ? back : 'today'); }

@@ -4,7 +4,7 @@
 import { $, esc, T0, parseISO } from '../util.js';
 import { KEYS, SUBJ, ALL_TOPICS, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
-import { allCards, queueSize } from '../srs.js';
+import { allCards, queueSize, optionTopics } from '../srs.js';
 import { hasBank, loadBank, bankReady, questionsFor, placeOf } from '../questions.js';
 import { openQuestion } from './exam.js';
 import { openMock } from './mock.js';
@@ -19,6 +19,7 @@ import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 import { openCalendar } from './calendar.js';
 import { openDates } from './filldates.js';
+import { openOptions } from './welcome.js';
 import { EV, evName, evEnd } from '../events.js';
 
 const web = () => !window.claude;
@@ -38,6 +39,7 @@ const LIST = () => [
   ]],
   ['Learn it', [
     ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, each card coming back just before you’d forget it.` : 'A deck for every topic, with cards that come back just before you’d forget them.', 'cards'],
+    ['Learn new cards', 'Meet up to eight new cards at a time: read each one, pick its answer, then recall it.', 'cards'],
     ['Study the decks you pick', 'Open a deck to study just that, or tap Pick several to put a few together.', 'cards'],
     ['Match game', 'Pair five questions with their answers against the clock, and beat your best time. Open any deck and tap Match.', 'cards'],
     ['Quick 10', 'Ten cards, about two minutes, for the bus or a break.', 'ten', () => queueSize('mix').due + queueSize('mix').nw > 0],
@@ -79,6 +81,7 @@ const LIST = () => [
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],
+    ['Your options', 'Coasts or glaciers, Astrophysics or Electronics: say which ones your school teaches, and your cards and questions match.', 'opts', () => optionTopics().length > 0],
   ]],
   ['Your data', [
     ['Works offline', 'Opens with no internet once you’ve visited, and installs like an app.', 'prefs', web],
@@ -97,6 +100,7 @@ const AT = {
   ten: () => startSession('mix', 'cards', 10),
   addev: () => openCalendar(T0(), true),
   dates: () => openDates(),
+  opts: () => openOptions(document.body.dataset.tab),
   check: () => startCheck('mix', 'today'),
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
   make: () => makeFromNotes(),
@@ -127,8 +131,9 @@ function mark(text, words, max = 120) {
   const m0 = words.length ? reOf(words[0]).exec(t) : null, at = m0 ? m0.index : -1;
   if (t.length > max) { const a = Math.max(0, Math.min(at - 30, t.length - max)); t = (a ? '…' : '') + t.slice(a, a + max).trim() + (a + max < t.length ? '…' : ''); }
   if (!words.length) return esc(t);
-  const re = new RegExp(`(?<=^|[^\\p{L}\\p{N}])(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
-  return t.split(re).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+  /* the pieces come in threes: text, what's just before the word (nothing, or a space or bracket), the word */
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
+  return t.split(re).map((p, i) => i % 3 === 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
 }
 /* every word you typed starts a word in the text: "xp" finds XP, not "expansion" */
 const reOf = w => new RegExp(`(?:^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu');

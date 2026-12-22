@@ -119,7 +119,7 @@ export function notesToCards(text) {
   const term = l => { const c = l.split('\t'); if (c.length === 2 && c[0].length <= 120 && !/^(?:term|word|key ?word|definition|feature|example)s?$/i.test(c[0].trim())) return {q:c[0].trim(), a:c[1].trim()};
     for (const S of SEPS.filter(x => x[2] === 1 && x[0] !== 'bars')) { const s = splitAt(l, S[1]); if (s && s[0].split(/\s+/).length <= 8 && !/[.?!]$/.test(s[0])) return {q:s[0], a:s[1]}; } return null; };
   let para = '';
-  const flush = () => { if (!para) return; para.split(/(?<=[.!?])\s+(?=[A-Z(])/).forEach(s => push(sentence(s))); para = ''; };
+  const flush = () => { if (!para) return; para.replace(/([.!?])\s+(?=[A-Z(])/g, '$1\n').split('\n').forEach(s => push(sentence(s))); para = ''; };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     if (!l) { flush(); continue; }
