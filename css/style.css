@@ -1139,89 +1139,30 @@ dialog.sheet{border-radius:14px}
 .xlist button:not(.ghost),.tt-blocks li>.x:not(.ghost),.tt-btns .x:not(.ghost){background:var(--card);border-color:var(--line);color:var(--ink)}
 .xlist button:not(.ghost):hover,.tt-blocks li>.x:not(.ghost):hover,.tt-btns .x:not(.ghost):hover{background:var(--card2);filter:none}
 
-/* ===== Pip, the study buddy: the body (js/pip.js) and its home in the corner (js/views/buddy.js) =====
-   A soft version of the accent colour, lit from the top left, with near-black features so the face reads in both themes. */
-.pip{display:block;width:100%;height:100%;overflow:visible;--pip-body:color-mix(in srgb,var(--tint) 56%,#fff);--pip-hi:color-mix(in srgb,var(--tint) 20%,#fff);--pip-shade:color-mix(in srgb,var(--tint) 88%,#000);--pip-dark:color-mix(in srgb,var(--tint) 74%,#000);--pip-ink:#17181c}
+/* ===== the study buddy: a 3D pet on its own canvas (js/pip.js, js/pet/) and its home in the corner (js/views/buddy.js) ===== */
+.pip{display:block;width:100%;height:100%}
 /* room to move: a box two and a half times the size, with the body where it always was (see js/pip.js) */
 .pip.room{position:absolute;left:-75%;top:-100%;width:250%;height:250%;max-width:none;pointer-events:none}
 .pip-slot{position:relative}
-html[data-look=dark] .pip{--pip-body:var(--tint);--pip-hi:color-mix(in srgb,var(--tint) 50%,#fff);--pip-shade:color-mix(in srgb,var(--tint) 58%,#000);--pip-dark:color-mix(in srgb,var(--tint) 58%,#000)}
-.pip-shadow{fill:rgb(0 0 0 / .14)}
-html[data-look=dark] .pip-shadow{fill:rgb(0 0 0 / .42)}
-.pip-foot,.pip-tuft path{fill:var(--pip-dark)}
-.pip-arm{fill:none;stroke:color-mix(in srgb,var(--pip-body) 78%,var(--pip-shade));stroke-width:9;stroke-linecap:round}
-.pip-belly{fill:#fff;opacity:.2}
-.pip-gloss{fill:#fff;opacity:.4}
-.pip-cheek{fill:#ff7a93}
-.pip-white,.pip-glint{fill:#fff}
-.pip-iris{fill:var(--pip-ink)}
-.pip-lid,.pip-brow{fill:none;stroke:var(--pip-ink);stroke-linecap:round}
-.pip-lid{stroke-width:3.2}
-.pip-brow{stroke-width:2.6;opacity:.92}
-.pip-mouth{fill:#4a1d27;stroke:var(--pip-ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.pip-tongue{fill:#ff8a9e}
-.pip-p path,.pip-p circle{fill:#f5b301}
-.pip-heart path{fill:#ff5f7e}
-.pip-sweat path{fill:#a6d8ff;stroke:#3b8fd0;stroke-width:1.2}
-.pip-bang :is(path,circle){fill:#f5a000;stroke:var(--pip-ink);stroke-width:1.3}
-.pip-p text{font:800 19px/1 Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
-.pip-ask text{fill:#f5a000;stroke:var(--pip-ink);stroke-width:1.2;paint-order:stroke}
-/* outfits */
-.pip-wear :is(path,rect,circle){stroke:var(--pip-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.pip-wear .w-dk{fill:#26324d}.pip-wear .w-gd{fill:#f4c542}.pip-wear .w-rd{fill:#e0484e}.pip-wear .w-bl{fill:#3f7fd9}.pip-wear .w-wh{fill:#f6f3ea}
-.pip-wear .w-ln{fill:none;stroke-width:2.4}.pip-wear .w-gl{fill:#fff;fill-opacity:.14;stroke-width:2.6}
-.pip-wear .w-band{fill:none;stroke:var(--pip-ink);stroke-width:5}.pip-wear .w-cup{fill:#e0484e;stroke-width:2.4}
-.pip-wear .w-kn{stroke-width:1.6}
-.pip-z text{fill:var(--mut);font-size:15px;font-weight:700}
-/* the other buddies: Biscuit the cat and Fig the dragon keep their own colours whatever the accent */
-.pip.sp-cat{--pip-body:#f2a65a;--pip-hi:#ffe2bd;--pip-shade:#c0692a;--pip-dark:#ad5d27}
-html[data-look=dark] .pip.sp-cat{--pip-body:#e5944a;--pip-hi:#ffd6a3;--pip-shade:#86461a;--pip-dark:#8c4a1d}
-.pip.sp-dragon{--pip-body:#9f86e8;--pip-hi:#e6dcff;--pip-shade:#5a3eaa;--pip-dark:#4d3596}
-html[data-look=dark] .pip.sp-dragon{--pip-body:#8d72dc;--pip-hi:#d3c4ff;--pip-shade:#432d86;--pip-dark:#3f2b80}
-.pip-earo,.pip-wing path{fill:var(--pip-dark)}
-.pip-tuft .pip-eari{fill:#f4a3b4}
-.pip-tailc{fill:none;stroke:var(--pip-dark);stroke-width:9;stroke-linecap:round}
-.sp-dragon .pip-tailc{stroke-width:8}
-.pip-spade{fill:var(--pip-dark)}
-.pip-stripe{fill:var(--pip-dark);opacity:.5}
-.pip-muzzle{fill:#fff;opacity:.6}
-.pip-nose{fill:#f08aa0;stroke:var(--pip-ink);stroke-width:1;stroke-linejoin:round}
-.pip-whisk{fill:none;stroke:var(--pip-ink);stroke-width:1.3;stroke-linecap:round;opacity:.5}
-.sp-cat .pip-belly{fill:#fff6ea;opacity:.5}
-.sp-dragon .pip-belly{fill:#ffe9b8;opacity:.6}
-.pip-tuft .pip-horn{fill:#f6e3b4}
-.pip-plate{fill:none;stroke:var(--pip-shade);stroke-width:1.6;stroke-linecap:round;opacity:.45}
-.pip-spot{fill:var(--pip-hi);opacity:.55}
-.pip-nostril{fill:var(--pip-ink);opacity:.55}
-.pip-badge{fill:#f4c542;stroke:var(--pip-ink);stroke-width:1.4;stroke-linejoin:round}
-/* the parachute and the jetpack */
-.pip-chute .ch-ln{fill:none;stroke:var(--pip-ink);stroke-width:1.1;opacity:.5}
-.pip-chute .ch-a,.pip-chute .ch-b{stroke:var(--pip-ink);stroke-width:1.8;stroke-linejoin:round}
-.pip-chute .ch-a{fill:#ef5b4c}.pip-chute .ch-b{fill:#fff4dc}
-.pip-jet .jet-can{fill:#aeb8c7;stroke:var(--pip-ink);stroke-width:1.8}
-.pip-jet .jet-band{fill:#ef5b4c}
-.pip-jet .jet-noz{fill:#5d6675;stroke:var(--pip-ink);stroke-width:1.6;stroke-linejoin:round}
-.pip-jet .jf1{fill:#ff9a1f}.pip-jet .jf2{fill:#ffe36b}
-.pip-puff{position:fixed;z-index:24;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:rgb(190 192 200 / .7);pointer-events:none;animation:pip-puff .7s ease-out forwards}
+.pip-puff{position:fixed;left:0;top:0;z-index:24;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:rgb(190 192 200 / .7);pointer-events:none;opacity:0}
 html[data-look=dark] .pip-puff{background:rgb(120 124 135 / .6)}
-@keyframes pip-puff{from{transform:scale(.45);opacity:.9}to{transform:translateY(24px) scale(2);opacity:0}}
 /* home: the bottom right corner, peeking over the edge of the screen (over the tab bar on a phone, or over the focus timer).
-   The stage clips Pip at its bottom edge only, so Pip can sink out of sight and still jump high. */
-.pip-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:0;z-index:25;width:92px;pointer-events:none}
+   The pet stops at the stage's bottom edge, except for the paws it holds on with. --pet is its size, --sc how grown up it is */
+.pip-dock{--pet:112px;--sc:1;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:0;z-index:25;width:var(--pet);pointer-events:none}
 .pip-dock.held,.pip-dock.fly{will-change:transform}
-.pip-dock.held .pip-stage,.pip-dock.fly .pip-stage{clip-path:none}
-.pip-dock.held .pip-me{cursor:grabbing}
-body.pip-held{cursor:grabbing;-webkit-user-select:none;user-select:none}
-.pip-me,.pip-me:hover{position:relative;display:block;width:92px;height:68px;min-height:0;padding:0;border:0;border-radius:14px 14px 0 0;background:none;filter:none;box-shadow:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pip-dock.held .pip-hit{cursor:grabbing}
+.pip-me,.pip-me:hover{position:relative;display:block;width:var(--pet);height:var(--pet);min-height:0;padding:0;border:0;border-radius:14px 14px 0 0;background:none;filter:none;box-shadow:none;cursor:pointer;pointer-events:none;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pip-me:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.pip-stage{position:absolute;left:0;bottom:0;width:92px;height:92px;pointer-events:none;clip-path:polygon(-400% -500%,500% -500%,500% 100%,-400% 100%)}
-.pip-me .pip-all{pointer-events:visiblePainted}
-/* peeking, only what you can see of Pip takes a tap: whatever's round it is the page's. Ducked, nothing does */
-.pip-dock[data-pos=peek] .pip-me,.pip-dock[data-pos=low] :is(.pip-me,.pip-all){pointer-events:none}
+.pip-stage{position:absolute;left:0;bottom:0;width:var(--pet);height:var(--pet);pointer-events:none}
+/* what takes a tap: only the part of the pet you can see. Whatever's round it is the page's; ducked down, nothing does */
+.pip-hit{position:absolute;left:50%;bottom:0;width:calc(var(--pet)*.6*var(--sc));height:calc(var(--pet)*var(--sc));transform:translateX(-50%);border-radius:46% 46% 0 0/60% 60% 0 0;pointer-events:auto;cursor:grab;touch-action:none}
+.pip-dock[data-pos=peek] .pip-hit{height:calc(var(--pet)*.46);border-radius:46% 46% 0 0/80% 80% 0 0}
+.pip-dock[data-pos=hover] .pip-hit{height:calc(var(--pet)*.58)}
+.pip-dock:is([data-pos=low],[data-pos=hide]) .pip-hit{pointer-events:none}
 body.setup .pip-dock{display:none}
 body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px));right:max(26px,env(safe-area-inset-right))}
 /* what Pip says, above Pip */
-.pip-bub{position:absolute;right:0;bottom:104px;width:min(340px,calc(100vw - 28px));padding:14px 16px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgb(0 0 0 / .16),0 2px 6px rgb(0 0 0 / .06);font-size:15px;line-height:1.45;pointer-events:auto;transform-origin:calc(100% - var(--tail,40px) - 2px) calc(100% + 30px)}
+.pip-bub{position:absolute;right:0;bottom:calc(var(--pet)*var(--sc) + 12px);width:min(340px,calc(100vw - 28px));padding:14px 16px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgb(0 0 0 / .16),0 2px 6px rgb(0 0 0 / .06);font-size:15px;line-height:1.45;pointer-events:auto;transform-origin:calc(100% - var(--tail,40px) - 2px) calc(100% + 30px)}
 .pip-bub::after{content:"";position:absolute;right:var(--tail,40px);bottom:-7px;width:12px;height:12px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 .pip-in{max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;margin:-4px;padding:4px}
 .pip-x,.pip-x:hover{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--mut);filter:none;box-shadow:none}
@@ -1240,11 +1181,9 @@ body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inse
 .pip-fit,.pip-fit:hover{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:8px 4px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;line-height:1.25;filter:none}
 .pip-fit:hover{background:var(--card2)}
 .pip-fit.on{border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint)}
-.pip-fit[aria-disabled=true]{color:var(--mut)}.pip-fit[aria-disabled=true] .pip-thumb{opacity:.45;filter:grayscale(1)}
+.pip-fit .pip-por{width:64px;height:64px}
+.pip-fit[aria-disabled=true]{color:var(--mut)}.pip-fit[aria-disabled=true] .pip-por{opacity:.42;filter:grayscale(1)}
 .pip-fit small{min-height:15px;font-size:11.5px;font-weight:500;color:var(--mut)}
-.pip-thumb{display:grid;place-items:center;width:58px;height:34px}
-.pip-thumb svg{width:100%;height:100%;overflow:hidden;--pip-ink:#17181c}
-.pip-thumb svg:not(.pip-wear){width:24px;fill:none;stroke:var(--mut);stroke-width:1.7;stroke-linecap:round}
 .pip-menu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--tint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pip-card{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--card2)}
 .pip-chip{margin:0 0 6px;color:var(--mut);font-size:13px}
@@ -1279,24 +1218,26 @@ html[data-look=dark] .pip-stages li.lock .pip{filter:brightness(0) invert(1);opa
 .pip-pet small{font-size:12px;font-weight:500;color:var(--mut)}
 @media(max-width:899.98px){
   /* on the tab bar's top edge: --bar is its real height (js/views/buddy.js measures it) */
-  .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:var(--bar,calc(57px + max(4px,env(safe-area-inset-bottom))));width:72px}
-  .pip-me,.pip-me:hover{width:72px;height:54px}
-  .pip-stage{width:72px;height:72px}
-  .pip-bub{bottom:84px;width:calc(100vw - 16px)}
+  .pip-dock{right:max(8px,env(safe-area-inset-right));bottom:var(--bar,calc(57px + max(4px,env(safe-area-inset-bottom))));--pet:90px}
+  .pip-bub{width:calc(100vw - 16px)}
   .pip-bub::after{right:var(--tail,30px)}
   .pip-in{max-height:calc(100dvh - 230px)}
   body:has(.fpill:not([hidden])) .pip-dock{bottom:calc(120px + env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}
   body.pip-open .toasts{top:max(12px,env(safe-area-inset-top));bottom:auto}
 }
-/* in a quiz or a flashcard session: a small Pip at the end of the bar, reacting to every answer */
-.coach{position:relative;flex:none;width:46px;height:46px;margin:-8px 0}
-.coach-say{position:absolute;right:calc(100% + 4px);top:50%;z-index:3;height:32px;margin-top:-18px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgb(0 0 0 / .12);font:600 14px/30px Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transform-origin:100% 50%}
+/* in a quiz or a flashcard session: your pet peeks over the top edge of the card, holding on, and reacts to every answer.
+   The bar's bottom margin is the gap to the card, so that's how far down the edge is */
+.sbar{position:relative}
+.sbar.has-pet{padding-right:96px}
+.coach{--pet:96px;position:absolute;right:8px;bottom:-18px;z-index:3;width:var(--pet);height:var(--pet);pointer-events:none}
+.coach-say{position:absolute;right:calc(50% + var(--pet)*.36);bottom:22px;z-index:3;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgb(0 0 0 / .12);font:600 14px/30px Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transform-origin:100% 50%}
 .coach-say::after{content:"";position:absolute;right:-6px;top:10px;width:10px;height:10px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
 .coach-say.on{opacity:1}
 @media(max-width:599.98px){
   .qzrun .w{display:none}
   .sbar{gap:10px}
-  .coach{width:42px;height:42px}
+  .sbar.has-pet{padding-right:84px}
+  .coach{--pet:86px;right:4px}
 }
 @media(prefers-reduced-motion:no-preference){
   .pip-bub.in{animation:pip-in .36s cubic-bezier(.2,.9,.3,1.2) both}
@@ -1363,14 +1304,14 @@ body.setup .side{display:none}
 .lpa-chip{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:11px;font-weight:500}
 .lpa-chip i{width:8px;height:8px;border-radius:3px;background:var(--c)}
 .lpa-q p{margin:8px 0 10px;font:600 15px/1.3 var(--hfont)}
-.lpa-opts{display:grid;gap:6px}
+.lpa-opts{display:grid;gap:6px;margin-right:112px}   /* room for Pip, so it never covers the answer */
 .lpa-opts span{display:flex;align-items:center;justify-content:space-between;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px}
 .lpa-opts .ok{border-color:var(--grn-t);background:color-mix(in srgb,var(--grn-t) 9%,var(--card));font-weight:600}
 .lpa-opts .ok svg{width:14px;height:14px;fill:none;stroke:var(--grn-t);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.lpa-pip{position:absolute;right:-10px;bottom:-4px;display:flex;align-items:flex-end;gap:0}
-.lpa-pip .pip-slot{display:block;width:88px;height:88px;flex:none}
-.lpa-say{position:relative;margin:0 2px 50px 0;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0 / .12);font-weight:600;font-size:14px;white-space:nowrap}
-.lpa-say::after{content:"";position:absolute;right:-6px;bottom:12px;width:10px;height:10px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
+.lpa-pip{position:absolute;right:-26px;bottom:-20px;display:flex;flex-direction:column;align-items:flex-end}
+.lpa-pip .pip-slot{display:block;width:168px;height:168px;flex:none}
+.lpa-say{position:relative;margin:0 34px -9px 0;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0 / .12);font-weight:600;font-size:14px;white-space:nowrap}
+.lpa-say::after{content:"";position:absolute;right:42px;bottom:-6px;width:10px;height:10px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 /* what's included */
 .lp-strip{padding:28px 0;border-block:1px solid var(--line);background:var(--card)}
 .lp-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
@@ -1388,8 +1329,15 @@ body.setup .side{display:none}
 .lp-feat{padding:24px 24px 26px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 .lp-fi{display:grid;place-items:center;width:44px;height:44px;margin-bottom:18px;border-radius:10px;background:var(--mint);color:var(--acc-ink)}
 .lp-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.lp-fi.pip{background:none;overflow:visible}
-.lp-fi.pip .pip-slot{display:block;width:56px;height:56px;flex:none}
+/* the three buddies, standing on the panel's bottom edge */
+.lp-pets{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end;gap:20px 32px;padding:clamp(30px,4vw,52px) clamp(24px,4vw,56px) 0;border-radius:24px;background:linear-gradient(var(--mint),color-mix(in srgb,var(--mint) 45%,var(--card)));overflow:hidden}
+.lp-pets-t{align-self:center;padding-bottom:clamp(20px,4vw,48px)}
+.lp-pets-t h2{margin:0 0 12px}
+.lp-pets-t p:last-child{margin:0;color:var(--mut);font-size:16px;line-height:1.6}
+.lp-pets-r{display:flex;justify-content:space-around;align-items:flex-end;min-width:0}
+.lp-pet,.lp-pet:hover{display:grid;justify-items:center;gap:6px;min-width:0;min-height:0;padding:8px 0 16px;border:0;background:none;color:var(--ink);font-size:15px;font-weight:650;filter:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.lp-pet:focus-visible{outline:2px solid var(--acc);outline-offset:-4px;border-radius:16px}
+.lp-pet .pip-slot{display:block;width:176px;height:176px}
 .lp-feat h3{margin:0 0 8px;font-size:19px;line-height:1.25}
 .lp-feat p,.lp-steps p{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
 .lp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:0;padding:0;list-style:none;counter-reset:st}
@@ -1446,9 +1394,15 @@ body.setup .side{display:none}
   .lpa-side{display:none}
   .lpa-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lpa-tiles>.lpa-goal{display:none}
-  .lpa-pip{right:-4px}
-  .lpa-pip .pip-slot{width:72px;height:72px}
-  .lpa-say{margin-bottom:40px;font-size:13px}
+  .lpa-pip{right:-12px;bottom:-14px}
+  .lpa-opts{margin-right:84px}
+  .lpa-pip .pip-slot{width:122px;height:122px}
+  .lpa-say{margin:0 12px -5px 0;padding:6px 11px;font-size:13px}
+  .lpa-say::after{right:36px}
+  .lp-pets{grid-template-columns:minmax(0,1fr);padding:28px 16px 0}
+  .lp-pets-t{padding:0 8px}
+  .lp-pets-r{margin:0 -10px}
+  .lp-pet .pip-slot{width:112px;height:112px}
   .lp-card{grid-template-columns:minmax(0,1fr);padding:22px}
   .lp-foot nav{margin-left:0}
 }

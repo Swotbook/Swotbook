@@ -30,6 +30,7 @@ const I = {
   plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   quiz:'<path d="M13.5 2 4.5 13.5h6.2L9.6 22l9.4-12.2h-6.4z"/>',
   today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  scan:'<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>',
   check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
 };
@@ -40,7 +41,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
   <div class="lpa">
     <div class="lpa-bar"><i></i><i></i><i></i></div>
     <div class="lpa-app">
-      <div class="lpa-side"><b class="lpa-brand"><img src="img/icon.svg" alt="" width="18" height="18">Swotbook</b>
+      <div class="lpa-side"><b class="lpa-brand"><img src="img/logo.png" alt="" width="18" height="18">Swotbook</b>
         ${[['today', 'Today'], ['cards', 'Flashcards'], ['exam', 'Questions'], ['spec', 'Subjects'], ['plan', 'Calendar']].map(([k, t], i) => `<span${i ? '' : ' class="on"'}>${ico(k, '')}${t}</span>`).join('')}
         <span class="lpa-streak"><b>6</b> day streak</span></div>
       <div class="lpa-main">
@@ -62,7 +63,7 @@ const FEATS = [
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
-  ['pip', 'A study buddy that grows up', 'Pip peeks up from the corner, cheers your right answers and keeps you going on the wrong ones. Pick Pip, Biscuit the cat or Fig the dragon, and watch them grow from a baby as you revise.'],
+  ['scan', 'Your own decks in seconds', 'Type cards, paste them in, or take a photo of your notes. They mix in with everything else you’re learning.'],
 ];
 const FAQ = () => {
   const subj = SUBJECT_ORDER.map(k => `<li><b>${esc(CATALOGUE[k].name)}</b>: ${Object.values(CATALOGUE[k].boards).map(B => esc(B.label)).join(', ')}</li>`).join('');
@@ -84,7 +85,7 @@ const acts = () => (configured && !editing ? `<button type="button" class="ghost
 function top() {
   const intro = step === 'intro';
   return `<header class="lp-top"><div class="lp-in">
-    <a class="lp-brand" href="#" data-jump="top"><img src="img/icon.svg" alt="" width="28" height="28"><span>Swotbook</span></a>
+    <a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a>
     ${intro ? '<nav class="lp-links" aria-label="On this page"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-how" data-jump="lp-how">How it works</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a></nav>' : ''}
     <div class="lp-acts">${acts()}</div>
   </div></header>`;
@@ -112,8 +113,14 @@ function intro() {
   <section class="lp-sec" id="lp-features"><div class="lp-in">
     <p class="lp-eye">Features</p>
     <h2>Everything you need to revise, in one place</h2>
-    <div class="lp-grid">${FEATS.map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi${k === 'pip' ? ' pip' : ''}">${k === 'pip' ? '<span class="pip-slot" data-pip="smile" data-fidgets="wave,glance,hop"></span>' : ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    <div class="lp-grid">${FEATS.map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi">${ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
   </div></section>
+
+  <section class="lp-sec lp-bud" id="lp-buddy"><div class="lp-in"><div class="lp-pets">
+    <div class="lp-pets-t"><p class="lp-eye">Your study buddy</p><h2>Someone in your corner</h2>
+      <p>Pick Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy cheers your right answers, grows up as you revise and wins outfits when you level up.</p></div>
+    <div class="lp-pets-r">${[['pip', 'Pip', 4, '', 'wave,glance,hop'], ['cat', 'Biscuit', 3, '', 'tilt,glance,shake,yawn'], ['dragon', 'Fig', 3, 'phones', 'glance,hop,tilt']].map(([k, n, st, w, f]) => `<button type="button" class="lp-pet" data-lpet aria-label="${n}: say hello"><span class="pip-slot" data-pip="${k === 'cat' ? 'idle' : 'smile'}" data-pet="${k}" data-stage="${st}"${w ? ` data-wear="${w}"` : ''} data-fidgets="${f}"></span><b>${n}</b></button>`).join('')}</div>
+  </div></div></section>
 
   <section class="lp-sec lp-how" id="lp-how"><div class="lp-in">
     <p class="lp-eye">How it works</p>
@@ -144,7 +151,7 @@ function intro() {
   </div></section>
 
   <footer class="lp-foot"><div class="lp-in">
-    <span class="lp-brand"><img src="img/icon.svg" alt="" width="22" height="22"><span>Swotbook</span></span>
+    <span class="lp-brand"><img src="img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span>
     <p>Free A level revision. Not affiliated with any exam board.</p>
     <nav aria-label="Footer"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a><a href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">Suggest a feature</a></nav>
   </div></footer>
@@ -213,6 +220,8 @@ export function initWelcome() {
     const j = e.target.closest('[data-jump]');
     if (j) { e.preventDefault(); const to = j.dataset.jump === 'top' ? null : $(j.dataset.jump); if (to) to.scrollIntoView({behavior:reduced() ? 'auto' : 'smooth'}); else window.scrollTo({top:0, behavior:reduced() ? 'auto' : 'smooth'}); return; }
     const t = e.target.closest('button'); if (!t) return;
+    /* the buddies on the intro page: tap one and it shows off */
+    if (t.dataset.lpet != null) { const r = t.querySelector('.pip-slot')?._rig, a = [['jump', 'sparkle'], ['wave'], ['flip', 'sparkle'], ['giggle', 'heart']], n = t._n = (t._n ?? Math.floor(Math.random() * 4)) + 1; if (r) { r.feel(n % 4 === 1 ? 'hi' : 'cheer', 1700); a[n % 4].forEach(x => r.do(x)); } return; }
     if (t.dataset.start != null) { step = 'pick'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
     if (t.id === 'wBack') { step = 'intro'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h1').focus(); return; }
     if (t.dataset.b) { const {k, b} = t.dataset; if (draft[k] === b) delete draft[k]; else draft[k] = b; renderWelcome(); keepFocus(`[data-k="${k}"][data-b="${b}"]`); return; }

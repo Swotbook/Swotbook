@@ -87,14 +87,14 @@ const name = (k, id) => (topicRef(id) && topicLabel(id)) || SUBJ[k]?.name || 'Re
 
 export function startFocus(k, topic, mins) {
   F = {k, topic, mins:+mins || focusMins(), start:Date.now(), day:T0(), paused:null, away:0}; done = null;
-  saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(k, topic)}.`);
+  saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(k, topic)}.`); emit('focus');
 }
-function startBreak() { F = {k:done?.k || KEYS[0], topic:'', mins:BREAK, start:Date.now(), day:T0(), paused:null, away:0, brk:1}; done = null; saveF(); run(); refresh(); }
+function startBreak() { F = {k:done?.k || KEYS[0], topic:'', mins:BREAK, start:Date.now(), day:T0(), paused:null, away:0, brk:1}; done = null; saveF(); run(); refresh(); emit('focus', {brk:true}); }
 function run() { clearInterval(iv); iv = F ? setInterval(tick, 500) : 0; tick(); }
 function finish(full) {
   if (!F) return;
   const f = F, mins = full ? f.mins : Math.round(elapsed() / 60000);
-  F = null; saveF(); run();
+  F = null; saveF(); run(); emit('focus');
   if (f.brk) { refresh(); if (full) { chime(); emit('break-done'); if (!$('p-today').hidden) return; notice('Break’s over.', () => go('today'), 'Back to Today'); } return; }
   const b = xpNow(), ok = mins >= 1 && KEYS.includes(f.k);
   if (ok) {
@@ -109,11 +109,11 @@ function finish(full) {
   gain(b, h?.getClientRects().length ? h : $('focusPill'));
   if (ok) emit('focus-done', {mins, full});
 }
-function cancel() { F = null; saveF(); run(); refresh(); setStatus('Focus timer cancelled. Nothing was logged.'); }
+function cancel() { F = null; saveF(); run(); refresh(); emit('focus'); setStatus('Focus timer cancelled. Nothing was logged.'); }
 function pause() {
   if (!F) return;
   if (F.paused) { F.away = (F.away || 0) + Date.now() - F.paused; F.paused = null; } else F.paused = Date.now();
-  saveF(); renderTimer(); tick();
+  saveF(); renderTimer(); tick(); emit('focus');
 }
 
 /* every half second: the clock, the bar, the tab title, and the floating timer on other tabs */
