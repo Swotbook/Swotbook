@@ -6,7 +6,8 @@ import { SUBJ, KEYS, PAST, PMT, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { go, onEnter } from '../router.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur } from '../questions.js';
-import { openQuestion } from './exam.js';
+import { openQuestion, started, lastStarted } from './exam.js';
+import { openMock, resumeMock, mockOn } from './mock.js';
 import { openTopic, currentTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
 
@@ -42,8 +43,14 @@ const WORDS = [
 
 const row = q => {
   const b = bestOf(q.id), first = q.q.split('\n')[0];
-  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(SUBJ[q.k].name)}</b> · ${esc(topicLabel(q.topic))} · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(q.k, q.m))}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button></li>`;
+  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(SUBJ[q.k].name)}</b> · ${esc(topicLabel(q.topic))} · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(q.k, q.m))}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
 };
+/* a paper or an answer you're part way through, with the way back to it */
+function renderOn() {
+  const m = mockOn(), a = m ? null : lastStarted(), k = m?.k || topicRef(a?.topic)?.k;
+  $('qbMock').classList.toggle('ghost', !!m);   // carrying on comes first
+  $('qbOn').innerHTML = !k ? '' : `<div class="panel carry" style="--c:var(--${k})"><p><b>${m ? `${esc(m.name)} mini mock` : `Your answer on ${esc(topicLabel(a.topic))}`}</b><span><span class="sw"></span>${m ? esc([m.text, m.time].filter(Boolean).join(' · ')) : a.state === 'mark' ? 'Written, not marked yet' : `${esc(SUBJ[k].name)} · part written`}</span></p><button type="button" data-on="${m ? 'mock' : esc(a.id)}">Carry on</button></div>`;
+}
 
 export function renderQs() {
   if (!KEYS.length || $('p-questions').hidden) return;
@@ -63,7 +70,8 @@ export function renderQs() {
   const nf = !!F.len + !!F.st; $('qbMoreN').textContent = nf ? `Filters · ${nf}` : 'Filters';
   $('qbLen').innerHTML = seg(LEN, 'ql', F.len);
   $('qbSt').innerHTML = seg(ST, 'qs', F.st);
-  $('qbRand').disabled = !list.length;
+  $('qbRand').disabled = !list.length; $('qbMock').hidden = !KEYS.some(hasBank);
+  renderOn();
   const none = KEYS.filter(k => !hasBank(k)), only = F.k && !hasBank(F.k);
   $('qbList').innerHTML = list.length ? `<p class="note qb-n" role="status">${list.length === all.length ? `All ${list.length} questions` : `${list.length} of ${all.length} questions`}</p><ol class="xlist qb-list">${list.slice(0, F.shown).map(row).join('')}</ol>${list.length > F.shown ? `<button type="button" class="ghost" id="qbMore">Show ${Math.min(PAGE, list.length - F.shown)} more</button>` : ''}`
     : `<div class="panel"><p style="margin:0">${wait.length ? 'Loading questions…' : only ? `No built-in questions for ${esc(SUBJ[F.k].name)} yet. Add real ones from past papers, with their mark schemes, and they’ll be listed here.` : F.st === 'retry' ? 'Nothing under 60%. Questions you score less than 60% on wait here for another go.' : F.st === 'new' ? 'You’ve tried every question here. Try another subject, or add questions from real past papers.' : 'No questions match. Try fewer filters.'}</p></div>`;
@@ -82,6 +90,8 @@ export function initQs() {
     else if (b.dataset.ql != null) { F.len = b.dataset.ql; redraw(); }
     else if (b.dataset.qs != null) { F.st = b.dataset.qs; redraw(); }
     else if (b.dataset.xq) openQuestion(b.dataset.xq, 'questions');
+    else if (b.dataset.on) b.dataset.on === 'mock' ? resumeMock('questions') : openQuestion(b.dataset.on, 'questions', true);
+    else if (b.id === 'qbMock') openMock(F.k);
     else if (b.id === 'qbMore') { F.shown += PAGE; renderQs(); $('qbList').querySelectorAll('li')[F.shown - PAGE]?.querySelector('button')?.focus(); }
     else if (b.id === 'qbRand') { const l = shown(), fresh = l.filter(q => !bestOf(q.id)), from = fresh.length ? fresh : l; if (from.length) openQuestion(from[Math.floor(Math.random() * from.length)].id, 'questions'); }
     else if (b.id === 'qbAdd') { openTopic(F.topic || currentTopic()); go('subjects'); const d = document.querySelector('#lDetail .addq'); if (d) { d.open = true; reveal(d, $('qQ')); } }

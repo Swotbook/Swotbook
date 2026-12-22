@@ -20,7 +20,8 @@ import { summary, xpNow, gain, notice } from '../xp.js';
 import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
 import { startSession, deckSteps } from './study.js';
 import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
-import { openQuestion } from './exam.js';
+import { openQuestion, started } from './exam.js';
+import { mockOn, resumeMock, openMock } from './mock.js';
 import { openTopic } from './subjects.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
 
@@ -102,6 +103,7 @@ export function items() {
     L.push({id:'cards', t:n ? plural(n, 'flashcard') : 'Flashcards', b, s:b + (r ? ` · ${r} done already` : ''), m:cardMins(due, nw), done:!n, note:`${Math.min(r, day.n)} done`,
       go:['Start', () => startSession('mix', 'today', n)], more:quizCards('mix') >= 4 ? [['Quick quiz', () => startQuiz('mix', 'today')]] : []});
   }
+  const mk = mockOn(), mz = S.qz.filter(z => z.g === 'mock' && z.d === d && SUBJ[z.k]).sort((x, y) => y.at - x.at)[0];
   if (!first) {
     const why = Object.fromEntries(sugg().map(s => [s.id, s.why]));
     const topic = (id, t, m, done, about, more, at) => { const k = topicRef(t).k; L.push({id, k, topic:t, t:topicLabel(t), b:SUBJ[k].name, m, at, done, s:[SUBJ[k].name, ...about].map(esc).join(' · '), note:`${m} min`, run:focusOn(t), more,
@@ -112,11 +114,14 @@ export function items() {
     if (!hasPlan() && day.t) pick('t', day.t);
     day.x.forEach((t, j) => { if (topicRef(t)) pick('x' + j, t); });
     const a = S.exq.filter(x => x.d === d && topicRef(x.topic)).sort((x, y) => (y.q === day.q) - (x.q === day.q) || y.at - x.at)[0], xq = a || dayOff() ? null : question();
-    if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
+    if (mk || mz) ;   // a mini mock is today's exam practice
+    else if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
     else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${plural(xq.m, 'mark')}`, m:Math.round(timeFor(xq.k, xq.m) / 60) + 1, done:false,
-      s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another question', swapQuestion]]});
+      s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:started(xq.id) ? ['Carry on', () => openQuestion(xq.id, 'today', true)] : ['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another one', swapQuestion], ['Mini mock', () => openMock(xq.k, 'today')]]});
     else if (waiting) L.push({id:'exam', t:'Exam question', b:'Finding one for you', s:'', m:0, done:false, wait:true, more:[]});
   }
+  if (mk) L.push({id:'mock', k:mk.k, t:'Finish your mini mock', b:`${mk.name} · ${mk.text.toLowerCase()}`, s:`${esc(mk.name)} · ${esc(mk.text.toLowerCase())}`, m:mk.m, done:false, go:['Carry on', () => resumeMock('today')], more:[]});
+  if (mz) L.push({id:'mock-' + mz.id, k:mz.k, t:'Mini mock', b:SUBJ[mz.k].name, m:0, done:true, note:`${mz.s}/${mz.m} marks`});
   for (const h of homework().slice(0, HW)) {
     const n = dayDiff(h.due), k = SUBJ[h.subj] ? h.subj : '', what = k ? SUBJ[k].name + ' homework' : 'Homework';
     L.push({id:'h-' + h.id, hw:h, k, t:h.title, b:what, s:esc(what), m:0, done:!!h.done, note:'Done', late:n < 0,
@@ -162,13 +167,13 @@ const startNext = id => { const x = items().find(y => y.id === id && !y.done && 
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const IC = {check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
-  exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
+  exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), mock:svg('<path d="M15 3.5H9.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V7z"/><path d="M15 3.5V7h3.5M11 11h4M11 14h3M5 8v10.5a2 2 0 0 0 2 2h8"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
 /* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
 const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
   : x.done ? `<span class="dp-c ok"><i>${TICK}</i><span class="sr">Done: </span></span>` : `<span class="dp-c ic">${IC[x.run ? 'run' : x.id]}</span>`;
 function row(x, open, fresh) {
   const sw = x.k ? '<span class="sw"></span>' : '', st = x.k ? ` style="--c:var(--${x.k})"` : '', due = x.due ? `<b class="${x.late ? 'late' : 'soon'}">${esc(x.due)}</b>` : '';
-  if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
+  if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || x.id.startsWith('mock-') ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
   if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? `${x.m} min` : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
     <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && x.id !== 'check' ? ` · about ${x.m} min` : ''}</p>

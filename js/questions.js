@@ -7,10 +7,12 @@
         match is an optional regular expression (or list of them) that spots the point in an answer.
      lv levels for extended answers: [[name, lowest mark, highest mark, descriptor], ...], best first
      v  the topic option it belongs to (e.g. 'Coastal landscapes and change')
+   Banks are written for one board; js/data/lend-questions.js lists them under the other boards' topics.
    Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
    Your own questions are 'u:<id>'. */
 import { topicRef, HOME } from './course.js';
 import { S } from './store.js';
+import { LENT } from './data/lend-questions.js';
 
 const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
   ch:() => import('./data/questions-chemistry.js'), bi:() => import('./data/questions-biology.js'), ps:() => import('./data/questions-psychology.js')};
@@ -31,19 +33,31 @@ export const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s 
 
 export const marksOf = label => /^\D*$/.test(label) ? (label === '•' ? 0 : 1) : +String(label).match(/\d+/)[0];
 
+/* the bank a topic's questions come from: [[topic in the bank, places in its list, or null for all]] when your board
+   borrows them from another board's bank, or null when the topic has its own. A question keeps its id wherever it's
+   listed, so your marks follow it. */
+function lentTo(id, r = topicRef(id)) {
+  const x = r && LENT[r.k]?.[S.prefs.course?.[r.k]]?.[id]; if (x === undefined || !r) return null;
+  const list = typeof x === 'string' ? x : x[S.prefs.choice?.[r.k + '-' + r.t]] || '';
+  return list.split(',').filter(Boolean).map(s => { const [t, ...n] = s.trim().split(' '); return [r.k + '-' + t, n.length ? n.map(Number) : null]; });
+}
 export function questionsFor(id) {
   const r = topicRef(id); if (!r) return [];
-  const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '';
-  const built = (banks[r.k]?.[id] || []).map((x, i) => ({...x, id:'q:' + id + ':' + i}))
-    .filter(x => !x.x && (!x.v || (HOME[r.k] && (!variant || x.v === variant))));   // x: retired
+  const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '', lent = lentTo(id, r);
+  const from = t => (banks[r.k]?.[t] || []).map((x, i) => ({...x, id:'q:' + t + ':' + i, i})).filter(x => !x.x);   // x: retired
+  const built = lent ? lent.flatMap(([t, n]) => from(t).filter(x => !n || n.includes(x.i)).map(x => ({...x, v:''})))
+    : from(id).filter(x => !x.v || (HOME[r.k] && (!variant || x.v === variant)));
   const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
 }
-export function findQuestion(qid) {
-  if (qid.startsWith('u:')) { const x = S.myq.find(y => y.id === qid.slice(2)); return x && topicRef(x.topic) ? questionsFor(x.topic).find(y => y.id === qid) : null; }
-  const topic = qid.split(':')[1]; return topicRef(topic) ? questionsFor(topic).find(y => y.id === qid) || null : null;
+export function findQuestion(qid) { const t = topicOf(qid); return t && topicRef(t) ? questionsFor(t).find(y => y.id === qid) || null : null; }
+/* the topic a question is listed under on your board */
+export function topicOf(qid) {
+  if (qid.startsWith('u:')) return S.myq.find(y => y.id === qid.slice(2))?.topic;
+  const [, t, i] = qid.split(':'), k = t.slice(0, 2), L = LENT[k]?.[S.prefs.course?.[k]];
+  for (const id in L || {}) if (lentTo(id)?.some(([src, n]) => src === t && (!n || n.includes(+i)))) return id;
+  return t;
 }
-export const topicOf = qid => qid.startsWith('u:') ? S.myq.find(y => y.id === qid.slice(2))?.topic : qid.split(':')[1];
 export const attemptsOf = qid => S.exq.filter(a => a.q === qid);
 export const bestOf = qid => attemptsOf(qid).reduce((b, a) => !b || a.s / a.m > b.s / b.m ? a : b, null);
 

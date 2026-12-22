@@ -73,7 +73,7 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
 const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || !$('p-match').hidden;
-const examOn = () => !$('p-exam').hidden && !$('xBox').querySelector('.xres');
+const examOn = () => (!$('p-exam').hidden && !$('xBox').querySelector('.xres')) || (!$('p-mock').hidden && !!$('mmBox').querySelector('.mm-steps'));
 /* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
 const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
 /* a dialog is open, a timed exam question is running, or you're typing: a hello can wait */
@@ -447,7 +447,7 @@ function insights() {
   if (q.due) out.push({score:60, html:`<b>${plural(q.due, 'flashcard')}</b> ${q.due === 1 ? 'is' : 'are'} due today${dt ? `, and <b>${dt}</b> more tomorrow` : ''}.`, act:['Review now', () => startSession('mix', 'today')]});
   else if (dt) out.push({score:40, html:`Nothing’s due today. <b>${plural(dt, 'flashcard')}</b> ${dt === 1 ? 'comes' : 'come'} back tomorrow.`});
   /* quiz accuracy, this fortnight against the one before */
-  const rounds = (a, b) => S.qz.filter(z => z.n && z.sc !== 'check' && z.g !== 'match' && -dayDiff(z.d) >= a && -dayDiff(z.d) <= b);
+  const rounds = (a, b) => S.qz.filter(z => z.n && z.sc !== 'check' && !z.g && -dayDiff(z.d) >= a && -dayDiff(z.d) <= b);
   const acc = L => pct(L.reduce((t, z) => t + (+z.ok || 0), 0), L.reduce((t, z) => t + (+z.n || 0), 0)), r1 = rounds(0, 13), r2 = rounds(14, 27);
   if (r1.length >= 2) {
     const a1 = acc(r1), a2 = r2.length >= 2 ? acc(r2) : null;
@@ -457,7 +457,7 @@ function insights() {
   if (KEYS.length > 1) {
     const lastBy = {}, saw = (k, d) => { if (k in SUBJ && d && !(lastBy[k] >= d)) lastBy[k] = d; };
     for (const x of S.sess) saw(x.subj, x.date);
-    for (const z of S.qz) saw(z.sc, z.d);
+    for (const z of S.qz) saw(z.g === 'mock' ? z.k : z.sc, z.d);
     for (const c of cards) { const x = S.srs[c.id]; if (x?.d) saw(c.k, iso(addDays(parseISO(x.d), -(x.i || 0)))); }
     const seen = KEYS.filter(k => lastBy[k]), k = KEYS.slice().sort((a, b) => (lastBy[a] || '').localeCompare(lastBy[b] || ''))[0];
     const gap = lastBy[k] ? -dayDiff(lastBy[k]) : null, more = queueSize(k), go2 = [`Quiz on ${SUBJ[k].name}`, () => more.due ? startSession(k, 'today') : startQuiz(k, 'today')];
@@ -707,6 +707,9 @@ function react(e) {
     say(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
       : m.pct >= 40 ? {t:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
       : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
+  } else if (m.kind === 'mock-done') {
+    say(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
+      : {t:'You finished a whole paper.', d:'The topics to look at next are on the page. That’s exactly what mocks are for.', mood:'proud', act:'hop', prio:2});
   } else if (m.kind === 'focus-done') {
     if (m.full) say({t:'Nice work. Have five minutes away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:5000});
   } else if (m.kind === 'day-done') {
@@ -813,8 +816,8 @@ export function initBuddy() {
     clearTimeout(placeT); placeT = setTimeout(place, 60);
   };
   const mo = new MutationObserver(later);
-  for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
-  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true});
+  for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-mock', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
+  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true}); mo.observe($('mmBox'), {childList:true});
   mo.observe(document.body, {attributes:true, attributeFilter:['class', 'data-tab']});
 
   document.addEventListener('swot', react);

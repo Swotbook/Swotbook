@@ -2,9 +2,9 @@
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
 
-export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'match', 'homework', 'exams', 'progress', 'prefs'];
+export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'match', 'mock', 'homework', 'exams', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
-const FOCUS = ['study', 'exam', 'quiz', 'match'];   // screens you work in, opened from another tab
+const FOCUS = ['study', 'exam', 'quiz', 'match', 'mock'];   // screens you work in, opened from another tab
 const guards = [], navs = [], enter = {}; let gate = t => t, first = true;
 export const setGuard = f => { guards.push(f); };   // lets a study session or exam question redirect or end itself
 export const setNavFor = f => { navs.push(f); };    // which tab button lights up for hidden panes
@@ -49,6 +49,7 @@ export function go(t, push) {
   document.querySelector('.nav-more')?.classList.toggle('on', !['today', 'cards', 'questions', 'subjects'].includes(lit));   // phones: the open section is under More
   moveTabIndicator(first);
   if (first || was !== t) enterPane($('p-' + t));
+  if (focus && was !== t) document.querySelectorAll('.toast.notice').forEach(x => x.remove());   // a message about the last thing would sit over this one
   if (push !== false && !focus && t !== 'welcome' && at() !== t) {
     const st = {over:over.length, base:over.length}, url = '#' + t;
     if (first || left || window.claude) { try { history.replaceState(st, '', url); } catch (_) {} } else add(st, url);

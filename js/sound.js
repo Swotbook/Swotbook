@@ -124,6 +124,7 @@ document.addEventListener('swot', e => {
     'quiz-end':() => m.n >= 5 ? 'goal' : '',
     'cards-done':() => m.n >= 5 ? 'goal' : '',
     'exam-marked':() => m.pct >= 70 ? 'goal' : 'tap',
+    'mock-done':() => 'goal',
     'plan-tick':() => 'tick',
     'blurt-done':() => 'goal',
   }[m.kind]?.();

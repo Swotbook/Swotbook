@@ -254,10 +254,16 @@ export const alias = {
  edexcel:{
   "ph-further-mechanics":[["ph-mechanics-and-materials", [0, 1]], ["ph-periodic-motion-6-1", [0, 1]]],
   "ph-materials":[["ph-mechanics-and-materials", [4, 5, 6, 7, 9]]],
-  "ph-space":[["ph-option-topic", [2, 3, 4, 6, 8], "Astrophysics"]]},
+  "ph-space":[["ph-option-topic", [2, 3, 4, 6, 8], "Astrophysics"]],
+  "ph-electric-fields":["ph-electric-fields", ["ph-capacitors", [0, 2, 3, 4, 5, 7, 9, 10]], ["ph-magnetic-fields", [0, 1, 2, 3, 4, 7, 8, 10]]],
+  "ph-waves":["ph-waves", ["ph-particles-and-radiation", [3, 6, 7, 9, 12]]],
+  "ph-particles-and-radiation":[["ph-particles-and-radiation", [4, 5, 8, 10]], ["ph-nuclear-physics", [0]]],
+  "ph-nuclear-physics":[["ph-nuclear-physics", [1, 2, 3, 5, 7, 8]], ["ph-particles-and-radiation", [2]]]},
  ocr:{
   "ph-materials":[["ph-mechanics-and-materials", [4, 5, 6, 7]]],
   "ph-newton-s-laws-and-momentum":[["ph-mechanics-and-materials", [0, 1, 9]]],
   "ph-astrophysics-and-cosmology":[["ph-option-topic", [2, 3, 4, 6, 7, 8], "Astrophysics"]],
-  "ph-medical-imaging":[["ph-option-topic", [5, 6, 8, 9], "Medical physics"]]}
+  "ph-medical-imaging":[["ph-option-topic", [5, 6, 8, 9], "Medical physics"]],
+  "ph-particles-and-radiation":[["ph-particles-and-radiation", [3, 6, 7, 9, 12]]],
+  "ph-nuclear-physics":["ph-nuclear-physics", ["ph-particles-and-radiation", [1, 2, 4, 5, 8, 10]]]}
 };

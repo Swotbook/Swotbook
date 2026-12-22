@@ -7,6 +7,7 @@ import { S, topicLabel } from '../store.js';
 import { allCards, queueSize } from '../srs.js';
 import { hasBank, loadBank, bankReady, questionsFor } from '../questions.js';
 import { openQuestion } from './exam.js';
+import { openMock } from './mock.js';
 import { startSession } from './study.js';
 import { suggestions, startFocus, focusMins } from './focus.js';
 import { go } from '../router.js';
@@ -49,6 +50,7 @@ const LIST = () => [
   ]],
   ['Practise for the exam', [
     ['Exam questions', 'Timed questions in the style of the real papers, marked point by point against a mark scheme.', 'questions'],
+    ['Mini mock paper', 'A short paper from your own topics, 20 to 60 marks against the clock, marked question by question, then what to revise next.', 'mock'],
     ['Questions to retry', 'The questions you scored under 60% on, ready for another go.', 'retry'],
     ['Command words', 'What Explain, Evaluate, Compare and the rest are asking you to do.', 'words'],
     ['Add past paper questions', 'Copy in a real question and its mark scheme; it’s timed and marked the same way.', 'questions'],
@@ -61,7 +63,7 @@ const LIST = () => [
   ['See your progress', [
     ['Confidence ratings', 'Red, amber or green for every topic on your specification.', 'subjects'],
     ['XP, levels and streaks', 'XP for every kind of revision, a daily goal, and a streak with rest days you earn.', 'progress'],
-    ['Badges', '22 badges to earn.', 'progress'],
+    ['Badges', '23 badges to earn.', 'progress'],
     ['Revision history', 'Your last 15 weeks of revision, day by day.', 'progress'],
     ['Weekly hours', 'Hours on each subject, week by week, against your target.', 'progress'],
     ['Flashcards coming back', 'How many cards are due each day for the next week.', 'progress'],
@@ -96,6 +98,7 @@ const AT = {
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
   make: () => makeFromNotes(),
   log: () => { go('today'); $('logBox').open = true; reveal($('logBox'), $('sSubj')); },
+  mock: () => openMock(),
   retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
   words: () => { go('questions'); reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },

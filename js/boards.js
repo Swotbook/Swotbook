@@ -17,8 +17,8 @@ const AQA = 'https://www.aqa.org.uk/subjects/';
 const OCR = 'https://www.ocr.org.uk/qualifications/as-and-a-level/';
 
 const PURE = ['Proof', 'Algebra and functions', 'Coordinate geometry', 'Sequences and series', 'Trigonometry', 'Exponentials and logarithms', 'Differentiation', 'Integration', 'Numerical methods', 'Vectors'];
-const STATS = ['Statistical sampling', 'Data presentation and interpretation', 'Probability', 'Statistical distributions', 'Hypothesis testing'];
-const MECH = ['Quantities and units', 'Kinematics', 'Forces and Newton’s laws', 'Moments'];
+export const STATS = ['Statistical sampling', 'Data presentation and interpretation', 'Probability', 'Statistical distributions', 'Hypothesis testing'];
+export const MECH = ['Quantities and units', 'Kinematics', 'Forces and Newton’s laws', 'Moments'];
 const MIXED = ['Mixed pure practice', 'ma-paper-2-mixed-pure-practice'];
 const NEA = ['NEA: question and plan', 'NEA: fieldwork and data', 'NEA: write-up'];
 const NEA_D = 'Independent investigation · 3,000–4,000 words · 20%';

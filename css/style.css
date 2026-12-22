@@ -440,6 +440,8 @@ textarea.lines[readonly]{color:var(--mut)}
 .xintro h2{display:table;font-size:clamp(24px,3vw,30px);margin-bottom:14px}
 .xintro p{max-width:60ch;color:var(--mut);margin:0 0 18px}
 .xintro .seg{margin-bottom:16px}
+.xintro .row{align-items:center}
+@media(max-width:600px){.xintro .row:has(:nth-child(3)) button{flex:1}.xintro .row:has(:nth-child(3)) .big-btn{flex:1 1 100%}}
 .xtips{margin:0 0 22px;padding-left:20px;color:var(--mut);font-size:15px;display:grid;gap:4px}
 /* marking */
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:6px;padding-top:20px;border-top:2px solid var(--margin)}
@@ -1913,6 +1915,67 @@ body>.sr{top:0;margin:0}
 /* the answer paper: a light edge while you write, not a heavy green box */
 textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 45%,var(--line));outline-offset:6px}
 .fin h4{margin:24px 0 4px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* ===== mini mock papers ===== */
+.mm-top{margin-bottom:16px}
+.mm-top h2{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
+.mm-top h2:focus,.mm-res .big:focus{outline:none}
+.mm-top .note{margin:0}
+.carry{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:16px;padding:14px 18px;border-color:color-mix(in srgb,var(--tint) 35%,var(--line))}
+.carry p{display:grid;gap:2px;margin:0;min-width:0}
+.carry p span{display:flex;align-items:center;font-size:14px;color:var(--mut)}
+.mm-set{padding:4px clamp(16px,3vw,24px) clamp(16px,3vw,24px)}
+.mm-set .lrow{padding:16px 0}
+.mm-set .lab{color:var(--ink)}
+.mm-set select{width:100%;max-width:400px}
+.mm-size{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;max-width:400px}
+.mm-size button,.mm-size button:hover{display:grid;gap:1px;min-height:58px;padding:8px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:400;filter:none}
+.mm-size b{font-size:15.5px;font-weight:600}
+.mm-size small{font-size:13px;color:var(--mut)}
+.mm-size button[aria-pressed=true]{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--tint)}
+.mm-start{align-items:center;margin-top:20px}
+.mm-past{margin-top:28px}
+.mm-past h3{margin:0 0 10px;font-size:17px}
+.mm-row,.mm-row:hover{display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:56px;padding:0 12px 0 0;border:0;border-radius:0;background:none;color:inherit;font-weight:400;text-align:left;filter:none}
+.mm-row:hover .t b{text-decoration:underline;text-underline-offset:3px}
+.pg-l li:has(.mm-row){padding:0}
+/* the paper: which questions have an answer, and the one you're on */
+.mm-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.mm-steps button,.mm-steps button:hover{min-width:36px;min-height:36px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--mut);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;filter:none}
+.mm-steps button:hover{border-color:var(--mut);color:var(--ink)}
+.mm-steps .ok,.mm-steps .ok:hover{border-color:transparent;background:color-mix(in srgb,var(--c) 26%,var(--card));color:var(--ink)}
+.mm-steps [aria-current]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tint);color:var(--ink)}
+@media(pointer:coarse){.mm-steps button,.mm-steps button:hover{min-width:42px;min-height:42px}}
+.pens.ask{margin:16px 0 0;border-color:var(--line);background:var(--card2);color:var(--ink);font-weight:600}
+@media(max-width:480px){.pens .row{flex:1 1 100%;gap:8px}.pens button{flex:1;padding:0 10px;font-size:15px}}
+.mm-out{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+.mm-res h3{margin:28px 0 6px;font-size:17px}
+.mm-q,.mm-weak{list-style:none;margin:0;padding:0}
+.mm-q li,.mm-weak li{border-bottom:1px solid var(--line)}
+.mm-q li:last-child,.mm-weak li:last-child{border-bottom:0}
+.mm-q button,.mm-q button:hover{display:grid;grid-template-columns:1.6em minmax(0,1fr) 72px 3.4em 4.6em;align-items:center;gap:2px 12px;width:100%;min-height:58px;padding:8px 0;border:0;border-radius:0;background:none;color:inherit;font-weight:400;text-align:left;white-space:normal;filter:none}
+.mm-q button:disabled{opacity:1}
+.mm-q button>b{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600}
+.mm-q .t,.mm-weak .t{display:grid;min-width:0;font-size:15px;font-weight:600}
+.mm-q .t small,.mm-weak .t small{overflow:hidden;font-size:13.5px;font-weight:400;color:var(--mut);text-overflow:ellipsis;white-space:nowrap}
+.mm-q button:not(:disabled):hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.mm-q em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mm-q .n{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.mm-bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
+.mm-bar i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.mm-weak li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}
+.mm-weak .t{flex:1}
+@media(max-width:600px){
+  .mm-top h2{font-size:22px}
+  .mm-set .lrow{padding:14px 0}
+  .mm-set .big-btn{flex:1}
+  .mm-set select,.mm-size{max-width:none}
+  .mm-q button,.mm-q button:hover{grid-template-columns:1.4em minmax(0,1fr) auto;padding:10px 0}
+  .mm-q .t{grid-row:1/3;grid-column:2}
+  .mm-q button>b{grid-row:1/3}
+  .mm-bar{display:none}
+  .carry button{width:100%}
+}
 
 /* a wall planner: the month (or the week) on one landscape page, with the topics written in */
 @media print{

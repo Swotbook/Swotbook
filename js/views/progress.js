@@ -7,6 +7,7 @@ import { allCards, learned, isDue, week7, queueSize } from '../srs.js';
 import { weekOf, weekTarget } from '../derive.js';
 import { go } from '../router.js';
 import { confCounts, meter, openTopic } from './subjects.js';
+import { pastRow, openResult } from './mock.js';
 import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
@@ -108,9 +109,11 @@ export function renderProgress() {
   const all = S.sess.filter(s => +s.mins || s.outOf), rs = [...all].sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).slice(0, allSess ? 40 : 5), sw = s => `<span class="sw" style="--c:var(--${esc(s.subj)})"></span>`;
   const row = (s, big) => `<li data-id="${esc(s.id)}">${sw(s)}<span class="t"><b>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}</b><small>${fmtDay(s.date)} · ${esc(s.kind || '')}</small></span><em>${big}</em><button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
   $('sessAll').hidden = all.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
-  $('ppSec').hidden = !pp.length;
+  /* full papers you've logged, and mini mocks, newest first */
+  const ps = [...pp.map(s => [s.date, s.at || 0, row(s, `${+s.score}/${+s.outOf} <b>${Math.round(s.score / s.outOf * 100)}%</b>`)]), ...S.qz.filter(z => z.g === 'mock' && SUBJ[z.k]).map(z => [z.d, z.at, pastRow(z)])].sort((a, b) => b[0].localeCompare(a[0]) || b[1] - a[1]);
+  $('ppSec').hidden = !ps.length;
   $('sessRows').innerHTML = rs.map(s => row(s, `${+s.mins || 0} min`)).join('') || '<li class="empty">Nothing yet. What you do in Swotbook adds itself here, and you can log anything else on Today.</li>';
-  $('ppRows').innerHTML = [...pp].sort((a, b) => b.date.localeCompare(a.date)).map(s => row(s, `${+s.score}/${+s.outOf} <b>${Math.round(s.score / s.outOf * 100)}%</b>`)).join('');
+  $('ppRows').innerHTML = ps.slice(0, 20).map(x => x[2]).join('');
 }
 export function initProgress() {
   /* the calendar: the day and its XP under the pointer */
@@ -130,6 +133,7 @@ export function initProgress() {
   $('bdgAll').addEventListener('click', () => { allBadges = !allBadges; renderProgress(); });
   $('sessAll').addEventListener('click', () => { allSess = !allSess; renderProgress(); });
   document.querySelector('.pg-hist').addEventListener('click', e => {
+    const mz = e.target.closest('[data-mz]'); if (mz) return openResult(mz.dataset.mz, 'progress');
     if (!e.target.closest('[data-sdel]')) return;
     const id = e.target.closest('li').dataset.id, s = S.sess.find(x => x.id === id); if (!s) return;
     S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh();

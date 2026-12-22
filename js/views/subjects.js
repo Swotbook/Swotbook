@@ -9,7 +9,7 @@ import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, timeFor, dur, parseScheme } from '../questions.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
-import { toast } from '../xp.js';
+import { toast, notice } from '../xp.js';
 import { makeCards, aiMsg, imgMax, imgTypes } from '../ai.js';
 
 let lSubj = '', lTopic = '', blurt = null;
@@ -189,8 +189,15 @@ export function initSubjects() {
       S.srs = m; putSrs(); blurt = {...blurt, stage:'done', got, of:cs.length}; redraw();
     }
     else if (t.dataset.xq) openQuestion(t.dataset.xq, 'subjects');
-    else if (t.dataset.qdel) { const qid = t.dataset.qdel; if (!confirm('Delete this question and its saved marks?')) return; S.myq = S.myq.filter(x => x.id !== qid); put('q-' + qid, null); S.exq.filter(a => a.q === 'u:' + qid).forEach(a => put('x-' + a.id, null)); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); redraw(); }
-    else if (t.dataset.cdel) { const cid = t.dataset.cdel; S.my = S.my.filter(x => x.id !== cid); put('c-' + cid, null); redraw(); }
+    else if (t.dataset.qdel) {
+      const qid = t.dataset.qdel, i = S.myq.findIndex(x => x.id === qid), q = S.myq[i], marks = S.exq.filter(a => a.q === 'u:' + qid); if (!q) return;
+      S.myq = S.myq.filter(x => x !== q); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); putMany([['q-' + qid, null], ...marks.map(a => ['x-' + a.id, null])]); redraw();
+      notice(marks.length ? 'Question and its marks deleted.' : 'Question deleted.', () => { S.myq.splice(i, 0, q); S.exq.push(...marks); putMany([['q-' + qid, q], ...marks.map(a => ['x-' + a.id, a])]); redraw(); });
+    }
+    else if (t.dataset.cdel) {
+      const cid = t.dataset.cdel, i = S.my.findIndex(x => x.id === cid), c = S.my[i]; if (!c) return;
+      S.my = S.my.filter(x => x !== c); put('c-' + cid, null); redraw(); notice('Card deleted.', () => { S.my.splice(i, 0, c); put('c-' + cid, c); redraw(); });
+    }
   });
   D.addEventListener('submit', e => {
     if (e.target.id === 'fQ') {

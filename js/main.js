@@ -9,9 +9,10 @@ import { initPaper } from './paper.js';
 import { renderHeader, renderToday, topicOpts, initToday } from './views/today.js';
 import { renderSubjects, initSubjects } from './views/subjects.js';
 import { initStudy } from './views/study.js';
-import { initExam } from './views/exam.js';
+import { initExam, lastStarted, openQuestion } from './views/exam.js';
 import { initQuiz } from './views/quiz.js';
 import { initMatch } from './views/match.js';
+import { initMock, mockOn, resumeMock } from './views/mock.js';
 import { renderHw, initHomework } from './views/homework.js';
 import { renderExams, initExams } from './views/exams.js';
 import { renderProgress, initProgress } from './views/progress.js';
@@ -39,7 +40,7 @@ setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
@@ -47,6 +48,9 @@ initXP();
 renderWelcome();
 go(moved() ? document.body.dataset.tab : h0, false);
 initBuddy();
+/* the page was closed, or a phone dropped the tab, part way through an answer: offer the way back to it */
+const at = [mockOn(), lastStarted()].filter(x => x?.open && Date.now() - x.at < 72e5).sort((a, b) => b.at - a.at)[0];
+if (at) notice(at.id ? 'You were part way through a question.' : 'You were part way through a mini mock.', () => at.id ? openQuestion(at.id, at.from, true) : resumeMock('questions'), 'Carry on');
 connect().catch(() => {});
 initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});

@@ -110,6 +110,7 @@ const BADGES = [
   ['exam1', 'Pens down', 'Mark your first exam question', 'exam', 1, c => c.marked],
   ['examFull', 'Full marks', 'Full marks on a question worth 4 or more', 'exam', 1, c => c.full],
   ['exam25', 'Examiner', 'Mark 25 different exam questions', 'exam', 25, c => c.marked],
+  ['mock1', 'Dress rehearsal', 'Finish a mini mock paper', 'exam', 1, c => c.mocks],
   ['focus1', 'In the zone', 'Finish a focus timer', 'focus', 1, c => c.focusN],
   ['focus10', 'Deep work', 'Spend 10 hours on the focus timer', 'focus', 600, c => c.focusMins, hours],
   ['green1', 'Going green', 'Rate a topic green', 'topics', 1, c => c.green],
@@ -122,7 +123,7 @@ function counts(s) {
   return {
     best:s.st.best, goalDays:Object.values(s.m).filter(x => x >= g).length,
     reviews:Object.values(S.stats.days || {}).reduce((a, d) => a + (+d.n || 0), 0), learned:allCards().filter(learned).length,
-    perfect:S.qz.filter(z => z.fin && z.n >= 5 && z.ok === z.n).length, rounds:S.qz.filter(z => z.fin).length,
+    perfect:S.qz.filter(z => z.fin && z.n >= 5 && z.ok === z.n).length, rounds:S.qz.filter(z => z.fin).length, mocks:S.qz.filter(z => z.g === 'mock').length,
     marked:new Set(S.exq.map(a => a.q)).size, full:S.exq.filter(a => a.m >= 4 && a.s >= a.m).length,
     focusN:focus.length, focusMins:focus.reduce((a, x) => a + (+x.mins || 0), 0),
     green:Object.values(S.conf).filter(v => v === 3).length,

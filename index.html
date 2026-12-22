@@ -121,7 +121,8 @@
 
 <!-- EXAM QUESTIONS -->
 <section class="band pane" id="p-questions" role="tabpanel" hidden><div class="wrap">
-  <div class="secthead"><div><h2>Exam questions</h2><p class="note" id="qbStats"></p></div><button type="button" id="qbRand">Random question</button></div>
+  <div class="secthead"><div><h2>Exam questions</h2><p class="note" id="qbStats"></p></div><div class="row"><button type="button" id="qbMock">Mini mock</button><button type="button" class="ghost" id="qbRand">Random question</button></div></div>
+  <div id="qbOn"></div>
   <div class="qb-grid">
     <div>
       <div class="qb-filters">
@@ -252,6 +253,9 @@
 <!-- MATCH (opened from a deck in Flashcards) -->
 <section class="band pane" id="p-match" role="tabpanel" hidden><div class="wrap"><div class="match" id="mtBox"></div></div></section>
 
+<!-- MINI MOCK (opened from Questions or Today) -->
+<section class="band pane" id="p-mock" role="tabpanel" hidden><div class="wrap"><div class="exam mm" id="mmBox"></div></div></section>
+
 <!-- HOMEWORK -->
 <section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
   <div class="secthead"><h2>Homework</h2>
@@ -316,7 +320,7 @@
     <section><h2>Recent sessions</h2>
       <ul class="panel pg-l" id="sessRows"></ul>
       <p class="after"><button type="button" class="ghost x" id="sessAll" hidden>Show more</button></p></section>
-    <section id="ppSec"><h2>Past papers</h2>
+    <section id="ppSec"><h2>Papers and mocks</h2>
       <ul class="panel pg-l" id="ppRows"></ul></section>
   </div>
 </div></section>
