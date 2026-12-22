@@ -2,7 +2,7 @@
    blurting and exam questions. A subject Swotbook has no specification for has only your decks. Cards are written and
    changed on the Flashcards tab (js/views/deckpage.js). */
 import { $, esc, uid, T0, centre } from '../util.js';
-import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, HOME, BASE, topicRef, topicGroups, topicIds } from '../course.js';
+import { SUBJ, KEYS, SPECS, PMT, PAST, CONF, HOME, BASE, topicRef, topicGroups, myTopics } from '../course.js';
 import { S, put, putMany, putConf, putSrs, putPrefs, refresh, topicLabel } from '../store.js';
 import { deck, allCards, learned, isDue, isNew, queueSize, short } from '../srs.js';
 import { startSession, deckSteps } from './study.js';
@@ -12,14 +12,15 @@ import { openQuestion } from './exam.js';
 import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, parseScheme, brief } from '../questions.js';
 import { notesHtml } from '../notes.js';
 import { openCards } from './flashcards.js';
+import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 import { notice } from '../xp.js';
 
 let lSubj = '', lTopic = '', blurt = null;
-/* the first topic of a subject, or '' for one of your own that has no decks yet */
-const firstTopic = k => topicGroups(k)[0]?.ids[0] || '';
+/* the first topic of a subject (in the year you're looking at), or '' for one of your own that has no decks yet */
+const firstTopic = k => ofYear(topicGroups(k))[0]?.ids[0] || '';
 /* after the subjects change, or a deck is deleted: start on the first topic there is */
 export function resetSubjects() {
-  if (KEYS.includes(lSubj) && topicRef(lTopic)?.k === lSubj) return;
+  const at = topicRef(lTopic); if (KEYS.includes(lSubj) && at?.k === lSubj && (!at.y || at.y === yearShown())) return;
   if (!KEYS.includes(lSubj)) lSubj = KEYS[0] || '';
   lTopic = lSubj ? firstTopic(lSubj) : ''; blurt = null;
 }
@@ -38,19 +39,20 @@ export function renderSubjects() {
   if ($('tFocusSlot')) $('tFocusSlot').innerHTML = focusBtn();
   $('lTabs').innerHTML = KEYS.map(k => `<button type="button" data-l="${k}" aria-pressed="${k === lSubj}">${esc(SUBJ[k].name)}</button>`).join('');
   centre($('lTabs')); $('p-subjects').style.setProperty('--c', `var(--${lSubj})`);
-  const S1 = SUBJ[lSubj], SP = SPECS[lSubj] || {}, groups = topicGroups(lSubj), q = queueSize(lSubj), n = q.due + q.nw, cq = quizCards(lSubj) >= 4;
+  const S1 = SUBJ[lSubj], SP = SPECS[lSubj] || {}, groups = ofYear(topicGroups(lSubj)), mine = confCounts(myTopics(lSubj)), q = queueSize(lSubj), n = q.due + q.nw, cq = quizCards(lSubj) >= 4;
   const idle = !n && S.prefs.ready === 'off' && allCards(lSubj).some(isNew);   // the ready-made cards are only waiting to be asked for, so you're not "caught up"
   const links = [[PMT[lSubj], 'Questions'], [PAST[lSubj], 'Past papers'], [SP.url, 'Spec']].filter(x => x[0]).map(([u, t]) => `<a class="pill" href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('');
   $('subbar').innerHTML = `<div><h3>${esc(S1.name)} <span class="sb-b">${esc(S1.board)}</span></h3>
-    <div class="meter" aria-hidden="true">${meter(confCounts(topicIds(lSubj)))}</div>
-    <div class="mstat">${confText(confCounts(topicIds(lSubj)))}</div></div>
+    <div class="meter" aria-hidden="true">${meter(mine)}</div>
+    <div class="mstat">${confText(mine)}</div></div>
     <div class="row">${groups.length && !idle ? `<button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${esc(S1.name)} · ${n}` : `${esc(S1.name)} caught up`}</button>` : ''}${cq ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}</div>
     ${S1.own ? '' : `<details class="sb-more" ${aboutOpen ? 'open' : ''}><summary>About the exam, past papers and more</summary>${SP.sum ? `<p>${esc(SP.sum)}</p>` : ''}<div class="row">${checkTopics(lSubj).length >= 3 ? '<button type="button" class="ghost" id="subCheck">Find weak spots</button>' : ''}<span class="links">${links}</span></div></details>`}`;
-  $('lList').innerHTML = groups.map(p => `<h4>${esc(p.p)}</h4>` + p.ids.map(id => {
+  $('lYear').innerHTML = yearSwitch(lSubj) + yearWaits(lSubj);
+  $('lList').innerHTML = groups.map(p => `<h4>${esc(groupName(p))}</h4>` + p.ids.map(id => {
     const cs = deck(id).cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, r = S.conf[id] || 0;
     return `<button type="button" data-lt="${esc(id)}" aria-current="${id === lTopic}"><span class="dot ${CONF[r][1]}" title="${r ? CONF[r][0] : 'Not rated'}"></span><span>${esc(topicLabel(id))}<span class="sr">, ${r ? CONF[r][0].toLowerCase() : 'not rated'}</span></span><em>${du ? `<span class="ag">${du} due</span> · ` : ''}${cs.length ? ln + '/' + cs.length : ''}</em><span class="mini"><i style="width:${cs.length ? ln / cs.length * 100 : 0}%"></i></span></button>`;
   }).join('')).join('') + (S1.own && groups.length ? '<button type="button" class="ghost x l-new" data-lnew>New deck</button>' : '');
-  $('lSel').innerHTML = groups.map(p => `<optgroup label="${esc(p.p)}">${p.ids.map(id => `<option value="${esc(id)}" ${id === lTopic ? 'selected' : ''}>${esc(topicLabel(id))}</option>`).join('')}</optgroup>`).join('');
+  $('lSel').innerHTML = groups.map(p => `<optgroup label="${esc(groupName(p))}">${p.ids.map(id => `<option value="${esc(id)}" ${id === lTopic ? 'selected' : ''}>${esc(topicLabel(id))}</option>`).join('')}</optgroup>`).join('');
   $('lSel').parentElement.hidden = !groups.length;
   if (!$('lDetail').contains(document.activeElement) || !$('lDetail').innerHTML) renderDetail();
 }
@@ -97,7 +99,7 @@ export function renderDetail() {
   ${examBlock()}`;
 }
 
-export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; blurt = null; renderSubjects(); renderDetail(); }
+export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
 export function openSubject(k) { lSubj = k; lTopic = firstTopic(k); blurt = null; renderSubjects(); renderDetail(); }
 export const currentTopic = () => lTopic;
 const redraw = () => { refresh(); renderDetail(); };

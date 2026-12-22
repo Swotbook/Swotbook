@@ -219,8 +219,17 @@ export default {
     ["M1", "d²y/dx² = 1/x", /1\/x/],
     ["A1", "d²y/dx² = e > 0 at x = 1/e, so it is a minimum", /min/]],
    model:"dy/dx = 1 × ln x + x × 1/x = ln x + 1\nln x + 1 = 0 → x = e⁻¹, and y = e⁻¹ ln e⁻¹ = −e⁻¹. Stationary point (1/e, −1/e).\nd²y/dx² = 1/x = e > 0 at x = 1/e, so it is a minimum.",
-   tip:"“Exact” means leave e in the answer: no decimals."}],
-
+   tip:"“Exact” means leave e in the answer: no decimals."},
+  {m:7, q:"An open box, with no lid, has a square base of side x cm and a volume of 500 cm³.\n(a) Show that its surface area A cm² is given by A = x² + 2000/x.\n(b) Use calculus to find the value of x for which A is least.\n(c) Show that this gives a minimum, and find the least value of A.", ms:[
+    ["M1", "Writes the height as 500/x²", /500\/x\^2/],
+    ["A1", "A = x² + 4x × 500/x² = x² + 2000/x", /4x\*500\/x\^2|4x\*\(500\/x\^2\)|4x\(500\/x\^2\)/],
+    ["M1", "Differentiates, with at least one term right", /2x-2000|da\/dx/],
+    ["A1", "dA/dx = 2x − 2000/x²", /2x-2000\/x\^2|2x-2000x\^-2/],
+    ["A1", "x = 10", /x=10/],
+    ["B1", "d²A/dx² = 2 + 4000/x³ is positive, so it’s a minimum", /4000\/x\^3|4000x\^-3/],
+    ["A1", "Least A = 300", /300/]],
+   model:"(a) Volume = x²h = 500, so h = 500/x².\nA = base + 4 sides = x² + 4x × 500/x² = x² + 2000/x.\n(b) dA/dx = 2x − 2000/x² = 0, so 2x³ = 2000, x³ = 1000 and x = 10.\n(c) d²A/dx² = 2 + 4000/x³. When x = 10 this is 6, which is positive, so it’s a minimum.\nA = 100 + 200 = 300.",
+   tip:"There’s no lid, so there is only one x². Use the volume to get rid of h before you differentiate."}],
  "ma-integration":[
   {m:4, q:"Find ∫ (6x² − 4/x³ + 3) dx.", ms:[
     ["M1", "Raises a power by one in at least one term", /x\^?3|x\^\(?-2/],
@@ -250,8 +259,16 @@ export default {
     ["M1", "Uses limits u = 1 to u = 2 (or back-substitutes)", /\b16\b|2\^?4/],
     ["A1", "15/8", /15\/8|1\.875/]],
    model:"u = 1 + x², du = 2x dx. When x = 0, u = 1; when x = 1, u = 2.\n∫ x(1 + x²)³ dx = ∫ ½u³ du = [u⁴/8] from 1 to 2 = 16/8 − 1/8 = 15/8",
-   tip:"Change the limits to u values so you don't have to substitute back."}],
-
+   tip:"Change the limits to u values so you don't have to substitute back."},
+  {m:6, q:"The curve C passes through (1, 1) and has gradient dy/dx = 3x² − 8x + 4.\n(a) Find the equation of C.\n(b) C touches the x-axis at x = 2 and passes through the origin. Find the area enclosed by C and the x-axis between x = 0 and x = 2.", ms:[
+    ["M1", "Integrates, raising a power by one", /x\^3-4x\^2/],
+    ["A1", "y = x³ − 4x² + 4x + c", /x\^3-4x\^2\+4x\+c/],
+    ["A1", "Uses (1, 1) to get c = 0, so y = x³ − 4x² + 4x", /c=0/],
+    ["M1", "Integrates y between 0 and 2", /x\^4\/4|1\/4x\^4|\(1\/4\)x\^4/],
+    ["A1", "x⁴/4 − 4x³/3 + 2x²", /4x\^3\/3\+2x\^2|4\/3x\^3\+2x\^2|\(4\/3\)x\^3\+2x\^2/],
+    ["A1", "4/3", /=4\/3|1\.33/]],
+   model:"(a) y = x³ − 4x² + 4x + c. At (1, 1): 1 = 1 − 4 + 4 + c, so c = 0.\ny = x³ − 4x² + 4x.\n(b) Area = ∫ (x³ − 4x² + 4x) dx from 0 to 2 = [x⁴/4 − 4x³/3 + 2x²].\n= 4 − 32/3 + 8 = 4/3.",
+   tip:"Don’t forget + c in part (a): the point on the curve is there so you can find it."}],
  "ma-numerical-methods":[
   {m:3, q:"Show that the equation x³ − 3x − 5 = 0 has a root between x = 2 and x = 3.", ms:[
     ["M1", "Evaluates f(2) and f(3) for f(x) = x³ − 3x − 5", /f\(2\)|f\(3\)/],
@@ -306,8 +323,15 @@ export default {
     ["A1", "Finds BC = 6i + 8j = 2AB (or AC = 9i + 12j = 3AB)", /6i\+8j|9i\+12j|2ab|3ab/],
     ["A1", "Parallel with a common point, so A, B and C are collinear", /common|collinear|straight line/]],
    model:"AB = (5i + 7j) − (2i + 3j) = 3i + 4j\nBC = (11i + 15j) − (5i + 7j) = 6i + 8j = 2(3i + 4j) = 2AB\nAB and BC are parallel and share the point B, so A, B and C lie on a straight line.",
-   tip:"Parallel isn't enough on its own: say the vectors share a point."}],
-
+   tip:"Parallel isn't enough on its own: say the vectors share a point."},
+  {m:5, q:"i is a unit vector due east and j is a unit vector due north. A boat sails in a straight line from A, with position vector (3i + 2j) km, to B, with position vector (9i − 6j) km.\n(a) Find the distance AB.\n(b) Find the bearing on which the boat sails, to the nearest degree.\n(c) The journey takes 2 hours 30 minutes. Find the boat’s average speed.", ms:[
+    ["M1", "AB = 6i − 8j", /6i-8j|\(6,-8\)/],
+    ["A1", "AB = 10 km", /10km|=10/],
+    ["M1", "Finds an angle with tan: tan⁻¹(8/6) = 53.1° south of east", /53\.1|36\.9/],
+    ["A1", "Bearing 143°", /143/],
+    ["B1", "4 km/h", /4km/]],
+   model:"(a) AB = (9i − 6j) − (3i + 2j) = 6i − 8j.\n|AB| = √(6² + 8²) = 10 km.\n(b) The boat goes 6 east and 8 south. tan⁻¹(8/6) = 53.1° south of east.\nBearing = 90° + 53.1° = 143°.\n(c) Speed = 10 ÷ 2.5 = 4 km/h.",
+   tip:"Sketch the vector before you find the bearing. Then you can see it points south-east, so the bearing is between 090° and 180°."}],
  "ma-paper-2-mixed-pure-practice":[
   {m:4, q:"Prove that the curve y = x³ − 3x² + 6x has no stationary points.", ms:[
     ["M1", "Differentiates", /3x\^?2-6x\+6/],
@@ -428,8 +452,14 @@ export default {
     ["M1", "(b) P(bus late and student late) ÷ P(student late) = 0.14/0.22", /0\.14\/0\.22|14\/22/],
     ["A1", "(b) 7/11 or 0.636", /7\/11|0\.636/]],
    model:"(a) P(late) = 0.2 × 0.7 + 0.8 × 0.1 = 0.14 + 0.08 = 0.22\n(b) P(bus late | late) = 0.14/0.22 = 7/11 = 0.636",
-   tip:"Draw the tree first. The “given” event goes on the bottom of the fraction."}],
-
+   tip:"Draw the tree first. The “given” event goes on the bottom of the fraction."},
+  {m:4, q:"In a Venn diagram for the events A and B, P(A only) = 0.2, P(A ∩ B) = x, P(B only) = y and P(neither A nor B) = 0.3.\nA and B are independent. Find the values of x and y.", ms:[
+    ["M1", "The probabilities add up to 1, so x + y = 0.5", /x\+y=0?\.5/],
+    ["M1", "Uses P(A) × P(B) = P(A ∩ B): (0.2 + x)(x + y) = x", /\(0?\.2\+x\)|0?\.1\+0?\.5x/],
+    ["A1", "x = 0.2", /x=0?\.2/],
+    ["A1", "y = 0.3", /y=0?\.3/]],
+   model:"0.2 + x + y + 0.3 = 1, so x + y = 0.5. That is P(B).\nP(A) = 0.2 + x. A and B are independent, so P(A) × P(B) = P(A ∩ B):\n(0.2 + x) × 0.5 = x\n0.1 + 0.5x = x, so x = 0.2 and y = 0.3.",
+   tip:"P(A) is the whole circle, so it’s 0.2 + x, not 0.2. Mixing up “A” and “A only” is the usual slip here."}],
  "ma-statistical-distributions":[
   {m:4, q:"The random variable X ~ B(20, 0.3).\nFind (a) P(X = 5), (b) P(X ≤ 4).", ms:[
     ["M1", "(a) Uses ²⁰C₅ (0.3)⁵ (0.7)¹⁵", /20c5|0\.3\^5|15504/],
@@ -458,8 +488,15 @@ export default {
     ["A1", "σ = 14.1", /14\.1/],
     ["A1", "μ = 41.9", /41\.9/]],
    model:"P(Z < z) = 0.2 gives z = −0.8416, so (30 − μ)/σ = −0.8416\nP(Z > z) = 0.1 gives z = 1.2816, so (60 − μ)/σ = 1.2816\nSubtracting: 30 = 2.1232σ, so σ = 14.1 and μ = 30 + 0.8416 × 14.13 = 41.9",
-   tip:"Sketch the curve: 30 is below the mean, so its z-value must be negative."}],
-
+   tip:"Sketch the curve: 30 is below the mean, so its z-value must be negative."},
+  {m:5, q:"The random variable X has P(X = x) = k(5 − x) for x = 1, 2, 3, 4, and 0 otherwise.\n(a) Show that k = 0.1.\n(b) Find P(X ≥ 3).\n(c) Two independent observations of X are made. Find the probability that they are the same.", ms:[
+    ["M1", "Adds the probabilities and sets the total to 1: 4k + 3k + 2k + k = 1", /4k\+3k\+2k\+k|10k=1/],
+    ["A1", "10k = 1, so k = 0.1", /10k=1/],
+    ["B1", "P(X ≥ 3) = 0.2 + 0.1 = 0.3", /0?\.2\+0?\.1/],
+    ["M1", "Adds the squares: 0.4² + 0.3² + 0.2² + 0.1²", /0?\.4\^2\+0?\.3\^2|0?\.16\+0?\.09/],
+    ["A1", "0.3", /=0?\.30?(\.|$|\s|\()/]],
+   model:"(a) 4k + 3k + 2k + k = 1, so 10k = 1 and k = 0.1.\n(b) P(X ≥ 3) = 0.2 + 0.1 = 0.3.\n(c) Both 1, both 2, both 3 or both 4:\n0.4² + 0.3² + 0.2² + 0.1² = 0.16 + 0.09 + 0.04 + 0.01 = 0.3",
+   tip:"“The same” means both 1, or both 2, and so on. Square each probability, then add."}],
  "ma-hypothesis-testing":[
   {m:6, q:"Sam thinks a coin is biased towards heads. Sam tosses it 20 times and gets 15 heads.\nTest, at the 5% level of significance, whether there is evidence that the coin is biased towards heads.", ms:[
     ["B1", "H₀: p = 0.5, H₁: p > 0.5", /h0:?p=0\.5|h1:?p>0\.5/],
@@ -548,8 +585,16 @@ export default {
     ["M1", "(b) Uses −2 = 21t − 4.9t²", /4\.9t\^?2-21t-2|-2=21t-4\.9t/],
     ["A1", "(b) t = 4.38 s", /4\.38/]],
    model:"(a) 0 = 21² − 2 × 9.8 × s, so s = 441/19.6 = 22.5 m. Greatest height = 22.5 + 2 = 24.5 m above the ground.\n(b) Taking up as positive, the ground is at s = −2: −2 = 21t − 4.9t², so 4.9t² − 21t − 2 = 0 and t = 4.38 s (the positive root).",
-   tip:"Choose up as positive and keep to it: then g is −9.8 and the ground is at −2."}],
-
+   tip:"Choose up as positive and keep to it: then g is −9.8 and the ground is at −2."},
+  {m:6, q:"A tram starts from rest at stop A and accelerates at 0.8 m s⁻² until it reaches 12 m s⁻¹. It travels at this speed for a while, then slows down at 1.2 m s⁻² and stops at stop B. The stops are 900 m apart.\n(a) Find the time it spends accelerating and the time it spends slowing down.\n(b) Find the total time for the journey.", ms:[
+    ["B1", "Accelerates for 12 ÷ 0.8 = 15 s", /15s|=15/],
+    ["B1", "Slows down for 12 ÷ 1.2 = 10 s", /10s|=10/],
+    ["M1", "Finds distances from the areas of triangles: ½ × 15 × 12 = 90 or ½ × 10 × 12 = 60", /90.*60|60.*90/],
+    ["M1", "Finds the distance at 12 m s⁻¹: 900 − 150 = 750 m", /750/],
+    ["A1", "750 ÷ 12 = 62.5 s at constant speed", /62\.5/],
+    ["A1", "87.5 s", /87\.5/]],
+   model:"(a) Accelerating: 12/0.8 = 15 s. Slowing down: 12/1.2 = 10 s.\n(b) Distance while accelerating = ½ × 15 × 12 = 90 m. While slowing down = ½ × 10 × 12 = 60 m.\nDistance at 12 m s⁻¹ = 900 − 90 − 60 = 750 m, which takes 750/12 = 62.5 s.\nTotal time = 15 + 62.5 + 10 = 87.5 s.",
+   tip:"Sketch the velocity–time graph and label it. The area under it is the distance, and here it’s two triangles and a rectangle."}],
  "ma-forces-and-newton-s-laws":[
   {m:4, q:"A box of mass 5 kg is pulled along rough horizontal ground by a horizontal force of 30 N. The coefficient of friction between the box and the ground is 0.4. Take g = 9.8 m s⁻².\nFind the acceleration of the box.", ms:[
     ["M1", "Normal reaction R = 5g = 49 N", /r=49|r=5g|\b49\b/],
@@ -579,8 +624,16 @@ export default {
     ["M1", "Down the plane: 2g sin 30° − F = 2a", /sin ?30|9\.8-5\.09/],
     ["A1", "a = 2.35 m s⁻²", /2\.35/]],
    model:"Perpendicular to the plane: R = 2g cos 30° = 16.97 N\nFriction = μR = 0.3 × 16.97 = 5.09 N\nDown the plane: 2g sin 30° − 5.09 = 2a → 9.8 − 5.09 = 2a → a = 2.35 m s⁻²",
-   tip:"On a slope, R is mg cos θ, not mg."}],
-
+   tip:"On a slope, R is mg cos θ, not mg."},
+  {m:6, q:"A car of mass 1200 kg tows a trailer of mass 400 kg along a straight, level road. The engine’s driving force is 2400 N. The resistances to motion are 300 N on the car and 100 N on the trailer.\n(a) Find the acceleration of the car and trailer.\n(b) Find the tension in the tow bar.\nWhen they are moving at 20 m s⁻¹, the tow bar breaks. The resistance on the trailer stays the same.\n(c) Find how far the trailer travels before it stops.", ms:[
+    ["M1", "Uses F = ma for the car and trailer together: 2400 − 300 − 100 = 1600a", /1600a|1600/],
+    ["A1", "a = 1.25 m s⁻²", /1\.25/],
+    ["M1", "Uses F = ma for the trailer alone: T − 100 = 400a", /t-100=/],
+    ["A1", "T = 600 N", /600n|t=600/],
+    ["M1", "Finds the trailer’s deceleration, 100 ÷ 400 = 0.25 m s⁻², and uses v² = u² + 2as", /0?\.25/],
+    ["A1", "800 m", /800m|=800/]],
+   model:"(a) Car and trailer together: 2400 − 300 − 100 = 1600a, so a = 2000/1600 = 1.25 m s⁻².\n(b) Trailer alone: T − 100 = 400 × 1.25 = 500, so T = 600 N.\n(c) Only the 100 N resistance acts: 100 = 400a, so it slows down at 0.25 m s⁻².\n0 = 20² − 2 × 0.25 × s, so s = 400/0.5 = 800 m.",
+   tip:"The tension doesn’t appear when you treat the car and trailer as one object. Look at the trailer on its own to find it."}],
  "ma-moments":[
   {m:5, q:"A uniform rod AB has length 4 m and mass 12 kg. It rests horizontally on two supports, one at A and one at C, where AC = 3 m. A particle of mass 6 kg is attached to the rod at B. Take g = 9.8 m s⁻².\nFind the reaction at each support.", ms:[
     ["M1", "Takes moments about a point, e.g. A", /moments|about a/],
@@ -609,5 +662,450 @@ export default {
     ["M1", "Resolves vertically: T_A + T_C = 15g", /15g|\b147\b/],
     ["A1", "T_A = 59.9 N", /59\.9/]],
    model:"AC = 6 − 1.5 = 4.5 m\nMoments about A: T_C × 4.5 = 10g × 3 + 5g × 2 = 40g, so T_C = 87.1 N\nResolving vertically: T_A + T_C = 15g = 147, so T_A = 59.9 N",
-   tip:"The rod's weight acts at its midpoint, 3 m from A."}]
+   tip:"The rod's weight acts at its midpoint, 3 m from A."}],
+
+ "ma-indices-and-surds":[
+  {m:3, q:"Write (5 + √3)/(2 − √3) in the form a + b√3, where a and b are integers.", ms:[
+    ["M1", "Multiplies the top and bottom by 2 + √3", /\(2\+sqrt3\)|\(2\+sqrt\(3\)\)/],
+    ["M1", "Expands the top: 10 + 5√3 + 2√3 + 3, and the bottom: 4 − 3 = 1", /10\+[57]sqrt|10\+5sqrt\(3\)/],
+    ["A1", "13 + 7√3", /13\+7sqrt\(?3/]],
+   model:"Multiply the top and bottom by (2 + √3).\nTop: (5 + √3)(2 + √3) = 10 + 5√3 + 2√3 + 3 = 13 + 7√3.\nBottom: (2 − √3)(2 + √3) = 4 − 3 = 1.\nSo it equals 13 + 7√3.",
+   tip:"Show the multiplication by 2 + √3. A calculator gives the answer, so the marks are for the working."},
+  {m:5, q:"(a) Write 2³ˣ × 4ˣ⁻¹ as a single power of 2.\n(b) Hence solve the equation 2³ˣ × 4ˣ⁻¹ = 1/8.", ms:[
+    ["M1", "Writes 4ˣ⁻¹ as 2^(2x − 2)", /2\^\(?2x-2|2\^\(?2\(x-1/],
+    ["A1", "2^(5x − 2)", /2\^\(?5x-2/],
+    ["B1", "Writes 1/8 as 2⁻³", /2\^\(?-3/],
+    ["M1", "Makes the powers equal: 5x − 2 = −3", /5x-2=-3/],
+    ["A1", "x = −1/5", /x=-1\/5|x=-0\.2/]],
+   model:"(a) 4ˣ⁻¹ = (2²)ˣ⁻¹ = 2^(2x − 2).\nSo 2³ˣ × 4ˣ⁻¹ = 2^(3x + 2x − 2) = 2^(5x − 2).\n(b) 1/8 = 2⁻³, so 5x − 2 = −3.\n5x = −1, so x = −1/5.",
+   tip:"Write every number as a power of the same base before you do anything else."}],
+
+ "ma-quadratics":[
+  {m:4, q:"The equation x² + (k + 2)x + (2k + 1) = 0, where k is a constant, has no real roots.\n(a) Show that k² − 4k < 0.\n(b) Hence find the set of possible values of k.", ms:[
+    ["M1", "Uses b² − 4ac < 0 with a = 1, b = k + 2 and c = 2k + 1", /\(k\+2\)\^2-4/],
+    ["A1", "Expands to k² + 4k + 4 − 8k − 4 < 0 and gets k² − 4k < 0", /k\^2\+4k\+4-8k-4/],
+    ["M1", "Finds the critical values k = 0 and k = 4", /k\(k-4\)|k=0(and|or|,)k?=?4/],
+    ["A1", "0 < k < 4", /0<k<4/]],
+   model:"(a) No real roots, so b² − 4ac < 0.\n(k + 2)² − 4(2k + 1) < 0\nk² + 4k + 4 − 8k − 4 < 0\nk² − 4k < 0.\n(b) k(k − 4) < 0. The critical values are k = 0 and k = 4.\nThe graph of k² − 4k is below the axis between them, so 0 < k < 4.",
+   tip:"In a “show that”, write the inequality from the start. Adding < 0 on the last line loses the mark."},
+  {m:6, q:"A ball is thrown upwards from a balcony. Its height above the ground after t seconds is h metres, where h = 1.5 + 12t − 5t².\n(a) Write h in the form a − b(t − c)².\n(b) Hence find the greatest height of the ball, and when it gets there.\n(c) Find when the ball hits the ground, to 3 significant figures.", ms:[
+    ["M1", "Takes out −5 and halves 2.4: −5(t − 1.2)² + …", /\(t-1\.2\)\^2/],
+    ["A1", "8.7 − 5(t − 1.2)²", /8\.7-5\(t-1\.2\)\^2/],
+    ["B1", "Greatest height 8.7 m", /8\.7m/],
+    ["B1", "At t = 1.2 seconds", /1\.2s|t=1\.2/],
+    ["M1", "Puts h = 0 and solves: (t − 1.2)² = 1.74", /1\.74|h=0/],
+    ["A1", "2.52 seconds", /2\.52/]],
+   model:"(a) h = −5(t² − 2.4t) + 1.5 = −5[(t − 1.2)² − 1.44] + 1.5 = 8.7 − 5(t − 1.2)².\n(b) (t − 1.2)² is never negative, so h is greatest when t = 1.2 s. The greatest height is 8.7 m.\n(c) h = 0: 5(t − 1.2)² = 8.7, so (t − 1.2)² = 1.74 and t = 1.2 ± 1.319.\nt is positive, so t = 2.52 s.",
+   tip:"“Hence” means use part (a). Read the greatest height and its time straight from the completed square."}],
+
+ "ma-equations-and-inequalities":[
+  {m:5, q:"Solve the simultaneous equations\nx − 2y = 1\nx² + y² = 29", ms:[
+    ["M1", "Makes x the subject and substitutes: (2y + 1)² + y² = 29", /\(2y\+1\)\^2|\(1\+2y\)\^2|\(\(x-1\)\/2\)\^2/],
+    ["A1", "5y² + 4y − 28 = 0", /5y\^2\+4y-28=0|5x\^2-2x-115=0/],
+    ["M1", "Solves the quadratic, for example (5y + 14)(y − 2) = 0", /\(5y\+14\)\(y-2\)|\(y-2\)\(5y\+14\)|\(5x\+23\)\(x-5\)/],
+    ["A1", "x = 5, y = 2", /x=5.*y=2|y=2.*x=5|\(5,2\)/],
+    ["A1", "x = −23/5, y = −14/5", /-23\/5|-4\.6/]],
+   model:"x = 2y + 1, so (2y + 1)² + y² = 29.\n4y² + 4y + 1 + y² = 29\n5y² + 4y − 28 = 0\n(5y + 14)(y − 2) = 0, so y = 2 or y = −14/5.\ny = 2 gives x = 5. y = −14/5 gives x = −23/5.",
+   tip:"Give the answers in pairs, and find x from the linear equation. Using the squared one can bring in answers that don’t work."}],
+
+ "ma-graphs-and-transformations":[
+  {m:5, q:"f(x) = x³ − 4x² + 4x\n(a) Factorise f(x) completely.\n(b) Say where the graph of y = f(x) crosses the x-axis and where it touches it.\n(c) Write down the coordinates of the points where the graph of y = f(x + 3) meets the x-axis.", ms:[
+    ["M1", "Takes out x: x(x² − 4x + 4)", /x\(x\^2-4x\+4\)/],
+    ["A1", "x(x − 2)²", /x\(x-2\)\^2/],
+    ["B1", "Crosses at (0, 0)", /cross[a-z]*(at)?(the)?(origin|\(0,0\)|x=0)/],
+    ["B1", "Touches at (2, 0), because of the repeated factor", /touch[a-z]*(it|thex-axis)?(at)?(\(2,0\)|x=2)/],
+    ["B1", "(−3, 0) and (−1, 0)", /\(-3,0\).*\(-1,0\)|\(-1,0\).*\(-3,0\)/]],
+   model:"(a) x³ − 4x² + 4x = x(x² − 4x + 4) = x(x − 2)².\n(b) It crosses at (0, 0) and touches at (2, 0), because (x − 2) is a repeated factor.\n(c) f(x + 3) moves the graph 3 to the left: (−3, 0) and (−1, 0).",
+   tip:"f(x + 3) moves the graph to the left, not the right. Check with one point: f(x + 3) = f(0) when x = −3."},
+  {m:4, q:"The curve y = f(x) has a minimum point at (4, −6). Write down the coordinates of the minimum point on\n(a) y = f(x) + 5\n(b) y = f(x − 2)\n(c) y = 3f(x)\n(d) y = f(2x).", ms:[
+    ["B1", "(a) (4, −1)", /\(4,-1\)/],
+    ["B1", "(b) (6, −6)", /\(6,-6\)/],
+    ["B1", "(c) (4, −18)", /\(4,-18\)/],
+    ["B1", "(d) (2, −6)", /\(2,-6\)/]],
+   model:"(a) 5 up: (4, −1).\n(b) 2 to the right: (6, −6).\n(c) y-coordinates × 3: (4, −18).\n(d) x-coordinates ÷ 2: (2, −6).",
+   tip:"Changes inside the bracket affect x and do the opposite of what they look like. Changes outside affect y and do what they say."}],
+
+ "ma-straight-lines":[
+  {m:5, q:"The line l₁ has equation 2x + 3y = 12 and the line l₂ has equation y = 2x − 4. They meet at P.\n(a) Find the coordinates of P.\nl₁ crosses the y-axis at A and l₂ crosses the y-axis at B.\n(b) Find the area of triangle APB.", ms:[
+    ["M1", "Substitutes y = 2x − 4: 2x + 3(2x − 4) = 12", /2x\+3\(2x-4\)|8x=24|8x-12=12/],
+    ["A1", "P is (3, 2)", /\(3,2\)/],
+    ["B1", "A is (0, 4) and B is (0, −4)", /\(0,4\).*\(0,-4\)/],
+    ["M1", "Uses ½ × AB × the distance of P from the y-axis: ½ × 8 × 3", /(1\/2|0\.5)\*8\*3/],
+    ["A1", "12", /=12(\.|$|squareunits)|areais12/]],
+   model:"(a) 2x + 3(2x − 4) = 12, so 8x − 12 = 12, x = 3 and y = 2. P is (3, 2).\n(b) A is (0, 4) and B is (0, −4), so AB = 8.\nP is 3 away from the y-axis, so area = ½ × 8 × 3 = 12.",
+   tip:"Draw a quick sketch. The side on the y-axis makes an easy base, and the x-coordinate of P is the height."}],
+
+ "ma-circles":[
+  {m:6, q:"The circle C has equation x² + y² − 4x − 6y = 12.\n(a) Find the coordinates of the centre of C and its radius.\nThe line x = 5 meets C at the points A and B.\n(b) Find the length of AB.", ms:[
+    ["M1", "Completes the square: (x − 2)² + (y − 3)²", /\(x-2\)\^2.*\(y-3\)\^2/],
+    ["A1", "Centre (2, 3)", /\(2,3\)/],
+    ["A1", "Radius 5", /radius(is|=)?5|r=5/],
+    ["M1", "Puts x = 5 into the equation: 9 + (y − 3)² = 25", /\(y-3\)\^2=16|9\+\(y-3\)\^2|y\^2-6y-7=0/],
+    ["A1", "y = 7 and y = −1", /7.*-1|-1.*7/],
+    ["A1", "AB = 8", /ab=8|=8(\.|$)|lengthis8/]],
+   model:"(a) (x − 2)² − 4 + (y − 3)² − 9 = 12, so (x − 2)² + (y − 3)² = 25.\nCentre (2, 3), radius 5.\n(b) x = 5: 9 + (y − 3)² = 25, so (y − 3)² = 16 and y − 3 = ±4.\ny = 7 or y = −1, so AB = 8.",
+   tip:"The radius is √25, not 25. Check by asking whether the line x = 5 is close enough to the centre to cut the circle."}],
+
+ "ma-polynomials-and-factor-theorem":[
+  {m:5, q:"f(x) = 2x³ + ax² + bx − 6, where a and b are constants.\n(x − 1) and (x + 2) are both factors of f(x).\n(a) Find the values of a and b.\n(b) Hence write f(x) as a product of three linear factors.", ms:[
+    ["M1", "Uses f(1) = 0 to get a + b = 4", /a\+b=4/],
+    ["M1", "Uses f(−2) = 0 to get 4a − 2b = 22", /4a-2b=22|2a-b=11/],
+    ["A1", "a = 5 and b = −1", /a=5.*b=-1|b=-1.*a=5/],
+    ["M1", "Finds the third factor by dividing, or by matching 2x³ and −6", /2x\+3/],
+    ["A1", "(x − 1)(x + 2)(2x + 3)", /\(x-1\)\(x\+2\)\(2x\+3\)|\(2x\+3\)\(x-1\)\(x\+2\)|\(x\+2\)\(x-1\)\(2x\+3\)/]],
+   model:"(a) f(1) = 2 + a + b − 6 = 0, so a + b = 4.\nf(−2) = −16 + 4a − 2b − 6 = 0, so 4a − 2b = 22.\nSolving these: 6a = 30, so a = 5 and b = −1.\n(b) (x − 1)(x + 2) = x² + x − 2. The last factor must start with 2x and give −6 = −2 × 3, so it is 2x + 3.\nf(x) = (x − 1)(x + 2)(2x + 3).",
+   tip:"For the factor (x + 2) you put in x = −2, not 2. Check your factors by multiplying out the ends: 2x³ and −6."}],
+
+ "ma-binomial-expansion":[
+  {m:6, q:"(a) Find the first four terms, in ascending powers of x, of the binomial expansion of (1 + x/4)⁸. Give each term in its simplest form.\n(b) Use your expansion to estimate 1.025⁸, giving your answer to 4 decimal places.", ms:[
+    ["M1", "Uses binomial coefficients with powers of x/4", /8c2|28\*|28\(|8\*7/],
+    ["A1", "1 + 2x", /1\+2x/],
+    ["A1", "+ (7/4)x²", /7\/4x\^2|\(7\/4\)x\^2|1\.75x\^2/],
+    ["A1", "+ (7/8)x³", /7\/8x\^3|\(7\/8\)x\^3|0\.875x\^3/],
+    ["M1", "Uses x/4 = 0.025, so x = 0.1", /x=0\.1/],
+    ["A1", "1.2184", /1\.2184/]],
+   model:"(a) 1 + 8(x/4) + 28(x/4)² + 56(x/4)³ + …\n= 1 + 2x + (7/4)x² + (7/8)x³ + …\n(b) 1 + x/4 = 1.025, so x = 0.1.\n1 + 0.2 + 0.0175 + 0.000875 = 1.2184 to 4 decimal places.",
+   tip:"Square and cube the whole of x/4, including the 4. Then say what value of x you’re using in part (b)."}],
+
+ "ma-sine-and-cosine-rules":[
+  {m:6, q:"In triangle ABC, AB = 7 cm, AC = 9 cm and angle BAC = 65°.\nFind, to 3 significant figures,\n(a) the length of BC\n(b) the area of the triangle\n(c) the size of angle ABC.", ms:[
+    ["M1", "Uses the cosine rule: BC² = 7² + 9² − 2 × 7 × 9 × cos 65°", /2\*7\*9\*cos|126cos/],
+    ["A1", "BC = 8.76 cm", /8\.76/],
+    ["M1", "Uses ½ab sin C: ½ × 7 × 9 × sin 65°", /(1\/2|0\.5)\*7\*9\*sin|31\.5\*?sin/],
+    ["A1", "28.5 cm²", /28\.5/],
+    ["M1", "Uses the sine rule or the cosine rule to find angle ABC", /sinb|sin\(?abc|cosb|cos\(?abc|sinangleabc/],
+    ["A1", "68.6°", /68\.6/]],
+   model:"(a) BC² = 7² + 9² − 2 × 7 × 9 × cos 65° = 76.75, so BC = 8.76 cm.\n(b) Area = ½ × 7 × 9 × sin 65° = 28.5 cm².\n(c) sin B / 9 = sin 65° / 8.761, so sin B = 0.9311 and B = 68.6°.",
+   tip:"Keep the full value of BC in your calculator for part (c). Rounding to 8.76 too early can change the last figure."},
+  {m:5, q:"A triangular field PQR has PQ = 120 m, QR = 85 m and angle QPR = 40°. Angle PRQ is obtuse.\n(a) Find the size of angle PRQ, to 1 decimal place.\n(b) Find the area of the field, to 3 significant figures.", ms:[
+    ["M1", "Uses the sine rule: sin R / 120 = sin 40° / 85", /sinr\/120|120\*?sin\(?40|120\/sinr/],
+    ["A1", "65.2° (or sin R = 0.907)", /65\.2|0\.907/],
+    ["A1", "Angle PRQ = 180° − 65.2° = 114.8°", /114\.8/],
+    ["M1", "Finds angle PQR = 25.2° and uses ½ × 120 × 85 × sin 25.2°", /25\.2/],
+    ["A1", "2170 m²", /2170|2\.17\*10\^3/]],
+   model:"(a) sin R / 120 = sin 40° / 85, so sin R = 0.9075.\nR = 65.2° or 180° − 65.2° = 114.8°. It’s obtuse, so R = 114.8°.\n(b) Angle PQR = 180° − 40° − 114.8° = 25.2°.\nArea = ½ × 120 × 85 × sin 25.2° = 2170 m².",
+   tip:"The sine rule only ever gives you the acute angle. If the question says obtuse, take it away from 180°."}],
+
+ "ma-trig-identities-and-equations":[
+  {m:5, q:"(a) Show that 4sin²x − 4cos x − 1 = 0 can be written as 4cos²x + 4cos x − 3 = 0.\n(b) Hence solve 4sin²x − 4cos x − 1 = 0 for 0 ≤ x < 360°.", ms:[
+    ["M1", "Replaces sin²x with 1 − cos²x", /4\(1-cos\^?2?\(?x|1-cos\^2/],
+    ["A1", "4 − 4cos²x − 4cos x − 1 = 0, so 4cos²x + 4cos x − 3 = 0", /4cos\^2x\+4cosx-3=0/],
+    ["M1", "Factorises: (2cos x − 1)(2cos x + 3) = 0", /\(2cosx-1\)\(2cosx\+3\)|\(2cosx\+3\)\(2cosx-1\)/],
+    ["A1", "cos x = ½, and rejects cos x = −3/2", /cosx=1\/2|cosx=0\.5/],
+    ["A1", "x = 60° and 300°", /60.*300/]],
+   model:"(a) sin²x = 1 − cos²x, so 4(1 − cos²x) − 4cos x − 1 = 0.\n3 − 4cos²x − 4cos x = 0, so 4cos²x + 4cos x − 3 = 0.\n(b) (2cos x − 1)(2cos x + 3) = 0.\ncos x = ½ or cos x = −3/2. cos x can’t be less than −1, so cos x = ½.\nx = 60° or x = 360° − 60° = 300°.",
+   tip:"Say why you reject cos x = −3/2. Leaving it out without a reason can cost a mark."},
+  {m:4, q:"Solve sin 2x = 0.6 for 0 ≤ x < 180°, giving your answers to 1 decimal place.", ms:[
+    ["M1", "2x = sin⁻¹ 0.6 = 36.87°", /36\.[89]/],
+    ["M1", "Finds the second value of 2x: 180° − 36.87° = 143.13°", /143\.1/],
+    ["A1", "x = 18.4°", /18\.4/],
+    ["A1", "x = 71.6° and no others", /71\.6/]],
+   model:"2x lies between 0 and 360°.\n2x = 36.87° or 180° − 36.87° = 143.13°.\nx = 18.4° or x = 71.6°.",
+   tip:"Find every value of 2x first, then halve them all. Halving 36.87° and then taking it from 180° gives the wrong second answer."}],
+
+ "ma-charts-and-outliers":[
+  {m:5, d:"Time, t minutes: 0 ≤ t < 10 · 10 ≤ t < 15 · 15 ≤ t < 20 · 20 ≤ t < 40\nNumber of students: 18 · 24 · 30 · 28", q:"The table shows how long 100 students take to get to college. The times are shown on a histogram. The bar for 10 ≤ t < 15 is 2 cm wide and 12 cm high.\n(a) Find the width and the height of the bar for 20 ≤ t < 40.\n(b) Estimate the number of students who take more than 18 minutes.", ms:[
+    ["B1", "Width 8 cm", /8cm/],
+    ["M1", "Uses area: 24 cm² stands for 24 students, so the bar needs an area of 28 cm²", /28\/8|24cm\^2|28cm\^2/],
+    ["A1", "Height 3.5 cm", /3\.5/],
+    ["M1", "Takes 2/5 of the 15 to 20 class: 2/5 × 30 = 12", /2\/5|0?\.4\*30|=12\b|12\+28/],
+    ["A1", "40 students", /40students|=40/]],
+   model:"(a) 5 minutes is 2 cm wide, so 20 minutes is 8 cm wide.\nThe 10 to 15 bar has area 2 × 12 = 24 cm² for 24 students, so 1 cm² is 1 student.\nThe bar needs area 28 cm², so its height is 28/8 = 3.5 cm.\n(b) 18 to 20 is 2/5 of the 15 to 20 class: 2/5 × 30 = 12.\n12 + 28 = 40 students.",
+   tip:"On a histogram it’s the area that shows the frequency, not the height. Work out what 1 cm² stands for first."}],
+
+ "ma-correlation-and-regression":[
+  {m:4, q:"A shop changes the price, £p, of a toy each week and records the number sold, n. The prices run from £4 to £9. The regression line of n on p is n = 236 − 18.5p.\n(a) Interpret the value −18.5 in context.\n(b) Estimate the number sold when the price is £6.\n(c) Explain why the line should not be used for a price of £12.\n(d) The owner says, “Raising the price caused the drop in sales.” Comment on this.", ms:[
+    ["B1", "For each £1 on the price, about 18.5 fewer toys are sold", /(18\.5|18 or 19|19)(fewer|less)|falls?by(about)?18\.5|(fewer|less).*each(extra)?£1|each(extra)?£1.*(fewer|less)/],
+    ["B1", "125", /125/],
+    ["B1", "£12 is outside £4 to £9, so it’s extrapolation and may not be reliable", /extrapolat|outside|beyond/],
+    ["B1", "Correlation doesn’t prove cause: something else, such as the time of year, could explain it", /\bcaus(e|es|ed|ation)\b|other factor|something else/]],
+   model:"(a) For each extra £1 on the price, about 18.5 fewer toys are sold in a week.\n(b) n = 236 − 18.5 × 6 = 125.\n(c) £12 is outside the range of the data, £4 to £9, so this is extrapolation. The pattern may not carry on.\n(d) Correlation doesn’t prove that one thing causes the other. Something else, such as the time of year, could have changed too.",
+   tip:"“In context” means using the words of the question: toys, price and pounds, not just x and y."}],
+
+ "ma-variable-acceleration":[
+  {m:6, q:"A particle moves in a straight line. Its displacement from O after t seconds is s metres, where s = 2t³ − 15t² + 36t.\n(a) Find its velocity in terms of t.\n(b) Find the times when it is at rest.\n(c) Find the total distance it travels in the first 3 seconds.", ms:[
+    ["M1", "Differentiates s", /6t\^2/],
+    ["A1", "v = 6t² − 30t + 36", /6t\^2-30t\+36/],
+    ["A1", "t = 2 and t = 3", /t=2(and|or|,)t?=?3/],
+    ["M1", "Finds s at the turning points: s = 28 when t = 2 and s = 27 when t = 3", /28.*27/],
+    ["A1", "28 m out, then 1 m back", /28\+1|1m/],
+    ["A1", "29 m", /29/]],
+   model:"(a) v = ds/dt = 6t² − 30t + 36.\n(b) 6(t² − 5t + 6) = 6(t − 2)(t − 3) = 0, so t = 2 or t = 3.\n(c) When t = 2, s = 16 − 60 + 72 = 28. When t = 3, s = 54 − 135 + 108 = 27.\nIt goes 28 m forwards, then 1 m back: 28 + 1 = 29 m.",
+   tip:"Total distance isn’t the same as displacement. Check whether the particle turns round, and add up each part of the journey."},
+  {m:6, q:"A particle starts from rest at O and moves in a straight line. After t seconds its acceleration is (18 − 6t) m s⁻².\n(a) Find its velocity in terms of t.\n(b) Find its greatest velocity.\n(c) Find how far it is from O when it next comes to rest.", ms:[
+    ["M1", "Integrates the acceleration", /18t-3t\^2/],
+    ["A1", "v = 18t − 3t², with the constant shown to be 0", /v=18t-3t\^2/],
+    ["B1", "Greatest when a = 0, at t = 3: 27 m s⁻¹", /27/],
+    ["M1", "Puts v = 0 to find t = 6", /t=6/],
+    ["M1", "Integrates the velocity: s = 9t² − t³", /9t\^2-t\^3/],
+    ["A1", "108 m", /108/]],
+   model:"(a) v = ∫ (18 − 6t) dt = 18t − 3t² + c. v = 0 when t = 0, so c = 0.\nv = 18t − 3t².\n(b) v is greatest when a = 0: t = 3. v = 54 − 27 = 27 m s⁻¹.\n(c) v = 0: 3t(6 − t) = 0, so t = 6.\ns = ∫ (18t − 3t²) dt = 9t² − t³ (s = 0 when t = 0). When t = 6, s = 324 − 216 = 108 m.",
+   tip:"You can’t use the suvat equations here, because the acceleration isn’t constant. Integrate instead, and deal with + c each time."}],
+
+ "ma-proof-by-contradiction":[
+  {m:5, q:"Prove by contradiction that √3 is irrational.\nYou may use the fact that if n² is a multiple of 3, then n is a multiple of 3.", ms:[
+    ["M1", "Assumes √3 = a/b, where a and b are integers with no common factor", /sqrt\(?3\)?=a\/b|sqrt\(?3\)?=p\/q/],
+    ["M1", "Squares: a² = 3b²", /a\^2=3b\^2|p\^2=3q\^2/],
+    ["A1", "So a is a multiple of 3: a = 3k", /a=3k|p=3k|multipleof3/],
+    ["M1", "Substitutes to get b² = 3k², so b is a multiple of 3 too", /b\^2=3k\^2|q\^2=3k\^2/],
+    ["A1", "3 divides both, which contradicts “no common factor”, so √3 is irrational", /contradict/]],
+   model:"Assume that √3 is rational: √3 = a/b, where a and b are integers with no common factor.\nThen a² = 3b², so a² is a multiple of 3, and so a is a multiple of 3. Write a = 3k.\n9k² = 3b², so b² = 3k², and b is a multiple of 3 too.\nThat means a and b have a common factor of 3, which contradicts the assumption.\nSo √3 is irrational.",
+   tip:"Say at the start that a/b has no common factors. Without it there is nothing to contradict at the end."}],
+
+ "ma-partial-fractions":[
+  {m:6, q:"f(x) = (11 − x)/((1 + x)(2 − x))\n(a) Express f(x) in partial fractions.\n(b) Hence show that the integral of f(x) from x = 0 to x = 1 is a ln 2, where a is an integer to be found.", ms:[
+    ["M1", "Writes 11 − x = A(2 − x) + B(1 + x) and puts in a value of x", /a\(2-x\)\+b\(1\+x\)/],
+    ["A1", "A = 4", /a=4|4\/\(1\+x\)/],
+    ["A1", "B = 3", /b=3|3\/\(2-x\)/],
+    ["M1", "Integrates to get logs", /ln/],
+    ["A1", "4 ln(1 + x) − 3 ln(2 − x)", /4ln\|?\(?1\+x\|?\)?-3ln/],
+    ["A1", "7 ln 2, so a = 7", /7ln\(?2/]],
+   model:"(a) 11 − x = A(2 − x) + B(1 + x).\nx = −1: 12 = 3A, so A = 4. x = 2: 9 = 3B, so B = 3.\nf(x) = 4/(1 + x) + 3/(2 − x).\n(b) ∫ f(x) dx = 4 ln(1 + x) − 3 ln(2 − x).\nFrom 0 to 1: (4 ln 2 − 3 ln 1) − (4 ln 1 − 3 ln 2) = 4 ln 2 + 3 ln 2 = 7 ln 2.",
+   tip:"∫ 3/(2 − x) dx is −3 ln(2 − x). The minus sign comes from the −x, and it’s easy to lose."}],
+
+ "ma-functions-and-modulus":[
+  {m:6, q:"f(x) = |2x − 5| + 1 for all real x.\n(a) Write down the coordinates of the lowest point on the graph of y = f(x).\n(b) Solve f(x) = x + 2.\n(c) Hence solve f(x) < x + 2.", ms:[
+    ["B1", "(2.5, 1)", /\(2\.5,1\)|\(5\/2,1\)/],
+    ["M1", "Solves 2x − 5 = x + 1", /2x-5=x\+1|2x-5\+1=x\+2/],
+    ["A1", "x = 6", /x=6/],
+    ["M1", "Solves −(2x − 5) = x + 1", /-\(2x-5\)=x\+1|5-2x=x\+1|-2x\+5=x\+1/],
+    ["A1", "x = 4/3", /x=4\/3|1\.33/],
+    ["B1", "4/3 < x < 6", /4\/3<x<6|1\.33<x<6/]],
+   model:"(a) |2x − 5| is least when 2x − 5 = 0, so the lowest point is (2.5, 1).\n(b) |2x − 5| = x + 1.\nEither 2x − 5 = x + 1, so x = 6, or −(2x − 5) = x + 1, so 3x = 4 and x = 4/3.\n(c) The V is below the line between those two points: 4/3 < x < 6.",
+   tip:"Sketch the V and the line on the same axes. It shows how many solutions to expect and which way round the inequality goes."},
+  {m:6, q:"f(x) = (3x + 4)/(x − 2), x > 2.\n(a) Show that f(x) can be written as 3 + 10/(x − 2).\n(b) State the range of f.\n(c) Find f⁻¹(x) and state its domain.", ms:[
+    ["M1", "Writes 3x + 4 as 3(x − 2) + 10", /3\(x-2\)\+10/],
+    ["A1", "Divides by x − 2 to get 3 + 10/(x − 2)", /3\+10\/\(x-2\)/],
+    ["B1", "f(x) > 3", /f\(x\)>3|y>3/],
+    ["M1", "Swaps or rearranges to make x the subject: x − 2 = 10/(y − 3)", /10\/\(y-3\)|10\/\(x-3\)|x\(y-3\)|y\(x-3\)/],
+    ["A1", "f⁻¹(x) = (2x + 4)/(x − 3), or 2 + 10/(x − 3)", /\(2x\+4\)\/\(x-3\)|2\+10\/\(x-3\)/],
+    ["B1", "Domain x > 3", /x>3/]],
+   model:"(a) 3x + 4 = 3(x − 2) + 10, so f(x) = 3 + 10/(x − 2).\n(b) x > 2, so 10/(x − 2) is positive and can be any positive number. The range is f(x) > 3.\n(c) y = 3 + 10/(x − 2), so x − 2 = 10/(y − 3) and x = 2 + 10/(y − 3).\nf⁻¹(x) = 2 + 10/(x − 3) = (2x + 4)/(x − 3). Its domain is the range of f: x > 3.",
+   tip:"The domain of f⁻¹ is the range of f. You’ve already found it in part (b), so you only have to write it down."}],
+
+ "ma-binomial-expansion-any-power":[
+  {m:6, q:"(a) Find the binomial expansion of √(1 − 4x) up to and including the term in x².\n(b) State the values of x for which the expansion is valid.\n(c) Use x = 0.01 to find an estimate for √6, to 4 decimal places.", ms:[
+    ["M1", "Uses the expansion with n = ½ and −4x", /\(1\/2\)\(-4x\)|1\/2\*\(-4x\)|\(-1\/2\)/],
+    ["A1", "1 − 2x", /1-2x/],
+    ["A1", "− 2x²", /1-2x-2x\^2/],
+    ["B1", "|x| < ¼", /\|x\|<1\/4|\|x\|<0\.25|-1\/4<x<1\/4/],
+    ["M1", "Links √0.96 to √6: √0.96 = 0.4√6", /0\.4sqrt\(?6|4sqrt\(?6\)?\/10|2sqrt\(?6\)?\/5/],
+    ["A1", "√6 ≈ 2.4495", /2\.4495/]],
+   model:"(a) (1 − 4x)^½ = 1 + (1/2)(−4x) + (1/2)(−1/2)/2 × (−4x)² = 1 − 2x − 2x².\n(b) |4x| < 1, so |x| < 1/4.\n(c) When x = 0.01, √(1 − 4x) = √0.96 = √(16 × 6)/10 = 0.4√6.\n1 − 0.02 − 0.0002 = 0.9798, so √6 ≈ 0.9798/0.4 = 2.4495.",
+   tip:"Square the whole of −4x. Writing −4x² where it should be 16x² is the most common mistake."},
+  {m:5, q:"Find the binomial expansion of 3/(2 + x)² up to and including the term in x², and state the values of x for which it is valid.", ms:[
+    ["M1", "Takes out the 2: 3/4 × (1 + x/2)⁻²", /3\/4\*?\(1\+x\/2\)\^-2|\(3\/4\)\(1\+x\/2\)\^-2/],
+    ["M1", "Expands (1 + x/2)⁻² with n = −2", /-2\)\(x\/2\)|\(-2\)\(-3\)/],
+    ["A1", "3/4 − (3/4)x", /3\/4-\(?3\/4\)?x/],
+    ["A1", "+ (9/16)x²", /9\/16\)?x\^2/],
+    ["B1", "|x| < 2", /\|x\|<2|-2<x<2/]],
+   model:"3(2 + x)⁻² = 3 × 2⁻² × (1 + x/2)⁻² = 3/4 × (1 + x/2)⁻².\n(1 + x/2)⁻² = 1 + (−2)(x/2) + (−2)(−3)/2 × (x/2)² = 1 − x + (3/4)x².\nSo 3/(2 + x)² = 3/4 − (3/4)x + (9/16)x² + …\nValid when |x/2| < 1, so |x| < 2.",
+   tip:"The bracket has to start with 1 before you can expand it. When you take the 2 out, it comes out as 2⁻², not 2."}],
+
+ "ma-radians":[
+  {m:6, q:"OAB is a sector of a circle with centre O and radius 9 cm. Angle AOB = 0.8 radians. C is the point on OB with OC = 6 cm.\nThe region R is bounded by the arc AB and the lines BC and CA.\nFind, to 3 significant figures,\n(a) the area of R\n(b) the perimeter of R.", ms:[
+    ["M1", "Area of the sector = ½ × 9² × 0.8 = 32.4", /32\.4/],
+    ["M1", "Area of triangle OAC = ½ × 9 × 6 × sin 0.8 = 19.4", /19\.[34]/],
+    ["A1", "13.0 cm²", /13\.0|13cm/],
+    ["M1", "Uses the cosine rule for AC: AC² = 9² + 6² − 2 × 9 × 6 × cos 0.8", /2\*9\*6\*cos|108cos/],
+    ["A1", "AC = 6.46 cm", /6\.46/],
+    ["A1", "Perimeter = 7.2 + 3 + 6.46 = 16.7 cm", /16\.7/]],
+   model:"(a) Sector = ½ × 9² × 0.8 = 32.4 cm².\nTriangle OAC = ½ × 9 × 6 × sin 0.8 = 19.37 cm².\nArea of R = 32.4 − 19.37 = 13.0 cm².\n(b) Arc AB = 9 × 0.8 = 7.2 cm and BC = 9 − 6 = 3 cm.\nAC² = 9² + 6² − 2 × 9 × 6 × cos 0.8 = 41.76, so AC = 6.46 cm.\nPerimeter = 7.2 + 3 + 6.46 = 16.7 cm.",
+   tip:"Put your calculator in radians before you start. sin 0.8 should come out as 0.717."}],
+
+ "ma-sec-cosec-and-cot":[
+  {m:6, q:"(a) Show that 2tan²x + sec x = 1 can be written as 2sec²x + sec x − 3 = 0.\n(b) Hence solve 2tan²x + sec x = 1 for 0 ≤ x < 360°, giving your answers to 1 decimal place where necessary.", ms:[
+    ["M1", "Uses tan²x = sec²x − 1", /sec\^2x-1/],
+    ["A1", "2sec²x − 2 + sec x = 1, so 2sec²x + sec x − 3 = 0", /2sec\^2x\+secx-3=0/],
+    ["M1", "Factorises: (2sec x + 3)(sec x − 1) = 0", /\(2secx\+3\)\(secx-1\)|\(secx-1\)\(2secx\+3\)/],
+    ["A1", "cos x = 1 or cos x = −2/3", /cosx=-2\/3|cosx=-0?\.66/],
+    ["A1", "x = 0°", /x=0/],
+    ["A1", "x = 131.8° and 228.2°", /131\.8.*228\.2/]],
+   model:"(a) tan²x = sec²x − 1, so 2(sec²x − 1) + sec x = 1.\n2sec²x + sec x − 3 = 0.\n(b) (2sec x + 3)(sec x − 1) = 0, so sec x = 1 or sec x = −3/2.\ncos x = 1 or cos x = −2/3.\nx = 0°, or x = 131.8° and 228.2°.",
+   tip:"Turn sec into cos before you reach for the calculator: it has no sec⁻¹ button."},
+  {m:3, q:"Prove that cosec x − sin x ≡ cos x cot x.", ms:[
+    ["M1", "Writes cosec x as 1/sin x and uses a common denominator: (1 − sin²x)/sin x", /\(1-sin\^2x\)\/sinx/],
+    ["M1", "Replaces 1 − sin²x with cos²x", /cos\^2x\/sinx/],
+    ["A1", "Splits it: cos x × (cos x/sin x) = cos x cot x", /cosx\*\(?cosx\/sinx/]],
+   model:"Left-hand side = 1/sin x − sin x = (1 − sin²x)/sin x\n= cos²x/sin x\n= cos x × (cos x/sin x) = cos x cot x = right-hand side.",
+   tip:"Start from one side and work until you reach the other. Moving things across the ≡ sign loses marks in a proof."}],
+
+ "ma-compound-and-double-angles":[
+  {m:6, q:"Solve 3cos 2x + sin x = 2 for 0 ≤ x < 360°, giving your answers to 1 decimal place where necessary.", ms:[
+    ["M1", "Uses cos 2x = 1 − 2sin²x", /1-2sin\^2/],
+    ["A1", "6sin²x − sin x − 1 = 0", /6sin\^2x-sinx-1=0/],
+    ["M1", "Factorises: (3sin x + 1)(2sin x − 1) = 0", /\(3sinx\+1\)\(2sinx-1\)|\(2sinx-1\)\(3sinx\+1\)/],
+    ["A1", "sin x = ½ or sin x = −⅓", /sinx=1\/2.*sinx=-(1\/3|⅓)|sinx=-(1\/3|⅓).*sinx=1\/2/],
+    ["A1", "x = 30° and 150°", /30.*150/],
+    ["A1", "x = 199.5° and 340.5°", /199\.5.*340\.5/]],
+   model:"cos 2x = 1 − 2sin²x, so 3(1 − 2sin²x) + sin x = 2.\n6sin²x − sin x − 1 = 0\n(3sin x + 1)(2sin x − 1) = 0, so sin x = 1/2 or sin x = −1/3.\nsin x = 1/2: x = 30° or 150°.\nsin x = −1/3: x = 180° + 19.5° = 199.5° or 360° − 19.5° = 340.5°.",
+   tip:"There are three forms of cos 2x. Pick the one that matches the other trig function in the equation: here that’s sin."}],
+
+ "ma-parametric-equations":[
+  {m:5, q:"The curve C has parametric equations x = 4cos t, y = 2sin 2t, for 0 ≤ t ≤ π/2.\n(a) Find the coordinates of the two points where C meets the x-axis.\n(b) Find the exact area of the region enclosed by C and the x-axis.", ms:[
+    ["B1", "(4, 0) when t = 0 and (0, 0) when t = π/2", /\(4,0\).*\(0,0\)|\(0,0\).*\(4,0\)/],
+    ["M1", "Uses ∫ y (dx/dt) dt with dx/dt = −4sin t", /-4sint/],
+    ["A1", "Gets ∫ 16sin²t cos t dt from 0 to π/2", /16sin\^2tcost/],
+    ["M1", "Integrates to (16/3)sin³t", /16\/3\)?sin\^3t/],
+    ["A1", "16/3", /=16\/3/]],
+   model:"(a) y = 0 when sin 2t = 0: t = 0 gives (4, 0) and t = π/2 gives (0, 0).\n(b) dx/dt = −4sin t. x goes from 0 to 4 as t goes from π/2 to 0, which takes care of the minus sign.\nArea = ∫ 2sin 2t × 4sin t dt from 0 to π/2. sin 2t = 2sin t cos t, so this is ∫ 16sin²t cos t dt.\n= [(16/3)sin³t] from 0 to π/2 = 16/3.",
+   tip:"Change the limits from x-values to t-values. If your area comes out negative, the limits are the wrong way round."}],
+
+ "ma-further-differentiation":[
+  {m:6, q:"The curve C has equation x² + xy + y² = 12.\n(a) Find dy/dx in terms of x and y.\n(b) Find an equation of the normal to C at the point (2, 2).", ms:[
+    ["M1", "Uses the product rule on xy: x dy/dx + y", /xdy\/dx\+y|y\+xdy\/dx/],
+    ["A1", "2x + y + x dy/dx + 2y dy/dx = 0", /2x\+y\+xdy\/dx\+2ydy\/dx=0|2x\+xdy\/dx\+y\+2ydy\/dx=0/],
+    ["M1", "Collects the dy/dx terms: dy/dx (x + 2y) = −2x − y", /\(x\+2y\)/],
+    ["A1", "dy/dx = −(2x + y)/(x + 2y)", /-\(2x\+y\)\/\(x\+2y\)|\(-2x-y\)\/\(x\+2y\)/],
+    ["M1", "Gradient at (2, 2) is −1, so the normal has gradient 1", /-1/],
+    ["A1", "y = x", /y=x|y-2=1?\(?x-2/]],
+   model:"(a) Differentiate each term: 2x + (x dy/dx + y) + 2y dy/dx = 0.\n2x + y + x dy/dx + 2y dy/dx = 0, so dy/dx (x + 2y) = −(2x + y).\ndy/dx = −(2x + y)/(x + 2y).\n(b) At (2, 2): dy/dx = −6/6 = −1, so the normal has gradient 1.\ny − 2 = 1(x − 2), so y = x.",
+   tip:"xy is a product, so it gives two terms. Forgetting the y on its own is the slip that costs the most here."},
+  {m:4, q:"Air is pumped into a spherical balloon at 40 cm³ s⁻¹. The volume of a sphere is V = (4/3)πr³.\nFind the rate at which the radius is increasing when r = 5 cm, to 3 significant figures.", ms:[
+    ["M1", "dV/dr = 4πr²", /4pir\^2/],
+    ["M1", "Uses the chain rule: dr/dt = dV/dt ÷ dV/dr", /dr\/dt=/],
+    ["A1", "dr/dt = 40/(4π × 25) = 40/(100π)", /40\/\(?100pi|40\/\(4pi\*25\)|2\/\(5pi\)/],
+    ["A1", "0.127 cm s⁻¹", /0\.127/]],
+   model:"dV/dr = 4πr², and dV/dt = 40.\ndr/dt = dV/dt ÷ dV/dr = 40/(4πr²).\nWhen r = 5: dr/dt = 40/(100π) = 0.127 cm s⁻¹.",
+   tip:"Write down the rate you want, dr/dt, then use the chain rule to link it to the one you’re given."}],
+
+ "ma-further-integration":[
+  {m:5, q:"Use integration by parts to show that the integral of x² ln x from x = 1 to x = e is (2e³ + 1)/9.", ms:[
+    ["M1", "Uses parts with u = ln x and dv/dx = x²", /u=lnx|\(x\^3\/3\)lnx|x\^3\/3\*?lnx/],
+    ["A1", "(x³/3) ln x − ∫ (x²/3) dx", /lnx-∫\(?x\^2\/3|lnx-int\w*\(?x\^2\/3/],
+    ["A1", "(x³/3) ln x − x³/9", /lnx-x\^3\/9/],
+    ["M1", "Puts in both limits: (e³/3 − e³/9) − (0 − 1/9)", /e\^3\/3-e\^3\/9/],
+    ["A1", "(2e³ + 1)/9", /\(2e\^3\+1\)\/9/]],
+   model:"Let u = ln x and dv/dx = x². Then du/dx = 1/x and v = x³/3.\n∫ x² ln x dx = (x³/3) ln x − ∫ (x³/3)(1/x) dx = (x³/3) ln x − ∫ (x²/3) dx\n= (x³/3) ln x − x³/9.\nFrom 1 to e: (e³/3 − e³/9) − (0 − 1/9) = 2e³/9 + 1/9 = (2e³ + 1)/9.",
+   tip:"With ln x in a product, make u = ln x. You can’t easily integrate it, but it differentiates to 1/x and cancels a power."}],
+
+ "ma-differential-equations":[
+  {m:5, q:"Solve the differential equation dy/dx = xy², given that y = ½ when x = 0. Give your answer in the form y = f(x).", ms:[
+    ["M1", "Separates the variables: ∫ y⁻² dy = ∫ x dx", /y\^-2dy|1\/y\^2dy|\(1\/y\^2\)dy/],
+    ["A1", "−1/y = x²/2 + c", /-1\/y=x\^2\/2|-1\/y=1\/2x\^2|-y\^-1=/],
+    ["M1", "Uses y = ½ when x = 0 to find c", /c=-2|-2=/],
+    ["A1", "c = −2", /c=-2/],
+    ["A1", "y = 2/(4 − x²)", /y=2\/\(4-x\^2\)|y=1\/\(2-x\^2\/2\)|y=1\/\(2-1\/2x\^2\)/]],
+   model:"∫ y⁻² dy = ∫ x dx\n−1/y = x²/2 + c.\ny = ½ when x = 0: −2 = 0 + c, so c = −2.\n−1/y = x²/2 − 2 = (x² − 4)/2, so y = 2/(4 − x²).",
+   tip:"Find c as soon as you’ve integrated, before you rearrange. It’s much harder to do afterwards."},
+  {m:7, q:"The number of fish in a lake, N, after t months is modelled by dN/dt = kN, where k is a positive constant. There are 800 fish at first and 1000 after 6 months.\n(a) Solve the differential equation to show that N = 800eᵏᵗ.\n(b) Find k to 3 significant figures.\n(c) Find when there will be 2000 fish, to 3 significant figures.\n(d) Give one reason why the model may not be right in the long run.", ms:[
+    ["M1", "Separates the variables: ∫ 1/N dN = ∫ k dt", /1\/ndn|\(1\/n\)dn/],
+    ["A1", "ln N = kt + c", /lnn=kt\+c|ln\|n\|=kt\+c/],
+    ["A1", "Uses N = 800 at t = 0 to get N = 800e^(kt)", /c=ln800|n=800e\^\(?kt|a=800/],
+    ["M1", "Uses 1000 = 800e^(6k)", /800e\^\(?6k|e\^\(?6k\)?=1\.25/],
+    ["A1", "k = 0.0372", /0\.0372/],
+    ["A1", "t = 24.6 months", /24\.6/],
+    ["B1", "The numbers can’t grow without limit: food, space or disease would hold them back", /food|space|limit|disease|predator|forever/]],
+   model:"(a) ∫ (1/N) dN = ∫ k dt, so ln N = kt + c.\nN = 800 when t = 0, so c = ln 800. ln N − ln 800 = kt, so N = 800e^(kt).\n(b) 1000 = 800e^(6k), so 6k = ln 1.25 and k = 0.0372.\n(c) 2000 = 800e^(kt), so kt = ln 2.5 and t = 0.9163/0.03719 = 24.6 months.\n(d) The model says the number grows for ever, but food and space in the lake are limited.",
+   tip:"Keep k in your calculator as ln 1.25 ÷ 6. Using the rounded 0.0372 can change the third figure in part (c)."}],
+
+ "ma-vectors-in-3d":[
+  {m:5, q:"The points A, B and C have coordinates (2, 1, −1), (4, 5, 3) and (8, 3, −1).\n(a) Show that triangle ABC is isosceles.\n(b) Find the size of angle ABC, to 1 decimal place.", ms:[
+    ["M1", "Finds AB = (2, 4, 4) or BC = (4, −2, −4)", /\(2,4,4\)|2i\+4j\+4k|\(4,-2,-4\)|4i-2j-4k/],
+    ["A1", "AB = 6 and BC = 6, so the triangle is isosceles", /=6.*=6/],
+    ["B1", "AC = √40", /sqrt\(?40|6\.32/],
+    ["M1", "Uses the cosine rule: cos B = (36 + 36 − 40)/(2 × 6 × 6)", /36\+36-40/],
+    ["A1", "63.6°", /63\.6/]],
+   model:"(a) AB = (2, 4, 4), so |AB| = √(4 + 16 + 16) = 6.\nBC = (4, −2, −4), so |BC| = √(16 + 4 + 16) = 6.\nAB = BC, so the triangle is isosceles.\n(b) AC = (6, 2, 0), so |AC| = √40.\ncos B = (36 + 36 − 40)/(2 × 6 × 6) = 32/72, so B = 63.6°.",
+   tip:"In a 3D question, finding all three side lengths turns it into an ordinary triangle. Then the cosine rule does the rest."}],
+
+ "ma-conditional-probability":[
+  {m:4, q:"30% of the emails sent to a school are spam. A filter flags 96% of spam emails, and flags 4% of the others by mistake.\n(a) Find the probability that an email is flagged.\n(b) An email has been flagged. Find the probability that it isn’t spam, to 3 significant figures.", ms:[
+    ["M1", "Adds two branches: 0.3 × 0.96 + 0.7 × 0.04", /0?\.3\*0?\.96.*0?\.7\*0?\.04|0?\.288\+0?\.028/],
+    ["A1", "0.316", /0?\.316/],
+    ["M1", "Divides P(not spam and flagged) by P(flagged): 0.028/0.316", /0?\.028\/0?\.316/],
+    ["A1", "0.0886", /0?\.0886/]],
+   model:"(a) P(flagged) = 0.3 × 0.96 + 0.7 × 0.04 = 0.288 + 0.028 = 0.316.\n(b) P(not spam | flagged) = P(not spam and flagged)/P(flagged) = 0.028/0.316 = 0.0886.",
+   tip:"“Has been flagged” is the given, so its probability goes on the bottom. A quick tree diagram stops you mixing up the branches."}],
+
+ "ma-normal-distribution":[
+  {m:6, q:"The lifetimes of a type of battery are normally distributed with mean 20 hours and standard deviation 3 hours.\n(a) Find the probability that a battery lasts more than 24 hours.\n(b) Four batteries are chosen at random. Find the probability that at least one of them lasts more than 24 hours.\n(c) A battery has already lasted 20 hours. Find the probability that it lasts more than 24 hours.\nGive your answers to 3 significant figures.", ms:[
+    ["M1", "Uses N(20, 3²), or z = (24 − 20)/3", /1\.33|n\(20,|4\/3/],
+    ["A1", "0.0912", /0?\.0912/],
+    ["M1", "1 − 0.9088⁴", /0?\.908\d?\^4|0?\.909\^4/],
+    ["A1", "0.318", /0?\.318/],
+    ["M1", "Divides by P(X > 20) = 0.5", /0?\.0912\/0?\.5/],
+    ["A1", "0.182", /0?\.182/]],
+   model:"(a) X ~ N(20, 3²). z = (24 − 20)/3 = 1.333, so P(X > 24) = 0.0912.\n(b) P(none of them) = 0.9088⁴ = 0.682, so P(at least one) = 1 − 0.9088⁴ = 0.318.\n(c) P(X > 24 | X > 20) = P(X > 24)/P(X > 20) = 0.0912/0.5 = 0.182.",
+   tip:"“At least one” nearly always means 1 − P(none). And “has already lasted” is a sign of conditional probability."}],
+
+ "ma-further-hypothesis-testing":[
+  {m:4, q:"For 10 runners, the product moment correlation coefficient between weekly training time and 5 km race time is r = −0.684.\nThe critical value for a one-tailed test at the 5% level with n = 10 is 0.5494.\nTest, at the 5% level of significance, whether there is evidence of a negative correlation.", ms:[
+    ["B1", "H₀: ρ = 0, H₁: ρ < 0", /(ρ|rho|p)=0.*(ρ|rho|p)<0/],
+    ["M1", "Compares −0.684 with −0.5494", /0?\.5494/],
+    ["A1", "−0.684 < −0.5494, so reject H₀", /reject/],
+    ["A1", "There is evidence that runners who train for longer have lower 5 km times", /evidence/]],
+   model:"H₀: ρ = 0, H₁: ρ < 0.\n−0.684 < −0.5494, so r is in the critical region and we reject H₀.\nThere is evidence, at the 5% level, of a negative correlation: runners who train for longer tend to have lower 5 km times.",
+   tip:"Write the hypotheses with ρ, not r, and finish in context. r is for the sample; ρ is for the whole population."}],
+
+ "ma-friction-and-slopes":[
+  {m:7, q:"A block P of mass 4 kg is on a rough plane inclined at 30° to the horizontal. It is joined by a light inextensible string, over a smooth pulley at the top of the plane, to a ball Q of mass 5 kg that hangs freely. The coefficient of friction between P and the plane is 0.25. The system is released from rest and Q moves down.\nTake g = 9.8 m s⁻². Find\n(a) the acceleration of the system\n(b) the tension in the string.", ms:[
+    ["B1", "R = 4g cos 30° = 33.9 N", /4gcos\(?30|33\.9/],
+    ["M1", "Friction = 0.25R = 8.49 N, acting down the plane", /8\.49|0\.25r|0\.25\*33/],
+    ["M1", "F = ma for Q: 5g − T = 5a", /5g-t=5a|49-t=5a/],
+    ["M1", "F = ma for P: T − 4g sin 30° − F = 4a", /t-4gsin30.*=4a|t-19\.6-.*=4a/],
+    ["A1", "Adds them: 49 − 19.6 − 8.49 = 9a", /=9a/],
+    ["A1", "a = 2.32 m s⁻²", /2\.32/],
+    ["A1", "T = 37.4 N", /37\.4/]],
+   model:"P: R = 4g cos 30° = 33.9 N, so friction = 0.25R = 8.49 N. P moves up the plane, so friction acts down it.\nQ: 5g − T = 5a.\nP: T − 4g sin 30° − 8.49 = 4a.\n(a) Add them: 49 − 19.6 − 8.49 = 9a, so a = 2.32 m s⁻².\n(b) T = 49 − 5 × 2.324 = 37.4 N.",
+   tip:"Decide which way P moves before you draw friction: it always acts against the motion."}],
+
+ "ma-projectiles":[
+  {m:6, q:"A golf ball is hit from a point O on level ground with speed 35 m s⁻¹ at an angle α above the horizontal, where sin α = 3/5. Take g = 9.8 m s⁻².\nFind\n(a) the time the ball is in the air\n(b) how far from O it lands\n(c) its greatest height above the ground.", ms:[
+    ["B1", "Components: 35 × 4/5 = 28 across and 35 × 3/5 = 21 up", /28.*21|21.*28/],
+    ["M1", "Puts the height equal to 0: 21t − 4.9t² = 0", /21t-4\.9t\^2=0|42\/9\.8/],
+    ["A1", "4.29 s", /4\.29/],
+    ["A1", "120 m", /120/],
+    ["M1", "Uses v² = u² + 2as upwards with v = 0: 0 = 21² − 19.6h", /21\^2-19\.6|441\/19\.6|21\^2-2\*9\.8/],
+    ["A1", "22.5 m", /22\.5/]],
+   model:"sin α = 3/5, so cos α = 4/5. Across: 28 m s⁻¹. Up: 21 m s⁻¹.\n(a) 21t − 4.9t² = 0, so t = 42/9.8 = 4.29 s.\n(b) 28 × 4.2857 = 120 m.\n(c) At the top the upward velocity is 0: 0 = 21² − 19.6h, so h = 441/19.6 = 22.5 m.",
+   tip:"sin α = 3/5 is a 3-4-5 triangle, so you can write down cos α = 4/5. Working out the angle only adds rounding errors."},
+  {m:7, q:"A ball is thrown from a window 10 m above level ground, with speed 15 m s⁻¹ at 30° above the horizontal. Take g = 9.8 m s⁻².\n(a) Find how long the ball takes to reach the ground.\n(b) Find how far it lands from the foot of the building.\n(c) State one assumption you have made about the ball.", ms:[
+    ["M1", "Uses s = ut + ½at² vertically with s = −10 (or 10, taking down as positive)", /-10=|10=-7\.5t/],
+    ["A1", "4.9t² − 7.5t − 10 = 0", /4\.9t\^2-7\.5t-10=0|-10=7\.5t-4\.9t\^2/],
+    ["M1", "Solves the quadratic and keeps the positive answer", /sqrt|formula|positive/],
+    ["A1", "2.39 s", /2\.39/],
+    ["M1", "Uses 15cos 30° × t", /15cos\(?30|12\.99/],
+    ["A1", "31.0 m", /31\.0|31m/],
+    ["B1", "No air resistance, or the ball is a particle with no spin", /airresistance|particle|spin/]],
+   model:"(a) Taking up as positive, u = 15 sin 30° = 7.5: −10 = 7.5t − 4.9t².\n4.9t² − 7.5t − 10 = 0, so t = (7.5 + √(7.5² + 196))/9.8 = 2.39 s (the other answer is negative).\n(b) 15cos 30° × 2.386 = 31.0 m.\n(c) There is no air resistance.",
+   tip:"Choose which way is positive and stick to it. The ground is below the window, so s = −10 if up is positive."}],
+
+ "ma-equilibrium-and-ladders":[
+  {m:6, q:"A uniform ladder AB of mass 20 kg and length 6 m rests with its foot A on rough horizontal ground and its top B against a smooth vertical wall. The ladder makes an angle of 70° with the ground and is about to slip. Take g = 9.8 m s⁻².\nFind\n(a) the force the wall exerts on the ladder\n(b) the coefficient of friction between the ladder and the ground.", ms:[
+    ["M1", "Takes moments about A, with the weight at the middle", /3cos\(?70|3\*cos\(?70/],
+    ["A1", "S × 6 sin 70° = 20g × 3 cos 70°", /6sin\(?70\)?(deg)?=20g\*3cos\(?70|s\*6\*?sin\(?70\)?(deg)?=196\*3\*?cos/],
+    ["A1", "S = 35.7 N", /35\.7/],
+    ["B1", "Vertically: R = 20g = 196 N", /196/],
+    ["M1", "Horizontally: friction = S, and friction = μR", /f=s|f=ur|frictionisequal|friction=s/],
+    ["A1", "μ = 0.182", /0?\.182/]],
+   model:"Let S be the force from the wall, R the reaction from the ground and F the friction.\n(a) Moments about A: S × 6 sin 70° = 20g × 3 cos 70°, so S = 98/tan 70° = 35.7 N.\n(b) Vertically: R = 20g = 196 N. Horizontally: F = S = 35.7 N.\nIt’s about to slip, so F = μR and μ = 35.67/196 = 0.182.",
+   tip:"Take moments about the foot of the ladder. Two of the unknown forces act there, so they drop out."},
+  {m:5, q:"A sign of weight 40 N hangs in equilibrium from two light strings, AP and BP, tied to it at P. AP makes an angle of 30° with the horizontal and BP makes an angle of 45° with the horizontal, on the other side.\nFind the tension in each string, to 3 significant figures.", ms:[
+    ["M1", "Resolves horizontally: S cos 30° = T cos 45°", /cos\(?30.*=.*cos\(?45|cos\(?45.*=.*cos\(?30/],
+    ["M1", "Resolves vertically: S sin 30° + T sin 45° = 40", /sin\(?30.*sin\(?45.*=40/],
+    ["M1", "Solves the two equations", /0?\.866.*0?\.5|1\.366|s\(/],
+    ["A1", "29.3 N in AP", /29\.3/],
+    ["A1", "35.9 N in BP", /35\.9/]],
+   model:"Let the tensions be S in AP and T in BP.\nHorizontally: S cos 30° = T cos 45°.\nVertically: S sin 30° + T sin 45° = 40.\nsin 45° = cos 45°, so T sin 45° = S cos 30°. Then S(0.5 + 0.8660) = 40, so S = 29.3 N.\nT = 29.28 × cos 30° ÷ cos 45° = 35.9 N.",
+   tip:"The strings are at different angles, so the tensions are different. Give each its own letter."}],
+
+ "ma-motion-with-vectors":[
+  {m:6, q:"At time t seconds a particle has velocity v = (3t² − 4t)i + (6t − 2)j m s⁻¹. When t = 0 its position vector is (2i + j) m.\n(a) Find the magnitude of its acceleration when t = 2.\n(b) Find its position vector when t = 2.", ms:[
+    ["M1", "Differentiates v: a = (6t − 4)i + 6j", /\(6t-4\)i\+6j/],
+    ["A1", "When t = 2, a = 8i + 6j", /8i\+6j/],
+    ["A1", "10 m s⁻²", /10m|=10/],
+    ["M1", "Integrates v: (t³ − 2t²)i + (3t² − 2t)j", /\(t\^3-2t\^2\)i|t\^3-2t\^2/],
+    ["A1", "Adds the starting position 2i + j", /\+2i\+j|\+\(2i\+j\)|\+2\)i/],
+    ["A1", "r = 2i + 9j", /2i\+9j/]],
+   model:"(a) a = dv/dt = (6t − 4)i + 6j. When t = 2, a = 8i + 6j, so |a| = √(8² + 6²) = 10 m s⁻².\n(b) r = ∫ v dt = (t³ − 2t²)i + (3t² − 2t)j + c. When t = 0, r = 2i + j, so c = 2i + j.\nr = (t³ − 2t²)i + (3t² − 2t)j + (2i + j).\nWhen t = 2: r = (0i + 8j) + (2i + j) = 2i + 9j.",
+   tip:"When you integrate a vector, the constant is a vector too. Use the starting position to find it."},
+  {m:5, q:"i and j are unit vectors due east and due north. At noon ship P is at (−4i + 7j) km and ship Q is at (8i − 2j) km. P sails with constant velocity (6i − 2j) km h⁻¹ and Q with constant velocity (2i + j) km h⁻¹.\n(a) Write down the position vectors of P and Q t hours after noon.\n(b) Show that the ships will collide unless one of them changes course, and find where.", ms:[
+    ["M1", "Uses r = r₀ + vt for one of the ships", /\(-4\+6t\)|\(6t-4\)|\(-4i\+7j\)\+t|t\(6i-2j\)/],
+    ["A1", "P: (−4 + 6t)i + (7 − 2t)j and Q: (8 + 2t)i + (−2 + t)j", /\(8\+2t\)i|\(2t\+8\)i|t\(2i\+j\)/],
+    ["M1", "Makes the i parts equal: −4 + 6t = 8 + 2t, so t = 3", /t=3/],
+    ["A1", "Shows that the j parts are equal at the same time: 7 − 2t = −2 + t gives t = 3 too", /7-2t=-2\+t|7-2t=t-2|7-6=1|bothgivet=3|also/],
+    ["A1", "They collide at (14i + j) km", /14i\+j|\(14,1\)/]],
+   model:"(a) P: (−4 + 6t)i + (7 − 2t)j. Q: (8 + 2t)i + (−2 + t)j.\n(b) The i parts are equal when −4 + 6t = 8 + 2t, so 4t = 12 and t = 3.\nThe j parts are equal when 7 − 2t = −2 + t, so 3t = 9 and t = 3 as well.\nBoth parts match at 3 pm, so they collide at (14i + j) km.",
+   tip:"Both the i parts and the j parts have to match at the same time. Checking only one of them isn’t enough to show a collision."}]
 };

@@ -11,9 +11,9 @@
    "Not learned yet" leaves it unrated, and your plan passes over it for now (S.prefs.later). A rating
    you've set yourself is never changed, and the check doesn't touch flashcard scheduling. */
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
-import { SUBJ, KEYS, CONF, topicRef } from '../course.js';
+import { SUBJ, KEYS, CONF, topicRef, nextYear, notYet } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
-import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short } from '../srs.js';
+import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, joins, forNow } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
 import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
@@ -32,12 +32,17 @@ const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
-/* how many cards a quiz on sc ('mix', a subject key, 't:<topic>' or 'd:<topics>') can draw on */
-export const quizCards = sc => poolFor(sc).filter(c => c.q && c.a).length;
+/* the cards a quiz on sc ('mix', a subject key, 't:<topic>' or 'd:<topics>') can draw on. In a quiz on a whole subject, or
+   on everything, a card you've never seen has to be one that would join your review as well, unless that leaves too few */
+function quizPool(sc) {
+  const all = poolFor(sc).filter(c => c.q && c.a); if (scIds(sc)) return all;
+  const L = all.filter(c => !isNew(c) || joins(c)); return L.length >= 4 ? L : all.filter(forNow);
+}
+export const quizCards = sc => quizPool(sc).length;
 
 /* due cards first, then ones you've seen (lowest ease first), then new ones from your weakest topics */
 function pickCards(sc) {
-  const ids = scIds(sc), pool = poolFor(sc).filter(c => c.q && c.a);
+  const ids = scIds(sc), pool = quizPool(sc);
   const due = shuffle(pool.filter(isDue));
   const seen = shuffle(pool.filter(c => !isNew(c) && !isDue(c))).sort((a, b) => (S.srs[a.id].e || 2.5) - (S.srs[b.id].e || 2.5));
   const nw = shuffle(pool.filter(isNew)).sort((a, b) => prio(a.topic) - prio(b.topic));
@@ -81,12 +86,12 @@ function spend() { if (Q?.spent) { logTime(Q.spent, 'Quiz', 'quiz'); Q.spent = {
 
 /* ---------- the weak-spot check ---------- */
 const BROAD = /practice|practical|essay|^NEA|skills/i;   // catch-all topics that one question can't rate
-const usable = id => !S.conf[id] && !BROAD.test(topicRef(id).t) && deck(id).cards.some(c => !c.mine);
+const usable = id => !S.conf[id] && !nextYear(id) && !BROAD.test(topicRef(id).t) && deck(id).cards.some(c => !c.mine);
 /* unrated topics with built-in cards: papers take turns within a subject, then subjects take turns;
-   topics you said you haven't learned yet come last */
+   topics you said you haven't learned yet come last, and next year's aren't asked about */
 export function checkTopics(sc = 'mix') {
   const per = (sc === 'mix' ? KEYS : [sc]).map((k, j) => {
-    const L = shuffle(SUBJ[k].papers.flatMap(p => p.ids.filter(usable).map(id => ({id, p:p.p, j})))), later = x => !!S.prefs.later?.[x.id];
+    const L = shuffle(SUBJ[k].papers.flatMap(p => p.ids.filter(usable).map(id => ({id, p:p.p, j})))), later = x => notYet(x.id);
     return [...rr(L.filter(x => !later(x)), x => x.p), ...rr(L.filter(later), x => x.p)];
   });
   return rr(per.flat(), x => x.j).map(x => x.id);

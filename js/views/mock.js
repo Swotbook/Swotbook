@@ -5,8 +5,7 @@
    only pauses it. What's saved with the rest of your revision is each answer, as an ordinary attempt at that question, and
    the paper itself, as a round in S.qz: {id, d, at, g:'mock', k, name, s, m, t, lim, q:[[question, topic, mark, out of, seconds]]} */
 import { $, esc, T0, uid, fmtDay, emit } from '../util.js';
-import { STATS, MECH } from '../boards.js';
-import { SUBJ, KEYS, topicRef } from '../course.js';
+import { SUBJ, KEYS, topicRef, splitByYear, yearNow, notYet } from '../course.js';
 import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
@@ -44,17 +43,20 @@ export function mockOn() {
 /* ---------- choosing the questions ---------- */
 /* the papers you can ask for. Maths goes by Pure, Statistics and Mechanics, as pure questions come up on several papers.
    wide: a paper that can ask about anything, so it draws on the whole course, but mostly on its own topics */
-const part = t => STATS.includes(t) ? 'Statistics' : MECH.includes(t) ? 'Mechanics' : 'Pure';
-const papers = k => k === 'ma' ? ['Pure', 'Statistics', 'Mechanics'].map(name => ({name, ids:SUBJ.ma.papers.flatMap(p => p.ids.filter((_, i) => part(p.t[i]) === name))}))
+const papers = k => splitByYear(k) ? [...new Set(SUBJ[k].papers.map(p => p.s))].map(name => ({name, ids:SUBJ[k].papers.filter(p => p.s === name).flatMap(p => p.ids)}))
   : SUBJ[k].papers.map(p => ({name:p.p, ids:p.ids, wide:/\b(any topic|all topics|all modules)\b/i.test(p.p + ' ' + p.d)}));
-/* what a paper can cover: the whole course, topics you've started, your weak ones, or one paper. Topics you've said you
-   haven't learned yet are left out, unless you ask for the paper they're on */
+/* what a paper can cover: the whole course, topics you've started, your weak ones, one paper or one year. Topics you've
+   said you haven't learned yet are left out, unless you ask for the paper they're on. In Year 1, so are Year 2's, unless
+   you ask for both years */
 function scopes(k) {
-  const all = SUBJ[k].papers.flatMap(p => p.ids.flatMap(id => questionsFor(id))).filter(yours), later = S.prefs.later || {}, tried = new Set(S.exq.map(a => a.topic));
-  const known = all.filter(q => S.conf[q.topic] || !later[q.topic]), begun = {}, has = id => begun[id] ??= !!S.conf[id] || tried.has(id) || deck(id).cards.some(c => S.srs[c.id]);
-  const L = [['all', 'Whole course', known], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
-  papers(k).forEach((p, i) => { const own = all.filter(q => p.ids.includes(q.topic)); if (own.length) L.push(['p' + i, p.name, p.wide ? [...new Set([...known, ...own])] : own, p.wide ? p.ids : null]); });
-  return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (id[0] === 'p' || q.length < known.length))).map(([id, name, list, own]) => ({id, name, list, own, m:marks(list)}));
+  const all = SUBJ[k].papers.flatMap(p => p.ids.flatMap(id => questionsFor(id))).filter(yours), tried = new Set(S.exq.map(a => a.topic));
+  const known = all.filter(q => S.conf[q.topic] || !notYet(q.topic)), begun = {}, has = id => begun[id] ??= !!S.conf[id] || tried.has(id) || deck(id).cards.some(c => S.srs[c.id]);
+  const split = splitByYear(k), y1 = split && yearNow() === 1, fits = y1 ? known : all;
+  const L = [['all', y1 ? 'All of Year 1' : 'Whole course', known], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
+  if (split && !y1) for (const y of [1, 2]) L.push(['y' + y, `Year ${y}`, all.filter(q => topicRef(q.topic).y === y)]);
+  papers(k).forEach((p, i) => { const own = fits.filter(q => p.ids.includes(q.topic)); if (own.length) L.push(['p' + i, p.name, p.wide ? [...new Set([...known, ...own])] : own, p.wide ? p.ids : null]); });
+  if (y1) L.push(['y', 'Year 1 and Year 2', all]);
+  return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (!['mine', 'weak'].includes(id) || q.length < known.length))).map(([id, name, list, own]) => ({id, name, list, own, m:marks(list)}));
 }
 /* no single question takes more than about four fifths of a paper */
 const usable = (list, want) => list.filter(q => q.m <= Math.max(want * .8, 4));
@@ -108,7 +110,7 @@ export const pastRow = z => `<li><button type="button" class="mm-row" data-mz="$
 function start() {
   const sc = scopes(O.k).find(x => x.id === O.scope) || scopes(O.k)[0], L = build(sc, O.size); if (!L.length) return;
   const m = marks(L), was = M; qs = L;
-  M = {k:O.k, name:sc.id[0] === 'p' ? sc.name : '', ids:L.map(q => q.id), m, lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
+  M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
   keep(true); paper();
   if (was) notice('Your other paper was thrown away.', () => { M = was; keep(); resumeMock(); });
 }

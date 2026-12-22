@@ -14,6 +14,7 @@ import { startQuiz, quizCards } from './quiz.js';
 import { openTopic } from './subjects.js';
 import { norm } from '../parsecards.js';
 import { newDeck, knownSubject, addSubject, setBoard, MAX_NAME } from '../decks.js';
+import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 import { startMaker, renderMaker, initMaker } from './maker.js';
 import { startMatch } from './match.js';
 import { stat, plural, openPage, renderPage, leavePage, initPage } from './deckpage.js';
@@ -84,22 +85,23 @@ function renderMine() {
     ${L.length > SOME ? `<button type="button" class="ghost x" id="fcAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${L.length}`}</button>` : ''}`;
 }
 
-/* the ready-made decks for one subject, folded by paper */
+/* the ready-made decks for one subject, folded by paper. Maths goes by year: one at a time, folded into its parts */
 function renderDecks() {
   const K = KEYS.filter(k => SUBJ[k].papers.length), off = S.prefs.ready === 'off'; $('fcReady').hidden = !K.length; if (!K.length) return;
   /* put away until you ask, if you said you'd start with your own */
   const shut = off && !shelf && !picking, b = $('fcShelf'); b.hidden = !off || picking; b.textContent = shut ? 'Show' : 'Hide'; b.setAttribute('aria-expanded', !shut); $('fcSubj').hidden = shut;
   if (shut) { $('fcDecks').innerHTML = `<p class="note fc-shut">One for every topic in ${esc(K.map(k => SUBJ[k].name).join(', ').replace(/, ([^,]+)$/, ' and $1'))}, if you ever want them.</p>`; return; }
-  const k = sub, cs = deckCards(SUBJ[k].papers.flatMap(p => p.ids)), l = cs.filter(learned).length, n = off ? 0 : ready(k);
+  const k = sub, groups = ofYear(SUBJ[k].papers), cs = deckCards(groups.flatMap(p => p.ids)), l = cs.filter(learned).length, n = off ? 0 : ready(k);
   $('fcSubj').innerHTML = K.length > 1 ? K.map(x => `<button type="button" data-sub="${x}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('') : ''; centre($('fcSubj'));
-  const papers = SUBJ[k].papers.map(p => ({p, rows:p.ids.map(id => [id, stat(id)])})).map(x => ({...x, du:x.rows.reduce((a, [, s]) => a + s.du, 0)}));
+  const papers = groups.map(p => ({p, rows:p.ids.map(id => [id, stat(id)])})).map(x => ({...x, du:x.rows.reduce((a, [, s]) => a + s.du, 0)}));
   /* to begin with, the paper with the most due is open (or the first) */
   const first = papers.reduce((a, x) => x.du > a.du ? x : a, papers[0]);
-  $('fcDecks').innerHTML = `<div class="dk-sum"><p class="note">${esc(SUBJ[k].board)} · ${n0(l)} of ${n0(cs.length)} learned</p>
+  $('fcDecks').innerHTML = `<div class="dk-sum"><p class="note">${esc(SUBJ[k].board)} · ${n0(l)} of ${n0(cs.length)}${groups[0].y ? ` Year ${yearShown()} cards` : ''} learned</p>
       <div class="row">${off ? '' : `<button type="button" class="ghost x" data-fs="${k}" ${n ? '' : 'disabled'}>${n ? `Study ${esc(SUBJ[k].name)} · ${n}` : 'Caught up'}</button>`}${ownDecks().length ? '' : `<button type="button" class="ghost x" id="fcSeveral" aria-pressed="${picking}">${picking ? 'Done picking' : 'Pick several'}</button>`}</div></div>
+    ${yearSwitch(k)}${yearWaits(k)}
     ${papers.map(({p, rows, du}) => {
       const key = k + '|' + p.p, on = folds.has(key) ? folds.get(key) : p.p === first.p.p;
-      return `<details class="dk-p" data-fold="${esc(key)}" ${on ? 'open' : ''}><summary><span>${esc(p.p)}</span><em>${du ? `<b>${du} due</b>` : plural(rows.length, 'deck')}</em></summary>
+      return `<details class="dk-p" data-fold="${esc(key)}" ${on ? 'open' : ''}><summary><span>${esc(groupName(p))}</span><em>${du ? `<b>${du} due</b>` : plural(rows.length, 'deck')}</em></summary>
         <ul class="dk-list">${rows.map(([id, s]) => deckRow(id, s)).join('')}</ul></details>`;
     }).join('')}
     <label class="lchk fc-join"><input type="checkbox" id="fcJoin" ${off ? '' : 'checked'}><span>Add new cards from these to my daily review</span></label>`;
@@ -219,7 +221,7 @@ export function openDeck(id, o) {
 function closeDeck() {
   const was = open; if (was) leavePage(); open = '';
   if (list && was) return renderCards();   // back to the list you came from
-  list = ''; const r = was && topicRef(was); if (r && SUBJ[r.k].papers.length && !r.own) sub = r.k; renderCards();
+  list = ''; const r = was && topicRef(was); if (r && SUBJ[r.k].papers.length && !r.own) { sub = r.k; showYearOf(was); } renderCards();
   const at = () => document.querySelector(`#fcBrowse [data-deck="${CSS.escape(was)}"]`);
   if (was && !find) { const f = at()?.closest('details'); if (f) f.open = true; }
   scrollTo({top:0, behavior:'instant'});
@@ -232,6 +234,9 @@ export function openCards(what, o) {
   home(); go('cards');
   if (what === 'new') openNew(o); else if (what === 'notes' || what === 'video') openMaker({mode:what}); else if (what) openDeck(what, o);
 }
+
+/* to a subject's ready-made decks */
+export function openReady(k) { sub = k; shelf = true; openCards(); $('fcReady').scrollIntoView({block:'start', behavior:'instant'}); }
 
 export function initCards() {
   onEnter('cards', renderCards);

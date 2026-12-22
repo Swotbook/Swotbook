@@ -3,8 +3,47 @@
    the other boards, and leaves out what a board doesn't teach.
    {subject: {board: {topic: 'source topic 0 2, another topic'}}}. Source topics are written without the subject letters.
    The numbers are the question's place in that topic's list; no numbers means all of them. A topic listed here shows only
-   what's listed. Topics where you choose an option have {option: '…'} instead. */
+   what's listed. Topics where you choose an option have {option: '…'} instead.
+   Maths is the same on every board, and its questions were written when it had fewer, bigger topics: this says where each
+   one belongs now that it's split by year. */
+const MATHS = {
+  'ma-proof':'proof 0 2 3',
+  'ma-algebra-and-functions':'algebra-and-functions 3, quadratics',
+  'ma-equations-and-inequalities':'algebra-and-functions 1, equations-and-inequalities',
+  'ma-coordinate-geometry':'coordinate-geometry 2 3, straight-lines',
+  'ma-circles':'coordinate-geometry 0 1, circles',
+  'ma-polynomials-and-factor-theorem':'algebra-and-functions 0, polynomials-and-factor-theorem',
+  'ma-binomial-expansion':'sequences-and-series 2, binomial-expansion',
+  'ma-trigonometry':'trigonometry 0, trig-identities-and-equations',
+  'ma-vectors':'vectors 1 3 4',
+  'ma-differentiation':'differentiation 0 2 1, paper-2-mixed-pure-practice 0, differentiation 4',
+  'ma-integration':'integration 0 1 4',
+  'ma-data-presentation-and-interpretation':'data-presentation-and-interpretation 1 3',
+  'ma-charts-and-outliers':'data-presentation-and-interpretation 0, charts-and-outliers',
+  'ma-correlation-and-regression':'data-presentation-and-interpretation 2, correlation-and-regression',
+  'ma-probability':'probability 0 2 4',
+  'ma-statistical-distributions':'statistical-distributions 0 2 4',
+  'ma-hypothesis-testing':'hypothesis-testing 0 1 3',
+  'ma-kinematics':'kinematics 0 3 4',
+  'ma-forces-and-newton-s-laws':'forces-and-newton-s-laws 1 2 4',
+  'ma-variable-acceleration':'kinematics 2, variable-acceleration',
+  'ma-proof-by-contradiction':'proof 1, proof-by-contradiction',
+  'ma-partial-fractions':'paper-2-mixed-pure-practice 1, partial-fractions',
+  'ma-functions-and-modulus':'algebra-and-functions 2, functions-and-modulus',
+  'ma-sequences-and-series':'sequences-and-series 0 1 3',
+  'ma-radians':'trigonometry 2, radians',
+  'ma-compound-and-double-angles':'trigonometry 1 3, compound-and-double-angles',
+  'ma-parametric-equations':'paper-2-mixed-pure-practice 2 3, parametric-equations',
+  'ma-further-differentiation':'differentiation 3, further-differentiation',
+  'ma-further-integration':'integration 2 3, further-integration',
+  'ma-vectors-in-3d':'vectors 0 2, vectors-in-3d',
+  'ma-conditional-probability':'probability 1 3, conditional-probability',
+  'ma-normal-distribution':'statistical-distributions 1 3, normal-distribution',
+  'ma-further-hypothesis-testing':'hypothesis-testing 2, further-hypothesis-testing',
+  'ma-friction-and-slopes':'forces-and-newton-s-laws 0 3, friction-and-slopes',
+  'ma-projectiles':'kinematics 1, projectiles'};
 export const LENT = {
+  ma:{edexcel:MATHS, aqa:MATHS, ocr:MATHS},
   ch:{
     aqa:{
       'ch-atomic-structure':'atomic-structure, electrons-and-bonding 1',

@@ -61,7 +61,7 @@ const kept = () => M.mode === 'video' ? (M.notes || M.text).trim() : M.keep && n
 const opt = (v, t, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(t)}</option>`;
 const deckOpts = () => opt('new', 'A new deck', M.to === 'new')
   + (ownDecks().length ? `<optgroup label="Your decks">${ownDecks().map(d => opt(d.id, d.n, d.id === M.to)).join('')}</optgroup>` : '')
-  + (M.mode === 'video' ? '' : KEYS.filter(k => !SUBJ[k].own).map(k => `<optgroup label="${esc(SUBJ[k].name)}, ready-made">${SUBJ[k].papers.flatMap(p => p.ids).map(id => opt(id, topicLabel(id), id === M.to)).join('')}</optgroup>`).join(''));
+  + (M.mode === 'video' ? '' : KEYS.filter(k => !SUBJ[k].own).flatMap(k => [...new Set(SUBJ[k].papers.map(p => p.y))].map(y => `<optgroup label="${esc(SUBJ[k].name)}${y ? ` Year ${y}` : ''}, ready-made">${SUBJ[k].papers.filter(p => p.y === y).flatMap(p => p.ids).map(id => opt(id, topicLabel(id), id === M.to)).join('')}</optgroup>`)).join(''));
 const where = () => `<div class="mk-to"><label>Put them in<select id="mkDeck">${deckOpts()}</select></label>
     ${M.to === 'new' ? `<label>Name<input id="mkName" maxlength="${MAX_NAME}" value="${esc(M.n)}" placeholder="Name your deck" autocomplete="off"></label>
     ${KEYS.length > 1 ? `<label>Subject<select id="mkSubj">${KEYS.map(k => opt(k, SUBJ[k].name, k === M.k)).join('')}</select></label>` : ''}` : ''}</div>

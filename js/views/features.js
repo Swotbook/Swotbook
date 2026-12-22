@@ -162,7 +162,7 @@ function home() {
 function results(words, raw) {
   const ids = [...KEYS, 'own'].flatMap(k => topicGroups(k).flatMap(p => p.ids)), mine = id => !!topicRef(id).own;
   const topics = ids.filter(id => has(topicLabel(id) + ' ' + SUBJ[topicRef(id).k].name, words)).sort((a, b) => mine(b) - mine(a)).slice(0, 6)
-    .map(id => { const k = topicRef(id).k, own = mine(id); return row(own ? 'card' : 'topic', act(() => { if (own) openCards(id); else { openTopic(id); go('subjects'); } }), mark(topicLabel(id), words), esc(SUBJ[k].name) + (own ? ' · your deck' : ''), ` style="--c:var(--${k})"`); });
+    .map(id => { const k = topicRef(id).k, own = mine(id); return row(own ? 'card' : 'topic', act(() => { if (own) openCards(id); else { openTopic(id); go('subjects'); } }), mark(topicLabel(id), words), esc(SUBJ[k].name) + (own ? ' · your deck' : topicRef(id).y ? ` · Year ${topicRef(id).y}` : ''), ` style="--c:var(--${k})"`); });
   const cards = allCards().filter(c => c.q && has(c.q + ' ' + c.a, words));
   const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90), mark(c.a, words, 90), ` style="--c:var(--${c.k})"`));
   const qs = [];

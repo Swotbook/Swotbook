@@ -24,7 +24,7 @@ let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs', typed
 /* exams are in May and June: from September onwards the next sitting is next summer */
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
 const short = l => l.replace(/ \(.*\)$/, '');
-const CARDS = '1,500', QS = '400';   // 1,547 cards and 412 questions when this was written
+const CARDS = '1,800', QS = '450';   // 1,814 cards and 467 questions when this was written
 const inClaude = () => !!window.claude;
 
 /* line icons, drawn like the ones in the app's menu */
@@ -54,7 +54,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
         <p class="lpa-eye">Good evening</p>
         <p class="lpa-h">Today</p>
         <div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
-        <div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Differentiation</span>
+        <div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Further differentiation</span>
           <p>What is the derivative of sin 3x?</p>
           <div class="lpa-opts"><span>−cos 3x</span><span class="ok">3 cos 3x ${ico('check', '')}</span><span>cos 3x</span></div></div>
       </div>

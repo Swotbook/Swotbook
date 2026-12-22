@@ -16,10 +16,18 @@ const PEARSON = 'https://qualifications.pearson.com/en/qualifications/edexcel-a-
 const AQA = 'https://www.aqa.org.uk/subjects/';
 const OCR = 'https://www.ocr.org.uk/qualifications/as-and-a-level/';
 
-const PURE = ['Proof', 'Algebra and functions', 'Coordinate geometry', 'Sequences and series', 'Trigonometry', 'Exponentials and logarithms', 'Differentiation', 'Integration', 'Numerical methods', 'Vectors'];
-export const STATS = ['Statistical sampling', 'Data presentation and interpretation', 'Probability', 'Statistical distributions', 'Hypothesis testing'];
-export const MECH = ['Quantities and units', 'Kinematics', 'Forces and Newton’s laws', 'Moments'];
-const MIXED = ['Mixed pure practice', 'ma-paper-2-mixed-pure-practice'];
+/* A level Maths. Every board teaches the same content, so they share one list of topics, split into the two years: Year 1
+   is what's in the AS level, Year 2 is the rest. Some topics keep an id from when there were fewer, bigger ones, so
+   what's saved about them still fits. js/data/cards-maths.js says which cards each topic has. */
+const MATHS = [
+  [1, 'Pure', ['Proof', 'Indices and surds', ['Quadratics', 'ma-algebra-and-functions'], 'Equations and inequalities', 'Graphs and transformations', ['Straight lines', 'ma-coordinate-geometry'], 'Circles', 'Polynomials and factor theorem', 'Binomial expansion', 'Sine and cosine rules', ['Trig identities and equations', 'ma-trigonometry'], 'Vectors', 'Differentiation', 'Integration', 'Exponentials and logarithms']],
+  [1, 'Statistics', [['Sampling', 'ma-statistical-sampling'], ['Averages and spread', 'ma-data-presentation-and-interpretation'], 'Charts and outliers', 'Correlation and regression', 'Probability', ['Binomial distribution', 'ma-statistical-distributions'], 'Hypothesis testing']],
+  [1, 'Mechanics', [['Modelling and units', 'ma-quantities-and-units'], ['Constant acceleration', 'ma-kinematics'], ['Forces and motion', 'ma-forces-and-newton-s-laws'], 'Variable acceleration']],
+  [2, 'Pure', ['Proof by contradiction', 'Partial fractions', 'Functions and modulus', 'Sequences and series', 'Binomial expansion, any power', 'Radians', 'Sec, cosec and cot', 'Compound and double angles', 'Parametric equations', 'Further differentiation', 'Further integration', 'Differential equations', 'Numerical methods', 'Vectors in 3D']],
+  [2, 'Statistics', ['Conditional probability', 'Normal distribution', 'Further hypothesis testing']],
+  [2, 'Mechanics', ['Moments', 'Friction and slopes', 'Projectiles', 'Equilibrium and ladders', 'Motion with vectors']]];
+/* on = the exam papers each part comes up on. A group has its year (y) and its part (s) as well as a name */
+const maths = on => MATHS.map(([y, s, t]) => ({p:`Year ${y} · ${s}`, d:on[s].length > 2 ? 'All three papers' : on[s].length > 1 ? `Papers ${on[s].join(' and ')}` : `Paper ${on[s][0]}`, y, s, on:on[s], t}));
 const NEA = ['NEA: question and plan', 'NEA: fieldwork and data', 'NEA: write-up'];
 const NEA_D = 'Independent investigation · 3,000–4,000 words · 20%';
 
@@ -28,27 +36,17 @@ export const CATALOGUE = {
     edexcel:{label:'Edexcel', code:'9MA0', home:true, legacy:true,
       spec:PEARSON + 'mathematics-2017.html', past:PAST.edexcel, pmt:PMT + 'maths-revision/a-level-edexcel/',
       sum:'Three 2-hour papers, each 100 marks and one third of the A level. Papers 1 and 2 are pure maths; Paper 3 is statistics (Section A) and mechanics (Section B). A calculator is allowed in all papers.',
-      groups:[
-        {p:'Paper 1 · Pure 1', d:'2h · 100 marks', t:PURE},
-        {p:'Paper 2 · Pure 2', d:'2h · 100 marks', t:['Paper 2 mixed pure practice']},
-        {p:'Paper 3 · Statistics', d:'half of 2h · 50 marks', t:STATS},
-        {p:'Paper 3 · Mechanics', d:'half of 2h · 50 marks', t:MECH}],
+      groups:maths({Pure:[1, 2], Statistics:[3], Mechanics:[3]}),
       exams:[['Paper 1: Pure Mathematics 1', '2h'], ['Paper 2: Pure Mathematics 2', '2h'], ['Paper 3: Statistics and Mechanics', '2h']]},
     aqa:{label:'AQA', code:'7357',
       spec:AQA + 'mathematics/a-level/mathematics-7357', past:PAST.aqa, pmt:PMT + 'maths-revision/',
       sum:'Three 2-hour papers, each 100 marks and one third of the A level. Any pure content can come up on any paper; Paper 2 adds mechanics and Paper 3 adds statistics.',
-      groups:[
-        {p:'Paper 1 · Pure', d:'2h · 100 marks', t:PURE},
-        {p:'Paper 2 · Pure and mechanics', d:'2h · 100 marks', t:[MIXED, ...MECH]},
-        {p:'Paper 3 · Pure and statistics', d:'2h · 100 marks', t:STATS}],
+      groups:maths({Pure:[1, 2, 3], Mechanics:[2], Statistics:[3]}),
       exams:[['Paper 1: Pure', '2h'], ['Paper 2: Pure and Mechanics', '2h'], ['Paper 3: Pure and Statistics', '2h']]},
     ocr:{label:'OCR A', code:'H240',
       spec:OCR + 'mathematics-a-h230-h240-from-2017/', past:PAST.ocr, pmt:PMT + 'maths-revision/',
       sum:'Three 2-hour papers, each 100 marks. Paper 1 is pure maths; Paper 2 is pure and statistics; Paper 3 is pure and mechanics.',
-      groups:[
-        {p:'Paper 1 · Pure mathematics', d:'2h · 100 marks', t:[...PURE, MIXED]},
-        {p:'Paper 2 · Pure and statistics', d:'2h · 100 marks', t:STATS},
-        {p:'Paper 3 · Pure and mechanics', d:'2h · 100 marks', t:MECH}],
+      groups:maths({Pure:[1, 2, 3], Statistics:[2], Mechanics:[3]}),
       exams:[['Paper 1: Pure Mathematics', '2h'], ['Paper 2: Pure Mathematics and Statistics', '2h'], ['Paper 3: Pure Mathematics and Mechanics', '2h']]}
   }},
 

@@ -18,6 +18,7 @@ import { renderExams, initExams } from './views/exams.js';
 import { renderProgress, initProgress } from './views/progress.js';
 import { renderPrefs, initSettings } from './views/settings.js';
 import { initOptions } from './views/options.js';
+import { initYears } from './views/years.js';
 import { renderCloud, initCloud } from './views/cloud.js';
 import { initAccount } from './views/account.js';
 import { renderTimer, initFocus } from './views/focus.js';
@@ -41,7 +42,7 @@ setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initOptions(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();

@@ -1,6 +1,6 @@
 /* Flashcard decks and spaced repetition. */
 import { slug, iso, addDays, today, T0 } from './util.js';
-import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks } from './course.js';
+import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks, nextYear } from './course.js';
 import { S } from './store.js';
 
 /* the cards you made, by topic: worked out again only when some have been added or deleted */
@@ -12,17 +12,15 @@ function yours(id) {
 /* all cards for a topic: built-in cards (for the chosen option, if any) plus your own. A deck you made has only yours */
 export function deck(id) {
   const r = topicRef(id), L = LEARN[id] || {};
-  let spec = HOME[r.k] ? L.s || '' : '', cards = [], variant = '', choices = null;
+  let spec = HOME[r.k] || L.any ? L.s || '' : '', cards = [], variant = '', choices = null;
   const pick = V => { choices = Object.keys(V); variant = S.prefs.choice?.[r.k + '-' + r.t] || ''; return V[variant]; };
-  const lent = x => (x || []).map(([q, a, cid]) => ({id:cid, q, a}));
-  if (L.xv) cards = lent(pick(L.xv));
-  else if (L.x) cards = lent(L.x);
+  /* x: cards ready to use. In Maths they have a worked answer a, a short answer s and three tempting wrong answers w */
+  if (L.xv) cards = pick(L.xv) || [];
+  else if (L.x) cards = L.x;
   else if (L.v && HOME[r.k]) {
     const V = pick(L.v);
     if (V) { spec = V.s || ''; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
-  } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}))
-    /* practice questions: worked answer a, short answer s and three tempting wrong answers w for the quiz */
-    .concat((L.p || []).map(([q, a, s, w], i) => ({id:'p:' + id + ':' + i, q, a, s, w})));
+  } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}));
   cards = cards.concat(yours(id));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
@@ -68,9 +66,12 @@ const setFirst = id => { try { localStorage.setItem(FK, id); } catch (e) {} };
 /* sc: as for poolFor, or 'hard' (your 20 trickiest cards, due or not).
    Cards come in a fresh random order each time. New cards from red topics still come before amber,
    unrated and green ones (shuffled within each), and subjects (or topics) still take turns.
-   New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready).
+   New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready) or
+   if they're for next year (joins).
    Decks you picked ('d:') always give you something: with nothing due or new, every card in them, shuffled. */
-const joins = c => !!c.mine || S.prefs.ready !== 'off';
+export const joins = c => !!c.mine || (S.prefs.ready !== 'off' && !nextYear(c.topic));
+/* the cards that count towards a subject for now: next year's don't until you've started on them */
+export const forNow = c => !!c.mine || !isNew(c) || !nextYear(c.topic);
 export function buildQueue(sc) {
   const out = sc === 'hard' ? shuffle(hardest().slice(0, 20)) : sc.startsWith('a:') ? shuffle(poolFor(sc)) : mixed(sc);
   if (!out.length && sc.startsWith('d:')) out.push(...shuffle(poolFor(sc)));

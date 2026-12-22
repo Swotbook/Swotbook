@@ -18,12 +18,12 @@
    toasts then come back. What Pip has said today is kept on this device only (localStorage 'swotbook-buddy'). */
 import { $, esc, dayDiff, T0, iso, addDays, today, parseISO } from '../util.js';
 import { S, putPrefs, topicLabel, refresh } from '../store.js';
-import { SUBJ, KEYS, topicRef, topicIds } from '../course.js';
+import { SUBJ, KEYS, topicRef, myTopics } from '../course.js';
 import { go, onEnter } from '../router.js';
 import { nextExam } from '../derive.js';
 import { reduced } from '../motion.js';
 import { summary, setSpeaker, fmt } from '../xp.js';
-import { queueSize, allCards, deck, isDue, isNew, hardest, ivl, short } from '../srs.js';
+import { queueSize, allCards, deck, isDue, isNew, joins, hardest, ivl, short } from '../srs.js';
 import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { startFocus, focusMins, ticking } from './focus.js';
@@ -346,7 +346,7 @@ function pickCard() {
   let L = all.filter(isDue); if (L.length) return {c:one(L), kind:'due'};
   L = hardest().filter(c => c.q && c.a).slice(0, 12); if (L.length) return {c:one(L), kind:'hard'};
   L = all.filter(c => !isNew(c)); if (L.length) return {c:one(L), kind:'seen'};
-  L = all.filter(isNew); if (L.length) return {c:one(L), kind:'nw'};
+  L = all.filter(c => isNew(c) && joins(c)); if (L.length) return {c:one(L), kind:'nw'};
   return null;
 }
 function quizMe(mine) {
@@ -419,8 +419,9 @@ function nextView(mine, i) {
 }
 
 /* ---------- How am I doing? Facts from your own data, the most telling first ---------- */
-const paperNo = p => /\d+/.exec(p)?.[0];
-const paperIds = e => { const n = paperNo(e.p); return n ? [...new Set(SUBJ[e.k].papers.filter(g => paperNo(g.p) === n).flatMap(g => g.ids))] : []; };
+/* the topics that come up on an exam: its paper's, or in Maths every part that's on that paper */
+const paperNo = p => +/\d+/.exec(p)?.[0] || 0;
+const paperIds = e => { const n = paperNo(e.p); return n ? [...new Set(SUBJ[e.k].papers.filter(g => g.on ? g.on.includes(n) : paperNo(g.p) === n).flatMap(g => g.ids))] : []; };
 const canReview = id => deck(id).cards.some(c => isDue(c) || isNew(c));
 const reviseTopic = id => [`Revise ${topicLabel(id)}`, () => { if (canReview(id)) startSession('t:' + id, 'today'); else { startFocus(topicRef(id)?.k || KEYS[0], id, focusMins()); go('today'); } }];
 function insights() {
@@ -449,7 +450,7 @@ function insights() {
       act:[`Practise ${SUBJ[lo.k].name}`, () => more.due + more.nw ? startSession(lo.k, 'today') : startQuiz(lo.k, 'today')]});
   } else if (memo.length) out.push({score:50, html:`When your ${name(memo[0].k)} flashcards come up, you remember <b>${memo[0].p}%</b> of them.`});
   /* topic ratings */
-  const conf = KEYS.map(k => { const ids = [...new Set(topicIds(k))], c = {k, red:ids.filter(id => S.conf[id] === 1), green:ids.filter(id => S.conf[id] === 3).length, all:ids.length}; return c; });
+  const conf = KEYS.map(k => { const ids = [...new Set(myTopics(k))], c = {k, red:ids.filter(id => S.conf[id] === 1), green:ids.filter(id => S.conf[id] === 3).length, all:ids.length}; return c; });
   const G = conf.reduce((a, c) => a + c.green, 0), R = conf.reduce((a, c) => a + c.red.length, 0), A = conf.reduce((a, c) => a + c.all, 0);
   if (G + R) {
     const w = [...conf].sort((a, b) => b.red.length - a.red.length)[0];

@@ -785,6 +785,13 @@ label.fc-join{margin:14px 0 0;color:var(--mut)}
 .dk-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 10px}
 .dk-sum .note,.dk-sum .row{margin:0}
 .dk-sum .row{gap:8px}
+/* Year 1 or Year 2 (Maths), and the note on a year that's waiting */
+.seg.yr{margin:0 0 12px}
+.seg.yr button{min-width:92px}
+.yr-wait{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 14px;padding:12px 16px;border-radius:var(--r);background:var(--card2)}
+.yr-wait p{flex:1 1 280px;margin:0;font-size:15px;line-height:1.45;color:var(--mut)}
+#lYear .seg.yr{margin-bottom:16px}
+@media(max-width:600px){.seg.yr{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 .dk-p{border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin:0 0 10px}
 .dk-p summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;list-style:none;cursor:pointer;font-weight:600;border-radius:inherit}
 .dk-p summary::-webkit-details-marker{display:none}

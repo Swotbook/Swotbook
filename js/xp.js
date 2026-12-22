@@ -4,7 +4,7 @@
    counts revision done before points existed. The only things kept for it are your quiz rounds (S.qz),
    the goal you chose, and (in this browser) which badges you've already been shown. */
 import { $, iso, parseISO, addDays, today, T0 } from './util.js';
-import { SUBJ, KEYS } from './course.js';
+import { SUBJ, KEYS, nextYear } from './course.js';
 import { S } from './store.js';
 import { allCards, learned } from './srs.js';
 import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
@@ -120,7 +120,7 @@ const BADGES = [
   ['hw10', 'On it', 'Tick off 10 homework tasks', 'hw', 10, c => c.hw],
 ];
 function counts(s) {
-  const g = goal(), lists = KEYS.map(k => SUBJ[k].papers.flatMap(p => p.ids)).filter(L => L.length), focus = S.sess.filter(x => x.kind === 'Focus timer');
+  const g = goal(), lists = KEYS.map(k => SUBJ[k].papers.flatMap(p => p.ids).filter(id => !nextYear(id))).filter(L => L.length), focus = S.sess.filter(x => x.kind === 'Focus timer');
   return {
     best:s.st.best, goalDays:Object.values(s.m).filter(x => x >= g).length,
     reviews:Object.values(S.stats.days || {}).reduce((a, d) => a + (+d.n || 0), 0), learned:allCards().filter(learned).length,

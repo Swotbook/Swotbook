@@ -58,7 +58,7 @@ function head(s, k, own) {
   return `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> ${own ? 'Flashcards' : esc(SUBJ[k].name)}</button>
     <div class="panel dk-head">
       <div class="dk-name"><h2 id="dkTitle" tabindex="-1">${t}</h2>${own ? '<button type="button" class="ghost x" id="dkEdit">Edit</button>' : ''}</div>
-      ${own ? `<p class="dk-sub"><span class="sw"></span>${esc(SUBJ[k].name)}</p>` : ''}
+      ${own || d.r.y ? `<p class="dk-sub"><span class="sw"></span>${esc(own ? SUBJ[k].name : d.r.paper)}</p>` : ''}
       ${d.choices ? `<div class="opt">Your option<select data-dchoice="${esc(k + '-' + d.r.t)}" aria-label="Your option for ${t}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}
       ${s.n ? `<p class="fc-st">${n0(s.l)} of ${n0(s.n)} learned${on ? ` · ${on} on the way` : ''}</p>
       <div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned, ${on} on the way"><i style="width:${s.l / s.n * 100}%"></i><i class="on" style="width:${on / s.n * 100}%"></i></div>
