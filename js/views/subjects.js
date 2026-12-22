@@ -7,7 +7,7 @@ import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards, startCheck, checkTopics } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
-import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, parseScheme } from '../questions.js';
+import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, parseScheme, brief } from '../questions.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
 import { toast, notice } from '../xp.js';
 import { makeCards, aiMsg, imgMax, imgTypes } from '../ai.js';
@@ -57,7 +57,7 @@ function examBlock() {
   const k = lSubj;
   if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
   const qs = questionsFor(lTopic);
-  const rows = qs.map((q, i) => { const b = bestOf(q.id), first = q.q.split('\n')[0]; return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'}${yours(q) ? '' : ' · ' + esc(q.v)}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 140 ? first.slice(0, 137) + '…' : first)}</span></div><em>${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
+  const rows = qs.map((q, i) => { const b = bestOf(q.id); return `<li><div><b>Q${i + 1}</b> · ${q.m} mark${q.m === 1 ? '' : 's'}${yours(q) ? '' : ' · ' + esc(q.v)}${q.mine ? ' · added by you' : ''}<span class="xq">${esc(brief(q))}</span></div><em>${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button>${q.mine ? `<button type="button" class="ghost x" data-qdel="${esc(q.mine)}" aria-label="Delete this question">Delete</button>` : ''}</li>`; }).join('');
   return `<div class="block"><h4>Exam questions</h4>
     ${qs.length ? `<ol class="xlist">${rows}</ol>` : `<p style="margin:0 0 12px">${hasBank(k) ? 'No built-in exam questions for this topic yet.' : 'No built-in exam questions for this subject yet.'} Add one from a real past paper below, with its mark scheme.</p>`}
     <p class="note">Timed at about the pace of the real papers. You mark each answer against its mark scheme. For full papers: <a href="${esc(PAST[k] || SPECS[k]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[k].board)} past papers and mark schemes ↗</a></p>

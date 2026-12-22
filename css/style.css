@@ -408,6 +408,7 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .xlist li>div{font-size:13px;font-weight:500;color:var(--mut)}
 .xlist li>div b{color:var(--ink)}
 .xlist li>div span{display:block;font-size:15px;font-weight:400;color:var(--ink);margin-top:2px}
+.xlist li>div .xq{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .xlist em{font-style:normal;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
 .xlist button{min-height:38px;padding:0 16px;font-size:14px}
 @media(max-width:520px){.xlist li{grid-template-columns:minmax(0,1fr) auto}.xlist li>div{grid-column:1/-1}.xlist em{justify-self:start}}

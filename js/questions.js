@@ -55,6 +55,8 @@ export function questionsFor(id) {
 export const yours = q => !q.v || !!S.prefs.choice?.[q.k + '-' + topicRef(q.topic)?.t];
 /* where a question comes from, by name: your option, or the option it belongs to if you haven't chosen one */
 export const placeOf = q => q.v && !yours(q) ? q.v : topicLabel(q.topic);
+/* a question on a line or two of a list. All of it runs on, because the first line is often only the set-up */
+export const brief = q => { const t = q.q.replace(/\s+/g, ' ').trim(); return t.length > 170 ? t.slice(0, 170).replace(/\s+\S*$/, '') + '…' : t; };
 export function findQuestion(qid) { const t = topicOf(qid); return t && topicRef(t) ? questionsFor(t).find(y => y.id === qid) || null : null; }
 /* the topic a question is listed under on your board */
 export function topicOf(qid) {

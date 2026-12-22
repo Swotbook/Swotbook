@@ -5,7 +5,7 @@ import { $, esc, iso, addDays, today } from '../util.js';
 import { SUBJ, KEYS, PAST, PMT, topicRef } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { go, onEnter } from '../router.js';
-import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, placeOf } from '../questions.js';
+import { hasBank, bankReady, loadBank, questionsFor, bestOf, yours, placeOf, brief } from '../questions.js';
 import { openQuestion, started, lastStarted } from './exam.js';
 import { openMock, resumeMock, mockOn } from './mock.js';
 import { openTopic, currentTopic } from './subjects.js';
@@ -42,8 +42,8 @@ const WORDS = [
 ];
 
 const row = q => {
-  const b = bestOf(q.id), first = q.q.split('\n')[0];
-  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(F.k ? placeOf(q) : SUBJ[q.k].name)}</b>${F.k ? '' : ` · ${esc(placeOf(q))}`} · ${q.m} mark${q.m === 1 ? '' : 's'}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
+  const b = bestOf(q.id);
+  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(F.k ? placeOf(q) : SUBJ[q.k].name)}</b>${F.k ? '' : ` · ${esc(placeOf(q))}`} · ${q.m} mark${q.m === 1 ? '' : 's'}${q.mine ? ' · added by you' : ''}<span class="xq">${esc(brief(q))}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button></li>`;
 };
 /* a paper or an answer you're part way through, with the way back to it */
 function renderOn() {
