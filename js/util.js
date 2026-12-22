@@ -16,3 +16,17 @@ export const dayDiff = s => Math.round((parseISO(s) - today()) / 864e5);
 export const fmtDay = s => parseISO(s).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const hrs = m => { const h = m / 60; return (h < 10 ? Math.round(h * 10) / 10 : Math.round(h)) + 'h'; };
+/* Draws html into an element, but only when it has changed and you aren't typing in it. force draws it whatever (and keeps
+   your place in the box). An element with nothing in it is hidden. */
+const drawn = new WeakMap();
+export function draw(id, html, force) {
+  const el = $(id), a = document.activeElement, on = el.contains(a), typing = on && a.matches('textarea,input:not([type=checkbox])');
+  if (!force && (drawn.get(el) === html || typing)) return;
+  const at = typing ? [a.selectionStart, a.selectionEnd] : null;
+  drawn.set(el, html); el.innerHTML = html; el.hidden = !html;
+  if (on && a.id) { const b = $(a.id); b?.focus({preventScroll:true}); if (at && b?.setSelectionRange) try { b.setSelectionRange(...at); } catch (e) {} }
+}
+/* a text box as tall as its words */
+export const fit = t => { if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; } };
+/* a row of buttons that slides sideways on phones: brings the one that's on into the middle */
+export function centre(row) { const b = row.querySelector('[aria-pressed=true]'); if (!b || row.scrollWidth <= row.clientWidth) return; const r = row.getBoundingClientRect(), x = b.getBoundingClientRect(); row.scrollLeft += x.left + x.width / 2 - r.left - r.width / 2; }

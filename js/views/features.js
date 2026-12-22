@@ -2,7 +2,7 @@
    topics, flashcards, exam questions and every tool in Swotbook, each one a button that takes you straight to it.
    With nothing typed it offers quick starts and the tools, grouped. The arrow keys move through the results. */
 import { $, esc, T0, parseISO } from '../util.js';
-import { KEYS, SUBJ, ALL_TOPICS, topicRef } from '../course.js';
+import { KEYS, SUBJ, topicRef, topicGroups } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { allCards, queueSize, optionTopics } from '../srs.js';
 import { hasBank, loadBank, bankReady, questionsFor, placeOf } from '../questions.js';
@@ -12,8 +12,8 @@ import { startSession } from './study.js';
 import { suggestions, startFocus, focusMins } from './focus.js';
 import { go } from '../router.js';
 import { startCheck, checkTopics, startQuiz } from './quiz.js';
-import { openImport, currentTopic, openTopic } from './subjects.js';
-import { reveal, makeFromNotes } from './flashcards.js';
+import { openTopic } from './subjects.js';
+import { reveal, openCards } from './flashcards.js';
 import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
@@ -37,8 +37,13 @@ const LIST = () => [
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
     ['Fill in dates from a timetable', 'Choose the PDF or a photo of your exam or mock timetable, or paste it. Your dates fill themselves in for you to check.', 'dates'],
   ]],
+  ['Make your own', [
+    ['Make a deck', 'Your own flashcards for any subject, even one that isn’t listed. Type them one after another, or paste a set from Quizlet, Anki or a spreadsheet.', 'newdeck'],
+    ['Make cards from your notes', 'Scan a photo of your notes, choose a PDF or paste them, check the cards it finds, and save them as a deck. The notes stay with it.', 'make'],
+    ['Notes and cards from a YouTube video', 'Paste a video’s link, make notes on it with the times in, and turn them into flashcards.', 'video'],
+  ]],
   ['Learn it', [
-    ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, each card coming back just before you’d forget it.` : 'A deck for every topic, with cards that come back just before you’d forget them.', 'cards'],
+    ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, along with your own. Each card comes back just before you’d forget it.` : 'Your own decks, with cards that come back just before you’d forget them.', 'cards'],
     ['Learn new cards', 'Meet up to eight new cards at a time: read each one, pick its answer, then recall it.', 'cards'],
     ['Study the decks you pick', 'Open a deck to study just that, or tap Pick several to put a few together.', 'cards'],
     ['Match game', 'Pair five questions with their answers against the clock, and beat your best time. Open any deck and tap Match.', 'cards'],
@@ -49,8 +54,6 @@ const LIST = () => [
     ['Quick quizzes', 'Rounds of 10 multiple-choice questions from your cards. Runs of right answers earn more XP.', 'cards'],
     ['Blurting', 'Write everything you remember about a topic, then tick off the key points you got.', 'subjects'],
     ['Weak-spot check', 'Twelve quick questions that rate your topics for you, so you know where to start.', 'check', () => checkTopics().length >= 4],
-    ['Make cards from your notes', 'Scan a photo of your notes, choose a PDF or paste them, check the cards it finds, and add them to a deck. Sets from Quizlet or Anki work too.', 'make'],
-    ['Import cards into a topic', 'Paste a set from Quizlet, Anki or a spreadsheet straight into a topic.', 'import'],
   ]],
   ['Practise for the exam', [
     ['Exam questions', 'Timed questions in the style of the real papers, marked point by point against a mark scheme.', 'questions'],
@@ -80,7 +83,7 @@ const LIST = () => [
     ['Sounds', 'Little sounds for right and wrong answers, card flips, levels and Pip. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
-    ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR.', 'mysubj'],
+    ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR, or add your own: History, Economics, anything.', 'mysubj'],
     ['Your options', 'Coasts or glaciers, Astrophysics or Electronics: say which ones your school teaches, and your cards and questions match.', 'opts', () => optionTopics().length > 0],
   ]],
   ['Your data', [
@@ -102,8 +105,9 @@ const AT = {
   dates: () => openDates(),
   opts: () => openOptions(document.body.dataset.tab),
   check: () => startCheck('mix', 'today'),
-  import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
-  make: () => makeFromNotes(),
+  newdeck: () => openCards('new'),
+  make: () => openCards('notes'),
+  video: () => openCards('video'),
   log: () => { go('today'); $('logBox').open = true; reveal($('logBox'), $('sSubj')); },
   mock: () => openMock(),
   retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
@@ -156,18 +160,19 @@ function home() {
 }
 /* with something typed: topics, flashcards, exam questions and tools that match every word */
 function results(words, raw) {
-  const topics = ALL_TOPICS.filter(id => has(topicLabel(id) + ' ' + (SUBJ[topicRef(id)?.k]?.name || ''), words)).slice(0, 6)
-    .map(id => { const k = topicRef(id).k; return row('topic', act(() => { openTopic(id); go('subjects'); }), mark(topicLabel(id), words), esc(SUBJ[k].name), ` style="--c:var(--${k})"`); });
+  const ids = [...KEYS, 'own'].flatMap(k => topicGroups(k).flatMap(p => p.ids)), mine = id => !!topicRef(id).own;
+  const topics = ids.filter(id => has(topicLabel(id) + ' ' + SUBJ[topicRef(id).k].name, words)).sort((a, b) => mine(b) - mine(a)).slice(0, 6)
+    .map(id => { const k = topicRef(id).k, own = mine(id); return row(own ? 'card' : 'topic', act(() => { if (own) openCards(id); else { openTopic(id); go('subjects'); } }), mark(topicLabel(id), words), esc(SUBJ[k].name) + (own ? ' · your deck' : ''), ` style="--c:var(--${k})"`); });
   const cards = allCards().filter(c => c.q && has(c.q + ' ' + c.a, words));
   const cardRows = cards.slice(0, 5).map(c => row('card', act(() => { go('cards'); const f = $('fcFind'); f.value = raw; f.dispatchEvent(new Event('input')); reveal(f); }), mark(c.q, words, 90), mark(c.a, words, 90), ` style="--c:var(--${c.k})"`));
   const qs = [];
-  for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of SUBJ[k].papers.flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
+  for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of topicGroups(k).flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
   const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
   const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
     .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
   const evs = S.ev.filter(v => EV[v.t] && has(evName(v) + ' ' + EV[v.t].n + ' ' + (SUBJ[v.k]?.name || ''), words)).sort((a, b) => (evEnd(a) < T0()) - (evEnd(b) < T0()) || a.d.localeCompare(b.d)).slice(0, 4)
     .map(v => row('tool', act(() => openCalendar(v.d)), mark(evName(v), words), esc([EV[v.t].n, parseISO(v.d).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})].join(' · ')), SUBJ[v.k] ? ` style="--c:var(--${v.k})"` : ''));
-  const out = group('Topics', topics) + group('On your calendar', evs) + group('Flashcards', cardRows, cards.length > 5 ? `${cards.length} found` : '') + group('Exam questions', qRows, qs.length > 5 ? `${qs.length} found` : '') + group('Tools', tools);
+  const out = group(topics.length && ids.some(mine) ? 'Topics and decks' : 'Topics', topics) + group('On your calendar', evs) + group('Flashcards', cardRows, cards.length > 5 ? `${cards.length} found` : '') + group('Exam questions', qRows, qs.length > 5 ? `${qs.length} found` : '') + group('Tools', tools);
   return out || `<p class="empty">Nothing matches “${esc(raw)}”. Try a topic, like “moments” or “cell”, or a word from a question.</p>`;
 }
 function render(raw = '') {

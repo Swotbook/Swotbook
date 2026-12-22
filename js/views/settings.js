@@ -29,7 +29,7 @@ const setGoal = i => { S.prefs.goal = GL[i]; putPrefs(); refresh(); };
 
 export function renderPrefs() {
   const opts = optionTopics();
-  $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${SUBJ[k].name}</b> <span>${esc(SUBJ[k].board)}</span>${opts.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
+  $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${esc(SUBJ[k].name)}</b> <span>${esc(SUBJ[k].board || 'Your own decks')}</span>${opts.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
   if (document.activeElement !== $('setTarget')) { const t = weekTarget(); $('setTarget').value = Math.min(30, t); showTarget(t); }
   if (document.activeElement !== $('newPer')) { const n = +S.prefs.newPerDay || 15; $('newPer').value = nearest(n); showNew(n); }
   $('newMeet').checked = S.prefs.meet !== 'off';
@@ -64,7 +64,7 @@ export function initSettings() {
   $('bkLoad').addEventListener('click', () => {
     try {
       const o = JSON.parse($('bkText').value); if (!Array.isArray(o.hw) || !Array.isArray(o.sess)) throw 0;
-      S.hw.forEach(h => put('h-' + h.id, null)); S.sess.forEach(s => put('s-' + s.id, null)); S.my.forEach(c => put('c-' + c.id, null));
+      S.hw.forEach(h => put('h-' + h.id, null)); S.sess.forEach(s => put('s-' + s.id, null)); S.my.forEach(c => put('c-' + c.id, null)); S.decks.forEach(d => put('d-' + d.id, null));
       S.exq.forEach(x => put('x-' + x.id, null)); S.myq.forEach(q => put('q-' + q.id, null)); S.qz.forEach(z => put('z-' + z.id, null)); S.ev.forEach(v => put('e-' + v.id, null));
       replaceS(o); putAll(); reloaded(); setStatus('Backup restored.');
     } catch (e) { setStatus('That doesn’t look like a backup from this page.'); }

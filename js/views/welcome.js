@@ -1,10 +1,11 @@
 /* First visit: the intro page (what Swotbook is, how it works, questions people ask), then pick your
-   subjects, exam boards and exam year, and any options your school chose. The same picker opens from Settings.
+   subjects, exam boards and exam year, and add any subject that isn't listed. Then start from the ready-made decks
+   (choosing any options your school picked) or from your own. The same picker opens from Settings.
    Everything the intro says is true of this site: no reviews, user numbers or board logos, and the
    card and question counts are rounded down from the built-in decks (decks only ever grow). */
 import { $, esc } from '../util.js';
 import { CATALOGUE, SUBJECT_ORDER } from '../boards.js';
-import { S, putPrefs } from '../store.js';
+import { S, putPrefs, refresh } from '../store.js';
 import { optionTopics } from '../srs.js';
 import { go } from '../router.js';
 import { applyCourse } from '../setup.js';
@@ -13,8 +14,12 @@ import { configured, cloud, onCloud } from '../sync/cloud.js';
 import { FEEDBACK_URL } from '../config.js';
 import { mountPips } from '../pip.js';
 import { unset, optionMenu } from './options.js';
+import { knownSubject, ownSubject, absorb } from '../decks.js';
+import { openCards, OTHERS } from './flashcards.js';
 
-let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs';
+/* step: 'intro', 'pick', 'start' (ready-made decks or your own) or 'opts' · draft: the subjects you're picking · typed: what's in the
+   box for another subject, and why it can't be added as it is */
+let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs', typed = '', why = '';
 
 /* exams are in May and June: from September onwards the next sitting is next summer */
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
@@ -30,6 +35,7 @@ const I = {
   plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   quiz:'<path d="M13.5 2 4.5 13.5h6.2L9.6 22l9.4-12.2h-6.4z"/>',
   today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  pen:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 8l3 3"/>',
   scan:'<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>',
   check:'<path d="M5 12.5l4.2 4.2L19 7"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
@@ -58,12 +64,12 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
 </div>`;
 
 const FEATS = [
-  ['cards', 'Flashcards that time themselves', `A deck for every topic, each card coming back just before you’d forget it. Over ${CARDS} are already written for your specs, or scan your notes to make your own.`],
+  ['cards', 'Flashcards that time themselves', `A deck for every topic, each card coming back just before you’d forget it. Make your own decks, or start from over ${CARDS} cards already written for your specs.`],
   ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For all six subjects.`],
   ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
   ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
   ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
-  ['scan', 'Your own decks in seconds', 'Type cards, paste them in, or take a photo of your notes. They mix in with everything else you’re learning.'],
+  ['scan', 'Your own decks in seconds', 'Type cards, paste them in, photograph your notes, or start from a YouTube video. They work for any subject, even one that isn’t listed.'],
 ];
 const FAQ = () => {
   const subj = SUBJECT_ORDER.map(k => `<li><b>${esc(CATALOGUE[k].name)}</b>: ${Object.values(CATALOGUE[k].boards).map(B => esc(B.label)).join(', ')}</li>`).join('');
@@ -72,7 +78,7 @@ const FAQ = () => {
     ['Do I need an account?', inClaude() ? '<p>No. This copy saves your progress to your Claude account automatically.</p>'
       : configured ? '<p>No. Without one, your progress saves in this browser on this device. A free account backs it up and lets you carry on from your phone, laptop or a school computer.</p>'
       : '<p>No. Your progress saves in this browser on this device, and you can copy a backup from Settings at any time.</p>'],
-    ['Which subjects and exam boards does it cover?', `<ul>${subj}</ul><p>Each course follows that board’s specification, topic by topic.</p>`],
+    ['Which subjects and exam boards does it cover?', `<ul>${subj}</ul><p>Each course follows that board’s specification, topic by topic. Taking something else, such as History or Economics? Add it yourself and make your own decks for it. The quizzes, calendar and progress work just the same.</p>`],
     ['Are the exam questions from real past papers?', '<p>No. They’re written in the style of the papers, with mark schemes in the same style. Each subject also links to your board’s past papers.</p>'],
     ...(inClaude() ? [] : [['Does it work offline?', '<p>Yes. Once it has loaded, it keeps working without the internet. You can also add it to your phone’s home screen like an app.</p>']]),
     ['Is Swotbook made by an exam board?', '<p>No. Swotbook is independent and isn’t affiliated with or endorsed by AQA, Pearson Edexcel or OCR. Board names are only used to show which specification a course follows.</p>'],
@@ -126,7 +132,7 @@ function intro() {
     <p class="lp-eye">How it works</p>
     <h2>Up and running in a minute</h2>
     <ol class="lp-steps">
-      <li><h3>Pick your subjects</h3><p>Choose each subject’s exam board and the year you sit your exams. Swotbook loads that specification’s topics, papers and flashcards.</p></li>
+      <li><h3>Pick your subjects</h3><p>Choose each subject’s exam board, or add one of your own. Then use the ready-made decks or make yours: you can mix them however you like.</p></li>
       <li><h3>See where you stand</h3><p>Rate your topics, or take a two-minute check quiz that rates them for you.</p></li>
       <li><h3>Revise a little every day</h3><p>Today shows what’s due and suggests what to do next. Ten minutes still counts.</p></li>
     </ol>
@@ -160,7 +166,7 @@ function intro() {
 
 export function openPicker(to) {
   editing = !!S.prefs.course; step = 'pick'; back = typeof to === 'string' ? to : 'prefs';
-  draft = {...(S.prefs.course || {})}; year = +S.prefs.year || 0;
+  draft = {...(S.prefs.course || {})}; year = +S.prefs.year || 0; typed = why = '';
   renderWelcome(); go('welcome');
   $('wlc').querySelector('h2')?.focus();
 }
@@ -170,9 +176,22 @@ export function openOptions(to) {
   editing = true; step = 'opts'; back = to || 'prefs';
   renderWelcome(); go('welcome'); $('wlc').querySelector('h2')?.focus();
 }
-/* which subjects have topics with a choice of options, so the button can say there's another step */
-const OPTS = {ph:['aqa'], ge:['aqa', 'edexcel', 'ocr'], ps:['aqa', 'edexcel', 'ocr']};
-const more = () => !editing && Object.entries(draft).some(([k, b]) => OPTS[k]?.includes(b));
+/* the subjects in the draft with ready-made decks. With none, there's nothing to choose between */
+const made = () => Object.keys(draft).filter(k => CATALOGUE[k]);
+/* the first thing to decide: whose flashcards. The other kind is always there too, so neither is a door closing */
+const start = () => { const n = made().length, one = n === 1 ? CATALOGUE[made()[0]].name : ''; return `<button type="button" class="lp-back" id="wBack2">Back</button>
+    <h2 tabindex="-1">How do you want to start?</h2>
+    <p class="note" style="margin:0 0 18px">You can use both, and change your mind whenever you like.</p>
+    <div class="w-ways"><button type="button" data-from="own">${ico('pen')}<span><b>With my own decks</b><em>Type them, or make them from your notes or a YouTube video. The ready-made ones stay out of your way until you want them.</em></span></button>
+      <button type="button" data-from="made">${ico('cards')}<span><b>With ready-made decks</b><em>${one ? `One for every ${esc(one)} topic` : `One for every topic in your ${n} subjects`}, written for your exam board. Add your own any time.</em></span></button></div>`; };
+/* a subject that isn't listed */
+function addTyped(own) {
+  const n = typed.trim(); if (!n) return $('wOther').focus();
+  const k = knownSubject(n);
+  if (k && !own) { why = k; renderWelcome(); $('wlc').querySelector(`[data-k="${k}"]`).scrollIntoView({block:'center', behavior:reduced() ? 'auto' : 'smooth'}); return; }
+  const x = ownSubject(k ? CATALOGUE[k].name : n, draft); if (!draft[x.k]) draft[x.k] = x.v;
+  typed = why = ''; renderWelcome(); $('wOther').focus({preventScroll:true});
+}
 function options() {
   const L = optionTopics();
   return `<h2 tabindex="-1">Your options</h2>
@@ -194,6 +213,7 @@ function warnings() {
 export function renderWelcome() {
   const W = $('wlc');
   if (step === 'intro') { W.innerHTML = intro(); mountPips(W); return; }
+  if (step === 'start') { W.innerHTML = `${top()}<div class="lp-in"><div class="picker">${start()}</div></div>`; return; }
   if (step === 'opts') { W.innerHTML = `${top()}<div class="lp-in"><div class="picker">${options()}</div></div>`; return; }
   const n = Object.keys(draft).length, w = warnings();
   W.innerHTML = `${top()}<div class="lp-in"><div class="picker">
@@ -202,19 +222,23 @@ export function renderWelcome() {
     <p class="note" style="margin:0 0 14px">Tap the exam board for each subject you take. Not sure which board? It’s on your specification, or ask your teacher.</p>
     <div class="subjects">${SUBJECT_ORDER.map(k => {
       const C = CATALOGUE[k], on = draft[k];
-      return `<div class="srow${on ? ' on' : ''}" style="--c:var(--${k})"><span class="sname"><span class="sw"></span>${C.name}</span>
+      return `<div class="srow${on ? ' on' : ''}${why === k ? ' look' : ''}" style="--c:var(--${k})"><span class="sname"><span class="sw"></span>${C.name}</span>
         <span class="seg" role="group" aria-label="${C.name} exam board">${Object.entries(C.boards).map(([b, B]) =>
           `<button type="button" data-k="${k}" data-b="${b}" aria-pressed="${on === b}" title="${esc(B.label + ' ' + B.code)}">${esc(short(B.label))}</button>`).join('')}</span></div>`;
-    }).join('')}</div>
+    }).join('')}${Object.entries(draft).filter(([, v]) => v?.n).map(([k, v]) => `<div class="srow on" style="--c:var(--own${v.c || 1})"><span class="sname"><span class="sw"></span>${esc(v.n)}</span><span class="srow-own">Your own decks<button type="button" class="ghost x" data-rmx="${esc(k)}" aria-label="Take off ${esc(v.n)}">Remove</button></span></div>`).join('')}
+      <div class="srow srow-add"><label for="wOther" class="sname">Another subject</label><span class="w-add"><input id="wOther" list="wOthers" maxlength="40" value="${esc(typed)}" placeholder="e.g. History" autocomplete="off" enterkeyhint="done"><datalist id="wOthers">${OTHERS.map(o => `<option value="${o}">`).join('')}</datalist><button type="button" class="ghost" id="wAdd">Add</button></span>
+        ${why ? `<p class="note" role="status">${esc(CATALOGUE[why].name)} is in the list above: tap your exam board. Or <button type="button" class="ghost x" id="wAddOwn">add it with only my own decks</button></p>` : ''}</div></div>
     <h3 class="yh">When do you sit your exams? <span class="note">(summer)</span></h3>
     <div class="seg years" role="group" aria-label="Exam year">${years().map(y => `<button type="button" data-y="${y}" aria-pressed="${year === y}">${y}</button>`).join('')}</div>
     ${w.length ? `<p class="warn" role="status">${w.map(esc).join('<br>')}</p>` : ''}
-    <div class="row" style="margin-top:22px"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : more() ? 'Next' : 'Start revising'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
+    <div class="row" style="margin-top:22px"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : 'Next'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
       <span class="note" style="margin:0">${n ? `${n} subject${n === 1 ? '' : 's'}` : 'Pick at least one subject'}${n && !year ? ' · pick your exam year' : ''}</span></div>
     ${editing ? '<p class="note">Removing a subject hides it but keeps its progress, so you can add it back.</p>' : `<p class="privacy">${configured ? 'Your progress saves on this device. Sign in to back it up and use it on your other devices.' : 'Your progress is saved on this device only. Nothing is uploaded.'}</p>`}</div></div>`;
 }
 
 export function initWelcome() {
+  $('wlc').addEventListener('input', e => { if (e.target.id === 'wOther') { typed = e.target.value; if (why && knownSubject(typed) !== why) { why = ''; $('wlc').querySelector('.srow-add .note')?.remove(); $('wlc').querySelector('.srow.look')?.classList.remove('look'); } } });
+  $('wlc').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wOther') { e.preventDefault(); addTyped(); } });
   onCloud(() => { const a = $('wlc').querySelector('.lp-acts'); if (a) a.innerHTML = acts(); });
   $('wlc').addEventListener('click', async e => {
     const j = e.target.closest('[data-jump]');
@@ -223,19 +247,32 @@ export function initWelcome() {
     /* the buddies on the intro page: tap one and it shows off */
     if (t.dataset.lpet != null) { const r = t.querySelector('.pip-slot')?._rig, a = [['jump', 'sparkle'], ['wave'], ['flip', 'sparkle'], ['giggle', 'heart']], n = t._n = (t._n ?? Math.floor(Math.random() * 4)) + 1; if (r) { r.feel(n % 4 === 1 ? 'hi' : 'cheer', 1700); a[n % 4].forEach(x => r.do(x)); } return; }
     if (t.dataset.start != null) { step = 'pick'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
+    if (t.id === 'wBack2') { step = 'pick'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
     if (t.id === 'wBack') { step = 'intro'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h1').focus(); return; }
-    if (t.dataset.b) { const {k, b} = t.dataset; if (draft[k] === b) delete draft[k]; else draft[k] = b; renderWelcome(); keepFocus(`[data-k="${k}"][data-b="${b}"]`); return; }
+    if (t.id === 'wAdd') return addTyped();
+    if (t.id === 'wAddOwn') return addTyped(true);
+    if (t.dataset.rmx) { delete draft[t.dataset.rmx]; renderWelcome(); $('wOther').focus({preventScroll:true}); return; }
+    if (t.dataset.b) { const {k, b} = t.dataset; if (draft[k] === b) delete draft[k]; else draft[k] = b; if (why === k) why = typed = ''; renderWelcome(); keepFocus(`[data-k="${k}"][data-b="${b}"]`); return; }
     if (t.dataset.y) { year = +t.dataset.y; renderWelcome(); keepFocus(`[data-y="${year}"]`); return; }
     if (t.id === 'wCancel') { go(back); return; }
     if (t.id === 'wGo' && Object.keys(draft).length && year) {
-      const was = S.prefs.course || {};
-      S.prefs.course = {...draft}; S.prefs.year = year; putPrefs();
-      await applyCourse();
-      /* options are asked for only after picking a new subject or exam board */
-      if (unset().some(o => was[o.k] !== draft[o.k])) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
-      go(editing ? back : 'today');
+      if (typed.trim() && !why) { addTyped(); if (why) return; }   // typed another subject, but didn't press Add
+      if (editing) return save();
+      if (made().length) { step = 'start'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
+      await save('own');
     }
+    if (t.dataset.from) await save(t.dataset.from);
     if (t.id === 'wOpt') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); } go(editing ? back : 'today'); }
   });
+}
+/* saves what you picked and takes you on. from: whose flashcards a new user starts with */
+async function save(from) {
+  const was = S.prefs.course || {};
+  S.prefs.course = absorb({...draft}); S.prefs.year = year; if (from === 'own' && made().length) S.prefs.ready = 'off';
+  putPrefs(); await applyCourse();
+  if (from === 'own') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); refresh(); } return openCards('new'); }
+  /* options are asked for only after picking a new subject or exam board */
+  if (unset().some(o => was[o.k] !== draft[o.k])) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
+  go(editing ? back : 'today');
 }
 const keepFocus = sel => $('wlc').querySelector(sel)?.focus();

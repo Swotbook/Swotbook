@@ -6,7 +6,7 @@
    kept in this browser), and adds itself to your week when it ends. After a full one it offers a 5-minute break,
    which isn't logged. */
 import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset, emit } from '../util.js';
-import { SUBJ, KEYS, ALL_TOPICS, topicRef } from '../course.js';
+import { SUBJ, KEYS, planTopics, topicRef } from '../course.js';
 import { S, refresh, setStatus, topicLabel, putPrefs } from '../store.js';
 import { deck, isDue } from '../srs.js';
 import { weekSums, examList } from '../derive.js';
@@ -43,7 +43,7 @@ export function suggestions(off = 0) {
   for (const v of S.ev) if (v.t === 'mock' && SUBJ[v.k]) { const n = dayDiff(v.d) - off; if (n >= 0 && !(soon[v.k]?.n <= n)) soon[v.k] = {n, p:'Your mock'}; }   // a mock counts like an exam
   const first = Object.keys(soon).sort((a, b) => soon[a].n - soon[b].n)[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
-  return ALL_TOPICS.map((id, order) => {
+  return planTopics().map((id, order) => {
     const k = topicRef(id).k, cs = deck(id).cards, due = cs.filter(isDue).length, why = [];
     const add = (n, s) => { if (n) why.push([n, s]); };
     add(...(S.conf[id] ? CW[S.conf[id]] : S.prefs.later?.[id] ? [0, ''] : CW[0]));   // not learned yet: wait

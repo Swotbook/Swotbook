@@ -1,9 +1,15 @@
 /* Flashcard decks and spaced repetition. */
 import { slug, iso, addDays, today, T0 } from './util.js';
-import { KEYS, SUBJ, LEARN, HOME, ALL_TOPICS, topicRef } from './course.js';
+import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks } from './course.js';
 import { S } from './store.js';
 
-/* all cards for a topic: built-in cards (for the chosen option, if any) plus your own */
+/* the cards you made, by topic: worked out again only when some have been added or deleted */
+let by = {}, byRef = null, byN = -1;
+function yours(id) {
+  if (S.my !== byRef || S.my.length !== byN) { by = {}; byRef = S.my; byN = S.my.length; for (const c of S.my) (by[c.topic] ||= []).push(c); }
+  return (by[id] || []).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, w:c.w, mine:c.id}));
+}
+/* all cards for a topic: built-in cards (for the chosen option, if any) plus your own. A deck you made has only yours */
 export function deck(id) {
   const r = topicRef(id), L = LEARN[id] || {};
   let spec = HOME[r.k] ? L.s || '' : '', cards = [], variant = '', choices = null;
@@ -17,7 +23,7 @@ export function deck(id) {
   } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}))
     /* practice questions: worked answer a, short answer s and three tempting wrong answers w for the quiz */
     .concat((L.p || []).map(([q, a, s, w], i) => ({id:'p:' + id + ':' + i, q, a, s, w})));
-  cards = cards.concat(S.my.filter(c => c.topic === id).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, mine:c.id})));
+  cards = cards.concat(yours(id));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
 /* the topics where schools choose one of several options: [{id, k, t, key, choices, v: yours}] */
@@ -28,7 +34,7 @@ export const optionTopics = () => ALL_TOPICS.flatMap(id => {
 /* what a card's answer is in a few words: a practice question's short answer, otherwise the answer itself */
 export const short = c => c.s || c.a;
 /* every card in your subjects, once each (a card lent to two topics counts once) */
-export const allCards = k => { const seen = new Set(); return (k ? [k] : KEYS).flatMap(s => SUBJ[s].papers.flatMap(p => p.ids.flatMap(id => deck(id).cards))).filter(c => !seen.has(c.id) && seen.add(c.id)); };
+export const allCards = k => { const seen = new Set(); return [...(k ? [k] : KEYS).flatMap(s => topicGroups(s).flatMap(p => p.ids)), ...(k ? [] : ownDecks('own').map(d => d.id))].flatMap(id => deck(id).cards).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* the cards in a set of topics (decks), once each */
 export const deckCards = ids => { const seen = new Set(); return ids.flatMap(id => topicRef(id) ? deck(id).cards : []).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'd:<id>,<id>…' (decks you picked),
@@ -62,7 +68,9 @@ const setFirst = id => { try { localStorage.setItem(FK, id); } catch (e) {} };
 /* sc: as for poolFor, or 'hard' (your 20 trickiest cards, due or not).
    Cards come in a fresh random order each time. New cards from red topics still come before amber,
    unrated and green ones (shuffled within each), and subjects (or topics) still take turns.
+   New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready).
    Decks you picked ('d:') always give you something: with nothing due or new, every card in them, shuffled. */
+const joins = c => !!c.mine || S.prefs.ready !== 'off';
 export function buildQueue(sc) {
   const out = sc === 'hard' ? shuffle(hardest().slice(0, 20)) : sc.startsWith('a:') ? shuffle(poolFor(sc)) : mixed(sc);
   if (!out.length && sc.startsWith('d:')) out.push(...shuffle(poolFor(sc)));
@@ -74,9 +82,9 @@ function mixed(sc) {
   const ids = scIds(sc), pool = poolFor(sc);
   let due = shuffle(pool.filter(isDue)), nw = sc.startsWith('r:') ? [] : shuffle(pool.filter(isNew));
   if (!ids) {
-    nw = nw.map((c, i) => [c, i]).sort((a, b) => prio(a[0].topic) - prio(b[0].topic) || a[1] - b[1]).map(x => x[0]);
-    if (sc === 'mix') nw = rr(nw, c => c.k);
-    nw = nw.slice(0, newLeft());
+    nw = nw.filter(joins).map((c, i) => [c, i]).sort((a, b) => prio(a[0].topic) - prio(b[0].topic) || a[1] - b[1]).map(x => x[0]);
+    const turns = L => sc === 'mix' && L.length ? rr(L, c => c.k) : L;
+    nw = [...turns(nw.filter(c => c.mine)), ...turns(nw.filter(c => !c.mine))].slice(0, newLeft());
   } else if (ids.length > 1) nw = rr(nw, c => c.topic);
   due = rr(due, sc === 'mix' ? c => c.k : c => c.topic);
   const out = [];
@@ -84,7 +92,10 @@ function mixed(sc) {
   return out;
 }
 /* how many cards a session on sc would bring: due ones, and new ones (up to today's allowance, except for topics you picked) */
-export const queueSize = sc => { const pool = poolFor(sc), nw = sc.startsWith('r:') ? 0 : pool.filter(isNew).length; return {due:pool.filter(isDue).length, nw:scIds(sc) ? nw : Math.min(nw, newLeft())}; };
+export const queueSize = sc => {
+  const pool = poolFor(sc), ids = scIds(sc), nw = sc.startsWith('r:') ? 0 : pool.filter(c => isNew(c) && (ids || joins(c))).length;
+  return {due:pool.filter(isDue).length, nw:ids ? nw : Math.min(nw, newLeft())};
+};
 /* what Learn takes next from some decks: a handful of new cards that sit together in the deck, in a fresh order */
 export const BATCH = 8;
 export const newCards = sc => poolFor(sc).filter(isNew);

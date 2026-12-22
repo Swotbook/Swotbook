@@ -104,18 +104,22 @@
 <!-- FLASHCARDS -->
 <section class="band pane" id="p-cards" role="tabpanel" hidden><div class="wrap">
   <div id="fcHome">
-    <div class="secthead"><h2>Flashcards</h2><button type="button" class="ghost x" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Make cards</button></div>
+    <div class="secthead"><h2>Flashcards</h2><button type="button" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New deck</button></div>
     <input type="search" id="fcFind" placeholder="Find a deck or a card" aria-label="Find a deck or a card" autocomplete="off" spellcheck="false">
     <div class="panel fc-top" id="fcTop"></div>
     <div id="fcBrowse">
-      <div class="seg fc-subj" role="group" aria-label="Subject" id="fcSubj"></div>
-      <div id="fcDecks"></div>
+      <section id="fcMine" class="fc-sec" aria-label="Your decks"></section>
+      <section id="fcReady" class="fc-sec" aria-label="Ready-made decks"><div class="secthead"><h3>Ready-made decks</h3><button type="button" class="ghost x" id="fcShelf" aria-controls="fcDecks" hidden>Show</button></div>
+        <div class="seg fc-subj" role="group" aria-label="Subject" id="fcSubj"></div>
+        <div id="fcDecks"></div></section>
+      <ul class="dk-list fc-more" id="fcMore" aria-label="More"></ul>
       <div class="dk-pickbar" id="fcPick" role="region" aria-label="Decks you picked" aria-live="polite" hidden></div>
     </div>
     <div id="fcRes" class="dk-res" hidden></div>
-    <ul class="dk-list fc-more" id="fcMore" aria-label="More"></ul>
   </div>
   <div id="fcDeck" class="dk-view" hidden></div>
+  <div id="fcList" class="dk-view" hidden></div>
+  <div id="fcNew" class="dk-view" hidden></div>
   <div id="fcMake" class="mk-view" hidden></div>
 </div></section>
 

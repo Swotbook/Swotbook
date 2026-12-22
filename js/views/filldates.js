@@ -22,7 +22,7 @@ let I = null, after = () => {};
 const claude = () => document.body.classList.contains('ai');
 const year = () => +S.prefs.year || new Date().getFullYear() + 1;
 const course = () => Object.fromEntries(KEYS.map(k => [k, S.prefs.course?.[k]]));
-const opts = kind => ({exams:EXAMS, course:course(), year:year(), today:T0(), kind});
+const opts = kind => ({exams:EXAMS, course:course(), names:Object.fromEntries(KEYS.filter(k => SUBJ[k].own).map(k => [k, SUBJ[k].name])), year:year(), today:T0(), kind});
 const s_ = n => n === 1 ? '' : 's';
 const dm = d => parseISO(d).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';

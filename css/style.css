@@ -21,7 +21,9 @@
   --r-sm:10px;--r:16px;--pill:999px;
   --shadow:0 1px 2px rgb(0 0 0 / .05),0 6px 20px rgb(0 0 0 / .05);
   --gap:clamp(20px,3vw,36px);
-  --ma:#2b8fe6;--ph:#f06a45;--ge:#22b573;--ch:#8a6cf0;--bi:#76b82a;--ps:#e05aaa;--red:#e5484d;--amb:#f5a524;--grn:#2fbf71}
+  --ma:#2b8fe6;--ph:#f06a45;--ge:#22b573;--ch:#8a6cf0;--bi:#76b82a;--ps:#e05aaa;--red:#e5484d;--amb:#f5a524;--grn:#2fbf71;
+  /* subjects you add yourself, in the order they're given out, and the decks that aren't in a subject */
+  --own1:#0a9cac;--own2:#bf8a00;--own3:#b565d8;--own4:#c9634a;--own5:#5f78ee;--own6:#0a9a75;--own:#8a8a90}
 /* the few dark areas */
 .dk{color-scheme:dark;--bg:var(--deep);--card:#19191b;--card2:#242427;--field:var(--deep);--ink:#f4f4f5;--mut:#a3a3a9;--line:#2f2f33;
   --acc:#fff;--on-acc:var(--deep);--on-acc-mut:#5c5c61;--red-t:#ff8a8a;--amb-t:#ffc857;--grn-t:#6ee7a0;color:var(--ink)}
@@ -169,6 +171,12 @@ details[open]>summary::before{content:'−'}
 .block:first-of-type{border-top:0}
 .block h4{color:var(--mut);font-weight:600;font-size:13px;margin-bottom:10px}
 .spec{margin:0;max-width:70ch}
+/* a subject of your own: its decks are its topics */
+.l-none{max-width:52ch;padding:24px 0}
+.l-none h3{font-size:22px}
+.l-none p{margin:10px 0 18px;color:var(--mut)}
+.tlist .l-new,.tlist .l-new:hover{display:inline-flex;width:auto;margin:14px 0 26px;padding:0 12px;min-height:36px;border:1px solid var(--line)}
+.l-nt{max-height:210px;overflow:hidden;margin-bottom:12px;-webkit-mask-image:linear-gradient(#000 calc(100% - 60px),transparent);mask-image:linear-gradient(#000 calc(100% - 60px),transparent)}
 .conf{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:480px){.conf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.conf button{justify-content:center}}
 .conf button{min-height:40px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line);display:inline-flex;align-items:center;gap:8px}
@@ -180,28 +188,8 @@ details[open]>summary::before{content:'−'}
 .clist li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .clist li span{color:var(--mut)}
 .clist li em{display:block;font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-top:4px}
-/* importing a pasted set of cards */
-#ciBox textarea{font-size:15px}
-.ci-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;margin:12px 0 8px}
-.ci-sum p{margin:0;font-size:14px;color:var(--mut)}
-.ci-sum b{color:var(--ink)}
-label.ci-swap{flex:none;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px}
-.ci-swap input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ink)}
-.ci-list{list-style:none;margin:0 0 12px;padding:0 4px 0 0;max-height:340px;overflow:auto;border-top:1px solid var(--line);overscroll-behavior:contain}
-.ci-list li{border-bottom:1px solid var(--line)}
-.ci-list label{flex-direction:row;align-items:flex-start;gap:12px;padding:10px 2px;color:var(--ink);font-size:15px;font-weight:400;cursor:pointer}
-.ci-list input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--grn)}
-.ci-list label>span{min-width:0;overflow-wrap:anywhere}
-.ci-list b{display:block;font-weight:600}
-.ci-list span span{display:block;color:var(--mut)}
-.ci-list em{display:block;font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}
-.ci-list li.dup label{cursor:default;opacity:.6}
-.ci-list li:has(input:not(:checked):not(:disabled)) label>span{opacity:.55;text-decoration:line-through;text-decoration-thickness:1px}
-.ci-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;font-size:15px}
 /* Claude features: only shown in the copy that runs inside Claude */
 body:not(.ai) .ai-only,body:not(.ai-img) .ai-img-only{display:none!important}
-.ci-ai{margin-top:10px;align-items:center}
-.ci-ai .note{margin:0;flex:1 1 200px}
 label.filebtn{position:relative;flex:none;flex-direction:row;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:var(--pill);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
 label.filebtn:hover{border-color:var(--ink)}
 label.filebtn:focus-within{outline:3px solid var(--ma);outline-offset:2px}
@@ -369,6 +357,22 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .yh .note{font:500 14px Inter,sans-serif}
 .warn{margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--amb);background:color-mix(in srgb,var(--amb) 14%,var(--card));border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:14px;font-weight:500}
 @media(max-width:480px){.srow{padding:10px 12px}.srow .seg{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.srow .seg button{padding:0 6px}}
+/* a subject that isn't listed, and the choice of whose decks to start with */
+.srow-own{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mut)}
+.srow.look{border-color:var(--tint);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 25%,transparent)}
+.srow-add{border-style:dashed}
+.srow-add label.sname{flex:none;font-size:16px;color:var(--ink)}
+.w-add{display:flex;flex:1 1 260px;gap:8px;max-width:360px}
+.srow-add .note{flex-basis:100%;margin:2px 0 0;font-size:14px}
+.w-ways{display:grid;gap:12px}
+.w-ways button,.w-ways button:hover{display:flex;align-items:flex-start;gap:16px;width:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:16px;font-weight:400;text-align:left;white-space:normal;filter:none}
+.w-ways button:hover{border-color:var(--tint);background:var(--mint2)}
+.w-ways .lp-ico{flex:none;box-sizing:content-box;width:22px;height:22px;padding:11px;border-radius:12px;background:var(--mint2);fill:none;stroke:var(--tint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w-ways button:hover .lp-ico{background:var(--card)}
+.w-ways span{display:grid;gap:4px}
+.w-ways b{font:600 19px/1.25 var(--hfont);letter-spacing:-.01em}
+.w-ways em{font-style:normal;font-size:15px;line-height:1.5;color:var(--mut)}
+.exe-n{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 /* settings: your subjects */
 .mysubj{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mysubj li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -719,7 +723,7 @@ body.setup .hacts{display:none}
 .nums dd{margin:2px 0 0;font:700 28px/1.1 var(--hfont);letter-spacing:-.02em}
 @media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums dd{font-size:24px}}
 h2.gap{margin-top:28px}
-#ciBox,.addq,#cwBox,#fcFind,#p-prefs .panel{scroll-margin-top:130px}
+.addq,#cwBox,#fcFind,#p-prefs .panel{scroll-margin-top:130px}
 
 /* ===== Flashcards tab ===== */
 .fc-bar{display:flex;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
@@ -740,6 +744,41 @@ h2.gap{margin-top:28px}
 .fc-last b{font-weight:600}.fc-last em{font-style:normal;font-size:14px;color:var(--mut)}
 .fc-last .sw{margin:0}
 @media(max-width:600px){.fc-top{grid-template-columns:minmax(0,1fr)}.fc-top .row button{flex:1 1 auto;padding:0 12px}}
+/* your decks, then the ready-made ones */
+.fc-sec{margin:0 0 32px}
+.fc-sec>h3,.fc-sec .secthead h3{margin:0;font-size:18px}
+.fc-sec>h3{margin-bottom:12px}
+.fc-sec .secthead{min-height:32px;margin-bottom:12px}
+.fc-shut{margin:-6px 0 0}
+.qb-add{margin-top:14px}
+.fc-own{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:5px 6px}
+.fc-own h4{display:flex;align-items:center;gap:2px;margin:12px 10px 2px;font-size:13px;font-weight:600;color:var(--mut)}
+.fc-own h4:first-child{margin-top:8px}
+#fcAll{margin-top:10px}
+.dk-t em{display:block;margin-top:1px;font-style:normal;font-size:13px;font-weight:400;color:var(--mut)}
+label.fc-join{margin:14px 0 0;color:var(--mut)}
+/* the ways to make a deck: type it, from notes, from a video */
+.nw-first p{margin:0 0 10px;max-width:52ch}
+.nw-ways{list-style:none;margin:0;padding:0}
+.nw-ways button,.nw-ways button:hover{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 12px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left;white-space:normal;filter:none}
+.nw-first .nw-ways{margin:0 -12px -10px}
+.dk-view>.nw-ways{max-width:720px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:5px 6px}
+.nw-ways svg:first-child{flex:none;box-sizing:content-box;width:20px;height:20px;padding:10px;border-radius:10px;background:var(--mint2);fill:none;stroke:var(--tint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nw-ways button>span{flex:1;display:grid;gap:1px}
+.nw-ways b{font-weight:600}
+.nw-ways em{font-style:normal;font-size:14px;color:var(--mut)}
+/* a new deck: what it's called and which subject it's for */
+.nw{display:grid;gap:20px;align-items:start;max-width:720px}
+.nw h2{margin:0}
+.nw label,.dk-edit label,.dk-new label{font-size:14px}
+.nw-l{display:block;margin:0 0 6px;font-size:14px;font-weight:500;color:var(--mut)}
+.nw-pills{display:flex;flex-wrap:wrap;gap:8px}
+.nw-pills button,.nw-pills button:hover{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--pill);background:var(--card);color:var(--ink);font-size:15px;font-weight:500;filter:none}
+.nw-pills button:hover{background:var(--card2)}
+.nw-pills button[aria-pressed=true]{border-color:var(--c,var(--ink));box-shadow:inset 0 0 0 1px var(--c,var(--ink));background:color-mix(in srgb,var(--c,var(--ink)) 9%,var(--card))}
+#nwSubj>.note{margin:14px 0 8px;font-size:14px}
+.nw-add{display:flex;gap:8px;max-width:420px;margin-top:12px}
+.nw-or{margin:28px 0 10px}
 /* one subject at a time, its decks folded by paper */
 .fc-subj{margin:0 0 10px}
 .fc-subj:empty{display:none}
@@ -788,10 +827,77 @@ h2.gap{margin-top:28px}
 .dk-head h2:focus,.dk-view h2:focus,.mt-end h2:focus{outline:none}
 .dk-head .opt{margin:8px 0 14px}
 .dk-head .row{margin:18px 0 0}
+.dk-name{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dk-name h2{overflow-wrap:anywhere}
+.dk-sub{display:flex;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mut)}
+.dk-edit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.dk-edit .row{grid-column:1/-1;margin:2px 0 0}
+.dk-del,.dk-del:hover{margin-left:auto;color:var(--red-t)}
+.dk-tabs{margin:20px 0 0}
+#dkVideo:not(:empty){margin:16px 0 0}
 .dk-ch{margin:26px 0 4px}
 .dk-ch h3{margin:0}
+/* writing cards, one after another */
+.dk-new{display:grid;gap:14px;align-items:start;margin:0 0 8px}
+.dk-new textarea,.dk-cards .ed textarea{min-height:46px;resize:none;overflow:hidden;line-height:1.45}
+.dk-new .row{align-items:center}
+.dk-new>.note{margin:0;min-height:20px;font-size:14px}
+.dk-new>.note b{color:var(--ink)}
+.dk-ways{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.dk-ways span{margin-right:4px}
+@media(min-width:1000px){.dk-new{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.dk-new>:not(label){grid-column:1/-1}}
 .dk-cards{list-style:none;margin:0;padding:0}
-.dk-cards>li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dk-cards>li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+/* a card you wrote: tap it to change it */
+.dk-cards>li.own{position:relative;padding-right:46px;cursor:pointer}
+.dk-pen,.dk-pen:hover{position:absolute;top:8px;right:0;display:grid;place-items:center;width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--mut)}
+.dk-cards>li.own:hover .dk-pen,.dk-pen:focus-visible{background:var(--card2);color:var(--ink)}
+.dk-pen svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dk-cards>li.ed{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0 16px}
+.dk-cards .ed textarea:first-child{font-weight:600}
+.dk-cards .ed .row{margin:2px 0 0}
+@media(prefers-reduced-motion:no-preference){.dk-cards>li.in{animation:dk-in .32s cubic-bezier(.2,.7,.3,1)}}
+@keyframes dk-in{from{opacity:0;transform:translateY(-10px);background:var(--mint2)}}
+.dk-foot{margin:20px 0 0}
+/* its notes (js/notes.js) */
+.dk-notes{margin:16px 0 0}
+.dk-notes textarea{min-height:44svh;line-height:1.6}
+.dk-notes .row{margin-top:14px;align-items:center}
+.dk-notes .row .note,.dk-notes>.note{margin:0}
+.dk-notes>.note{padding-bottom:12px}
+.dk-notes.none p{margin:0;max-width:52ch}
+.nt{max-width:70ch;line-height:1.6;overflow-wrap:anywhere}
+.nt>:first-child{margin-top:0}
+.nt>:last-child{margin-bottom:0}
+.nt h4{margin:24px 0 8px;font:600 17px/1.3 var(--hfont);letter-spacing:-.01em;color:var(--ink)}
+.nt p{margin:0 0 12px}
+.nt ul,.nt ol{margin:0 0 14px;padding-left:22px}
+.nt li{margin:0 0 6px}
+.nt li::marker{color:var(--mut)}
+.nt li.in{margin-left:22px}
+.nt .yt,.nt .yt-link{margin:0 0 16px}
+/* a time in them, which goes to that moment in the video */
+.nt-t{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--mint2);color:var(--tint);font-size:.88em;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none}
+.nt-t:hover{background:var(--mint)}
+/* ===== a YouTube video (js/views/video.js) ===== */
+.yt{max-width:640px}
+.yt-f{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000}
+.yt-f iframe,.yt-play,.yt-play:hover{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;filter:none}
+.yt-play img{display:block;width:100%;height:100%;object-fit:cover}
+.yt-play span{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgb(0 0 0 / .72);color:#fff;transition:background .15s}
+.yt-play:hover span{background:#000}
+.yt-play svg{width:34px;height:34px;fill:currentColor}
+.yt-n{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:10px 0 0;font-size:14px;color:var(--mut)}
+.yt-n b{color:var(--ink);font-weight:600}
+.yt-n a{flex:none;color:var(--mut)}
+.yt-err{display:grid;place-items:center;height:100%;margin:0;padding:20px;color:#fff;text-align:center}
+.yt-link{display:flex;align-items:center;gap:14px;max-width:640px;padding:12px 16px 12px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-decoration:none}
+.yt-link:hover{background:var(--card2)}
+.yt-i{flex:none;display:grid;place-items:center;width:56px;height:40px;border-radius:8px;background:var(--deep);color:#fff}
+.yt-i svg{width:22px;height:22px;fill:currentColor}
+.yt-link>span:last-child{display:grid;gap:1px}
+.yt-link b{font-weight:600}
+.yt-link em{font-style:normal;font-size:14px;color:var(--mut)}
 .dk-cards i,.dk-key i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{background:var(--grn)}
 .dk-cards i{margin-top:8px}
@@ -805,11 +911,10 @@ i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{
 
 .dk-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:13px;color:var(--mut)}
 .dk-key span{display:inline-flex;align-items:center;gap:7px}
-.dk-more{margin:20px 0 0}
 @media(max-width:899.98px){.dk-pickbar{bottom:calc(70px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){.dk-pickbar{padding:10px 12px}.dk-pickbar .row{width:100%}.dk-pickbar .row button{flex:1}.dk-head .row button{flex:1 1 auto}.dk-head .row button:first-child{flex-basis:100%}
-  .seg.fc-subj{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fc-subj::-webkit-scrollbar{display:none}.seg.fc-subj button{flex:1 0 auto;padding:0 8px}}
-@media(min-width:1100px){.dk-p .dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+  .seg.fc-subj,#lTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fc-subj::-webkit-scrollbar,#lTabs::-webkit-scrollbar{display:none}.seg.fc-subj button,#lTabs button{flex:1 0 auto;padding:0 8px;white-space:nowrap}}
+@media(min-width:1100px){.dk-p .dk-list,.fc-own .dk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
 
 /* ===== Match: two columns of tiles against the clock ===== */
 .match{max-width:760px;margin:0 auto}
@@ -831,15 +936,12 @@ i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{
 @media(prefers-reduced-motion:no-preference){.mt-t.no{animation:mt-no .4s}.mt-t:active{transform:scale(.97)}}
 @keyframes mt-no{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 
-/* Make cards from your notes */
+/* Make cards, from your notes or a video (js/views/maker.js) */
 .mk{transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-8px}
 .mk.over{outline-color:var(--acc)}
 .mk h2{margin:0 0 6px}
 .mk h2:focus{outline:none}
 .mk-how{margin:0 0 16px;color:var(--mut);font-size:15px;max-width:62ch}
-.mk-deck{display:grid;justify-items:start;gap:6px;margin:0 0 16px;font-size:14px;font-weight:600;color:var(--mut);text-align:left}
-.mk-deck small{font-weight:500;font-size:13px}
-.mk-deck select{width:100%;max-width:420px;flex:none;font-size:16px;font-weight:400;color:var(--ink)}
 .mk-scan{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}
 .mk-scan label.filebtn{display:inline-flex;background:var(--card2)}
 .mk-pics{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
@@ -861,6 +963,37 @@ i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{
 .mk-list li.dup>div{opacity:.6}
 .mk-list em{font-style:normal;font-size:13px;color:var(--mut)}
 .mk-none{margin:16px 0 0}
+.mk-for{margin:-2px 0 12px;font-size:15px;color:var(--mut)}
+.mk-for b{color:var(--ink);font-weight:600}
+label.mk-link,label.mk-pad{gap:6px;font-size:14px}
+.mk-bad{color:var(--red-t)}
+#mkVid:not(:empty){margin:16px 0}
+#mkBody>.mk-how{margin-bottom:10px}
+#mkBody>.mk-link{margin-bottom:16px}
+.mk-tr{border-top:1px solid var(--line)}
+.mk-tr summary{padding:11px 0;font-size:15px;font-weight:500}
+.mk-tr ol{margin:0 0 12px;padding-left:22px;font-size:15px;color:var(--mut)}
+.mk-tr li{margin:0 0 4px}
+.mk-tr[open]{padding-bottom:4px}
+/* on the website the video plays beside your notes on a laptop, and above them on a phone */
+@media(min-width:1000px){
+  .mk.vid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 24px;align-items:start}
+  .mk.vid>#mkTop{grid-column:1/-1}
+  .mk.vid textarea{min-height:300px}
+}
+.mk-nt{margin:0 0 24px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.mk-out .mk-nt .secthead{margin-bottom:8px}
+.mk-nt>.note{margin:0 0 14px;max-width:70ch}
+.mk-out .secthead{flex-wrap:nowrap;margin-bottom:2px}
+.mk-n+.note,.mk-out .secthead+.note{margin-bottom:8px}
+/* where they go */
+.mk-to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.mk-to label{font-size:14px}
+label.mk-keep{flex-direction:row;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;color:var(--ink);cursor:pointer}
+.mk-keep input{flex:none;width:20px;height:20px;min-height:0;margin:0}
+.mk-addbar{position:sticky;bottom:0;z-index:2;margin:16px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);background:var(--card)}
+@media(max-width:899.98px){.mk-addbar{bottom:calc(61px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){.mk-to{grid-template-columns:minmax(0,1fr)}.mk-addbar button{flex:1;min-height:48px}}
 
 /* ===== Questions tab ===== */
 #qbStats{margin-bottom:24px}
@@ -1134,7 +1267,7 @@ dialog.sheet{border-radius:14px}
 .qdata{background:var(--card2)}
 /* the topic list and jump targets no longer sit under a sticky bar */
 .tlist{top:16px}
-#ciBox,.addq,#cwBox,#fcFind,#p-prefs .panel{scroll-margin-top:20px}
+.addq,#cwBox,#fcFind,#p-prefs .panel{scroll-margin-top:20px}
 /* actions in a list are secondary; one filled button per view is the main action */
 .xlist button:not(.ghost),.tt-blocks li>.x:not(.ghost),.tt-btns .x:not(.ghost){background:var(--card);border-color:var(--line);color:var(--ink)}
 .xlist button:not(.ghost):hover,.tt-blocks li>.x:not(.ghost):hover,.tt-btns .x:not(.ghost):hover{background:var(--card2);filter:none}
@@ -1677,7 +1810,7 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
 @media(max-width:600px){
   .exl li.next{margin:0 -8px;padding-left:22px;padding-right:12px}.exl li.next::before{left:8px}
   /* smaller than 16px and an iPhone zooms the page in */
-  #ciText,#impText,#bkText,textarea.code{font-size:16px}
+  #impText,#bkText,textarea.code{font-size:16px}
   #sFront.tap .q{display:grid;align-content:center;flex:1;min-height:0;font-size:24px;line-height:1.3;text-align:center;text-wrap:balance}
 }
 .main-col,#p-welcome{overflow-x:clip}   /* nothing that moves near the edge can make the page scroll sideways */

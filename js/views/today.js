@@ -1,7 +1,7 @@
 /* The page header, and the lower half of Today: what's coming up, this week's hours and the form for logging revision.
    The plan at the top of Today is js/views/dayplan.js. */
 import { $, esc, dayDiff, hrs, uid, T0 } from '../util.js';
-import { SUBJ, KEYS, topicRef } from '../course.js';
+import { SUBJ, KEYS, topicRef, topicGroups } from '../course.js';
 import { S, put, refresh, label } from '../store.js';
 import { weekOf, nextExam, examList, weekTarget } from '../derive.js';
 import { forget, confetti, reduced } from '../motion.js';
@@ -15,7 +15,7 @@ export function fillSubjects(el) { const sig = KEYS.join(); if (el.dataset.sig =
 export function topicOpts() {
   if (!KEYS.length) return; fillSubjects($('sSubj'));
   const k = $('sSubj').value, cur = $('sTopic').value;
-  $('sTopic').innerHTML = SUBJ[k].papers.map(p => `<optgroup label="${esc(p.p)}">${p.t.map((t, i) => `<option value="${p.ids[i]}">${esc(label(k, t))}</option>`).join('')}</optgroup>`).join('');
+  $('sTopic').innerHTML = topicGroups(k).map(p => `<optgroup label="${esc(p.p)}">${p.t.map((t, i) => `<option value="${p.ids[i]}">${esc(p.own ? t : label(k, t))}</option>`).join('')}</optgroup>`).join('') || '<option value="">All of it</option>';
   if ([...$('sTopic').options].some(o => o.value === cur)) $('sTopic').value = cur;
 }
 

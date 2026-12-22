@@ -8,8 +8,9 @@ import { S, put, refresh } from '../store.js';
 const MON = {jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11};
 const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const GUESS = [['ma', /\b(math|maths|mathematics|further|stats|statistics|mechanics|pure)\b/], ['ph', /\bphys/], ['ch', /\bchem/], ['bi', /\bbio/], ['ge', /\bgeog/], ['ps', /\bpsych/]];
-/* only guesses one of the subjects you take */
-export function guessSubj(s) { s = s.toLowerCase(); return GUESS.find(([k, r]) => KEYS.includes(k) && r.test(s))?.[0] || ''; }
+/* only guesses one of the subjects you take. Your own go first, by name: Further Maths isn't Maths */
+const spaced = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';   // whole words only: Art isn't in "start"
+export function guessSubj(s) { const w = spaced(s); s = s.toLowerCase(); return KEYS.find(k => SUBJ[k].own && w.includes(spaced(SUBJ[k].name))) || GUESS.find(([k, r]) => KEYS.includes(k) && r.test(s))?.[0] || ''; }
 export function guessDate(s) {
   const t = today(), l = s.toLowerCase(); let m;
   if (/\btoday\b/.test(l)) return {d:iso(t), r:/\btoday\b/i};

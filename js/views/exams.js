@@ -3,6 +3,7 @@
 import { $, esc, parseISO, dayDiff, T0 } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, putPrefs, refresh } from '../store.js';
+import { applyCourse } from '../setup.js';
 import { examList, nextExam } from '../derive.js';
 import { evName, evEnd } from '../events.js';
 import { openCalendar } from './calendar.js';
@@ -17,12 +18,12 @@ const wd = d => parseISO(d).toLocaleDateString('en-GB', {weekday:'short'});
 const away = n => n < 0 ? 'Done' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `in ${n} days`;
 
 function editor(L) {
-  return KEYS.map(k => `<li class="exg"><h4><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</h4>` + L.filter(e => e.k === k).map(e => {
+  return KEYS.map(k => { const own = SUBJ[k].own, n = own ? L.filter(e => e.k === k).length : 0; return `<li class="exg"><h4><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)}</h4>` + L.filter(e => e.k === k).sort((a, b) => own ? a.id.localeCompare(b.id) : 0).map(e => {
     const n = parts(e);
     return `<div class="exe"><span class="lab">${esc(n.paper)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</span>
       <span class="dpick ${e.d ? '' : 'empty'}" data-ph="Pick a date"><input type="date" data-exd="${e.id}" value="${esc(e.d || '')}" min="${yr() - 1}-09-01" max="${yr()}-07-31" aria-label="${esc(n.name)} date"></span>
       <span class="ampm" role="group" aria-label="${esc(n.name)} session">${['AM', 'PM'].map(v => `<button type="button" data-exs="${e.id}" data-v="${v}" aria-pressed="${e.s === v}">${v}</button>`).join('')}</span></div>`;
-  }).join('') + '</li>').join('');
+  }).join('') + (own ? `<p class="exe-n">${n < 6 ? `<button type="button" class="ghost x" data-exn="${k}" data-n="${n + 1}">Add a paper</button>` : ''}${n ? `<button type="button" class="ghost x" data-exn="${k}" data-n="${n - 1}">Take off Paper ${n}</button>` : ''}</p>` : '') + '</li>'; }).join('');
 }
 
 export function renderExams() {
@@ -51,7 +52,7 @@ export function renderExams() {
   }).join('');
   const miss = KEYS.map(k => [k, L.filter(e => e.k === k && !e.d)]).filter(([, m]) => m.length);
   $('exMissing').innerHTML = miss.length ? `<div class="panel missing"><div><b>${todo} paper${todo === 1 ? "" : "s"} still need${todo === 1 ? "s" : ""} a date</b>
-    <p>${miss.map(([k, m]) => `<span><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}: ${m.map(e => esc(parts(e).paper)).join(', ')}</span>`).join('')}</p></div>
+    <p>${miss.map(([k, m]) => `<span><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)}: ${m.map(e => esc(parts(e).paper)).join(', ')}</span>`).join('')}</p></div>
     <div class="row"><button type="button" class="x" id="exUse3">Use my timetable</button><button type="button" class="ghost x" id="exAdd">Add them by hand</button></div></div>` : '';
   $('exMore').hidden = !!miss.length;   // the box above offers it already
   $('exNote').textContent = ''; $('exMissing').after($('exNote'));
@@ -73,6 +74,8 @@ export function initExams() {
   $('exList').addEventListener('input', e => { const w = e.target.closest('.dpick'); if (w) w.classList.toggle('empty', !e.target.value); });
   $('exList').addEventListener('click', e => {
     const d = e.target.closest('[data-exd]'); if (d) { try { d.showPicker(); } catch (_) {} return; }
+    /* how many papers a subject of your own has */
+    const p = e.target.closest('[data-exn]'); if (p) { const k = p.dataset.exn, n = +p.dataset.n, c = S.prefs.course; if (exEdit === null) exEdit = true; S.prefs.course = {...c, [k]:{...c[k], ex:n}}; putPrefs(); applyCourse().then(() => $('exList').querySelector(`[data-exn="${k}"]`)?.focus({preventScroll:true})); return; }
     const b = e.target.closest('[data-exs]'); if (!b) return;
     const id = b.dataset.exs, cur = S.prefs.exams[id]?.s;
     save(id, 's', cur === b.dataset.v ? '' : b.dataset.v, `[data-exs="${id}"][data-v="${b.dataset.v}"]`);   // tap again to clear

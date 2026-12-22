@@ -1,5 +1,6 @@
 /* Today's plan: the few things worth doing today, in order. Each one ticks itself off as you do it, and when you
    finish one the next is a tap away (nextButton, on the finish screens).
+   - Make your first deck: only if you've said you'd rather use your own (or there are no ready-made ones for your subjects).
    - Find your weak spots: the first time only. Until it's done (or put off) the plan is just that and your flashcards,
      because the rest is chosen from your ratings.
    - Flashcards: what's due and new today, up to 30, so a few days off never leaves you with a mountain.
@@ -23,13 +24,14 @@ import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
 import { openQuestion, started } from './exam.js';
 import { mockOn, resumeMock, openMock } from './mock.js';
 import { openTopic } from './subjects.js';
+import { openCards } from './flashcards.js';
 import { openOptions } from './welcome.js';
 import { unset } from './options.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-/* day: what was chosen for today. n: flashcards to do · t: the topic · x: topics you added · q: the exam question ·
+/* day: what was chosen for today. n: flashcards to do · own: how many cards you'd made by then · t: the topic · x: topics you added · q: the exam question ·
    not, nq: topics and questions you passed over · open: you've seen it with something left to do · fin: you finished it.
    sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
 let day = null, sel = '', sg = null, waiting = false;
@@ -50,6 +52,8 @@ const topics = () => [...(hasPlan() ? todayPlan().map(b => b.t) : [day.t]), ...d
 function choose(first) {
   if (day?.d !== T0()) { day = read(); sel = ''; }
   const was = JSON.stringify(day);
+  /* cards you make during the day join today's */
+  const own = S.my.length, more = own - (day.own ?? own); day.own = own; if (day.n && more > 0) day.n = Math.min(MOST, day.n + more);
   if (!day.n) { const q = queueSize('mix'), n = q.due + q.nw; if (n) day.n = Math.min(MOST, n + reviewed()); }
   if (day.t && !topicRef(day.t)) day.t = '';
   if (!day.t && !first && !hasPlan()) {
@@ -100,15 +104,20 @@ export function items() {
   if (op.length) L.push({id:'opts', t:'Choose your options', b:ok.join(', '), m:1, done:false,
     s:`Schools pick one option for ${op.length === 1 ? `part of ${ok[0]}` : `parts of ${ok.join(' and ')}`}. Choose yours to get its flashcards and questions.`,
     go:['Choose', () => openOptions('today')], more:[['Not now', () => { S.prefs.opts = 'later'; putPrefs(); refresh(); }]]});
-  if (first || ck) L.push({id:'check', t:'Find your weak spots', b:'Rates your topics for you', m:Math.max(2, Math.round(cn / 4)), done:!first, note:ck ? `${ck.ok} of ${ck.n} right` : '',
+  if (!S.my.length && (S.prefs.ready === 'off' || !KEYS.some(k => SUBJ[k].papers.length))) L.push({id:'make', t:'Make your first deck', b:'Type it, or use your notes', m:5, done:false,
+    s:'Type a few cards on whatever you did in class today, or make them from your notes or a YouTube video.', go:['New deck', () => openCards('new')], more:[['Use my notes', () => openCards('notes')], ['Use a video', () => openCards('video')]]});
+  const check = () => L.push({id:'check', t:'Find your weak spots', b:'Rates your topics for you', m:Math.max(2, Math.round(cn / 4)), done:!first, note:ck ? `${ck.ok} of ${ck.n} right` : '',
     s:`${cn} quick questions across your subjects, about ${Math.max(2, Math.round(cn / 4))} min. Each one rates a topic, so your plan starts where you need it most.`,
     go:['Start the check', () => startCheck('mix', 'today')], more:[['Not now', () => { S.prefs.diag = 'skip'; putPrefs(); refresh(); }]]});
+  const mine = S.prefs.ready === 'off';   // you'd rather use your own decks: they come before a check on the ready-made topics
+  if ((first || ck) && !mine) check();
   const q = queueSize('mix'), r = reviewed(), n = Math.min(q.due + q.nw, Math.max(0, day.n - r));
   if (n || (day.n && r)) {
     const due = Math.min(n, q.due), nw = n - due, b = [due && `${due} due`, nw && `${nw} new`].filter(Boolean).join(', ');
     L.push({id:'cards', t:n ? plural(n, 'flashcard') : 'Flashcards', b, s:b + (r ? ` · ${r} done already` : ''), m:cardMins(due, nw), done:!n, note:`${Math.min(r, day.n)} done`,
       go:['Start', () => startSession('mix', 'today', n)], more:quizCards('mix') >= 4 ? [['Quick quiz', () => startQuiz('mix', 'today')]] : []});
   }
+  if ((first || ck) && mine) check();
   const mk = mockOn(), mz = S.qz.filter(z => z.g === 'mock' && z.d === d && SUBJ[z.k]).sort((x, y) => y.at - x.at)[0];
   if (!first) {
     const why = Object.fromEntries(sugg().map(s => [s.id, s.why]));
@@ -172,7 +181,7 @@ const startNext = id => { const x = items().find(y => y.id === id && !y.done && 
 /* ---------- drawing it ---------- */
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-const IC = {opts:svg('<path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/>'), check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
+const IC = {make:svg('<path d="M12 6v12M6 12h12"/>'), opts:svg('<path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/>'), check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
   exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), mock:svg('<path d="M15 3.5H9.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V7z"/><path d="M15 3.5V7h3.5M11 11h4M11 14h3M5 8v10.5a2 2 0 0 0 2 2h8"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
 /* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
 const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
@@ -182,7 +191,7 @@ function row(x, open, fresh) {
   if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || x.id.startsWith('mock-') ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
   if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? `${x.m} min` : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
-    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && x.id !== 'check' && x.id !== 'opts' ? ` · about ${x.m} min` : ''}</p>
+    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? ` · about ${x.m} min` : ''}</p>
     <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;
 }
 

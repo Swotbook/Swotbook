@@ -1,6 +1,6 @@
 /* Which deck do some notes belong to? Compares their words with each topic's name, specification and cards. A word that only a
    few topics use counts for a lot, and one that most of them use counts for next to nothing.
-   guessTopic(text) → a topic's id, or '' when it isn't clear. */
+   guessTopic(text, k) → a topic's id, or '' when it isn't clear. k: only look in that subject. */
 import { KEYS, SUBJ } from './course.js';
 import { deck } from './srs.js';
 
@@ -19,10 +19,10 @@ function build() {
   rare = new Map([...seen].map(([w, n]) => [w, Math.log((topics.length + 1) / n)]));
   topics.forEach(t => { let s = 0; t.m.forEach((n, w) => { const x = (1 + Math.log(n)) * rare.get(w); t.m.set(w, x); s += x * x; }); t.size = Math.sqrt(s) || 1; });
 }
-export function guessTopic(text) {
+export function guessTopic(text, k = '') {
   build();
   const T = tally(words(text)); let hits = 0; T.forEach((_, w) => { if (rare.has(w)) hits++; });
   if (hits < 3) return '';
-  const L = topics.map(t => { let s = 0, n = 0; T.forEach((c, w) => { const x = t.m.get(w); if (x) { s += x * (1 + Math.log(c)) * rare.get(w); n++; } }); return {id:t.id, n, s:s / t.size}; }).sort((a, b) => b.s - a.s);
+  const L = topics.filter(t => !k || t.k === k).map(t => { let s = 0, n = 0; T.forEach((c, w) => { const x = t.m.get(w); if (x) { s += x * (1 + Math.log(c)) * rare.get(w); n++; } }); return {id:t.id, n, s:s / t.size}; }).sort((a, b) => b.s - a.s);
   return L[0]?.n >= 3 && (!L[1] || L[0].s > L[1].s * 1.04) ? L[0].id : '';
 }

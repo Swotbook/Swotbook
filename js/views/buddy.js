@@ -18,7 +18,7 @@
    toasts then come back. What Pip has said today is kept on this device only (localStorage 'swotbook-buddy'). */
 import { $, esc, dayDiff, T0, iso, addDays, today, parseISO } from '../util.js';
 import { S, putPrefs, topicLabel, refresh } from '../store.js';
-import { SUBJ, KEYS } from '../course.js';
+import { SUBJ, KEYS, topicRef, topicIds } from '../course.js';
 import { go, onEnter } from '../router.js';
 import { nextExam } from '../derive.js';
 import { reduced } from '../motion.js';
@@ -231,7 +231,6 @@ function close(quick) {
   if (queue.length) setTimeout(flush, 700);
 }
 function flush() { if (!cur && canShow()) { const m = queue.shift(); if (m) show(m); } }
-export function hideBuddy() { close(); }
 
 /* something Pip wants to say by itself */
 function say(m) {
@@ -423,7 +422,7 @@ function nextView(mine, i) {
 const paperNo = p => /\d+/.exec(p)?.[0];
 const paperIds = e => { const n = paperNo(e.p); return n ? [...new Set(SUBJ[e.k].papers.filter(g => paperNo(g.p) === n).flatMap(g => g.ids))] : []; };
 const canReview = id => deck(id).cards.some(c => isDue(c) || isNew(c));
-const reviseTopic = id => { const k = id.split('-')[0]; return [`Revise ${topicLabel(id)}`, () => { if (canReview(id)) startSession('t:' + id, 'today'); else { startFocus(SUBJ[k] ? k : KEYS[0], id, focusMins()); go('today'); } }]; };
+const reviseTopic = id => [`Revise ${topicLabel(id)}`, () => { if (canReview(id)) startSession('t:' + id, 'today'); else { startFocus(topicRef(id)?.k || KEYS[0], id, focusMins()); go('today'); } }];
 function insights() {
   if (!KEYS.length) return [];
   const out = [], s = summary(), days = S.stats.days || {}, cards = allCards(), name = k => esc(SUBJ[k].name);
@@ -450,7 +449,7 @@ function insights() {
       act:[`Practise ${SUBJ[lo.k].name}`, () => more.due + more.nw ? startSession(lo.k, 'today') : startQuiz(lo.k, 'today')]});
   } else if (memo.length) out.push({score:50, html:`When your ${name(memo[0].k)} flashcards come up, you remember <b>${memo[0].p}%</b> of them.`});
   /* topic ratings */
-  const conf = KEYS.map(k => { const ids = [...new Set(SUBJ[k].papers.flatMap(p => p.ids))], c = {k, red:ids.filter(id => S.conf[id] === 1), green:ids.filter(id => S.conf[id] === 3).length, all:ids.length}; return c; });
+  const conf = KEYS.map(k => { const ids = [...new Set(topicIds(k))], c = {k, red:ids.filter(id => S.conf[id] === 1), green:ids.filter(id => S.conf[id] === 3).length, all:ids.length}; return c; });
   const G = conf.reduce((a, c) => a + c.green, 0), R = conf.reduce((a, c) => a + c.red.length, 0), A = conf.reduce((a, c) => a + c.all, 0);
   if (G + R) {
     const w = [...conf].sort((a, b) => b.red.length - a.red.length)[0];
@@ -522,7 +521,7 @@ async function ask(text) {
   out.hidden = false; out.textContent = 'Thinking…'; rig.feel('think').do('ask'); arm(120000);
   let said = 0;
   try {
-    await askPip({question:text, subjects:KEYS.map(k => `${SUBJ[k].name} (${SUBJ[k].board})`).join(', '), signal:ctl.signal, name:petName(), kind:PETS[petKey()].kind,
+    await askPip({question:text, subjects:KEYS.map(k => SUBJ[k].name + (SUBJ[k].board ? ` (${SUBJ[k].board})` : '')).join(', '), signal:ctl.signal, name:petName(), kind:PETS[petKey()].kind,
       onText:({text:t}) => { if (!mine()) return; out.textContent = t; if (t.length > said + 24) { said = t.length; rig.feel('smile').talk(700); } }});
     if (mine()) { rig.feel('happy', 1500).do('nod'); live.textContent = out.textContent; }
   } catch (e) {
@@ -779,6 +778,13 @@ function react(e) {
   } else if (m.kind === 'dates-in') {
     say(m.mock ? {t:`${m.n === 1 ? 'One mock' : m.n + ' mocks'} in the calendar!`, d:m.plan ? 'I’ve planned your revision around them.' : 'Make a plan on this page and I’ll build up to them.', mood:'cheer', act:'hop', prio:2}
       : {t:m.all ? 'Every exam has a date now.' : 'Exam dates saved!', d:m.days > 1 ? `Your first one is in ${m.days} days. We’ve got this.` : 'You’ve got this.', mood:'cheer', act:'hop', prio:2});
+  } else if (m.kind === 'card-made') {
+    /* your own cards: a nod for each one, and a word when there's a fair few */
+    const n = S.my.length, at = [1, 10, 25, 50, 100, 250, 500].filter(x => n - m.add < x && n >= x).pop();
+    if (at && innerWidth < 900) rig.feel('cheer', 1700).do('hop').do('sparkle');   // on a phone, words would cover what you're writing
+    else if (at === 1 && n === 1) say({t:'Your first card!', d:'A few more and you’ve got a deck.', mood:'cheer', act:['hop', 'sparkle'], prio:1, ttl:3500});
+    else if (at) say({t:`That’s ${at === n ? n : 'over ' + at} cards of your own!`, mood:'cheer', act:['jump', 'sparkle'], prio:1, ttl:3500});
+    else if (!cur && pos !== 'hide') rig.feel('happy', 900).do('nod');
   } else if (m.kind === 'plan-tick') {
     if (items().some(x => !x.done)) say({t:pick(['Nice one.', 'One down.', 'Good work.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
   }

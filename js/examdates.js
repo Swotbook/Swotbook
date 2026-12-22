@@ -1,7 +1,8 @@
 /* Finds your exams in a timetable: your school's list, an exam board's, a mock timetable, or anything with papers and
    dates in it. It works out how the timetable is laid out, then uses only the date that goes with each paper. When it
    can't tell which date that is, the paper is left for you to fill in. No date is ever guessed.
-   readTimetable(text, {exams, course, year, today, kind, at}) →   at(offset) → {x, y}: where the words are on the page, in a PDF
+   readTimetable(text, {exams, course, names, year, today, kind, at}) →   at(offset) → {x, y}: where the words are on the page, in a PDF
+     names  {key: name} for the subjects you added yourself. They have no exam board here, so they're found by name
      kind   'exam' (May to July of your exam year) or 'mock' (any other time). Pass kind to say which it is
      found  [{id, k, n, part, d:'2027-06-08', s:'AM' | 'PM' | '', at:'09:00' | '', from:'the words it came from', warn}]
             id: the exam paper (exams only) · n: paper number, 0 when a mock doesn't say · part: 'Pure', 'Human'…
@@ -66,6 +67,9 @@ function byTitle(line, k, board, exams) {
   const hit = T.find(([t]) => l.includes(' ' + t + ' ')); if (hit) return hit[1];
   return k === 'ma' && board === 'edexcel' && /\b(?:stat(?:s|istics)?|mech(?:anics)?|applied)\b/i.test(line) && !/\bpure\b/i.test(line) ? 3 : 0;
 }
+/* a subject you added yourself, by the name you gave it, allowing for the usual short forms: "Eng Lit", "Further Mathematics" */
+const SHORT = {maths:'math(?:s|ematics)?', math:'math(?:s|ematics)?', mathematics:'math(?:s|ematics)?', english:'eng(?:lish)?', literature:'lit(?:erature)?', language:'lang(?:uage)?', and:'(?:and|&)', '&':'(?:and|&)', science:'sci(?:ence)?'};
+const byName = n => new RegExp('(^|[^a-z])(' + n.toLowerCase().split(/\s+/).filter(Boolean).map(w => SHORT[w] || w.replace(/[^a-z0-9]/g, c => '\\' + c)).join('\\.?\\s+') + ')(?![a-z])', 'gi');
 /* a line that's only a date (with a day, a session or a time), as a heading or a table's cell would be. One with more words is
    a sentence, and one about printing, results or a contingency day isn't about an exam */
 const OK_WORD = /\b(?:day|date|week|session|start|time|exams?|examinations?|mocks?|summer|a[ -]?levels?|gce|year|on|the|\d+)\b/gi;
@@ -106,12 +110,15 @@ export function readTimetable(text, o) {
     }
     if (any && course[k] !== b) other.push({k, b, name:C.name, code:`${B.label} ${B.code}`});
   }
+  const own = Object.entries(o.names || {}).filter(([k, n]) => mine[k] && n.trim()).sort((a, b) => b[1].length - a[1].length).map(([k, n]) => [k, byName(n)]);
   const codes = P.length > 0, coded = new Set([...P.map(p => p.k), ...other.map(x => x.k)]);
   for (const m of up.matchAll(ANYCODE)) { const pos = m.index + m[1].length; if (!X.some(x => x.pos <= pos && x.end > pos)) X.push({id:'~' + m[0].replace(/\W/g, ''), pos, end:m.index + m[0].length, ln:ln(pos)}); }
   /* and by name, for a subject with no codes: "Biology Paper 1", or a heading of Biology with its papers under it */
   let ctx = '';
   lines.forEach((l, i) => {
-    const S = [], base = start[i], nope = (k, s) => P.push({k, n:0, id:'', pos:base + s.pos, end:base + s.end, ln:i, bare:true}); let rest = l.replace(ELSE, (m, p) => { S.push({k:'', pos:p, end:p + m.length}); return ' '.repeat(m.length); });
+    const S = [], base = start[i], nope = (k, s) => P.push({k, n:0, id:'', pos:base + s.pos, end:base + s.end, ln:i, bare:true}); let rest = l;
+    for (const [k, re] of own) rest = rest.replace(re, (m, a, w, p) => { S.push({k, pos:p + a.length, end:p + m.length}); return a + ' '.repeat(w.length); });
+    rest = rest.replace(ELSE, (m, p) => { S.push({k:'', pos:p, end:p + m.length}); return ' '.repeat(m.length); });
     for (const k of Object.keys(NAME)) for (const m of rest.matchAll(new RegExp(NAME[k].source, 'gi'))) S.push({k:mine[k]?.length && (!coded.has(k) || o.photo && !other.some(x => x.k === k)) ? k : '', pos:m.index, end:m.index + m[0].length});
     S.sort((a, b) => a.pos - b.pos);
     if (SKIP.test(l) || AS.test(l)) { ctx = ''; return; }

@@ -106,6 +106,14 @@ function sentence(s) {
   const q = /mean/.test(v) ? `What does ${x} mean?` : /refer/.test(v) ? `What does ${x} refer to?` : v === 'describes' ? `What does ${x} describe?` : `What ${/^are/.test(v) ? 'are' : 'is'} ${x}?`;
   return {q, a};
 }
+/* what some notes are called: a short heading at the top of them, or '' */
+export function titleOf(text) {
+  const L = clean(text).split('\n').map(l => l.trim()).filter(Boolean), l = (L[0] || '').replace(/^#+\s*/, '').replace(/^\*\*(.+)\*\*$/, '$1');
+  if (L.length < 2 || l.length < 3 || l.length > 60 || /[.?!;,]$|\t|https?:/.test(l) || BUL.test(L[0]) || !/[a-z]{3}/i.test(l) || PLAIN.test(l) && !/[:\-–—]\s*\S/.test(l)) return '';
+  if (SEPS.some(x => x[2] >= 1 && x[0] !== 'dashes' && splitAt(l, x[1])) && !/^(?:topic|chapter|unit|lesson|section|module|week|part|page|title)\b/i.test(l)) return '';   // a "term: meaning" line isn't a heading
+  const t = l.replace(/^(?:topic|chapter|unit|lesson|section|module|title)\s*[\d.]*\s*[:\-–—]\s*/i, '').replace(/[\s:]+$/, '');
+  return cap(t);
+}
 export function notesToCards(text) {
   const P = parseCards(text);
   const all = clean(text).replace(/(\w)-\n(\w)/g, '$1$2').split('\n').map(l => l.replace(/[ \u00a0]+/g, ' ').trim());

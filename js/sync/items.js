@@ -1,5 +1,5 @@
 /* Cloud sync, part 1: splitting saved data into small items and merging changes.
-   Each homework task, session, custom card, topic rating, flashcard schedule, exam date and setting
+   Each homework task, session, deck and card you made, topic rating, flashcard schedule, exam date and setting
    is one item with its own "last changed" time, so two devices can change different things without
    overwriting each other. When both changed the same item, the newer change wins.
    Flashcard counts per day are stored per device and added together. */
@@ -23,8 +23,9 @@ export const saveSync = () => { try { localStorage.setItem(LS, JSON.stringify(st
 export const pendingCount = () => Object.keys(st.dirty).length;
 
 /* settings that joined the account later: your calendar's plan, whether you've done the weak-spot check, topics you
-   haven't learned yet, your buddy and its outfit, and whether new cards are shown before they're asked */
-const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet'];
+   haven't learned yet, your buddy and its outfit, whether new cards are shown before they're asked, and whether the
+   ready-made decks join your daily review */
+const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet', 'ready'];
 
 const othersSum = d => Object.values(st.others[d] || {}).reduce((a, b) => add(a, b), ZERO);
 
@@ -35,6 +36,7 @@ function itemsOf() {
   S.ev.forEach(v => { m['ev:' + v.id] = v; });
   S.sess.forEach(s => { m['sess:' + s.id] = s; });
   S.my.forEach(c => { m['card:' + c.id] = c; });
+  S.decks.forEach(d => { m['deck:' + d.id] = d; });
   S.exq.forEach(x => { m['exq:' + x.id] = x; });
   S.myq.forEach(q => { m['myq:' + q.id] = q; });
   S.qz.forEach(z => { m['quiz:' + z.id] = z; });
@@ -118,6 +120,7 @@ function setItem(key, v) {
     case 'ev': list('ev'); break;
     case 'sess': list('sess'); break;
     case 'card': list('my'); break;
+    case 'deck': list('decks'); break;
     case 'exq': list('exq'); break;
     case 'myq': list('myq'); break;
     case 'quiz': list('qz'); break;
