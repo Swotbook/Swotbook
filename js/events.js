@@ -1,6 +1,7 @@
 /* Your own calendar events, kept in S.ev and shown on the calendar (js/views/calendar.js):
-   {id, t, title, d, e, k, at, rep}. t is the kind (one of EV below), d the first day, e the last day when it runs
-   over several days, k a subject (optional) and at a start time (optional). rep 'w' repeats it every week on
+   {id, t, title, d, e, k, at, s, rep}. t is the kind (one of EV below), d the first day, e the last day when it runs
+   over several days, k a subject (optional), and at a start time or s just 'AM' or 'PM'
+   (optional). rep 'w' repeats it every week on
    d's weekday, until e when there is one (a weekly shift, say).
    The plan (js/views/timetable.js) works around them: nothing is planned on busy days, school holidays get
    your weekend hours, and mocks count like exams. Today's plan weighs a mock like an exam that's coming. */

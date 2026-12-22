@@ -18,6 +18,7 @@ import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 import { openCalendar } from './calendar.js';
+import { openDates } from './filldates.js';
 import { EV, evName, evEnd } from '../events.js';
 
 const web = () => !window.claude;
@@ -33,6 +34,7 @@ const LIST = () => [
     ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
     ['Homework', 'Your homework list. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
+    ['Fill in dates from a timetable', 'Choose the PDF or a photo of your exam or mock timetable, or paste it. Your dates fill themselves in for you to check.', 'dates'],
   ]],
   ['Learn it', [
     ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, each card coming back just before you’d forget it.` : 'A deck for every topic, with cards that come back just before you’d forget them.', 'cards'],
@@ -45,7 +47,7 @@ const LIST = () => [
     ['Quick quizzes', 'Rounds of 10 multiple-choice questions from your cards. Runs of right answers earn more XP.', 'cards'],
     ['Blurting', 'Write everything you remember about a topic, then tick off the key points you got.', 'subjects'],
     ['Weak-spot check', 'Twelve quick questions that rate your topics for you, so you know where to start.', 'check', () => checkTopics().length >= 4],
-    ['Make cards from your notes', 'Scan a photo of your notes or paste them, check the cards it finds, and add them to a deck. Sets from Quizlet or Anki work too.', 'make'],
+    ['Make cards from your notes', 'Scan a photo of your notes, choose a PDF or paste them, check the cards it finds, and add them to a deck. Sets from Quizlet or Anki work too.', 'make'],
     ['Import cards into a topic', 'Paste a set from Quizlet, Anki or a spreadsheet straight into a topic.', 'import'],
   ]],
   ['Practise for the exam', [
@@ -94,6 +96,7 @@ const AT = {
   find: () => { go('cards'); reveal($('fcFind'), $('fcFind')); },
   ten: () => startSession('mix', 'cards', 10),
   addev: () => openCalendar(T0(), true),
+  dates: () => openDates(),
   check: () => startCheck('mix', 'today'),
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
   make: () => makeFromNotes(),

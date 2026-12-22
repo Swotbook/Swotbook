@@ -166,7 +166,7 @@ function openDeck(id) {
 }
 /* the maker, for a deck; from: the deck to come back to ('' for all decks) */
 function openMaker(topic, from) {
-  making = true; makeFrom = from; startMaker(topic); $('fcMake').innerHTML = ''; renderCards();
+  making = true; makeFrom = from; startMaker(topic, !from); $('fcMake').innerHTML = ''; renderCards();
   scrollTo({top:0, behavior:'instant'}); $('mkTitle')?.focus({preventScroll:true});
 }
 /* from search and the feature list: the maker, on the Flashcards tab */

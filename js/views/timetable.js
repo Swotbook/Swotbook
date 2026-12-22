@@ -152,7 +152,7 @@ function removeBlock(d, j) {
 }
 
 let wkOff = 0, setOpen = null;   // the week the Week view shows; the times panel (null: open until there's a plan)
-const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${EV[v.t].tag ? esc(EV[v.t].tag) + ': ' : ''}${esc(evName(v))}${v.at ? ' · ' + esc(v.at) : ''}</p>`;
+const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${EV[v.t].tag ? esc(EV[v.t].tag) + ': ' : ''}${esc(evName(v))}${v.at || v.s ? ' · ' + esc(v.at || v.s) : ''}</p>`;
 const offs = p => WK.filter(d => p.off.includes(d)).map(d => DAY[d]);
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
 

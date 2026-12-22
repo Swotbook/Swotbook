@@ -81,13 +81,14 @@ export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9À-ɏͰ-Ͽ]+/g
 
 /* Notes as you wrote them (or as read from a photo), rather than a set of cards: finds what makes a card.
    - lists of "term – meaning" lines, tabbed exports and Q: / A: lines go to parseCards
-   - a heading ending in ":" with a list under it: "Features of enzymes (3)" → the list
-   - "term – meaning" or "term: meaning" anywhere
+   - a heading with a list under it: "Features of enzymes (3)" → the list
+   - "term – meaning" or "term: meaning" anywhere, and tables of two columns
    - sentences such as "Osmosis is the movement of water…" → "What is osmosis?", and
      "The movement of water … is called osmosis." → "What is the movement of water … called?"
    Returns [{q, a}]. Answers longer than a flashcard should be are left out. */
 const BUL = /^\s*(?:[-*•·▪◦‣>]|\d{1,3}[.)]|[a-z][.)])\s+/i;
 const NOT = /^(?:it|its|this|that|these|those|they|there|then|he|she|we|you|i|which|what|when|where|why|how|so|but|and|or|if|also|however|because|each|both|all|some|most|many)\b/i;
+const PLAIN = /^(?:introduction|overview|contents?|objectives?|aims?|learning|lesson|starter|plenary|homework|questions?|tasks?|notes?|summary|recap|key (?:words?|terms?|points?)|part|chapter|page|topic|unit|section)\b/i;   // headings that say nothing about what's under them
 const MAX_ANS = 220;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* lower-case the first letter, unless the word is a name or an abbreviation (DNA, Krebs, Na⁺) */
@@ -100,17 +101,23 @@ function sentence(s) {
   m = s.match(/^(?:(the|an?)\s+)?([^,;:()]{2,60}?)\s+(is defined as|are defined as|is|are|means|mean|refers to|refer to|describes)\s+(.{3,})$/i);
   if (!m || NOT.test(m[2]) || m[2].split(/\s+/).length > 6 || /\b(?:is|are|was|were|has|have|can|will)\b/i.test(m[2])) return null;
   if (/^(?:is|are)$/i.test(m[3]) && /^(?:not\s+)?(?:\w+ed|formed|found|made|used|known|given|taken|broken|seen|shown|built|held|kept|carried|stored|split|bound|lost|done|thought|said|taught|caught|grown|drawn|written)\b/i.test(m[4])) return null;   // passive: "Glucose is phosphorylated…"
-  const v = m[3].toLowerCase(), art = m[1] && /^the$/i.test(m[1]) ? 'the ' : '', x = art + low(m[2]), a = cap(m[4]);
+  const v = m[3].toLowerCase(), art = !m[1] || /mean|refer/i.test(m[3]) && !/^the$/i.test(m[1]) ? '' : m[1].toLowerCase() + ' ', x = art + low(m[2]), a = cap(m[4]);
   if (a.length > MAX_ANS) return null;
   const q = /mean/.test(v) ? `What does ${x} mean?` : /refer/.test(v) ? `What does ${x} refer to?` : v === 'describes' ? `What does ${x} describe?` : `What ${/^are/.test(v) ? 'are' : 'is'} ${x}?`;
   return {q, a};
 }
 export function notesToCards(text) {
   const P = parseCards(text);
-  if (/tabs|Q: and A:/.test(P.sep)) return P.cards;
-  const lines = clean(text).replace(/(\w)-\n(\w)/g, '$1$2').split('\n').map(l => l.replace(/[ \u00a0]+/g, ' ').trim());
+  const all = clean(text).replace(/(\w)-\n(\w)/g, '$1$2').split('\n').map(l => l.replace(/[ \u00a0]+/g, ' ').trim());
+  /* a whole export, rather than a table in the middle of some notes */
+  const some = all.filter(l => l && !/^#[a-z ]+:/i.test(l));
+  if (P.sep === 'Q: and A: lines' || P.sep === 'tabs' && /\t/.test(some[0]) && some.filter(l => /\t/.test(l)).length >= .5 * some.length) return P.cards;
+  /* a bullet that runs onto the next line is still one bullet */
+  const lines = []; let bul = false;
+  for (const l of all) { if (bul && /^[a-z(]/.test(l) && !BUL.test(l)) lines[lines.length - 1] += ' ' + l; else { lines.push(l); bul = BUL.test(l); } }
   const out = [], push = c => { if (c && c.q && c.a && c.a.length <= MAX_ANS) out.push({q:c.q.slice(0, MAX_Q), a:c.a.slice(0, MAX_A)}); };
-  const term = l => { for (const S of SEPS.filter(x => x[2] === 1 && x[0] !== 'bars')) { const s = splitAt(l, S[1]); if (s && s[0].split(/\s+/).length <= 8 && !/[.?!]$/.test(s[0])) return {q:s[0], a:s[1]}; } return null; };
+  const term = l => { const c = l.split('\t'); if (c.length === 2 && c[0].length <= 120 && !/^(?:term|word|key ?word|definition|feature|example)s?$/i.test(c[0].trim())) return {q:c[0].trim(), a:c[1].trim()};
+    for (const S of SEPS.filter(x => x[2] === 1 && x[0] !== 'bars')) { const s = splitAt(l, S[1]); if (s && s[0].split(/\s+/).length <= 8 && !/[.?!]$/.test(s[0])) return {q:s[0], a:s[1]}; } return null; };
   let para = '';
   const flush = () => { if (!para) return; para.split(/(?<=[.!?])\s+(?=[A-Z(])/).forEach(s => push(sentence(s))); para = ''; };
   for (let i = 0; i < lines.length; i++) {
@@ -118,10 +125,10 @@ export function notesToCards(text) {
     if (!l) { flush(); continue; }
     const isBul = BUL.test(l), body = l.replace(BUL, '');
     /* a heading with a list under it */
-    if (!isBul && /:$/.test(l) && l.length <= 80) {
-      const items = []; let j = i + 1;
+    if (!isBul && l.length <= 80 && (/:$/.test(l) || l.length <= 60 && !/[.?!;,\t]$/.test(l) && !PLAIN.test(l))) {
+      const items = [], colon = /:$/.test(l); let j = i + 1; if (!lines[j]) j++;
       while (j < lines.length && lines[j] && BUL.test(lines[j])) items.push(end(lines[j++].replace(BUL, '')));
-      if (items.length >= 2 && items.every(x => x.length <= 90)) { flush(); push({q:`${end(l.slice(0, -1))} (${items.length})`, a:items.join(' · ')}); i = j - 1; continue; }
+      if (items.length >= 2 && items.every(x => x.length <= 90) && (colon || !items.some(x => term(x) || sentence(x)))) { flush(); push({q:`${end(l.replace(/:$/, ''))} (${items.length})`, a:items.join(' · ')}); i = j - 1; continue; }
     }
     const t = term(body);
     if (t) { flush(); while (lines[i + 1] && /^[a-z(]/.test(lines[i + 1]) && !BUL.test(lines[i + 1]) && !term(lines[i + 1])) t.a += ' ' + lines[++i]; push(t); continue; }   // an answer that runs onto the next line

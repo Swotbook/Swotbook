@@ -7,6 +7,7 @@
 import { $, esc, iso, parseISO, addDays, T0, dayDiff, uid, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
+import { openDates } from './filldates.js';
 import { examList } from '../derive.js';
 import { onEnter, go } from '../router.js';
 import { queueSize, allCards } from '../srs.js';
@@ -71,7 +72,7 @@ function agenda(I) {
   const rel = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`;
   for (const e of D.ex) items.push(`<li class="cal-li x"${sc(e.k)}><span class="cal-tag">Exam</span><span class="t">${esc(SUBJ[e.k].name + ' ' + paper(e))}<small>${[e.s, e.p.split(': ')[1], e.len].filter(Boolean).map(esc).join(' · ')}</small></span></li>`);
   for (const v of D.ev) {
-    const when = [SUBJ[v.k]?.name, v.at, evWhen(v)].filter(Boolean);
+    const when = [SUBJ[v.k]?.name, v.at || v.s, evWhen(v)].filter(Boolean);
     items.push(`<li class="cal-li ${esc(v.t)}"${sc(v.k)}><span class="cal-tag">${esc(EV[v.t].tag || 'Event')}</span><span class="t">${esc(evName(v))}${when.length ? `<small>${when.map(esc).join(' · ')}</small>` : ''}</span><button type="button" class="ghost x" data-ce="${esc(v.id)}" aria-label="Edit ${esc(evName(v))}">Edit</button></li>`);
   }
   for (const h of D.hw) items.push(`<li class="cal-li hw${h.done ? ' done' : ''}"${sc(h.subj)}><input type="checkbox" data-ch="${esc(h.id)}" aria-label="Mark ${esc(h.title)} done"${h.done ? ' checked' : ''}><span class="t">${esc(h.title)}<small>${esc(SUBJ[h.subj]?.name || '')} homework due</small></span></li>`);
@@ -102,7 +103,7 @@ function agenda(I) {
 export function coming() {
   const L = [], t0 = T0();
   for (const e of examList()) if (e.d >= t0 && SUBJ[e.k]) L.push({d:e.d, k:e.k, c:'ex', kind:'Exam', t:`${SUBJ[e.k].name} ${paper(e)}`, s:e.s});
-  for (const v of S.ev) if (EV[v.t] && v.t !== 'busy' && !v.rep && evEnd(v) >= t0 && !(v.t === 'hol' && v.d < t0)) L.push({d:v.d < t0 ? t0 : v.d, k:v.k, c:v.t, kind:EV[v.t].tag || 'Event', t:evName(v), s:v.at});
+  for (const v of S.ev) if (EV[v.t] && v.t !== 'busy' && !v.rep && evEnd(v) >= t0 && !(v.t === 'hol' && v.d < t0)) L.push({d:v.d < t0 ? t0 : v.d, k:v.k, c:v.t, kind:EV[v.t].tag || 'Event', t:evName(v), s:v.at || v.s});
   for (const h of S.hw) if (!h.done && h.due >= t0) L.push({d:h.due, k:h.subj, c:'hw', kind:'Homework', t:h.title, hw:h});
   return L.sort((a, b) => a.d.localeCompare(b.d) || (a.c === 'ex' ? -1 : 0));
 }
@@ -139,7 +140,7 @@ function setType(t) {
   type = EV[t] ? t : 'mock';
   $('cType').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.et === type));
   const span = type === 'busy' || type === 'hol';
-  $('cTitle').placeholder = EV[type].ph; $('cHint').textContent = EV[type].hint; $('cHint').hidden = !EV[type].hint;
+  $('cTitle').placeholder = EV[type].ph; $('cHint').textContent = EV[type].hint; $('cHint').hidden = !EV[type].hint; $('cImpP').hidden = type !== 'mock' || !!edit;
   $('cSubjL').hidden = span; $('cAtL').hidden = span;
   $('cRepL').hidden = !(type === 'busy' || type === 'other'); repHint();
 }
@@ -173,8 +174,8 @@ function save(e) {
   let d = $('cFrom').value, to = $('cTo').value; if (!d) return;
   if (to && to < d) [d, to] = [to, d];
   const span = type === 'busy' || type === 'hol', title = $('cTitle').value.trim().slice(0, 80), k = span ? '' : $('cSubj').value, at = span ? '' : $('cAt').value;
-  const rep = !$('cRepL').hidden && $('cRep').checked;
-  const v = {id:edit || uid(), t:type, d, ...(to && to > d ? {e:to} : {}), ...(SUBJ[k] ? {k} : {}), ...(/^\d\d:\d\d$/.test(at) ? {at} : {}), ...(title ? {title} : {}), ...(rep ? {rep:'w'} : {})};
+  const rep = !$('cRepL').hidden && $('cRep').checked, was = S.ev.find(x => x.id === edit);
+  const v = {id:edit || uid(), t:type, d, ...(to && to > d ? {e:to} : {}), ...(SUBJ[k] ? {k} : {}), ...(/^\d\d:\d\d$/.test(at) ? {at} : was?.s && was.d === d ? {s:was.s} : {}), ...(title ? {title} : {}), ...(rep ? {rep:'w'} : {})};
   const old = S.ev.find(x => x.id === v.id);
   S.ev = old ? S.ev.map(x => x.id === v.id ? v : x) : [...S.ev, v];
   put('e-' + v.id, v);
@@ -230,6 +231,7 @@ export function initCal() {
     else if ('cst' in b.dataset) startSession('mix', 'plan');
     else if (b.id === 'calAdd') openForm(null);
     else if (b.id === 'cCancel') closeForm();
+    else if (b.id === 'cImp') { closeForm(false); openDates(); }
     else if (b.id === 'cDel') del();
   });
   $('calForm').addEventListener('submit', save);

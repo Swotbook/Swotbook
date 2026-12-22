@@ -176,6 +176,7 @@
         <label id="cAtL">Time<input type="time" id="cAt" step="300"></label>
         <label class="lchk" id="cRepL"><input type="checkbox" id="cRep"> Every week</label>
         <p class="note cal-hint" id="cHint"></p>
+        <p class="note cal-hint" id="cImpP" hidden>Got a mock timetable? <button type="button" class="ghost x" id="cImp">Add them all at once</button></p>
         <div class="row"><button type="submit" id="cSave">Save</button><button type="button" class="ghost" id="cCancel">Cancel</button><button type="button" class="ghost danger" id="cDel" hidden>Delete</button></div>
       </form>
     </aside>
@@ -287,12 +288,15 @@
 </div></section>
 
 <!-- EXAMS -->
-<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow">
+<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow" id="exMain">
   <div class="secthead"><h2 id="exTitle">Exams</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
+  <div class="panel ex-tip" id="exTip"><div><b>Got your exam timetable?</b><p>Choose the PDF or a photo of it, or paste it in. Swotbook fills in your dates for you to check. It works for mocks too.</p></div><button type="button" id="exUse">Use my timetable</button></div>
+  <div id="exMocks"></div>
   <ol class="exl" id="exList"></ol>
   <div id="exMissing"></div>
   <p class="note" id="exNote"></p>
-</div></section>
+  <p class="ex-more" id="exMore"><button type="button" class="ghost x" id="exUse2">Add dates from a timetable</button></p>
+</div><div class="wrap narrow" id="exImp" hidden></div></section>
 
 <!-- PROGRESS -->
 <section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">

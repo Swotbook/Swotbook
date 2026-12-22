@@ -36,14 +36,24 @@ const need = async () => { const s = await ai(); if (!s) throw {code:'not_grante
 const one = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 
 /* flashcards from notes and/or photos: [{q, a}] */
+export const NOTES_MAX = 15000;   // as much as goes in one request
 export async function makeCards({subject, board, topic, spec, notes, images, signal}) {
   const s = await need(), pics = images?.length ? [...images] : null;
-  const prompt = `You are making flashcards for a UK A level student revising ${subject} (${board}), topic: "${topic}".
+  const prompt = `You are making flashcards for a UK A level student ${topic ? `revising ${subject} (${board}), topic: "${topic}"` : `who takes ${subject}`}.
 ${spec ? `The specification says this topic covers: ${spec.slice(0, 1500)}\n` : ''}
 From the student's ${pics ? (notes ? 'notes and photos' : 'photos') : 'notes'} below, write up to 25 flashcards that test the facts, definitions, equations, processes and explanations an examiner would expect. Stick to what the material covers; if something in it is wrong, write the card correctly. Each question asks one thing. Each answer is short and exact, the way a mark scheme puts it. Write symbols, subscripts and superscripts in Unicode (H₂O, x², →, Δ): no LaTeX and no markdown.
-Reply with only a JSON array of {"q": "question", "a": "answer"} objects.${pics ? `\nThe attached photo${pics.length > 1 ? 's show' : ' shows'} the student's notes or a page they are revising from.` : ''}${notes ? `\n\nNotes:\n"""\n${notes.slice(0, 15000)}\n"""` : ''}`;
+Reply with only a JSON array of {"q": "question", "a": "answer"} objects.${pics ? `\nThe attached photo${pics.length > 1 ? 's show' : ' shows'} the student's notes or a page they are revising from.` : ''}${notes ? `\n\nNotes:\n"""\n${notes.slice(0, NOTES_MAX)}\n"""` : ''}`;
   const r = await s.json(prompt, pics ? {signal, images:pics} : {signal});
   return (Array.isArray(r) ? r : []).map(c => ({q:one(c?.q), a:one(c?.a)})).filter(c => c.q && c.a).slice(0, 40);
+}
+
+/* a photo of an exam timetable copied out as text, one exam to a line */
+export async function copyTimetable({images, signal}) {
+  const s = await need();
+  const prompt = `The attached photo${images.length > 1 ? 's show' : ' shows'} a UK student's timetable for their exams or mock exams. Copy it out as plain text with one exam on each line, in this order: date, start time or AM/PM, exam code if there is one, subject, paper.
+If a date is printed once for several exams, repeat it on each of their lines. Keep the year if it shows one. Copy only what you can see. If you can't read an exam's date, write "no date" in its place: never work one out or guess.
+Reply with only those lines. If there are no exams in it, reply with only the word none.`;
+  return (await s(prompt, {images, signal})).text.trim();
 }
 
 /* a short explanation of a flashcard, streamed into onText */

@@ -12,7 +12,7 @@ import { configured, cloud, onCloud } from '../sync/cloud.js';
 import { FEEDBACK_URL } from '../config.js';
 import { mountPips } from '../pip.js';
 
-let step = 'intro', draft = {}, year = 0, editing = false;
+let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs';
 
 /* exams are in May and June: from September onwards the next sitting is next summer */
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
@@ -35,23 +35,23 @@ const ico = (k, cls = 'lp-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria
 
 /* the picture next to the headline: the app itself, drawn in HTML, with Pip cheering an answer */
 const SHOT = () => `<div class="lp-shot" aria-hidden="true">
-  <div class="mk">
-    <div class="mk-bar"><i></i><i></i><i></i></div>
-    <div class="mk-app">
-      <div class="mk-side"><b class="mk-brand"><img src="img/icon.svg" alt="" width="18" height="18">Swotbook</b>
+  <div class="lpa">
+    <div class="lpa-bar"><i></i><i></i><i></i></div>
+    <div class="lpa-app">
+      <div class="lpa-side"><b class="lpa-brand"><img src="img/icon.svg" alt="" width="18" height="18">Swotbook</b>
         ${[['today', 'Today'], ['cards', 'Flashcards'], ['exam', 'Questions'], ['spec', 'Subjects'], ['plan', 'Calendar']].map(([k, t], i) => `<span${i ? '' : ' class="on"'}>${ico(k, '')}${t}</span>`).join('')}
-        <span class="mk-streak"><b>6</b> day streak</span></div>
-      <div class="mk-main">
-        <p class="mk-eye">Good evening</p>
-        <p class="mk-h">Today</p>
-        <div class="mk-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="mk-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
-        <div class="mk-q"><span class="mk-chip"><i style="--c:var(--ma)"></i>Maths · Differentiation</span>
+        <span class="lpa-streak"><b>6</b> day streak</span></div>
+      <div class="lpa-main">
+        <p class="lpa-eye">Good evening</p>
+        <p class="lpa-h">Today</p>
+        <div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
+        <div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Differentiation</span>
           <p>What is the derivative of sin 3x?</p>
-          <div class="mk-opts"><span>−cos 3x</span><span class="ok">3 cos 3x ${ico('check', '')}</span><span>cos 3x</span></div></div>
+          <div class="lpa-opts"><span>−cos 3x</span><span class="ok">3 cos 3x ${ico('check', '')}</span><span>cos 3x</span></div></div>
       </div>
     </div>
   </div>
-  <div class="mk-pip"><span class="mk-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
+  <div class="lpa-pip"><span class="lpa-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
 </div>`;
 
 const FEATS = [
@@ -149,8 +149,8 @@ function intro() {
   </div>`;
 }
 
-export function openPicker() {
-  editing = !!S.prefs.course; step = 'pick';
+export function openPicker(to) {
+  editing = !!S.prefs.course; step = 'pick'; back = typeof to === 'string' ? to : 'prefs';
   draft = {...(S.prefs.course || {})}; year = +S.prefs.year || 0;
   renderWelcome(); go('welcome');
   $('wlc').querySelector('h2')?.focus();
@@ -197,11 +197,11 @@ export function initWelcome() {
     if (t.id === 'wBack') { step = 'intro'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h1').focus(); return; }
     if (t.dataset.b) { const {k, b} = t.dataset; if (draft[k] === b) delete draft[k]; else draft[k] = b; renderWelcome(); keepFocus(`[data-k="${k}"][data-b="${b}"]`); return; }
     if (t.dataset.y) { year = +t.dataset.y; renderWelcome(); keepFocus(`[data-y="${year}"]`); return; }
-    if (t.id === 'wCancel') { go('prefs'); return; }
+    if (t.id === 'wCancel') { go(back); return; }
     if (t.id === 'wGo' && Object.keys(draft).length && year) {
       S.prefs.course = {...draft}; S.prefs.year = year; putPrefs();
       await applyCourse();
-      go(editing ? 'prefs' : 'today');
+      go(editing ? back : 'today');
     }
   });
 }
