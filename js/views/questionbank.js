@@ -10,7 +10,7 @@ import { openQuestion } from './exam.js';
 import { openTopic, currentTopic } from './subjects.js';
 import { reveal } from './flashcards.js';
 
-const F = {k:'', topic:'', len:'', st:'', shown:25};   // filters: subject, topic, length, status; how many rows show
+const PAGE = 12, F = {k:'', topic:'', len:'', st:'', shown:PAGE};   // filters: subject, topic, length, status; how many rows show
 let loading = false; const failed = new Set();   // a bank that can't load (offline) isn't tried again in a loop
 const LEN = [['', 'Any length'], ['s', '1–3 marks'], ['m', '4–6 marks'], ['l', '7+ marks']];
 const ST = [['', 'All'], ['new', 'Not tried'], ['retry', 'Under 60%']];
@@ -42,7 +42,7 @@ const WORDS = [
 
 const row = q => {
   const b = bestOf(q.id), first = q.q.split('\n')[0];
-  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(SUBJ[q.k].name)}</b> · ${esc(topicLabel(q.topic))} · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(q.k, q.m))}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : 'not tried'}</em><button type="button" data-xq="${esc(q.id)}">Start</button></li>`;
+  return `<li style="--c:var(--${q.k})"><div><b><span class="sw"></span>${esc(SUBJ[q.k].name)}</b> · ${esc(topicLabel(q.topic))} · ${q.m} mark${q.m === 1 ? '' : 's'} · ${dur(timeFor(q.k, q.m))}${q.mine ? ' · added by you' : ''}<span>${esc(first.length > 160 ? first.slice(0, 157) + '…' : first)}</span></div><em class="${b ? (pc(b) >= .6 ? 'hi' : 'lo') : ''}">${b ? `best ${b.s}/${b.m}` : ''}</em><button type="button" data-xq="${esc(q.id)}">Start</button></li>`;
 };
 
 export function renderQs() {
@@ -53,17 +53,19 @@ export function renderQs() {
   if (F.topic && topicRef(F.topic)?.k !== F.k) F.topic = '';
   const all = pool(), list = shown(), tried = new Set(S.exq.map(a => a.q)), wk = iso(addDays(today(), -6));
   const sum = S.exq.reduce((a, x) => [a[0] + (+x.s || 0), a[1] + (+x.m || 0)], [0, 0]);
-  $('qbStats').innerHTML = `<div><dt>Questions for your subjects</dt><dd>${wait.length && !all.length ? '…' : all.length}</dd></div><div><dt>Tried</dt><dd>${all.filter(q => tried.has(q.id)).length}</dd></div><div><dt>Average mark</dt><dd>${sum[1] ? Math.round(sum[0] / sum[1] * 100) + '%' : '–'}</dd></div><div><dt>Answered this week</dt><dd>${S.exq.filter(a => a.d >= wk).length}</dd></div>`;
-  $('qbSubj').innerHTML = seg([['', 'All subjects'], ...KEYS.map(k => [k, SUBJ[k].name])], 'qk', F.k);
+  const nt = all.filter(q => tried.has(q.id)).length, nw = S.exq.filter(a => a.d >= wk).length;
+  $('qbStats').textContent = nt ? `${nt} of ${all.length} tried · ${sum[1] ? Math.round(sum[0] / sum[1] * 100) + '% average' : 'no marks yet'}${nw ? ` · ${nw} this week` : ''}` : 'Timed, then marked against a mark scheme.';
+  $('qbSubj').innerHTML = seg([['', 'All'], ...KEYS.map(k => [k, SUBJ[k].name])], 'qk', F.k);
   /* topics that have questions, in spec order, grouped by subject */
   const per = {}; all.forEach(q => { per[q.topic] = (per[q.topic] || 0) + 1; });
   const groups = (F.k ? [F.k] : KEYS).map(k => [k, SUBJ[k].papers.flatMap(p => p.ids).filter(id => per[id])]).filter(g => g[1].length);
   $('qbTopic').innerHTML = `<option value="">All topics</option>` + groups.map(([k, ids]) => `<optgroup label="${esc(SUBJ[k].name)}">${ids.map(id => `<option value="${id}" ${F.topic === id ? 'selected' : ''}>${esc(topicLabel(id))} (${per[id]})</option>`).join('')}</optgroup>`).join('');
+  const nf = !!F.len + !!F.st; $('qbMoreN').textContent = nf ? `Filters · ${nf}` : 'Filters';
   $('qbLen').innerHTML = seg(LEN, 'ql', F.len);
   $('qbSt').innerHTML = seg(ST, 'qs', F.st);
   $('qbRand').disabled = !list.length;
   const none = KEYS.filter(k => !hasBank(k)), only = F.k && !hasBank(F.k);
-  $('qbList').innerHTML = list.length ? `<p class="note qb-n" role="status">${list.length === all.length ? `All ${list.length} questions` : `${list.length} of ${all.length} questions`}</p><ol class="xlist qb-list">${list.slice(0, F.shown).map(row).join('')}</ol>${list.length > F.shown ? `<button type="button" class="ghost" id="qbMore">Show ${Math.min(25, list.length - F.shown)} more</button>` : ''}`
+  $('qbList').innerHTML = list.length ? `<p class="note qb-n" role="status">${list.length === all.length ? `All ${list.length} questions` : `${list.length} of ${all.length} questions`}</p><ol class="xlist qb-list">${list.slice(0, F.shown).map(row).join('')}</ol>${list.length > F.shown ? `<button type="button" class="ghost" id="qbMore">Show ${Math.min(PAGE, list.length - F.shown)} more</button>` : ''}`
     : `<div class="panel"><p style="margin:0">${wait.length ? 'Loading questions…' : only ? `No built-in questions for ${esc(SUBJ[F.k].name)} yet. Add real ones from past papers, with their mark schemes, and they’ll be listed here.` : F.st === 'retry' ? 'Nothing under 60%. Questions you score less than 60% on wait here for another go.' : F.st === 'new' ? 'You’ve tried every question here. Try another subject, or add questions from real past papers.' : 'No questions match. Try fewer filters.'}</p></div>`;
   $('qbPast').innerHTML = `<ul class="qb-links">${KEYS.map(k => `<li><span><span class="sw" style="--c:var(--${k})"></span>${esc(SUBJ[k].name)}</span><span>${PAST[k] ? `<a href="${esc(PAST[k])}" target="_blank" rel="noopener">Past papers ↗</a>` : ''}${PMT[k] ? `<a href="${esc(PMT[k])}" target="_blank" rel="noopener">By topic ↗</a>` : ''}</span></li>`).join('')}</ul>
     <p class="note">${none.length ? `There are no built-in questions for ${none.map(k => SUBJ[k].name).join(' or ').replace(/ or (?=.* or )/g, ', ')} yet. ` : ''}Copy a real question and its mark scheme into any topic and it’s marked the same way, saved on this device.</p>
@@ -73,14 +75,14 @@ export function renderQs() {
 export function initQs() {
   onEnter('questions', renderQs);
   $('cwList').innerHTML = WORDS.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('');
-  const redraw = () => { F.shown = 25; renderQs(); };
+  const redraw = () => { F.shown = PAGE; renderQs(); };
   $('p-questions').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.qk != null) { F.k = b.dataset.qk; F.topic = ''; redraw(); }
     else if (b.dataset.ql != null) { F.len = b.dataset.ql; redraw(); }
     else if (b.dataset.qs != null) { F.st = b.dataset.qs; redraw(); }
     else if (b.dataset.xq) openQuestion(b.dataset.xq, 'questions');
-    else if (b.id === 'qbMore') { F.shown += 25; renderQs(); $('qbList').querySelectorAll('li')[F.shown - 25]?.querySelector('button')?.focus(); }
+    else if (b.id === 'qbMore') { F.shown += PAGE; renderQs(); $('qbList').querySelectorAll('li')[F.shown - PAGE]?.querySelector('button')?.focus(); }
     else if (b.id === 'qbRand') { const l = shown(), fresh = l.filter(q => !bestOf(q.id)), from = fresh.length ? fresh : l; if (from.length) openQuestion(from[Math.floor(Math.random() * from.length)].id, 'questions'); }
     else if (b.id === 'qbAdd') { openTopic(F.topic || currentTopic()); go('subjects'); const d = document.querySelector('#lDetail .addq'); if (d) { d.open = true; reveal(d, $('qQ')); } }
   });

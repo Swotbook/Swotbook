@@ -37,7 +37,8 @@ export const ring = (pct, cls = '') => `<svg class="ring ${cls}" viewBox="0 0 44
 
 /* ---------- a tab coming into view: bars fill, rings sweep and numbers count up again ---------- */
 export function enterPane(pane) {
-  if (reduced() || !pane) return;
+  if (reduced() || !pane || pane._seen) return;   // once per tab: after that it just opens
+  pane._seen = true;
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');
   clearTimeout(pane._enter); pane._enter = setTimeout(() => pane.classList.remove('enter'), 1100);
   animateCounts(pane, true);

@@ -166,11 +166,10 @@ export function renderPlan() {
   $('ttSum').textContent = !days.length ? 'Your exams, mocks, homework and revision plan in one place.'
     : `${all.length} session${all.length === 1 ? '' : 's'}, ${hours}h planned up to ${dm(days.at(-1).d)}. ${n} done.` + (miss.length ? ` ${miss.length} missed: make a new plan to fit ${miss.length === 1 ? 'it' : 'them'} back in.` : '');
   const off = offs(p);
-  $('ttProg').innerHTML = !days.length ? '<p class="tt-intro">Say when you’re free and Swotbook plans your revision around your exams, mocks and busy days, weakest topics first.</p>' : weekBar();
-  $('ttLine').innerHTML = !days.length ? ''
-    : `<b>Your plan:</b> ${!p.wk ? 'nothing on school days' : span(p.wk) + ' on school days from ' + esc(p.wkAt)}, ${!p.we ? 'nothing at weekends' : span(p.we) + ' at weekends and holidays from ' + esc(p.weAt)}, in ${p.len} min sessions, ${+p.wks === 1 ? 'a week' : p.wks + ' weeks'} ahead.${off.length ? ' Days off: ' + list(off) + '.' : ''}`;
-  const open = setOpen ?? !days.length;
-  $('ttSet').hidden = !open; $('ttEdit').hidden = !days.length; $('ttLine').hidden = !days.length || !open;
+  $('ttProg').innerHTML = !days.length ? '<p class="tt-intro">Swotbook fits your revision around your exams, mocks and busy days, weakest topics first.</p>' : weekBar();
+  $('ttLine').innerHTML = `<b>${days.length ? 'Your plan' : 'Your times'}:</b> ${!p.wk ? 'nothing on school days' : span(p.wk) + ' on school days from ' + esc(p.wkAt)}, ${!p.we ? 'nothing at weekends' : span(p.we) + ' at weekends and holidays from ' + esc(p.weAt)}, in ${p.len} min sessions, ${+p.wks === 1 ? 'a week' : p.wks + ' weeks'} ahead.${off.length ? ' Days off: ' + list(off) + '.' : ''}`;
+  const open = setOpen ?? false;
+  $('ttSet').hidden = !open; $('ttEdit').hidden = false; $('ttLine').hidden = !!days.length && !open;
   $('ttEdit').setAttribute('aria-expanded', open); $('ttEdit').textContent = open ? 'Hide times' : 'Change times';
   $('ttMake').textContent = days.length ? 'Make a new plan' : 'Make my plan';
   $('ttIcs').hidden = !!window.claude || !(all.length || S.ev.length || examList().some(e => e.d && dayDiff(e.d) >= 0) || S.hw.some(h => !h.done));
@@ -228,7 +227,7 @@ export function initPlan() {
     else if ('tsw' in b.dataset) swapBlock(b.dataset.td, +b.dataset.tj);
     else if ('trm' in b.dataset) removeBlock(b.dataset.td, +b.dataset.tj);
     else if (b.id === 'calPrint') window.print();
-    else if (b.id === 'ttEdit') { setOpen = !(setOpen ?? !live().length); renderPlan(); }
+    else if (b.id === 'ttEdit') { setOpen = !(setOpen ?? false); renderPlan(); }
     else if (b.id === 'ttIcs') {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics()], {type:'text/calendar'})); a.download = 'swotbook-calendar.ics';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

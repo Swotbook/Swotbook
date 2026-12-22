@@ -23,7 +23,7 @@ export function topicOpts() {
 /* on a phone the date is short (Tue 15 Dec) so it and your subjects fit on one ruled line */
 const narrow = matchMedia('(max-width: 600px)');
 export function renderHeader() {
-  $('today').textContent = new Date().toLocaleDateString('en-GB', narrow.matches ? {weekday:'short', day:'numeric', month:'short'} : {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (KEYS.length ? ' · ' + KEYS.map(k => SUBJ[k].name).join(', ') : '');
+  $('today').textContent = new Date().toLocaleDateString('en-GB', narrow.matches ? {weekday:'short', day:'numeric', month:'short'} : {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   $('stripe').innerHTML = (KEYS.length ? KEYS : ['ma', 'ph', 'ge']).map(k => `<i style="--c:var(--${k})"></i>`).join('');
   $('stripe').style.gridTemplateColumns = `repeat(${Math.max(1, KEYS.length || 3)},1fr)`;
   renderXPHeader(); forget($('kExam'));
@@ -74,6 +74,7 @@ export function initToday() {
     const b = xpNow(); h.done = true; h.dd = T0(); put('h-' + h.id, h); gain(b, e.target); tickDone(li, e.target);
   });
   $('sSubj').addEventListener('change', topicOpts);
+  $('logBox').open = !matchMedia('(max-width:899.98px)').matches;   // phones: a tap away
   $('fSess').addEventListener('submit', e => {
     e.preventDefault();
     const s = {subj:$('sSubj').value, topic:$('sTopic').value, mins:Math.max(1, +$('sMins').value || 0), date:$('sDate').value || T0(), kind:$('sKind').value};

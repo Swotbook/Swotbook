@@ -82,7 +82,7 @@ function render() {
           ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${esc(q.tip)}</p>` : ''}
         </section>
       </div>
-      <div class="row xfoot"><button type="button" id="xSave" ${lv && X.lmark == null ? 'disabled' : ''}>Save mark</button><button type="button" class="ghost" id="xRedo">Try again</button></div>
+      <div class="row xfoot"><button type="button" id="xSave" ${lv && X.lmark == null ? 'disabled' : ''}>Save mark</button><button type="button" class="ghost" id="xRedo">Try again</button><button type="button" class="ghost" id="xExit">Leave</button></div>
     </article>`;
   } else {
     const a = X.saved, pct = Math.round(a.s / a.m * 100), tries = attemptsOf(q.id).length;
@@ -197,6 +197,7 @@ export function initExam() {
     else if (b.id === 'xAI') aiMark();
     else if (b.id === 'xMore') { X.over = true; $('xIn').readOnly = false; $('xPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; $('xIn').focus(); tick(); }
     else if (b.id === 'xSave') save();
+    else if (b.id === 'xExit') go(X.from);
     else if (b.id === 'xRedo') { X = {q:X.q, state:'intro', text:'', from:X.from}; render(); }
     else if (b.id === 'xLog') { const a = X.saved; logSession({subj:a.k, topic:a.topic, mins:Math.max(1, Math.round(a.t / 60)), kind:'Exam questions', src:'exam'}); X.logged = true; refresh(); render(); }
   });

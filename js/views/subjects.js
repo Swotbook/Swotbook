@@ -19,6 +19,7 @@ const meter = c => '<span class="mfill">' + [3, 2, 1].map(r => `<i style="width:
 export const confCounts = ids => { const c = [0, 0, 0, 0]; ids.forEach(id => c[S.conf[id] || 0]++); return c; };
 export { meter };
 
+let aboutOpen = false;   // the fold with the exam's details and links
 /* the focus timer button on a topic; hidden while a timer is running */
 const focusBtn = () => focusOn() ? '' : `<button type="button" class="ghost x" id="tFocus">Focus for ${focusMins()} min</button>`;
 
@@ -29,10 +30,11 @@ export function renderSubjects() {
   $('p-subjects').style.setProperty('--c', `var(--${lSubj})`);
   const S1 = SUBJ[lSubj], SP = SPECS[lSubj] || {}, ids = S1.papers.flatMap(p => p.ids), c = confCounts(ids);
   const q = queueSize(lSubj), n = q.due + q.nw;
-  $('subbar').innerHTML = `<div><h3>${S1.name} <span style="font:400 14px Inter,sans-serif;color:var(--mut)">${S1.board}</span></h3><p style="margin-top:6px">${esc(SP.sum || '')}</p>
+  $('subbar').innerHTML = `<div><h3>${S1.name} <span style="font:400 14px Inter,sans-serif;color:var(--mut)">${S1.board}</span></h3>
     <div class="meter" aria-hidden="true">${meter(c)}</div>
-    <div class="mstat">Confidence: ${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</div></div>
-    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button>${quizCards(lSubj) >= 4 ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}${checkTopics(lSubj).length >= 3 ? '<button type="button" class="ghost" id="subCheck">Find weak spots</button>' : ''}<span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div>`;
+    <div class="mstat">${c[3]} green · ${c[2]} amber · ${c[1]} red · ${c[0]} not rated</div></div>
+    <div class="row"><button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${S1.name} · ${n}` : `${S1.name} caught up`}</button>${quizCards(lSubj) >= 4 ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}</div>
+    <details class="sb-more" ${aboutOpen ? 'open' : ''}><summary>About the exam, past papers and more</summary>${SP.sum ? `<p>${esc(SP.sum)}</p>` : ''}<div class="row">${checkTopics(lSubj).length >= 3 ? '<button type="button" class="ghost" id="subCheck">Find weak spots</button>' : ''}<span class="links">${PMT[lSubj] ? `<a class="pill" href="${PMT[lSubj]}" target="_blank" rel="noopener">Questions ↗</a>` : ''}<a class="pill" href="${PAST[lSubj]}" target="_blank" rel="noopener">Past papers ↗</a>${SP.url ? `<a class="pill" href="${SP.url}" target="_blank" rel="noopener">Spec ↗</a>` : ''}</span></div></details>`;
   $('lList').innerHTML = S1.papers.map(p => `<h4>${esc(p.p)}</h4>` + p.ids.map((id, i) => {
     const cs = deck(id).cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, r = S.conf[id] || 0;
     return `<button type="button" data-lt="${id}" aria-current="${id === lTopic}"><span class="dot ${CONF[r][1]}" title="${r ? CONF[r][0] : 'Not rated'}"></span><span>${esc(label(lSubj, p.t[i]))}<span class="sr">, ${r ? CONF[r][0].toLowerCase() : 'not rated'}</span></span><em>${du ? `<span class="ag">${du} due</span> · ` : ''}${cs.length ? ln + '/' + cs.length : ''}</em><span class="mini"><i style="width:${cs.length ? ln / cs.length * 100 : 0}%"></i></span></button>`;
@@ -138,6 +140,7 @@ export function initSubjects() {
   $('lTabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) openTopic(SUBJ[b.dataset.l].papers[0].ids[0]); });
   $('lList').addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (b) openTopic(b.dataset.lt); });
   $('lSel').addEventListener('change', e => openTopic(e.target.value));
+  $('subbar').addEventListener('toggle', e => { if (e.target.matches('.sb-more')) aboutOpen = e.target.open; }, true);
   $('subbar').addEventListener('click', e => { if (e.target.id === 'subStudy') startSession(lSubj, 'subjects'); else if (e.target.id === 'subQuiz') startQuiz(lSubj, 'subjects'); else if (e.target.id === 'subCheck') startCheck(lSubj, 'subjects'); });
   const D = $('lDetail');
   D.addEventListener('change', e => {

@@ -1,27 +1,27 @@
 /* The Flashcards tab: your decks, one per topic, laid out by subject and paper.
-   Pick one deck (or tick several) and study or quiz on exactly those. Open a deck to see every
-   card in it. Today's review, a search over decks and cards, your trickiest cards and the
-   cards you wrote are here too. */
-import { $, esc, T0, fmtDay } from '../util.js';
+   One subject shows at a time, folded by paper. Open a deck to study, quiz or match on just that, and to see
+   every card in it; or pick several decks at once. Today's review is at the top, with the deck you were last on.
+   A search over decks and cards replaces the page while you type. */
+import { $, esc, T0 } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, putPrefs, refresh, topicLabel } from '../store.js';
-import { allCards, deck, deckCards, queueSize, isDue, isNew, learned, hardest, week7, short } from '../srs.js';
-import { go, onEnter } from '../router.js';
+import { allCards, deck, deckCards, queueSize, isDue, isNew, learned, hardest, short } from '../srs.js';
+import { go, onEnter, setOver } from '../router.js';
 import { startSession } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
 import { openTopic, currentTopic } from './subjects.js';
 import { norm } from '../parsecards.js';
 import { startMaker, renderMaker, initMaker } from './maker.js';
+import { startMatch, canMatch } from './match.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 const plural = (n, w) => `${n0(n)} ${w}${n === 1 ? '' : 's'}`;
-const when = c => { const s = S.srs[c.id]; return !s ? 'new' : s.d <= T0() ? 'due now' : 'next ' + fmtDay(s.d); };
 const where = c => `<span class="sw" style="--c:var(--${esc(c.k)})"></span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}`;
 
-/* what you're looking at: the subject shown ('' for all), which decks, the search, the decks you ticked and the deck open */
-let find = '', sub = '', show = 'all', open = '', making = false, makeFrom = '';
-const pick = new Set();
-const SHOW = [['all', 'All decks'], ['due', 'Due today'], ['going', 'Started'], ['fresh', 'Not started']];
+/* what you're looking at: the subject shown, the search, the deck or list open ('hard' your trickiest cards, 'mine'
+   your own), whether you're picking several decks and which, and which papers you've folded open or shut */
+let find = '', sub = '', open = '', list = '', making = false, makeFrom = '', picking = false, cover = false;
+const pick = new Set(), folds = new Map();
 
 /* the decks you studied last, newest first (this device only) */
 const RK = 'swotbook-decks';
@@ -34,112 +34,108 @@ function remember(ids) {
 function study(ids, quiz) {
   ids = ids.filter(id => topicRef(id)); if (!ids.length) return;
   const sc = 'd:' + ids.join(',');
-  if (quiz) { if (quizCards(sc) < 4) return; startQuiz(sc, 'cards'); } else startSession(sc, 'cards');
+  if (quiz && quizCards(sc) < 4) return;
+  picking = false; pick.clear();   // done picking: “Carry on with” studies the same ones again
+  if (quiz) startQuiz(sc, 'cards'); else startSession(sc, 'cards');
   remember(ids);
 }
 
 /* after moving to Subjects: bring a part of the open topic into view */
-export function reveal(el, focus) { requestAnimationFrame(() => { if (!el) return; el.scrollIntoView({block:'start'}); focus?.focus({preventScroll:true}); }); }
+export function reveal(el, focus) { requestAnimationFrame(() => { if (!el) return; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; el.scrollIntoView({block:'start'}); focus?.focus({preventScroll:true}); }); }
 
 /* one deck's numbers */
 function stat(id) {
   const d = deck(id), cs = d.cards, l = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length;
   return {d, cs, n:cs.length, l, du, nw, seen:cs.length - nw, choose:!!d.choices && !d.variant};
 }
-const metaOf = s => s.choose && !s.n ? 'Choose your option' : !s.n ? 'No cards yet' :
-  [plural(s.n, 'card'), s.du ? `<b>${s.du} due</b>` : '', s.nw ? `${n0(s.nw)} new` : '', s.l === s.n ? 'all learned' : ''].filter(Boolean).join(' · ');
 /* every word of the search is somewhere in the text */
 const hit = (t, x) => { const n = norm(x); return t.every(w => n.includes(w)); };
-const shows = s => show === 'due' ? s.du > 0 : show === 'going' ? s.seen > 0 && s.l < s.n : show === 'fresh' ? s.n > 0 && s.seen === 0 : true;
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const ready = sc => { const q = queueSize(sc); return q.due + q.nw; };
 
-function deckRow(k, id, s) {
-  const t = esc(topicLabel(id)), on = pick.has(id);
-  return `<li class="dkrow${on ? ' on' : ''}">
-    <input type="checkbox" class="dk-pick" data-pick="${esc(id)}" ${on ? 'checked' : ''} ${s.n ? '' : 'disabled'} aria-label="Pick ${t}">
-    <button type="button" class="dk-open" data-deck="${esc(id)}"><span class="dk-t">${t}</span><span class="dk-m">${metaOf(s)}</span>
-      <span class="mini" aria-hidden="true"><i style="width:${s.n ? s.l / s.n * 100 : 0}%"></i></span></button>
-    <button type="button" class="ghost x dk-go" data-dgo="${esc(id)}" ${s.n ? '' : 'disabled'} aria-label="Study ${t}">Study</button></li>`;
+/* one deck: a ring for how much you've learned (a tick box while you pick several), its name, and one thing about it */
+function deckRow(id, s, k) {
+  const on = pick.has(id), t = esc(topicLabel(id));
+  const meta = s.choose && !s.n ? 'Choose your option' : !s.n ? 'No cards yet' : s.du ? `<b>${s.du} due</b>` : s.l === s.n ? 'Learned' : s.seen ? `${s.l} of ${s.n}` : `${s.n} cards`;
+  return `<li><button type="button" class="dkrow${on ? ' on' : ''}" data-deck="${esc(id)}"${k ? ` style="--c:var(--${k})"` : ''}${picking ? ` aria-pressed="${on}"${s.n ? '' : ' disabled'}` : ''}>
+    <span class="${picking ? 'dk-tick' : 'dk-ring'}" style="--p:${s.n ? Math.round(s.l / s.n * 100) : 0}" aria-hidden="true"></span>
+    <span class="dk-t">${t}</span><span class="dk-m">${meta}</span>${picking ? '' : CHEV}</button></li>`;
 }
 
+/* one subject's decks, folded by paper */
 function renderDecks() {
-  const t = norm(find).split(' ').filter(Boolean), keys = sub && KEYS.includes(sub) ? [sub] : KEYS;
-  let any = 0;
-  const html = keys.map(k => {
-    const cs = allCards(k), l = cs.filter(learned).length, qs = queueSize(k), m = qs.due + qs.nw;
-    const papers = SUBJ[k].papers.map(p => {
-      const rows = p.ids.map(id => [id, stat(id)]).filter(([id, s]) => shows(s) && (!t.length || hit(t, topicLabel(id) + ' ' + p.p) || s.cs.some(c => hit(t, c.q + ' ' + c.a))));
-      any += rows.length;
-      return rows.length ? `<h4 class="dk-paper">${esc(p.p)}${p.d ? `<span> · ${esc(p.d)}</span>` : ''}</h4><ul class="dk-list">${rows.map(([id, s]) => deckRow(k, id, s)).join('')}</ul>` : '';
-    }).join('');
-    if (!papers && (t.length || show !== 'all')) return '';
-    return `<section class="dk-subj" style="--c:var(--${k})"><header class="dk-sh"><div><h3><span class="sw"></span>${esc(SUBJ[k].name)}</h3>
-        <p class="note">${esc(SUBJ[k].board)} · ${n0(l)} of ${n0(cs.length)} learned</p></div>
-        <div class="row"><button type="button" class="x" data-fs="${k}" ${m ? '' : 'disabled'}>${m ? `Review · ${m}` : 'Caught up'}</button>${quizCards(k) >= 4 ? `<button type="button" class="ghost x" data-fq="${k}">Quiz</button>` : ''}</div></header>
-      ${papers || '<p class="note">No decks match.</p>'}</section>`;
-  }).join('');
-  $('fcDecks').innerHTML = html || `<p class="note dk-none">${t.length ? 'No decks match that.' : show === 'due' ? 'Nothing is due today in these decks.' : show === 'fresh' ? 'You’ve started every deck here.' : 'No decks here yet.'}</p>`;
-  renderPick();
+  const k = sub, cs = allCards(k), l = cs.filter(learned).length, n = ready(k);
+  const papers = SUBJ[k].papers.map(p => ({p, rows:p.ids.map(id => [id, stat(id)])})).map(x => ({...x, du:x.rows.reduce((a, [, s]) => a + s.du, 0)}));
+  /* to begin with, the paper with the most due is open (or the first) */
+  const first = papers.reduce((a, x) => x.du > a.du ? x : a, papers[0]);
+  $('fcDecks').innerHTML = `<div class="dk-sum"><p class="note">${esc(SUBJ[k].board)} · ${n0(l)} of ${n0(cs.length)} learned</p>
+      <div class="row"><button type="button" class="ghost x" data-fs="${k}" ${n ? '' : 'disabled'}>${n ? `Study ${esc(SUBJ[k].name)} · ${n}` : 'Caught up'}</button><button type="button" class="ghost x" id="fcSeveral" aria-pressed="${picking}">${picking ? 'Done picking' : 'Pick several'}</button></div></div>
+    ${papers.map(({p, rows, du}) => {
+      const key = k + '|' + p.p, on = folds.has(key) ? folds.get(key) : p.p === first.p.p;
+      return `<details class="dk-p" data-fold="${esc(key)}" ${on ? 'open' : ''}><summary><span>${esc(p.p)}</span><em>${du ? `<b>${du} due</b>` : plural(rows.length, 'deck')}</em></summary>
+        <ul class="dk-list">${rows.map(([id, s]) => deckRow(id, s)).join('')}</ul></details>`;
+    }).join('')}`;
 }
 
-/* the bar that appears once you tick decks */
+/* the bar that appears while you pick several decks */
 function renderPick() {
   [...pick].forEach(id => { if (!topicRef(id)) pick.delete(id); });
-  const bar = $('fcPick'); bar.hidden = !pick.size;
-  if (!pick.size) return;
-  const ids = [...pick], cs = deckCards(ids), sc = 'd:' + ids.join(','), q = queueSize(sc), n = q.due + q.nw;
-  bar.innerHTML = `<p><b>${plural(ids.length, 'deck')}</b> · ${plural(cs.length, 'card')}${n ? ` · ${n} to study` : ''}</p>
-    <div class="row"><button type="button" id="pkGo">${n ? 'Study' : 'Practise all'}</button>${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="pkQuiz">Quiz</button>' : ''}<button type="button" class="ghost" id="pkClear">Clear</button></div>`;
-}
-
-function renderRecent() {
-  const r = recent();
-  $('fcRecent').hidden = !r.length;
-  if (!r.length) return;
-  $('fcRecent').innerHTML = `<h3>Pick up where you left off</h3><ul>${r.map(ids => {
-    const q = queueSize('d:' + ids.join(',')), n = q.due + q.nw, k = topicRef(ids[0]).k;
-    const name = ids.length === 1 ? topicLabel(ids[0]) : `${topicLabel(ids[0])} and ${ids.length - 1} more`;
-    return `<li><button type="button" class="ghost dk-again" data-again="${esc(ids.join(','))}"><span class="sw" style="--c:var(--${k})"></span><span><b>${esc(name)}</b><em>${n ? `${n} to study` : 'practise again'}</em></span></button></li>`;
-  }).join('')}</ul>`;
+  const bar = $('fcPick'); bar.hidden = !picking || !!find.trim();
+  if (bar.hidden) return;
+  const ids = [...pick], sc = 'd:' + ids.join(','), n = ids.length ? ready(sc) : 0;
+  bar.innerHTML = !ids.length ? '<p>Tap the decks you want to study together.</p>' : `<p><b>${plural(ids.length, 'deck')}</b> · ${plural(deckCards(ids).length, 'card')}</p>
+    <div class="row"><button type="button" id="pkGo">${n ? `Study · ${n}` : 'Practise all'}</button>${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="pkQuiz">Quiz</button>' : ''}</div>`;
 }
 
 export function renderCards() {
   if (!KEYS.length || $('p-cards').hidden) return;
   if (open && !topicRef(open)) open = '';
-  $('fcHome').hidden = !!(open || making); $('fcDeck').hidden = !open || making; $('fcMake').hidden = !making;
+  setOver([list && closeDeck, open && closeDeck, making && closeMaker].filter(Boolean));   // Back closes these, top one first
+  $('fcHome').hidden = !!(open || list || making); $('fcDeck').hidden = !(open || list) || making; $('fcMake').hidden = !making;
   /* while you type in the maker, a redraw from elsewhere waits */
   if (making) { if (!$('fcMake').firstChild || !$('fcMake').contains(document.activeElement)) renderMaker(); return; }
   if (open) return renderDeck();
-  const all = allCards(), q = queueSize('mix'), n = q.due + q.nw, ln = all.filter(learned).length, w = week7(), qz = quizCards('mix') >= 4;
-  $('fcCount').textContent = all.length ? `${n0(ln)} of ${n0(all.length)} learned` : '';
-  $('fcTop').innerHTML = `<div class="fc-now"><div class="big">${n}</div><p class="sub">${n ? `to review today: ${q.due} due, ${q.nw} new` : all.length ? 'All caught up for today.' : 'No cards yet. Add your own on any topic.'}</p>
-      <div class="row">${n ? '<button type="button" id="fcGo">Start review</button>' : ''}${qz ? `<button type="button" class="${n ? 'ghost' : ''}" id="fcQuiz">Quick quiz</button>` : ''}</div></div>
-    <dl class="nums"><div><dt>Learned</dt><dd>${n0(ln)}</dd></div><div><dt>In your decks</dt><dd>${n0(all.length)}</dd></div><div><dt>Recall this week</dt><dd>${w.n ? Math.round(w.ok / w.n * 100) + '%' : '–'}</dd></div><div><dt>New cards a day</dt><dd>${+S.prefs.newPerDay || 15}</dd></div></dl>`;
-  renderRecent();
-  if (sub && !KEYS.includes(sub)) sub = '';
-  $('fcSubj').innerHTML = KEYS.length > 1 ? [['', 'All subjects'], ...KEYS.map(k => [k, SUBJ[k].name])].map(([k, l]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${k ? `<span class="sw" style="--c:var(--${k})"></span>` : ''}${esc(l)}</button>`).join('') : '';
-  $('fcShow').innerHTML = SHOW.map(([v, l]) => `<button type="button" data-show="${v}" aria-pressed="${v === show}">${l}</button>`).join('');
-  renderDecks();
-  const h = hardest(), lapses = c => S.srs[c.id].l;
-  $('fcHard').innerHTML = h.length ? `<ul class="fc-list">${h.slice(0, 5).map(c => `<li><b>${esc(c.q)}</b><span>${esc(short(c))}</span><em>${where(c)} · forgotten ${lapses(c) === 1 ? 'once' : lapses(c) === 2 ? 'twice' : lapses(c) + ' times'}</em></li>`).join('')}</ul>
-      <div class="row" style="margin-top:12px"><button type="button" id="fcHardGo">${h.length > 20 ? 'Review your 20 trickiest' : h.length === 1 ? 'Review it' : `Review all ${h.length}`}</button></div>`
-    : '<p class="note" style="margin:0">Cards you forget show up here, so you can go over them together.</p>';
-  const mine = S.my.filter(c => topicRef(c.topic)), by = {};
-  mine.forEach(c => { by[c.topic] = (by[c.topic] || 0) + 1; });
-  const tops = Object.entries(by).sort((a, b) => b[1] - a[1]);
-  $('fcMine').innerHTML = `<p style="margin:0 0 12px">${mine.length ? `You’ve added ${plural(mine.length, 'card')}${tops.length > 1 ? ` across ${tops.length} topics` : ''}.` : 'Make cards from photos of your notes, paste a set from Quizlet or Anki, or write your own.'}</p>
-    ${tops.length ? `<ul class="fc-tops">${tops.slice(0, 6).map(([id, c]) => `<li><button type="button" class="ghost x" data-deck="${esc(id)}"><span class="sw" style="--c:var(--${topicRef(id).k})"></span>${esc(topicLabel(id))} · ${c}</button></li>`).join('')}</ul>` : ''}
-    <div class="row"><button type="button" class="ghost" id="fcImp">Make cards from notes</button><button type="button" class="ghost" id="fcAdd">Write a card</button></div>`;
-  renderFind();
+  if (list) return renderList();
+  if (!KEYS.includes(sub)) { const r = recent()[0]; sub = r ? topicRef(r[0]).k : KEYS.map(k => [k, queueSize(k).due]).sort((a, b) => b[1] - a[1])[0][0]; }
+  const q = queueSize('mix'), n = q.due + q.nw, last = recent()[0], ln = last ? ready('d:' + last.join(',')) : 0;
+  $('fcTop').innerHTML = `<p class="fc-n"><b>${n ? plural(n, 'card') : allCards().length ? 'All caught up' : 'No cards yet'}</b><span>${n ? `${q.due} due, ${q.nw} new · about ${Math.max(1, Math.round(n / 6))} min` : allCards().length ? 'Nothing left for today. Open a deck to practise anyway.' : 'Make some from your notes to get started.'}</span></p>
+    <div class="row">${n ? `<button type="button" id="fcGo">${n > 10 ? 'Study all' : 'Study'}</button>` : ''}${n > 10 ? '<button type="button" class="ghost" id="fcTen">Quick 10</button>' : ''}${quizCards('mix') >= 4 ? '<button type="button" class="ghost" id="fcQuiz">Quiz</button>' : ''}</div>
+    ${last ? `<button type="button" class="fc-last" data-again="${esc(last.join(','))}"><span class="sw" style="--c:var(--${topicRef(last[0]).k})"></span><span>Carry on with <b>${esc(topicLabel(last[0]))}${last.length > 1 ? ` and ${last.length - 1} more` : ''}</b></span><em>${ln || ''}</em>${CHEV}</button>` : ''}`;
+  $('fcSubj').innerHTML = KEYS.length > 1 ? KEYS.map(k => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${esc(SUBJ[k].name)}</button>`).join('') : '';
+  $('p-cards').style.setProperty('--c', `var(--${sub})`);
+  const h = hardest().length, mine = S.my.filter(c => topicRef(c.topic)).length;
+  $('fcMore').innerHTML = [['hard', 'Trickiest cards', h ? `${h}` : '', h], ['mine', 'Your own cards', mine ? `${mine}` : '', mine]].filter(x => x[3]).map(([v, t, m]) => `<li><button type="button" class="dkrow" data-list="${v}"><span class="dk-t">${t}</span><span class="dk-m">${m}</span>${CHEV}</button></li>`).join('');
+  renderDecks(); renderPick(); renderFind();
 }
 
-/* the cards that match the search, under the decks that do */
+/* searching: only what matches, from every subject */
 function renderFind() {
-  const t = norm(find).split(' ').filter(Boolean);
-  if (!t.length) { $('fcRes').innerHTML = ''; return; }
-  const keys = sub && KEYS.includes(sub) ? [sub] : null;
-  const hits = allCards().filter(c => (!keys || keys.includes(c.k)) && hit(t, c.q + ' ' + c.a));
-  $('fcRes').innerHTML = `<h3>Cards</h3><p class="note" role="status">${hits.length ? plural(hits.length, 'card') + ' found' + (hits.length > 30 ? ', showing the first 30' : '') : 'No cards match. Try fewer words.'}</p>
-    ${hits.length ? `<ul class="fc-list">${hits.slice(0, 30).map(c => `<li><b>${esc(c.q)}</b><span>${esc(short(c))}</span><em>${where(c)} · ${when(c)}</em><button type="button" class="ghost x" data-deck="${esc(c.topic)}">Open deck</button></li>`).join('')}</ul>` : ''}`;
+  const t = norm(find).split(' ').filter(Boolean), on = !!t.length;
+  $('fcTop').hidden = $('fcBrowse').hidden = on; $('fcMore').hidden = on || !$('fcMore').firstChild; $('fcRes').hidden = !on;
+  if (!on) { $('fcRes').innerHTML = ''; return; }
+  const hits = allCards().filter(c => hit(t, c.q + ' ' + c.a)), was = picking, inDeck = {}; picking = false;
+  for (const c of hits) inDeck[c.topic] = (inDeck[c.topic] || 0) + 1;
+  /* decks with those words in their name, then the ones with the most cards about it */
+  const named = id => hit(t, topicLabel(id)), most = Object.values(inDeck).sort((a, b) => b - a)[2] || 1;
+  const decks = KEYS.flatMap(k => SUBJ[k].papers.flatMap(p => p.ids.map(id => [id, k]))).filter(([id]) => named(id) || inDeck[id] >= most)
+    .sort(([a], [b]) => named(b) - named(a) || (inDeck[b] || 0) - (inDeck[a] || 0));
+  $('fcRes').innerHTML = `<p class="sr" role="status">${plural(decks.length, 'deck')} and ${plural(hits.length, 'card')} found</p>
+    ${decks.length ? `<h3>Decks</h3><ul class="dk-list">${decks.slice(0, 8).map(([id, k]) => deckRow(id, stat(id), k)).join('')}</ul>` : ''}
+    ${hits.length ? `<h3>Cards</h3>${cardList(hits.slice(0, 20))}${hits.length > 20 ? `<p class="note">Showing 20 of ${n0(hits.length)}. Add a word to narrow it down.</p>` : ''}` : ''}
+    ${decks.length || hits.length ? '' : '<p class="note">Nothing matches that. Try fewer words.</p>'}`;
+  picking = was;
+}
+/* cards as rows that open their deck */
+const cardList = (cs, foot = where) => `<ul class="fc-list">${cs.map(c => `<li><button type="button" data-deck="${esc(c.topic)}"><b>${esc(c.q)}</b><span>${esc(short(c))}</span><em>${foot(c)}</em></button></li>`).join('')}</ul>`;
+
+/* your trickiest cards, or the ones you made */
+function renderList() {
+  const hard = list === 'hard', cs = hard ? hardest() : S.my.filter(c => topicRef(c.topic)).map(c => ({...c, id:'c:' + c.id, k:topicRef(c.topic).k})), l = c => S.srs[c.id].l;
+  if (!cs.length) { list = ''; return renderCards(); }
+  $('fcDeck').innerHTML = `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> Flashcards</button>
+    <div class="secthead"><h2 id="dkTitle" tabindex="-1">${hard ? 'Trickiest cards' : 'Your own cards'}</h2>${hard ? `<button type="button" id="fcHardGo">${cs.length > 20 ? 'Study the top 20' : `Study ${cs.length === 1 ? 'it' : `all ${cs.length}`}`}</button>` : '<button type="button" class="ghost" id="fcAdd">Write a card</button>'}</div>
+    <p class="note">${hard ? 'The cards you’ve forgotten most.' : 'Cards you wrote, scanned or imported. Each one is in its topic’s deck too.'}</p>
+    ${cardList(cs.slice(0, 40), hard ? c => `${where(c)} · forgotten ${l(c) === 1 ? 'once' : l(c) === 2 ? 'twice' : l(c) + ' times'}` : where)}`;
 }
 
 /* one deck, open: its numbers, what you can do with it and every card in it */
@@ -147,22 +143,24 @@ function renderDeck() {
   const s = stat(open), {d} = s, k = d.r.k, t = esc(topicLabel(open)), sc = 'd:' + open, q = queueSize(sc), n = q.due + q.nw;
   const state = c => { const x = S.srs[c.id]; return !x ? 'new' : learned(c) ? 'learned' : x.d <= T0() ? 'due' : 'learning'; };
   const tag = {new:'New', due:'Due now', learning:'Learning', learned:'Learned'};
-  $('fcDeck').innerHTML = `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> All decks</button>
-    <div class="panel dk-head" style="--c:var(--${k})">
-      <p class="dk-where"><span class="sw"></span>${esc(SUBJ[k].name)} · ${esc(d.r.paper)}${d.r.pd ? ' · ' + esc(d.r.pd) : ''}</p>
+  $('p-cards').style.setProperty('--c', `var(--${k})`);
+  $('fcDeck').innerHTML = `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> ${esc(SUBJ[k].name)}</button>
+    <div class="panel dk-head">
       <h2 id="dkTitle" tabindex="-1">${t}</h2>
       ${d.choices ? `<div class="opt">Your option<select data-dchoice="${esc(k + '-' + d.r.t)}" aria-label="Your option for ${t}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}
-      <div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned"><i style="width:${s.n ? s.l / s.n * 100 : 0}%"></i></div>
-      <p class="fc-st">${s.n ? `${n0(s.l)} of ${plural(s.n, 'card')} learned · ${s.du} due · ${n0(s.nw)} new` : s.choose ? 'Choose your option to see its cards, or add your own.' : 'No cards in this deck yet. Add your own, or make some from your notes.'}</p>
-      <div class="row">${s.n ? `<button type="button" id="dkGo">${n ? `Study · ${n}` : `Practise all ${s.n}`}</button>` : ''}${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="dkQuiz">Quiz</button>' : ''}${s.n && n && n < s.n ? `<button type="button" class="ghost" id="dkAll">Practise all ${s.n}</button>` : ''}</div>
+      <p class="fc-st">${s.n ? `${n0(s.l)} of ${n0(s.n)} learned${s.du ? ` · ${s.du} due` : ''}` : s.choose ? 'Choose your option to see its cards, or add your own.' : 'No cards in this deck yet. Add your own, or make some from your notes.'}</p>
+      ${s.n ? `<div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned"><i style="width:${s.l / s.n * 100}%"></i></div>` : ''}
+      <div class="row">${s.n ? `<button type="button" id="dkGo">${n ? `Study · ${n}` : 'Practise'}</button>` : ''}${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="dkQuiz">Quiz</button>' : ''}${canMatch(sc) ? '<button type="button" class="ghost" id="dkMatch">Match</button>' : ''}</div>
     </div>
-    ${s.n ? `<h3 class="dk-ch">${plural(s.n, 'card')}</h3><ol class="dk-cards">${s.cs.map(c => { const st = state(c); return `<li><div><b>${esc(c.q)}</b><span>${esc(short(c))}</span></div><em class="st-${st}">${tag[st]}${c.mine ? ' · yours' : ''}</em></li>`; }).join('')}</ol>` : ''}
-    <div class="row dk-more"><button type="button" class="ghost" id="dkMake">Make cards from notes</button><button type="button" class="ghost" id="dkAdd">Write a card</button><button type="button" class="ghost" id="dkTopic">Open the topic</button></div>`;
+    ${s.n ? `<div class="secthead dk-ch"><h3>${plural(s.n, 'card')}</h3><button type="button" class="ghost x" id="dkCover" aria-pressed="${cover}">${cover ? 'Show answers' : 'Hide answers'}</button></div>
+    <ol class="dk-cards">${s.cs.map(c => { const st = state(c), own = c.mine ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${tag[st]}"></i><b>${esc(c.q)}<span class="sr"> (${tag[st]})</span></b>`; return cover ? `<li><details><summary>${q}</summary><span>${esc(short(c))}${own}</span></details></li>` : `<li>${q}<span>${esc(short(c))}${own}</span></li>`; }).join('')}</ol>
+    <p class="dk-key" aria-hidden="true">${['new', 'learning', 'due', 'learned'].filter(x => s.cs.some(c => state(c) === x)).map(x => `<span><i class="st-${x}"></i>${tag[x]}</span>`).join('')}</p>` : ''}
+    <details class="dk-more" ${s.n ? '' : 'open'}><summary>Add cards and more</summary><div class="row"><button type="button" class="ghost" id="dkMake">Make cards from notes</button><button type="button" class="ghost" id="dkAdd">Write a card</button><button type="button" class="ghost" id="dkTopic">Open the topic</button>${s.n && n && n < s.n ? `<button type="button" class="ghost" id="dkAll">Practise all ${s.n}</button>` : ''}</div></details>`;
 }
 
 function openDeck(id) {
   if (!topicRef(id)) return;
-  open = id; renderCards(); scrollTo({top:0, behavior:'instant'}); $('dkTitle')?.focus({preventScroll:true});
+  cover = false; open = id; renderCards(); scrollTo({top:0, behavior:'instant'}); $('dkTitle')?.focus({preventScroll:true});
 }
 /* the maker, for a deck; from: the deck to come back to ('' for all decks) */
 function openMaker(topic, from) {
@@ -172,36 +170,46 @@ function openMaker(topic, from) {
 /* from search and the feature list: the maker, on the Flashcards tab */
 export function makeFromNotes() { go('cards'); openMaker(firstDeck(), ''); }
 const firstDeck = () => recent()[0]?.[0] || (topicRef(currentTopic() || '') ? currentTopic() : SUBJ[KEYS[0]]?.papers[0]?.ids[0]);
+function closeMaker() { making = false; open = makeFrom; renderCards(); scrollTo({top:0, behavior:'instant'}); }
 function closeDeck() {
-  const was = open; open = ''; renderCards();
-  requestAnimationFrame(() => { const b = document.querySelector(`#fcDecks [data-deck="${CSS.escape(was)}"]`); if (b) { b.scrollIntoView({block:'center'}); b.focus({preventScroll:true}); } });
+  const was = open; open = '';
+  if (list && was) return renderCards();   // back to the list you came from
+  list = ''; if (was) sub = topicRef(was).k; renderCards();
+  if (was && !find) { const f = document.querySelector(`#fcDecks [data-deck="${CSS.escape(was)}"]`)?.closest('details'); if (f) { f.open = true; } }
+  scrollTo({top:0, behavior:'instant'});
+  if (was) requestAnimationFrame(() => { const b = document.querySelector(`#fcDecks [data-deck="${CSS.escape(was)}"]`); if (b) { b.scrollIntoView({block:'center'}); b.focus({preventScroll:true}); } });
 }
 
 export function initCards() {
   onEnter('cards', renderCards);
-  initMaker({back:() => { making = false; open = makeFrom; renderCards(); scrollTo({top:0, behavior:'instant'}); },
+  initMaker({back:closeMaker,
     done:t => { making = false; open = t; renderCards(); scrollTo({top:0, behavior:'instant'}); }});
   $('p-cards').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const k = b.dataset.fs || b.dataset.fq;
     if (b.id === 'fcGo') startSession('mix', 'cards');
+    else if (b.id === 'fcTen') startSession('mix', 'cards', 10);
     else if (b.id === 'fcQuiz') startQuiz('mix', 'cards');
+    else if (b.id === 'fcSeveral') { picking = !picking; if (!picking) pick.clear(); renderDecks(); renderPick(); $('fcSeveral').focus({preventScroll:true}); }
+    else if (b.dataset.list) { list = b.dataset.list; renderCards(); scrollTo({top:0, behavior:'instant'}); $('dkTitle')?.focus({preventScroll:true}); }
     else if (b.id === 'fcHardGo') startSession('hard', 'cards');
-    else if (b.id === 'fcImp' || b.id === 'fcMake1') openMaker(firstDeck(), '');
+    else if (b.id === 'fcMake1') openMaker(firstDeck(), '');
     else if (b.id === 'fcAdd') { openTopic(currentTopic()); go('subjects'); const d = $('fCard')?.closest('details'); if (d) { d.open = true; reveal(d, $('cQ')); } }
     else if (b.dataset.fs) startSession(k, 'cards');
-    else if (b.dataset.fq) startQuiz(k, 'cards');
-    else if (b.dataset.sub !== undefined) { sub = b.dataset.sub; renderCards(); }
-    else if (b.dataset.show) { show = b.dataset.show; renderCards(); }
+    else if (b.dataset.sub) { sub = b.dataset.sub; renderCards(); $('fcSubj').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}); }
+    else if (b.dataset.deck && picking && b.closest('#fcDecks')) {
+      const id = b.dataset.deck, on = !pick.has(id); if (on) pick.add(id); else pick.delete(id);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); renderPick();
+    }
     else if (b.dataset.deck) openDeck(b.dataset.deck);
-    else if (b.dataset.dgo) study([b.dataset.dgo]);
     else if (b.dataset.again) study(b.dataset.again.split(','));
     else if (b.id === 'pkGo') study([...pick]);
     else if (b.id === 'pkQuiz') study([...pick], true);
-    else if (b.id === 'pkClear') { pick.clear(); renderDecks(); }
     else if (b.id === 'dkBack') closeDeck();
     else if (b.id === 'dkGo') study([open]);
     else if (b.id === 'dkQuiz') study([open], true);
+    else if (b.id === 'dkMatch') { startMatch('d:' + open, 'cards'); remember([open]); }
+    else if (b.id === 'dkCover') { cover = !cover; renderDeck(); $('dkCover').focus({preventScroll:true}); }
     else if (b.id === 'dkAll') { startSession('a:' + open, 'cards'); remember([open]); }
     else if (b.id === 'dkAdd') { const id = open; openTopic(id); go('subjects'); const d = $('fCard')?.closest('details'); if (d) { d.open = true; reveal(d, $('cQ')); } }
     else if (b.id === 'dkMake') openMaker(open, open);
@@ -209,9 +217,12 @@ export function initCards() {
   });
   $('p-cards').addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.pick) { if (t.checked) pick.add(t.dataset.pick); else pick.delete(t.dataset.pick); t.closest('.dkrow')?.classList.toggle('on', t.checked); renderPick(); }
-    else if (t.dataset.dchoice) { S.prefs.choice = {...S.prefs.choice, [t.dataset.dchoice]:t.value}; putPrefs(); refresh(); }
+    if (t.dataset.dchoice) { S.prefs.choice = {...S.prefs.choice, [t.dataset.dchoice]:t.value}; putPrefs(); refresh(); }
   });
+  /* tapping Flashcards in the menu while a deck is open goes back to all your decks */
+  document.addEventListener('click', e => { if (e.target.closest('.navrow [data-go=cards]') && !$('p-cards').hidden && !making) { open = list = ''; picking = false; pick.clear(); } }, true);
+  /* remember which papers you folded open or shut, so a redraw leaves them alone */
+  $('p-cards').addEventListener('toggle', e => { const f = e.target.dataset?.fold; if (f) folds.set(f, e.target.open); }, true);
   let tm = 0;
-  $('fcFind').addEventListener('input', e => { find = e.target.value; clearTimeout(tm); tm = setTimeout(() => { renderDecks(); renderFind(); }, 150); });
+  $('fcFind').addEventListener('input', e => { if (!find) scrollTo({top:0, behavior:'instant'}); find = e.target.value; clearTimeout(tm); tm = setTimeout(() => { renderFind(); renderPick(); }, 150); });
 }

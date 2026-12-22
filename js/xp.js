@@ -16,12 +16,15 @@ export const fmt = n => Math.round(n).toLocaleString('en-GB');
 export const RULES = [
   ['Flashcard', '1, or 2 if you knew it'],
   ['Quiz answer', '2 if right, 3 once you’re on a run of 3. Finishing a round adds 5, or 15 if you got every answer'],
+  ['Match game', '1 for each pair you get first time, up to 25 a day'],
   ['Exam question', '5 a minute while you work on it (up to 5 per mark), plus 2 for each mark you score'],
   ['Focus timer', '4 a minute'],
   ['Revision you log', '2 a minute'],
   ['Homework ticked off', '10'],
 ];
 export const quizXP = (right, run) => right ? (run >= 3 ? 3 : 2) : 0;
+/* Match is quick to repeat, so what it earns is capped each day */
+export const matchLeft = () => Math.max(0, 25 - S.qz.reduce((a, z) => a + (z.g === 'match' && z.d === T0() ? +z.x || 0 : 0), 0));
 export const roundXP = (n, ok) => n ? 5 + (ok === n ? 10 : 0) : 0;
 /* time logged from a flashcard session or an exam question has already earned its XP there */
 const sessXP = s => s.src ? 0 : Math.round((+s.mins || 0) * (s.kind === 'Focus timer' ? 4 : 2));
@@ -158,15 +161,15 @@ export function toast(text, kind = 'goal') {
   while (tbox.children.length > 3) tbox.firstChild.remove();
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 4600);
 }
-/* a short message about a change you made, with Undo when it can be taken back */
-export function notice(text, undo) {
+/* a short message about a change you made, with Undo when it can be taken back (or another button) */
+export function notice(text, undo, label = 'Undo') {
   if (!tbox) return;
   const t = document.createElement('div'); t.className = 'toast notice'; t.style.setProperty('--c', 'var(--mint)');
-  t.innerHTML = `<span class="ti">${icon('cal')}</span><span></span>${undo ? '<button type="button" class="t-undo">Undo</button>' : ''}`; t.children[1].textContent = text;
+  t.innerHTML = `<span class="ti">${icon('cal')}</span><span></span>${undo ? `<button type="button" class="t-undo">${label}</button>` : ''}`; t.children[1].textContent = text;
   if (undo) t.querySelector('.t-undo').addEventListener('click', () => { undo(); t.remove(); });
   [...tbox.querySelectorAll('.notice')].forEach(x => x.remove());   // one at a time
   tbox.append(t);
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, undo ? 7000 : 4000);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, undo ? (label === 'Undo' ? 7000 : 20000) : 4000);
 }
 /* "+12 XP" floats up from whatever earned it */
 function floatXP(n, at) {

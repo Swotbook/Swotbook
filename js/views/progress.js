@@ -49,10 +49,14 @@ function renderLevel(s) {
     <details class="how"><summary>How XP works</summary><table class="rules"><tbody>${RULES.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
       <p class="note">Your streak grows each day you earn any XP. Every 7 days in a row earns a rest day (you can keep 2): if you miss a day, one is used and your streak carries on. Your daily goal is set in Settings.</p></details>`;
 }
+let allBadges = false, allSess = false;
 function renderBadges(s) {
   const L = badges(s), n = L.filter(b => b.got).length;
   $('bdgCount').textContent = `${n} of ${L.length}`;
-  $('badges').innerHTML = L.map(b => `<li class="bdg${b.got ? ' got' : ''}">${sticker(b)}<b>${esc(b.name)}</b><small>${esc(b.what)}</small>${b.got ? '<span class="sr">Earned.</span>'
+  /* the ones you've earned and the three you're closest to; the rest on request */
+  const near = L.filter(b => !b.got).sort((a, b) => b.v / b.target - a.v / a.target).slice(0, 3), show = allBadges ? L : [...L.filter(b => b.got), ...near];
+  $('bdgAll').hidden = L.length === show.length && !allBadges; $('bdgAll').textContent = allBadges ? 'Show fewer' : `Show all ${L.length}`; $('bdgAll').setAttribute('aria-expanded', allBadges);
+  $('badges').innerHTML = show.map(b => `<li class="bdg${b.got ? ' got' : ''}">${sticker(b)}<b>${esc(b.name)}</b><small>${esc(b.what)}</small>${b.got ? '<span class="sr">Earned.</span>'
     : b.target > 1 ? `<span class="bprog" aria-hidden="true"><i style="--k:${(b.v / b.target).toFixed(3)}"></i></span><small class="bnum">${b.show(b.v)} of ${b.show(b.target)}</small>` : '<small class="bnum">Not yet</small>'}</li>`).join('');
 }
 
@@ -76,7 +80,9 @@ export function renderProgress() {
     const pct = Math.round(latest.reduce((a, x) => a + x.s / x.m, 0) / latest.length * 100), inTime = latest.filter(x => x.lim && !x.o).length, timed = latest.filter(x => x.lim).length;
     return `<div class="confrow"><b><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</b><div class="meter"><i style="width:${pct}%;background:var(--${k})"></i></div><span>${latest.length} question${latest.length === 1 ? '' : 's'} · ${pct}% average${timed ? ` · ${inTime} of ${timed} in time` : ''}</span></div>`;
   }).join('') + '<p class="note">Each question’s latest mark counts. Find the questions under each topic in Subjects.</p>' : '<p class="empty" style="padding:0">No exam questions tried yet. Open a topic in Subjects and press Start under Exam questions.</p>';
-  const rs = [...S.sess].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+  const rs = [...S.sess].sort((a, b) => b.date.localeCompare(a.date)).slice(0, allSess ? 40 : 5);
+  $('sessAll').hidden = S.sess.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
+  $('xqSec').hidden = !S.exq.length; $('ppSec').hidden = !pp.length;
   $('sessRows').innerHTML = rs.length ? rs.map(s => `<tr data-id="${esc(s.id)}"><td data-l="Date">${fmtDay(s.date)}</td><td data-l="Subject"><span><span class="sw" style="--c:var(--${esc(s.subj)})"></span>${esc(SUBJ[s.subj]?.name || '')}</span></td><td data-l="Topic">${esc(topicLabel(s.topic))}</td><td data-l="Type">${esc(s.kind)}</td><td class="n" data-l="Mins">${+s.mins || 0}</td><td><button class="ghost x" data-sdel type="button">Delete</button></td></tr>`).join('') : `<tr><td colspan="6" class="empty">No sessions yet. Log one on Today.</td></tr>`;
   $('ppRows').innerHTML = pp.length ? [...pp].sort((a, b) => b.date.localeCompare(a.date)).map(s => `<tr><td data-l="Date">${fmtDay(s.date)}</td><td data-l="Subject"><span><span class="sw" style="--c:var(--${esc(s.subj)})"></span>${esc(SUBJ[s.subj]?.name || '')}</span></td><td data-l="Paper">${esc(topicLabel(s.topic))}</td><td class="n" data-l="Score">${+s.score}/${+s.outOf}</td><td class="n" data-l="%"><b>${Math.round(s.score / s.outOf * 100)}%</b></td></tr>`).join('') : `<tr><td colspan="5" class="empty">No marked papers yet.</td></tr>`;
 }
@@ -95,5 +101,7 @@ export function initProgress() {
     tip.style.top = r.top - h.top - tip.offsetHeight - 6 + 'px';
   });
   box.addEventListener('pointerleave', () => { const tip = box.querySelector('.hm-tip'); if (tip) tip.hidden = true; });
+  $('bdgAll').addEventListener('click', () => { allBadges = !allBadges; renderProgress(); });
+  $('sessAll').addEventListener('click', () => { allSess = !allSess; renderProgress(); });
   $('sessRows').addEventListener('click', e => { if (!e.target.closest('[data-sdel]')) return; const id = e.target.closest('tr').dataset.id; S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh(); });
 }

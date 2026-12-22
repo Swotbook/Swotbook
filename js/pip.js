@@ -168,12 +168,16 @@ function watch(r) {
   r.el._pip = r; io.observe(r.el);
 }
 const sp = (x, k, d) => ({x, v:0, t:x, k, d});
+const ROOM = {x:90, y:120, s:300};   // the box with room: 300 across, the body's own 120 starting 90 in and 120 down
 
 class Rig {
   constructor(o = {}) {
     this.o = {follow:true, doze:false, fidget:true, ...o};
     const p = 'pip' + (++seq) + '-', el = this.el = document.createElementNS(NS, 'svg');
-    el.setAttribute('viewBox', '0 0 120 120'); el.setAttribute('class', 'pip'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('focusable', 'false');
+    /* Safari only repaints what's inside an SVG's own box, so a parachute, a jump or a swing that leaves it gets cut
+       off. With room, the box reaches well past the body on every side (.pip.room puts it back in line) */
+    const R = this.o.room;
+    el.setAttribute('viewBox', R ? `${-ROOM.x} ${-ROOM.y} ${ROOM.s} ${ROOM.s}` : '0 0 120 120'); el.setAttribute('class', R ? 'pip room' : 'pip'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('focusable', 'false');
     el.innerHTML = draw(p);
     const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
     this.n = {wear:{hat:q('.pip-hat'), specs:q('.pip-specs'), low:q('.pip-low')}, all:q('.pip-all'), bod:q('.pip-bod'), shadow:q('.pip-shadow'), arms:qa('.pip-arm'), tuft:q('.pip-tuft'), face:q('.pip-face'),
@@ -274,7 +278,7 @@ class Rig {
   /* which buddy this is: a key of PETS */
   species(k) {
     const id = PETS[k] ? k : 'pip', P = PETS[id], n = this.n, parts = s => [...this.el.querySelectorAll(s)].map(e => Object.assign(e, {_px:+e.dataset.px, _py:+e.dataset.py, _amp:+e.dataset.amp || 0}));
-    this.pet = id; this.el.setAttribute('class', 'pip sp-' + id);
+    this.pet = id; this.el.setAttribute('class', (this.o.room ? 'pip room sp-' : 'pip sp-') + id);
     n.back.innerHTML = P.back || ''; n.tuft.innerHTML = P.top; n.snout.innerHTML = P.snout || '';
     n.mark.innerHTML = (P.mark || '') + (this.st?.star ? `<path class="pip-badge" d="${STAR}" transform="translate(60 89) scale(1.1)"/>` : '');
     n.ears = parts('.pip-ear'); n.tails = parts('.pip-tail'); n.wings = parts('.pip-wing');
@@ -381,7 +385,7 @@ class Rig {
   }
   toward(p) {
     const r = this.rect; if (!r || !r.height) return [0, 0];
-    const u = r.height / 120, x = r.left + (60 + this.s.bx.x) * u, y = r.top + (112 - 55 * this.s.gs.x + this.s.by.x + this.s.dz.x + this.jy) * u;
+    const R = this.o.room, u = r.height / (R ? ROOM.s : 120), x = r.left + ((R ? ROOM.x : 0) + 60 + this.s.bx.x) * u, y = r.top + ((R ? ROOM.y : 0) + 112 - 55 * this.s.gs.x + this.s.by.x + this.s.dz.x + this.jy) * u;
     const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 200);
     return [dx / d * k, dy / d * k];
   }
@@ -562,7 +566,7 @@ export function mountPips(root) {
   for (const r of [...rigs]) if (r.o.slot && !r.el.isConnected) r.destroy();
   root.querySelectorAll('[data-pip]').forEach(sl => {
     if (sl.querySelector('.pip')) return;
-    const r = makePip({mood:sl.dataset.pip, slot:true, wear:sl.dataset.wear, fidgets:sl.dataset.fidgets ? sl.dataset.fidgets.split(',') : undefined});
+    const r = makePip({mood:sl.dataset.pip, slot:true, room:true, wear:sl.dataset.wear, fidgets:sl.dataset.fidgets ? sl.dataset.fidgets.split(',') : undefined});
     sl.append(r.el); sl._rig = r;
   });
 }

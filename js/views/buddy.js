@@ -71,7 +71,7 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
-const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden);
+const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || !$('p-match').hidden;
 const examOn = () => !$('p-exam').hidden && !$('xBox').querySelector('.xres');
 /* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
 const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
@@ -446,7 +446,7 @@ function insights() {
   if (q.due) out.push({score:60, html:`<b>${plural(q.due, 'flashcard')}</b> ${q.due === 1 ? 'is' : 'are'} due today${dt ? `, and <b>${dt}</b> more tomorrow` : ''}.`, act:['Review now', () => startSession('mix', 'today')]});
   else if (dt) out.push({score:40, html:`Nothing’s due today. <b>${plural(dt, 'flashcard')}</b> ${dt === 1 ? 'comes' : 'come'} back tomorrow.`});
   /* quiz accuracy, this fortnight against the one before */
-  const rounds = (a, b) => S.qz.filter(z => z.n && z.sc !== 'check' && -dayDiff(z.d) >= a && -dayDiff(z.d) <= b);
+  const rounds = (a, b) => S.qz.filter(z => z.n && z.sc !== 'check' && z.g !== 'match' && -dayDiff(z.d) >= a && -dayDiff(z.d) <= b);
   const acc = L => pct(L.reduce((t, z) => t + (+z.ok || 0), 0), L.reduce((t, z) => t + (+z.n || 0), 0)), r1 = rounds(0, 13), r2 = rounds(14, 27);
   if (r1.length >= 2) {
     const a1 = acc(r1), a2 = r2.length >= 2 ? acc(r2) : null;
@@ -509,13 +509,19 @@ function aim() {
   bub.style.right = `${Math.round(d.right - right)}px`;
   bub.style.setProperty('--tail', `${Math.round(clamp(right - mid - 6, 14, w - 26))}px`);
 }
-/* picked up: Pip comes out of its spot and hangs from where you hold it */
+/* how far Pip is from its corner. Moved by transform, to a fraction of a pixel, so slow drifts don't judder */
+const off = {x:0, y:0};
+function shift(x, y) {
+  const d = window.devicePixelRatio || 1, r = v => Math.round(v * d) / d;
+  off.x = x; off.y = y; dock.style.transform = x || y ? `translate3d(${r(x)}px,${r(y)}px,0)` : '';
+}
+/* picked up (or caught in mid-air): Pip comes out of its spot and hangs from where you hold it */
 function grab(e) {
   const st = dock.querySelector('.pip-stage').getBoundingClientRect(), u = st.height / 120, by = rig.s.by.x;
   if (cur) close(true);
   clearTimeout(hoverT); cancelAnimationFrame(fly); fly = 0; flying = false; rig.gear(null);
-  drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY + by * u, u, dx:0, dy:by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0};
-  dock.classList.add('held'); document.body.classList.add('pip-held');
+  drag = {id:e.pointerId, x0:e.clientX - off.x, y0:e.clientY + by * u - off.y, u, dx:off.x, dy:off.y || by * u, v:[[performance.now(), e.clientX, e.clientY]], shook:0, vx:0, vy:0};
+  dock.classList.remove('fly'); dock.classList.add('held'); document.body.classList.add('pip-held');
   pos = 'held'; dock.dataset.pos = 'held'; dock.hidden = false;
   const sc = rig.sc;      // where you took hold, kept on the body (smaller while it's young)
   rig.place(0, 'snap').hold([clamp((e.clientX - st.left) / u - rig.s.bx.x, 60 - 30 * sc, 60 + 30 * sc), clamp((e.clientY - st.top) / u - by, 112 - 98 * sc, 112 - 57 * sc)]).feel('wow', 700);
@@ -527,7 +533,7 @@ function move(e) {
   const left = d0.left - g.dx, top = d0.top - g.dy;   // where the dock is when it isn't moved
   g.dx = clamp(e.clientX - g.x0, -left, innerWidth - left - d0.width);
   g.dy = clamp(e.clientY - g.y0, -top, Math.max(0, g.dy));
-  dock.style.setProperty('--dx', `${Math.round(g.dx)}px`); dock.style.setProperty('--dy', `${Math.round(g.dy)}px`);
+  shift(g.dx, g.dy);
   const now = performance.now(); g.v.push([now, e.clientX, e.clientY]); while (g.v.length > 2 && now - g.v[0][0] > 110) g.v.shift();
   const [t0, x0, y0] = g.v[0], dt = Math.max(16, now - t0) / 1000;
   g.vx = (e.clientX - x0) / dt; g.vy = (e.clientY - y0) / dt;
@@ -546,12 +552,12 @@ function drop() {
   let x = g.dx, y = g.dy;
   flying = true; const id = ++flights;   // a timer left from an earlier flight must not touch this one
   const mine = () => flying && flights === id;
-  const at = () => { dock.style.setProperty('--dx', `${Math.round(x)}px`); dock.style.setProperty('--dy', `${Math.round(y)}px`); };
+  const at = () => shift(x, y);
   const next = f => { fly = requestAnimationFrame(f); };
   const wait = (f, ms) => setTimeout(() => { if (mine()) f(); }, ms);
   const home = v => {
     cancelAnimationFrame(fly); fly = 0; flying = false; dock.classList.remove('fly');
-    dock.style.setProperty('--dx', '0px'); dock.style.setProperty('--dy', '0px');
+    shift(0, 0);
     rig.flap(0).carry(0).fly(0).thrust(0).thud(v / g.u);
     setTimeout(() => { if (!drag && !flying && flights === id) rig.gear(null); }, 240);
     pos = 'up'; dock.dataset.pos = 'up';
@@ -562,13 +568,13 @@ function drop() {
   /* the jetpack: it lights up and hovers a moment, then follows a curve that rises, crosses and comes down
      into the corner, leaning into the way it's going, with puffs of exhaust behind it */
   const jet = () => {
-    const x0 = x, y0 = y, cy = clamp(Math.min(y0, 0) - H * .75 - Math.min(150, Math.abs(x0) * .15), -top + H * .15, 0);
+    const x0 = x, y0 = y - 3, cy = clamp(Math.min(y0, 0) - H * .75 - Math.min(150, Math.abs(x0) * .15), -top + H * .15, 0);
     const len = Math.abs(x0) + Math.abs(cy - y0) + Math.abs(cy), T = clamp(450 + len * 1.15, 850, 2300), ign = 420, t0 = performance.now();
     let px = x0, last = t0, puff = 0;
     rig.gear('jet').thrust(.3).feel(dizzy ? 'oops' : 'happy', ign + T).see(homeAt, ign + T); sfx('jet');
     const step = now => {
       const t = now - t0, dt = Math.max(.008, (now - last) / 1000); last = now;
-      if (t < ign) { rig.thrust(.3 + .55 * t / ign); x = x0 + (Math.random() - .5) * 2.4; y = y0; }
+      if (t < ign) { rig.thrust(.3 + .55 * t / ign); x = x0 + Math.sin(t / 11) * 1.1; y = y0 + 3 - 3 * t / ign; }
       else {
         const k = Math.min(1, (t - ign) / T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, a = 1 - e;
         x = x0 * (a * a * a + 3 * a * a * e); y = a * a * a * y0 + 3 * a * e * cy;
@@ -581,7 +587,9 @@ function drop() {
     };
     next(step);
   };
-  /* the parachute: a short drop (or the end of a throw), then it opens; it falls slowly, swings, and drifts home */
+  /* the parachute: a short drop (or the end of a throw), then it opens; it falls slowly, swings, and drifts home.
+     It opens once there's room for the whole canopy under the top of the screen (172 units above the feet) */
+  const room = -top + Math.max(0, (172 * rig.sc * 1.12 - 112) * g.u) + 4;
   const chute = () => {
     let vx = clamp(g.vx, -1500, 1500), vy = clamp(g.vy, -1500, 1500), open = false, last = performance.now();
     const t0 = last;
@@ -590,7 +598,7 @@ function drop() {
       const dt = clamp((now - last) / 1000, .001, .04), t = (now - t0) / 1000; last = now;
       if (!open) {
         vy += 2400 * dt; vx *= Math.pow(.4, dt);
-        if (t > .2 && vy > -60) { open = true; rig.gear('chute').feel(dizzy ? 'oops' : 'happy', 1200); sfx('chute'); }
+        if (t > .2 && vy > -60 && y >= room) { open = true; rig.gear('chute').feel(dizzy ? 'oops' : 'happy', 1200); sfx('chute'); }
       } else {
         const want = clamp(-x * .5, -150, 150);
         vy += (140 - vy) * (1 - Math.pow(.015, dt));
@@ -599,8 +607,7 @@ function drop() {
       }
       x += vx * dt; y += vy * dt;
       if (x < minX) { x = minX; vx = Math.abs(vx) * .4; } else if (x > maxX) { x = maxX; vx = -Math.abs(vx) * .4; }
-      const ceil = -top + (open ? H * .85 : 0);
-      if (y < ceil) { y = ceil; vy = Math.max(0, vy); }
+      if (y < -top) { y = -top; vy = Math.max(0, vy); }
       if (y >= 0) {
         y = 0; at();
         if (!open) return Math.abs(x) < 10 ? home(vy) : (rig.thud(vy / g.u), wait(jet, 350));
@@ -659,7 +666,7 @@ let coachQ = null, coachS = null;
 function makeCoach() {
   const el = document.createElement('span'); el.className = 'coach'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<span class="coach-say"></span>';
-  const r = makePip({fidgets:['glance', 'blink', 'tilt'], wear:outfit(), species:petKey(), stage:growth().i}); el.append(r.el);
+  const r = makePip({room:true, fidgets:['glance', 'blink', 'tilt'], wear:outfit(), species:petKey(), stage:growth().i}); el.append(r.el);
   return {el, rig:r, say:el.firstChild, t:0};
 }
 /* a face, a move and a word or two, then back to watching */
@@ -736,14 +743,15 @@ export function initBuddy() {
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
   document.body.append(dock, live);
   bub = dock.querySelector('.pip-bub'); inner = dock.querySelector('.pip-in'); me = dock.querySelector('.pip-me');
-  rig = makePip({doze:true, y:Y.hide, fidgets:['glance', 'blink', 'tilt', 'shake'], wear:outfit(), species:petKey(), stage:growth().i});
+  rig = makePip({doze:true, room:true, y:Y.hide, fidgets:['glance', 'blink', 'tilt', 'shake'], wear:outfit(), species:petKey(), stage:growth().i});
   dock.querySelector('.pip-stage').append(rig.el);
 
   /* tapping: a squash while pressed, then the menu (or a tickle, if you keep tapping) */
   /* a press squashes Pip; moving a little further picks it up */
   let down = null;
   me.addEventListener('pointerdown', e => {
-    if (e.button > 0 || !canShow() || flying) return;
+    if (e.button > 0 || !canShow()) return;
+    if (flying) { try { me.setPointerCapture(e.pointerId); } catch (err) {} return grab(e); }   // caught in mid-air
     pressed = true; down = {id:e.pointerId, x:e.clientX, y:e.clientY}; rig.poke(); rig.squeeze(true).feel('squish'); sfx('squeak');
     try { me.setPointerCapture(e.pointerId); } catch (err) {}
   });
@@ -797,11 +805,15 @@ export function initBuddy() {
   new MutationObserver(() => { if ($('sFlip').classList.contains('flipped')) coachS.rig.see($('sA'), 1600); }).observe($('sFlip'), {attributes:true, attributeFilter:['class']});
 
   /* out of the way during a session, a timed question or the setup screen, and back in the corner after */
-  const later = () => { clearTimeout(placeT); placeT = setTimeout(place, 60); };
+  let tab = document.body.dataset.tab;
+  const later = () => {
+    if (tab !== document.body.dataset.tab) { tab = document.body.dataset.tab; if (cur?.mode === 'say' && cur.prio < 3) close(); }   // a tip for the last tab doesn’t follow you to the next
+    clearTimeout(placeT); placeT = setTimeout(place, 60);
+  };
   const mo = new MutationObserver(later);
   for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
   mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true});
-  mo.observe(document.body, {attributes:true, attributeFilter:['class']});
+  mo.observe(document.body, {attributes:true, attributeFilter:['class', 'data-tab']});
 
   document.addEventListener('swot', react);
   setSpeaker(msgs => {

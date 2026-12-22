@@ -98,7 +98,7 @@
       </div>
     </div>
     <div>
-      <h2>Log revision</h2>
+      <details class="logbox" id="logBox" open><summary><h2>Log revision</h2></summary>
       <form id="fSess" class="panel">
         <label class="full">Subject<select id="sSubj"></select></label>
         <label class="full">Topic<select id="sTopic"></select></label>
@@ -107,7 +107,7 @@
         <label class="full">Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
         <label class="full">Marks, for past papers (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
         <button type="submit">Log session</button>
-      </form>
+      </form></details>
     </div>
   </div>
 </div></section>
@@ -115,29 +115,16 @@
 <!-- FLASHCARDS -->
 <section class="band pane" id="p-cards" role="tabpanel" hidden><div class="wrap">
   <div id="fcHome">
-    <div class="secthead"><h2>Flashcards</h2><span class="h2n" id="fcCount"></span></div>
+    <div class="secthead"><h2>Flashcards</h2><button type="button" class="ghost x" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Make cards</button></div>
+    <input type="search" id="fcFind" placeholder="Find a deck or a card" aria-label="Find a deck or a card" autocomplete="off" spellcheck="false">
     <div class="panel fc-top" id="fcTop"></div>
-    <div class="fc-recent" id="fcRecent" hidden></div>
-    <div class="secthead dk-top"><h2>Your decks</h2><button type="button" class="ghost" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Make cards from notes</button></div>
-    <div class="dk-tools">
-      <input type="search" id="fcFind" placeholder="Find a deck or a card" aria-label="Find a deck or a card" autocomplete="off" spellcheck="false">
-      <div class="seg" role="group" aria-label="Subject" id="fcSubj"></div>
-      <div class="seg" role="group" aria-label="Show" id="fcShow"></div>
+    <div id="fcBrowse">
+      <div class="seg fc-subj" role="group" aria-label="Subject" id="fcSubj"></div>
+      <div id="fcDecks"></div>
+      <div class="dk-pickbar" id="fcPick" role="region" aria-label="Decks you picked" aria-live="polite" hidden></div>
     </div>
-    <p class="note dk-tip">Tap a deck to see its cards. Tick a few to study them together.</p>
-    <div id="fcDecks"></div>
-    <div class="dk-pickbar" id="fcPick" role="region" aria-label="Decks you picked" aria-live="polite" hidden></div>
-    <div id="fcRes" class="dk-res" aria-live="polite"></div>
-    <div class="cols">
-      <div>
-        <h2>Your trickiest cards</h2>
-        <div class="panel" id="fcHard"></div>
-      </div>
-      <div>
-        <h2>Your own cards</h2>
-        <div class="panel" id="fcMine"></div>
-      </div>
-    </div>
+    <div id="fcRes" class="dk-res" hidden></div>
+    <ul class="dk-list fc-more" id="fcMore" aria-label="More"></ul>
   </div>
   <div id="fcDeck" class="dk-view" hidden></div>
   <div id="fcMake" class="mk-view" hidden></div>
@@ -145,22 +132,19 @@
 
 <!-- EXAM QUESTIONS -->
 <section class="band pane" id="p-questions" role="tabpanel" hidden><div class="wrap">
-  <div class="secthead"><h2>Exam questions</h2><button type="button" id="qbRand">Random question</button></div>
-  <dl class="panel nums" id="qbStats"></dl>
+  <div class="secthead"><div><h2>Exam questions</h2><p class="note" id="qbStats"></p></div><button type="button" id="qbRand">Random question</button></div>
   <div class="qb-grid">
     <div>
-      <div class="panel qb-filters">
-        <div class="seg" role="group" aria-label="Subject" id="qbSubj"></div>
-        <label class="qb-topic">Topic<select id="qbTopic"></select></label>
-        <div class="qb-row"><div class="seg" role="group" aria-label="Marks" id="qbLen"></div><div class="seg" role="group" aria-label="Show" id="qbSt"></div></div>
+      <div class="qb-filters">
+        <div class="seg fc-subj" role="group" aria-label="Subject" id="qbSubj"></div>
+        <select id="qbTopic" aria-label="Topic"></select>
+        <details class="qb-more"><summary id="qbMoreN">Filters</summary><div class="qb-row"><div class="seg" role="group" aria-label="Marks" id="qbLen"></div><div class="seg" role="group" aria-label="Show" id="qbSt"></div></div></details>
       </div>
       <div id="qbList"></div>
     </div>
     <aside>
-      <h2>Command words</h2>
-      <div class="panel" id="cwBox"><dl class="cw" id="cwList"></dl></div>
-      <h2 class="gap">Real past papers</h2>
-      <div class="panel" id="qbPast"></div>
+      <details class="fold"><summary>Command words</summary><div id="cwBox"><dl class="cw" id="cwList"></dl></div></details>
+      <details class="fold"><summary>Real past papers</summary><div id="qbPast"></div></details>
     </aside>
   </div>
 </div></section>
@@ -170,7 +154,7 @@
   <div class="secthead"><div><h2>Revision calendar</h2><p class="note" id="ttSum"></p></div>
     <div class="seg" role="group" aria-label="Show" id="calView"><button type="button" data-cv="month" aria-pressed="true">Month</button><button type="button" data-cv="week" aria-pressed="false">Week</button></div></div>
   <div class="panel tt-bar">
-    <div class="tt-barh"><div class="tt-prog" id="ttProg"></div><div class="row"><button type="button" id="ttMake">Make my plan</button><button type="button" class="ghost" id="ttEdit" aria-expanded="false" aria-controls="ttSet" hidden>Change times</button><button type="button" class="ghost" id="ttIcs" hidden>Add to calendar</button><button type="button" class="ghost" id="calPrint" hidden>Print</button></div></div>
+    <div class="tt-barh"><div class="tt-prog" id="ttProg"></div><div class="row"><button type="button" id="ttMake">Make my plan</button><button type="button" class="ghost" id="ttEdit" aria-expanded="false" aria-controls="ttSet" hidden>Change times</button></div></div>
     <p class="tt-line" id="ttLine" hidden></p>
     <div class="tt-set" id="ttSet">
       <div class="tt-f"><label>School days<select id="ttWk"></select></label><label>From<input type="time" id="ttWkAt" step="900"></label></div>
@@ -213,6 +197,7 @@
     <div class="tt-week" id="ttWeek"></div>
     <p class="note">Sessions tick themselves off when you log revision on that topic.</p>
   </div>
+  <div class="row cal-out"><button type="button" class="ghost" id="ttIcs" hidden>Add to your phone’s calendar</button><button type="button" class="ghost" id="calPrint" hidden>Print</button></div>
 </div></section>
 
 <!-- SUBJECTS -->
@@ -228,14 +213,14 @@
 <!-- STUDY SESSION (opened from Today or Subjects) -->
 <section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap">
   <div id="lSess" class="study">
-    <div class="sbar"><button type="button" class="ghost x" id="sEnd">End session</button><div class="prog"><i id="sProg"></i></div><span class="note" id="sLeft" style="margin:0;white-space:nowrap"></span></div>
-    <div class="flip" id="sFlip">
+    <div class="sbar"><button type="button" class="ghost x" id="sEnd" aria-label="End session">End</button><button type="button" class="ghost x" id="sUndo" title="Undo the last rating (U)" hidden>Undo</button><div class="prog"><i id="sProg"></i></div><span class="note" id="sLeft" style="margin:0;white-space:nowrap"></span></div>
+    <div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
       <div class="fcard" id="sCard">
         <div class="qcard face front" id="sFront">
           <div class="chip" id="sChip"></div><button type="button" class="ghost x sayit" id="sSay" aria-label="Read the question aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
           <p class="q" id="sQ"></p>
           <div id="sType"><label>Your answer, from memory<textarea id="sIn" rows="3" placeholder="Type what you remember, then press Enter"></textarea></label></div>
-          <button type="button" id="sReveal" style="margin-top:12px">Show answer</button>
+          <div class="row sgo"><button type="button" id="sReveal">Show answer</button><button type="button" class="ghost x" id="sTypeT">Type my answer</button></div>
         </div>
         <div class="qcard face back" id="sAns" inert>
           <div class="chip" id="sChip2"></div><button type="button" class="ghost x sayit" id="sSay2" aria-label="Read the answer aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
@@ -254,13 +239,14 @@
         </div>
       </div>
     </div>
-    <p class="hint">Keyboard: Enter shows the answer, then 1 to 4 to rate.</p>
+    <p class="note sswipe" id="sSwipe" hidden>You can swipe too: right if you knew it, left if you forgot.</p>
+    <p class="hint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
   </div>
   <div id="lDone" class="study" hidden>
     <div class="qcard">
       <h2 id="dTitle"></h2>
       <div id="dWeak"></div>
-      <div class="row" style="margin-top:16px"><button type="button" id="dLog">Add to chart</button><button type="button" class="ghost" id="dBack">Done</button></div>
+      <div class="row" style="margin-top:16px"><button type="button" id="dMore" hidden>Keep going</button><button type="button" class="ghost" id="dBack">Done</button><button type="button" class="ghost" id="dLog">Add to chart</button></div>
     </div>
   </div>
 </div></section>
@@ -270,6 +256,9 @@
 
 <!-- QUIZ (opened from Today or Subjects) -->
 <section class="band pane" id="p-quiz" role="tabpanel" hidden><div class="wrap"><div class="quiz" id="qzBox"></div></div></section>
+
+<!-- MATCH (opened from a deck in Flashcards) -->
+<section class="band pane" id="p-match" role="tabpanel" hidden><div class="wrap"><div class="match" id="mtBox"></div></div></section>
 
 <!-- HOMEWORK -->
 <section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
@@ -316,16 +305,18 @@
   <div class="stats" id="stats"></div>
   <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
   <ul class="badges" id="badges"></ul>
+  <p class="after"><button type="button" class="ghost x" id="bdgAll" aria-expanded="false" aria-controls="badges">Show all</button></p>
   <h2>Confidence by subject</h2>
   <div class="panel" id="confAll" style="margin-bottom:28px"></div>
-  <h2>Exam questions</h2>
-  <div class="panel" id="xqAll" style="margin-bottom:28px"></div>
+  <div id="xqSec"><h2>Exam questions</h2>
+  <div class="panel" id="xqAll" style="margin-bottom:28px"></div></div>
   <div class="cols">
     <div>
       <h2>Recent sessions</h2>
       <div class="scroll"><table class="stack sess"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
+      <p class="after"><button type="button" class="ghost x" id="sessAll" hidden>Show more</button></p>
     </div>
-    <div>
+    <div id="ppSec">
       <h2>Past paper scores</h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
       <p class="note">Log a past paper on Today with its marks (e.g. 62/100). Grade boundaries change every year, so compare with the board's published boundaries.</p>
@@ -336,18 +327,17 @@
 <!-- SETTINGS -->
 <section class="band pane" id="p-prefs" role="tabpanel" hidden><div class="wrap narrow">
   <h2>Settings</h2>
-  <div class="panel look">
-    <h3>Appearance</h3>
+  <details class="fold look" open><summary>Appearance and sounds</summary>
     <div class="lrow"><span class="lab" id="lThemeL">Theme</span><div class="seg" role="group" aria-labelledby="lThemeL" id="lTheme"><button type="button" data-v="auto">Match device</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
     <div class="lrow"><span class="lab" id="lAccentL">Accent colour</span><div class="swatches" role="group" aria-labelledby="lAccentL" id="lAccent"></div></div>
     <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter" style="font-family:Inter,system-ui,sans-serif">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button></div></div>
     <div class="lrow"><span class="lab" id="lSizeL">Text size</span><div class="seg" role="group" aria-labelledby="lSizeL" id="lSize"><button type="button" data-v="s">Smaller</button><button type="button" data-v="m">Default</button><button type="button" data-v="l">Larger</button><button type="button" data-v="xl">Largest</button></div></div>
     <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations and confetti</label></div>
-    <div class="lrow"><span class="lab">Study buddy</span><label class="lchk"><input type="checkbox" id="lBuddy" checked> Your buddy (Pip, Biscuit or Fig) lives in the corner, cheers you on, grows up as you revise and quizzes you when you tap. Pick it up and let go: it parachutes down and jetpacks home.</label></div>
+    <div class="lrow"><span class="lab">Study buddy</span><label class="lchk"><input type="checkbox" id="lBuddy" checked> Your buddy lives in the corner and cheers you on</label></div>
     <div class="lrow"><span class="lab">Sounds</span><label class="lchk"><input type="checkbox" id="lSound" checked> Little sounds for answers, card flips, levels and your buddy</label></div>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="lReset">Back to the default look</button></div>
-  </div>
-  <div class="panel">
+  </details>
+  <details class="fold"><summary>Goals and timers</summary>
     <div class="slide">
       <div class="sl-head"><label for="goalSet">Daily XP goal</label><output id="goalOut" for="goalSet">100 XP</output></div>
       <input type="range" id="goalSet" min="0" max="4" step="1" value="1" aria-describedby="goalNote">
@@ -370,12 +360,11 @@
       <div class="ticks snap" id="fmTicks"><button type="button" data-fm="0" tabindex="-1">15</button><button type="button" data-fm="1" tabindex="-1">20</button><button type="button" data-fm="2" tabindex="-1">25</button><button type="button" data-fm="3" tabindex="-1">30</button><button type="button" data-fm="4" tabindex="-1">45</button><button type="button" data-fm="5" tabindex="-1">60</button></div>
     </div>
     <p class="note">You earn XP for flashcards, quizzes, exam questions, the focus timer, revision you log and homework you tick off: see how in Progress. The focus timer is on Today, under Next up, and on every topic in Subjects. Exam dates are set in Exams.</p>
-  </div>
-  <h2 style="margin-top:28px">Your subjects</h2>
-  <div class="panel">
+  </details>
+  <details class="fold"><summary>Your subjects</summary>
     <ul class="mysubj" id="mySubj"></ul>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="subChange">Change subjects</button></div>
-  </div>
+  </details>
   <div id="syncSec" hidden><h2 style="margin-top:28px">Account and sync</h2>
   <div class="panel" id="cloudBox"></div></div>
   <div id="installSec" hidden><h2 style="margin-top:28px">Get the app</h2>
@@ -383,17 +372,15 @@
     <p class="note" style="margin-top:0" id="installNote"></p>
     <div class="row" style="margin-top:10px"><button type="button" id="installBtn" hidden>Install Swotbook</button></div>
   </div></div>
-  <h2 style="margin-top:28px">Backup</h2>
-  <div class="panel">
+  <details class="fold"><summary>Backup</summary>
     <p class="note" style="margin-top:0">Your progress is saved on this device only, in this browser. To move it to another phone or laptop, or to keep it safe, copy a backup and paste it back there.</p>
     <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
     <textarea id="bkText" class="code" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
-  </div>
-  <h2 style="margin-top:28px">About</h2>
-  <div class="panel">
+  </details>
+  <details class="fold"><summary>About</summary>
     <p style="margin:0">A free revision planner made by a student. Topic lists follow each exam board’s specification, but always check your own spec and exam timetable.</p>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-share>Share with a friend</button><a class="pill" data-feedback href="#" target="_blank" rel="noopener">Suggest a feature ↗</a></div>
-  </div>
+  </details>
 </div></section>
 </main>
 <footer class="band foot"><div class="wrap">

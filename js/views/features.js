@@ -34,7 +34,10 @@ const LIST = () => [
   ]],
   ['Learn it', [
     ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, each card coming back just before you’d forget it.` : 'A deck for every topic, with cards that come back just before you’d forget them.', 'cards'],
-    ['Study the decks you pick', 'Open a deck to see its cards, or tick a few and study or quiz on just those.', 'cards'],
+    ['Study the decks you pick', 'Open a deck to study just that, or tap Pick several to put a few together.', 'cards'],
+    ['Match game', 'Pair five questions with their answers against the clock, and beat your best time. Open any deck and tap Match.', 'cards'],
+    ['Quick 10', 'Ten cards, about two minutes, for the bus or a break.', 'ten', () => queueSize('mix').due + queueSize('mix').nw > 0],
+    ['Cover the answers', 'In any deck, hide the answers and tap to check yourself.', 'cards'],
     ['Find a deck or card', 'Search every deck, question and answer.', 'find'],
     ['Your trickiest cards', 'The cards you forget most, in one review.', 'cards'],
     ['Quick quizzes', 'Rounds of 10 multiple-choice questions from your cards. Runs of right answers earn more XP.', 'cards'],
@@ -85,6 +88,7 @@ const KEYS_HELP = [[[['Ctrl', 'K'], ['/']], 'Search'], [[['↑'], ['↓']], 'Mov
 /* where each tool lives: a tab, or a tab and a part of it */
 const AT = {
   find: () => { go('cards'); reveal($('fcFind'), $('fcFind')); },
+  ten: () => startSession('mix', 'cards', 10),
   addev: () => openCalendar(T0(), true),
   check: () => startCheck('mix', 'today'),
   import: () => { openImport(currentTopic()); go('subjects'); reveal($('ciBox'), $('ciText')); },
@@ -96,9 +100,9 @@ const AT = {
   wear: () => buddyOn() ? summonBuddy('wear') : AT.look(),
   pet: () => buddyOn() ? summonBuddy('pet') : AT.look(),
   account: () => openAccount(cloud.email ? 'account' : 'signin'),
-  goals: () => { go('prefs'); reveal($('goalSet')?.closest('.panel')); },
-  mysubj: () => { go('prefs'); reveal($('mySubj')?.closest('.panel')); },
-  backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.panel')); },
+  goals: () => { go('prefs'); reveal($('goalSet')?.closest('.fold')); },
+  mysubj: () => { go('prefs'); reveal($('mySubj')?.closest('.fold')); },
+  backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.fold')); },
 };
 const ICON = {
   topic:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3Z"/><path d="M5 16.5a3 3 0 0 1 3-3h11"/>',
