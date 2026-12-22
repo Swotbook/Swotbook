@@ -400,5 +400,77 @@ export default {
     ["•", "Application: cue exposure therapy and aversion therapy", /cue exposure|therapy|aversion/],
     ["•", "Limitations: doesn't explain why only some smokers become addicted; ignores genetic and cognitive factors", /only some|why some|genetic|cognitive/]],
    model:"A strong answer could:\n• Explain initiation and maintenance by operant conditioning: nicotine triggers dopamine release in the reward pathway, a positive reinforcer; peers' approval is social reinforcement. Once addicted, smoking relieves withdrawal symptoms, which is negative reinforcement.\n• Explain cue reactivity: through classical conditioning, cues that are repeatedly paired with smoking, such as lighters, coffee or certain friends, become secondary reinforcers that trigger cravings on their own.\n• Evaluate: Carter and Tiffany's meta-analysis found smoking-related cues reliably increased craving. The theory has useful applications, such as cue exposure therapy. But it can't explain why only some people who try smoking become addicted, which suggests genetic vulnerability, and it ignores cognitive factors such as beliefs about the benefits of smoking.",
-   tip:"Separate initiation, maintenance and relapse: learning theory explains each a little differently."}]
+   tip:"Separate initiation, maintenance and relapse: learning theory explains each a little differently."}],
+
+ /* OCR core studies */
+ "ps-social-area":[
+  {m:4, q:"Describe how Piliavin et al. (1969) tested whether people would help a stranger who collapsed on a subway train, and outline one of their findings.", ms:[
+    ["1", "It was a field experiment on a New York subway train, during a journey between two stops", /field|new york|subway|train|journey/],
+    ["1", "A member of the team (a confederate) pretended to collapse", /confederate|pretend|staged|acted|actor|stooge/],
+    ["1", "The “victim” either seemed drunk (smelling of alcohol and carrying a bottle) or ill (carrying a cane)", /drunk|cane|\bill\b|alcohol/],
+    ["1", "Finding: the man with the cane was helped far more often without a model stepping in (95% of trials, against 50% for the drunk man), or help wasn't slower in bigger groups", /95|50%|more often|more likely|diffusion|bigger group|larger group/]],
+   model:"It was a field experiment on a New York subway train, during a journey between two stops. A confederate pretended to collapse in the carriage. On some trials he seemed drunk, smelling of alcohol and carrying a bottle. On others he seemed ill and carried a cane. Observers noted who helped and how quickly.\nThe man with the cane was helped on 95% of trials without a model stepping in, against 50% for the drunk man.",
+   tip:"Core study questions want details only that study has: the cane, the bottle, the subway."},
+  {m:4, q:"Explain one similarity and one difference between Milgram's (1963) study of obedience and Bocchiaro et al.'s (2012) study of disobedience and whistle-blowing.", ms:[
+    ["1", "Similarity: names something the studies share, such as an authority figure asking people to do something wrong", /both|authority|similar/],
+    ["1", "Similarity: explains it with evidence from both studies, e.g. giving electric shocks, and persuading friends to join a harmful sensory deprivation study", /shock.*(sensory|friend|letter|statement|deprivation)|(sensory|friend|letter|statement|deprivation).*shock/],
+    ["1", "Difference: names something that is different, such as what was measured or who took part", /whereas|while|but|differ|only/],
+    ["1", "Difference: explains it with evidence from both studies, e.g. Milgram measured the highest shock given, while Bocchiaro recorded whether people obeyed, refused or reported the study", /whistle|report|refus|women|male|men\b|comparison group|predict/]],
+   model:"Similarity: in both studies a person in authority asked people to do something wrong. Milgram's participants were told to give electric shocks to a stranger, and Bocchiaro's were told to write a statement persuading friends to join a harmful sensory deprivation study.\nDifference: they measured different things. Milgram recorded the highest shock each man would give, so he measured how far people obey. Bocchiaro recorded whether people obeyed, refused or blew the whistle by reporting the study, so he also measured disobedience.",
+   tip:"Each comparison needs evidence from both studies. Name the point first, then give one detail from each."}],
+ "ps-cognitive-area":[
+  {m:4, q:"Describe how Simons and Chabris (1999) studied inattentional blindness, and outline one of their findings.", ms:[
+    ["1", "Participants watched a short video of two teams, one in white and one in black, passing a basketball", /video|film|basketball|teams?/],
+    ["1", "They were told to follow one team and count its passes (or count bounce and aerial passes separately)", /count|passes/],
+    ["1", "An unexpected event happened part way through: a woman with an umbrella or a person in a gorilla suit walked across", /gorilla|umbrella|unexpected/],
+    ["1", "Finding: 46% of people didn't notice the event, or fewer noticed it when the counting task was harder", /46|54|half|harder|fewer|more likely/]],
+   model:"Participants watched a short video of two teams, one in white and one in black, passing a basketball. They had to watch one team and count its passes. Part way through, a woman with an umbrella or a person in a gorilla suit walked across the scene. Afterwards they were asked whether they had seen anything unusual.\n46% didn't notice the unexpected event, even though it was in plain sight for several seconds.",
+   tip:"For “describe how”, give the procedure: what people watched, what they had to do, and what happened."}],
+ "ps-developmental-area":[
+  {m:4, q:"Explain how Chaney et al.'s (2004) Funhaler uses operant conditioning to improve children's health, and outline one finding of the study.", ms:[
+    ["1", "The Funhaler is an asthma spacer with a spinning disc and a whistle", /spinn|whistle|disc|toy/],
+    ["1", "The toys work best when the child breathes in deeply, which is the breathing needed to get the medicine", /deep|breath/],
+    ["1", "The fun is a positive reinforcement (reward), so the child is more likely to do it again", /reinforce|reward/],
+    ["1", "Finding: more parents had medicated their child the day before (81%, against 59% with the usual spacer), or more children took enough breaths", /81|59|38|more (parents|children)|80%/]],
+   model:"The Funhaler is an asthma spacer fitted with a spinning disc and a whistle. The toys work best when the child breathes in deeply, which is the breathing needed to take in the medicine. The fun is a positive reinforcement, so the child is more likely to use it properly again.\n81% of parents had medicated their child the day before with the Funhaler, against 59% with their usual spacer.",
+   tip:"Say what is being rewarded and what the reward is. That's what shows it's operant conditioning."}],
+ "ps-biological-area":[
+  {m:4, q:"Outline what Blakemore and Cooper (1970) did with kittens, and explain what their results show about brain plasticity.", ms:[
+    ["1", "Kittens were kept in the dark, except for some hours a day in a tall cylinder with only vertical or only horizontal stripes", /dark|cylinder|stripe|vertical|horizontal/],
+    ["1", "Later they were tested with lines in both directions, e.g. following a moving rod", /test|rod|moving|follow/],
+    ["1", "They didn't respond to lines in the direction they hadn't seen, and no cells in the visual cortex responded to that direction", /(didn't|did not|couldn't|could not|failed|ignored|blind).{0,80}(line|direction|orientation|horizontal|vertical|rod)|visual cortex|neurones?/],
+    ["1", "So the brain develops to match what it experiences early in life", /experience|environment|adapt|develop|early/]],
+   model:"Kittens were kept in the dark, apart from a few hours a day in a tall cylinder with only vertical or only horizontal stripes. After several months they were tested with lines in both directions.\nThey didn't respond to lines in the direction they had never seen, and no cells in the visual cortex responded to that direction. This shows brain plasticity: the visual cortex develops to match what an animal experiences early in life.",
+   tip:"The last mark is for the link to plasticity: the brain changed because of the environment."}],
+ "ps-individual-differences-area":[
+  {m:4, q:"Describe how Baron-Cohen et al. (1997) used the Eyes Task to study theory of mind in autistic adults, and outline what they found.", ms:[
+    ["1", "Participants were shown 25 photographs of the eye area of a face, for three seconds each", /photo|picture|eyes?\b/],
+    ["1", "They chose which of two words described what the person was thinking or feeling", /two words|word|choose|chose|pick/],
+    ["1", "Autistic adults were compared with other adults, including a group with Tourette's syndrome", /tourette|control|compar|other adults|groups?/],
+    ["1", "Finding: the autistic adults scored lower on average (16.3 out of 25, against 20.3), so they found it harder to tell what others were feeling", /16\.3|20\.3|lower|fewer|harder/]],
+   model:"Participants were shown 25 photographs of the eye area of a face, each for three seconds. They chose which of two words described what the person was thinking or feeling. Autistic adults were compared with other adults and with a group with Tourette's syndrome.\nThe autistic adults scored lower on average: 16.3 out of 25, against 20.3. This suggests that they found it harder to work out what other people were thinking or feeling.",
+   tip:"Give a figure if you can remember one. If not, say clearly which group scored lower."},
+  {m:4, q:"Explain why Gould (1982) argued that Yerkes' army intelligence tests were not a valid measure of intelligence.", ms:[
+    ["1", "The questions needed knowledge of American culture, so recent immigrants scored lower", /cultur|americ|immigra/],
+    ["1", "Many men who couldn't read were given the written Alpha test instead of the picture-based Beta test", /alpha|beta|(couldn't|could not|unable).{0,10}read|illitera/],
+    ["1", "The tests were carried out badly, e.g. rushed, in crowded rooms, with instructions some men couldn't hear or follow", /rush|crowd|hurr|instruction|queue|time limit|condition/],
+    ["1", "So the scores reflected education and experience of American life rather than natural intelligence", /rather than|instead of|not (natural|innate|intelligence)|education|experience/]],
+   model:"Many questions needed knowledge of American culture, such as sports and brand names, so recent immigrants scored lower. Many men who couldn't read were given the written Alpha test when they should have had the picture-based Beta test. The tests were also rushed and given in crowded rooms, where some men couldn't follow the instructions.\nSo the scores reflected education and experience of American life rather than natural intelligence.",
+   tip:"Valid means measuring what it claims to measure. End by saying what the tests really measured."}],
+ "ps-review-of-studies":[
+  {m:4, q:"Evaluate the ethics of Watson and Rayner's (1920) study of Little Albert.", ms:[
+    ["1", "Albert was made frightened and upset on purpose, so he wasn't protected from harm", /harm|distress|upset|frighten|scared|fear/],
+    ["1", "The fear wasn't removed before he left, so it may have lasted", /(not|never|n't).{0,30}(remov|revers|extinguish|undone|treated|decondition)|lasted|long-?term|afterwards/],
+    ["1", "He was a baby, so he couldn't agree to take part or ask to stop, and it isn't clear what his mother had been told", /consent|withdraw|mother|agree|ask to stop|leave the study/],
+    ["1", "But there were no formal ethical guidelines in 1920", /guideline|ethical code|code of (ethics|conduct)|at the time|no rules/],
+    ["1", "But it showed that fears can be learned, which helped to develop treatments for phobias", /phobia|treatment|therap|desensiti|benefit/]],
+   model:"Albert was made frightened and upset on purpose, so he wasn't protected from harm. The fear was never removed before he left, so it may have lasted. He was a baby, so he couldn't give consent or withdraw.\nHowever, the study showed that fears can be learned by conditioning, which helped to develop treatments for phobias such as systematic desensitisation.",
+   tip:"“Evaluate” needs a balance. Give the problems, then a reason why the study might still have been worthwhile."},
+  {m:4, q:"Raine et al. (1997) compared the brains of 41 people who had pleaded not guilty to murder by reason of insanity with those of 41 controls.\nExplain one strength and one weakness of this sample.", ms:[
+    ["1", "Strength: each person was matched with a control of the same age and sex", /match|same (age|sex|gender)/],
+    ["1", "Strength: so differences between their brains are less likely to be caused by those things (better validity)", /(difference|activity).{0,80}(age|sex|gender|caus|due|because)|confound|extraneous|validity|participant variables/],
+    ["1", "Weakness: they had all pleaded insanity, or nearly all were men, so they aren't typical of violent people", /typical|unusual|represent|(mostly|nearly all|mainly|only|39).{0,12}(men|male)|(everyone|they all|all of them|only people).{0,40}(pleaded|insan)/],
+    ["1", "Weakness: so the findings can't be generalised to other murderers or to violence in general", /generali[sz]|appl(y|ied) to|other (murderers|people|criminals|offenders)/]],
+   model:"Strength: each murderer was matched with a control of the same age and sex. This means that differences in brain activity are less likely to be caused by age or sex, so the comparison is more valid.\nWeakness: everyone in the first group had pleaded insanity, so they weren't typical of people who commit violent crimes. The findings can't be generalised to other murderers or to violence in general.",
+   tip:"Two marks each: name the feature of the sample, then say what it means for the findings."}]
 };

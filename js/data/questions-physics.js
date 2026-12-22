@@ -320,7 +320,7 @@ export default {
     ["•", "Calculate the cross-sectional area A = πd²/4", /area|pid\^?2|pir\^?2/],
     ["•", "Ammeter in series and voltmeter in parallel with the wire (or an ohmmeter)", /ammeter|voltmeter|ohmmeter/],
     ["•", "Find R = V/I for several lengths L, measured with a metre rule between the contacts", /length|metre rule|meter rule/],
-    ["•", "Plot R against L: a straight line through the origin with gradient ρ/A", /gradient|graph|plot/],
+    ["•", "Plot R against L: a straight line through the origin with gradient ρ/A", /gradient|(graph|plot).{0,40}(length|\bl\b|resistance)|r against l/],
     ["•", "ρ = gradient × A", /gradient\*a|gradientxa|gradient times/],
     ["•", "Keep the current small, or switch off between readings, so the wire doesn't heat up", /heat|temperature|small current|switch off/]],
    model:"Measure the diameter of the wire with a micrometer at several places along it, take a mean, and calculate A = πd²/4.\nTape the wire along a metre rule. Connect it in a circuit with an ammeter in series and a voltmeter across the wire, using a crocodile clip as a sliding contact.\nFor lengths from about 10 cm to 90 cm, record V and I and calculate R = V/I. Repeat each reading and take means.\nKeep the current small and switch off between readings so the wire does not heat up, because resistance rises with temperature.\nPlot R against L. Since R = ρL/A, the graph is a straight line through the origin with gradient ρ/A, so ρ = gradient × A.",

@@ -19,7 +19,9 @@ export default {
     ["Why is the first ionisation energy of Al lower than Mg's?","Al's electron is in 3p, higher in energy than 3s."],
     ["Why is the first ionisation energy of S lower than P's?","S loses a paired 3p electron; pair repulsion helps."],
     ["What do successive ionisation energies tell you?","A big jump = a new, inner shell → reveals the group."],
-    ["Electrospray ionisation: what happens to each molecule?","It gains a proton: M + H⁺ → MH⁺."]]},
+    ["Electrospray ionisation: what happens to each molecule?","It gains a proton: M + H⁺ → MH⁺."],
+    ["How many electrons fit in an s, p, d and f sub-shell?","s 2, p 6, d 10, f 14."],
+    ["How do electrons fill orbitals of the same energy?","One in each first, then they pair up with opposite spins."]]},
  "ch-amount-of-substance":{
   s:"Relative masses, the mole and the Avogadro constant, the ideal gas equation, empirical and molecular formulae, balanced equations, titrations, percentage yield and atom economy.",c:[
     ["What is the Avogadro constant?","6.022 × 10²³ mol⁻¹: the particles in one mole."],
@@ -50,7 +52,11 @@ export default {
     ["Why is ice less dense than water?","Hydrogen bonds hold the molecules in an open lattice."],
     ["Why does graphite conduct electricity?","One delocalised electron per carbon, free to move along the layers."],
     ["Why do simple molecular substances have low melting points?","Only weak intermolecular forces break."],
-    ["Why do induced dipole–dipole forces get stronger as Mr increases?","More electrons → bigger temporary dipoles."]]},
+    ["Why do induced dipole–dipole forces get stronger as Mr increases?","More electrons → bigger temporary dipoles."],
+    ["What is a covalent bond?","Attraction between a shared pair of electrons and both nuclei."],
+    ["Why does sodium chloride have a high melting point?","Strong attraction between ions in all directions in a giant lattice."],
+    ["When does an ionic compound conduct electricity?","When molten or dissolved: its ions can move."],
+    ["Why do metals conduct electricity?","Their delocalised electrons can move."]]},
  "ch-energetics":{
   s:"Enthalpy change, exothermic and endothermic reactions, calorimetry (q = mcΔT), Hess's law, enthalpies of combustion and formation, and mean bond enthalpies.",c:[
     ["Standard conditions?","100 kPa, usually 298 K, everything in its standard state."],
@@ -460,7 +466,12 @@ export default {
     ["Reducing heat loss errors in calorimetry?","Insulate with a lid; extrapolate the cooling curve."],
     ["Why rinse a burette with the solution, not water?","Water would dilute it."],
     ["What does the TLC practical show?","Compare Rf values with known substances."],
-    ["Which Group 2 ion gives a white precipitate with NaOH?","Mg²⁺ (Ca²⁺ only slightly)."]]}
+    ["Which Group 2 ion gives a white precipitate with NaOH?","Mg²⁺ (Ca²⁺ only slightly)."]]},
+ "ch-electrons-and-bonding":{
+  s:"Extra points for OCR on orbitals and bond strength.",c:[
+    ["What shapes are s- and p-orbitals?","s: a sphere. p: a dumb-bell."],
+    ["How many orbitals in an s, p and d sub-shell?","s 1, p 3, d 5."],
+    ["What does average bond enthalpy tell you?","How strong a covalent bond is."]]}
 };
 
 /* Edexcel (9CH0) and OCR (H432) topics that cover the same content as the AQA topics above, by board.
@@ -469,7 +480,7 @@ export default {
 export const alias = {
  edexcel:{
   "ch-formulae-equations-and-amounts-of-substance":["ch-amount-of-substance"],
-  "ch-atomic-structure-and-the-periodic-table":["ch-atomic-structure", "ch-periodicity"],
+  "ch-atomic-structure-and-the-periodic-table":[["ch-atomic-structure", [0, 1, 2, 5, 6, 15]], ["ch-electrons-and-bonding", [0, 1]], ["ch-atomic-structure", [16, 7, 8, 9, 10, 11, 12, 13]], "ch-periodicity"],
   "ch-bonding-and-structure":["ch-bonding"],
   "ch-redox-i":["ch-oxidation-reduction-and-redox-equations"],
   "ch-inorganic-chemistry-and-the-periodic-table":["ch-group-2-the-alkaline-earth-metals", "ch-group-7-the-halogens"],
@@ -491,9 +502,9 @@ export const alias = {
  ocr:{
   "ch-atoms-ions-and-compounds":[["ch-atomic-structure", [0, 1, 2, 5, 6]]],
   "ch-acids-and-redox":[["ch-acids-and-bases", [0]], "ch-oxidation-reduction-and-redox-equations"],
-  "ch-electrons-and-bonding":[["ch-atomic-structure", [7, 8]], ["ch-bonding", [0, 1]]],
+  "ch-electrons-and-bonding":[["ch-atomic-structure", [15]], ["ch-electrons-and-bonding", [0, 1]], ["ch-atomic-structure", [16, 7, 8]], ["ch-bonding", [0, 15, 16, 14, 1]], ["ch-electrons-and-bonding", [2]]],
   "ch-shapes-of-molecules-and-intermolecular-forces":[["ch-bonding", [3, 4, 5, 6, 7, 8, 9, 10, 12, 13]]],
-  "ch-periodicity":["ch-periodicity", ["ch-atomic-structure", [9, 10, 11, 12, 13]], ["ch-bonding", [2, 11]]],
+  "ch-periodicity":["ch-periodicity", ["ch-atomic-structure", [9, 10, 11, 12, 13]], ["ch-bonding", [2, 17, 11]]],
   "ch-group-2-and-the-halogens":[["ch-group-2-the-alkaline-earth-metals", [0, 1, 2, 3, 6, 10]], ["ch-group-7-the-halogens", [0, 1, 2, 3, 10, 11, 12]]],
   "ch-qualitative-analysis":[["ch-group-7-the-halogens", [4, 5, 6]], ["ch-group-2-the-alkaline-earth-metals", [5]], ["ch-required-practicals-12", [1, 2]]],
   "ch-enthalpy-changes":["ch-energetics"],

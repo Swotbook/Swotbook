@@ -6,24 +6,32 @@
    what's listed. Topics where you choose an option have {option: '…'} instead. */
 export const LENT = {
   ch:{
+    aqa:{
+      'ch-atomic-structure':'atomic-structure, electrons-and-bonding 1',
+      'ch-amount-of-substance':'amount-of-substance, acids-and-redox 0',
+      'ch-bonding':'bonding, electrons-and-bonding 0 2',
+      'ch-oxidation-reduction-and-redox-equations':'oxidation-reduction-and-redox-equations, acids-and-redox 1',
+      'ch-acids-and-bases':'acids-and-redox 2, acids-and-bases',
+      'ch-introduction-to-organic-chemistry':'introduction-to-organic-chemistry, basic-concepts-of-organic-chemistry',
+      'ch-carboxylic-acids-and-derivatives':'carboxylic-acids-and-derivatives, carboxylic-acids-and-esters'},
     edexcel:{
-      'ch-formulae-equations-and-amounts-of-substance':'amount-of-substance',
-      'ch-atomic-structure-and-the-periodic-table':'atomic-structure 0 1, periodicity',
-      'ch-bonding-and-structure':'bonding',
-      'ch-redox-i':'oxidation-reduction-and-redox-equations',
+      'ch-formulae-equations-and-amounts-of-substance':'amount-of-substance, acids-and-redox 0, basic-concepts-of-organic-chemistry 2',
+      'ch-atomic-structure-and-the-periodic-table':'atomic-structure 0 1, electrons-and-bonding 1, periodicity',
+      'ch-bonding-and-structure':'bonding, electrons-and-bonding 0 2',
+      'ch-redox-i':'oxidation-reduction-and-redox-equations, acids-and-redox 1',
       'ch-inorganic-chemistry-and-the-periodic-table':'group-2-the-alkaline-earth-metals 0, group-7-the-halogens',
       'ch-energetics-i':'energetics',
       'ch-kinetics-i':'kinetics',
       'ch-equilibrium-i':'chemical-equilibria-le-chatelier-and-kc 0',
       'ch-equilibrium-ii':'equilibrium-constant-kp, chemical-equilibria-le-chatelier-and-kc 1',
-      'ch-acid-base-equilibria':'acids-and-bases',
+      'ch-acid-base-equilibria':'acids-and-redox 2, acids-and-bases',
       'ch-energetics-ii':'thermodynamics',
       'ch-redox-ii':'electrode-potentials-and-cells, transition-metals 1',
       'ch-kinetics-ii':'rate-equations',
       'ch-transition-metals':'transition-metals 0 2',
-      'ch-organic-chemistry-i':'introduction-to-organic-chemistry, alkanes 0, halogenoalkanes, alkenes, alcohols 0 2',
+      'ch-organic-chemistry-i':'introduction-to-organic-chemistry, basic-concepts-of-organic-chemistry 0 1, alkanes 0, halogenoalkanes, alkenes, alcohols 0 2',
       'ch-modern-analytical-techniques-i':'organic-analysis 1',
-      'ch-organic-chemistry-ii':'optical-isomerism, organic-analysis 0',
+      'ch-organic-chemistry-ii':'optical-isomerism, carboxylic-acids-and-esters 0 1, organic-analysis 0',
       'ch-organic-chemistry-iii':'aromatic-chemistry, amines, polymers 0, organic-synthesis',
       'ch-modern-analytical-techniques-ii':'nmr-spectroscopy 0, chromatography',
       'ch-core-practicals-16':'required-practicals-12'},
@@ -56,6 +64,8 @@ export const LENT = {
       'ch-chromatography-and-nmr-spectroscopy':'nmr-spectroscopy, chromatography',
       'ch-practical-skills-pag':'required-practicals-12'}},
   bi:{
+    aqa:{
+      'bi-homeostasis':'communication-and-homeostasis 1, homeostasis'},
     'edexcel-a':{
       'bi-lifestyle-health-and-risk':'mass-transport 0, biological-molecules 1',
       'bi-genes-and-health':'biological-molecules 0, transport-across-cell-membranes 1 2, dna-genes-and-protein-synthesis 0 1, mutations-and-gene-expression 0',
@@ -63,7 +73,7 @@ export const LENT = {
       'bi-biodiversity-and-natural-resources':'biodiversity-and-classification 0 2, inheritance 0',
       'bi-on-the-wild-side':'photosynthesis, energy-and-ecosystems 0 1, populations-in-ecosystems 1, populations-evolution-and-speciation 0',
       'bi-immunity-infection-and-forensics':'cell-recognition-and-the-immune-system, gene-technologies 0 2, genetic-diversity-and-adaptation 1',
-      'bi-run-for-your-life':'respiration 0 1 2, nervous-coordination-and-muscles 2, stimuli-and-responses 2, mass-transport 1',
+      'bi-run-for-your-life':'respiration 0 1 2, communication-and-homeostasis 0 1, nervous-coordination-and-muscles 2, stimuli-and-responses 2, mass-transport 1',
       'bi-grey-matter':'nervous-coordination-and-muscles 0 1, gene-technologies 1',
       'bi-core-practicals':'required-practicals-12 0'},
     'edexcel-b':{
@@ -72,17 +82,17 @@ export const LENT = {
       'bi-classification-and-biodiversity':'biodiversity-and-classification 0 2, populations-evolution-and-speciation 0',
       'bi-exchange-and-transport':'gas-exchange 1 2, transport-across-cell-membranes 1 2, mass-transport',
       'bi-energy-for-biological-processes':'respiration 0 1 2, photosynthesis',
-      'bi-microbiology-and-pathogens':'cell-recognition-and-the-immune-system 0 2 3, genetic-diversity-and-adaptation 1',
+      'bi-microbiology-and-pathogens':'cloning-and-biotechnology 2, cell-recognition-and-the-immune-system 0 2 3, genetic-diversity-and-adaptation 1',
       'bi-modern-genetics':'gene-technologies',
       'bi-origins-of-genetic-variation':'inheritance, mutations-and-gene-expression 0',
-      'bi-control-systems':'nervous-coordination-and-muscles 0 1, homeostasis 2 3, stimuli-and-responses 1 2, mutations-and-gene-expression 1',
+      'bi-control-systems':'nervous-coordination-and-muscles 0 1, communication-and-homeostasis 0 1 2, homeostasis 2 3, stimuli-and-responses 1 2, mutations-and-gene-expression 1',
       'bi-ecosystems':'energy-and-ecosystems 0 1, nutrient-cycles 0 1, populations-in-ecosystems 1',
       'bi-core-practicals-16':'required-practicals-12'},
     ocr:{
       'bi-cell-structure':'cell-structure 0 1',
       'bi-biological-molecules':'biological-molecules 0 1 3',
       'bi-nucleotides-and-nucleic-acids':'dna-genes-and-protein-synthesis',
-      'bi-enzymes':'biological-molecules 2',
+      'bi-enzymes':'enzymes, biological-molecules 2',
       'bi-biological-membranes':'transport-across-cell-membranes 1 2',
       'bi-cell-division-diversity-and-organisation':'cell-structure 2, genetic-diversity-and-adaptation 0 2',
       'bi-exchange-surfaces':'gas-exchange 0 1',
@@ -115,9 +125,9 @@ export const LENT = {
       'ps-research-methods':'research-methods 1 2 3',
       'ps-issues-and-debates':'issues-and-debates 1'},
     ocr:{
-      'ps-cognitive-area':'memory 2',
-      'ps-developmental-area':'approaches-in-psychology 1',
-      'ps-biological-area':'biopsychology 2',
+      'ps-cognitive-area':'cognitive-area, memory 2',
+      'ps-developmental-area':'developmental-area, approaches-in-psychology 1',
+      'ps-biological-area':'biological-area, biopsychology 2',
       'ps-perspectives-issues-and-debates':'issues-and-debates 1',
       'ps-issues-in-mental-health':'clinical-psychology 0 1 2, option-2-schizophrenia-eating-behaviour-or-stress 0 1',
       'ps-first-option-child-criminal-environmental-or-sport-psychology':{'Child psychology':'attachment 0 1, option-1-relationships-gender-or-cognition-and-development 4 5', 'Criminal psychology':'memory 1'},
@@ -129,7 +139,7 @@ export const LENT = {
       'ge-hazards-or-ecosystems-under-stress':{'Hazards':'tectonic-processes-and-hazards'},
       'ge-global-systems-and-global-governance':'globalisation 0 2',
       'ge-changing-places':'shaping-places 4',
-      'ge-your-option-urban-population-or-resource-security':{'Resource security':'the-water-cycle-and-water-insecurity 2, the-carbon-cycle-and-energy-security 1 2'},
+      'ge-your-option-urban-population-or-resource-security':{'Contemporary urban environments':'contemporary-urban-environments', 'Resource security':'the-water-cycle-and-water-insecurity 2, the-carbon-cycle-and-energy-security 1 2'},
       'ge-geographical-skills':'synoptic-investigation-skills 0 1'},
     ocr:{
       'ge-landscape-systems-coastal-glaciated-or-dryland':{'Coastal landscapes':'landscape-systems 0 1 2', 'Glaciated landscapes':'landscape-systems 3 4 5'},
@@ -149,6 +159,7 @@ export const LENT = {
       'ph-waves':'waves, particles-and-radiation 0 1 2',
       'ph-particles-and-radiation':'particles-and-radiation 3, nuclear-physics 3',
       'ph-nuclear-physics':'nuclear-physics 0 1 2',
+      'ph-space':'option-topic 0 1 5',
       'ph-core-practicals':'required-practicals-12 0 1'},
     ocr:{
       'ph-mechanics-and-materials':'mechanics-and-materials 0 3',
@@ -156,5 +167,7 @@ export const LENT = {
       'ph-newton-s-laws-and-momentum':'mechanics-and-materials 1',
       'ph-particles-and-radiation':'particles-and-radiation 0 1 2',
       'ph-nuclear-physics':'nuclear-physics, particles-and-radiation 3',
+      'ph-astrophysics-and-cosmology':'option-topic 0 1 5',
+      'ph-medical-imaging':'option-topic 7 8 9',
       'ph-practical-skills-pag':'required-practicals-12'}}
 };

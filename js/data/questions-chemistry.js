@@ -545,5 +545,88 @@ export default {
     ["1", "Filter under reduced pressure, wash with a little cold solvent and dry", /reduced pressure|buchner|cold solvent/],
     ["1", "Melting point: sharp and matching the data book value", /melting point/]],
    model:"Dissolve the solid in the minimum volume of hot solvent, so the solution is saturated. Filter it hot to remove insoluble impurities. Let it cool: the product crystallises, while the soluble impurities stay in solution. Filter under reduced pressure, wash the crystals with a little cold solvent and leave them to dry.\nCheck purity by measuring the melting point: a pure solid melts sharply at the data book value.",
-   tip:"'Minimum' and 'hot' both matter: too much solvent and nothing crystallises."}]
+   tip:"'Minimum' and 'hot' both matter: too much solvent and nothing crystallises."}],
+
+ /* OCR topics that don't match one AQA topic. js/data/lend-questions.js shares them with the other boards */
+ "ch-acids-and-redox":[
+  {m:4, q:"25.0 cm³ of sodium hydroxide solution is neutralised by 21.40 cm³ of 0.100 mol dm⁻³ sulfuric acid.\nH₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O\n(a) Calculate the concentration of the sodium hydroxide solution in mol dm⁻³.\n(b) Calculate its concentration in g dm⁻³.", d:"Ar: H = 1.0, O = 16.0, Na = 23.0", ms:[
+    ["1", "(a) n(H₂SO₄) = 0.100 × 0.02140 = 2.14 × 10⁻³ mol", /2\.14\d*(\*10\^|e)-3|0\.00214/],
+    ["1", "(a) n(NaOH) = 2 × 2.14 × 10⁻³ = 4.28 × 10⁻³ mol", /4\.28\d*(\*10\^|e)-3|0\.00428/],
+    ["1", "(a) Concentration = 4.28 × 10⁻³ ÷ 0.0250 = 0.171 mol dm⁻³", /0\.171/],
+    ["1", "(b) 0.1712 × 40.0 = 6.85 g dm⁻³", /6\.8[45]/]],
+   model:"(a) n(H₂SO₄) = 0.100 × 0.02140 = 2.14 × 10⁻³ mol\nn(NaOH) = 2 × 2.14 × 10⁻³ = 4.28 × 10⁻³ mol\nConcentration = 4.28 × 10⁻³ ÷ 0.0250 = 0.171 mol dm⁻³\n(b) Mr of NaOH = 40.0, so the concentration is 0.1712 × 40.0 = 6.85 g dm⁻³",
+   tip:"One mole of H₂SO₄ reacts with two moles of NaOH: look at the equation before you use the moles. Keep the unrounded number for part (b)."},
+  {m:3, q:"MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O\nUse oxidation numbers to show that this is a redox reaction, and identify the oxidising agent.", ms:[
+    ["1", "Manganese goes from +4 to +2, so it is reduced", /\+4.{0,30}\+2\b|4 to \+?2/],
+    ["1", "Chlorine goes from −1 (in HCl) to 0 (in Cl₂), so it is oxidised", /-1.{0,40}\b(0|zero)\b/],
+    ["1", "MnO₂ is the oxidising agent", /mno2.{0,30}(oxidi[sz]ing|agent)|oxidi[sz]ing agent.{0,20}(mno2|manganese)/]],
+   model:"Manganese goes from +4 in MnO₂ to +2 in MnCl₂, so it is reduced. Chlorine goes from −1 in HCl to 0 in Cl₂, so it is oxidised. Both happen together, so this is a redox reaction. MnO₂ is the oxidising agent.",
+   tip:"The oxidising agent is the substance that is itself reduced. Name the whole substance (MnO₂), not only the element."},
+  {m:3, q:"Hydrochloric acid is a strong acid. Ethanoic acid, CH₃COOH, is a weak acid.\n(a) Explain the difference between a strong acid and a weak acid.\n(b) Write an equation to show how ethanoic acid behaves in water.", ms:[
+    ["1", "(a) A strong acid dissociates completely in water, releasing all its H⁺ ions", /(complete|full|total|all).{0,40}(dissoci|ioni[sz]|h\^\+)|(dissoci|ioni[sz]).{0,40}(complete|full|total)/],
+    ["1", "(a) A weak acid only partly dissociates", /part|slight|incomplete|not fully/],
+    ["1", "(b) CH₃COOH ⇌ CH₃COO⁻ + H⁺, with a reversible arrow", /ch3coo\^?-\+h(3o)?\^?\+/]],
+   model:"(a) A strong acid dissociates completely in water, releasing all its H⁺ ions. A weak acid only partly dissociates, so few of its molecules release H⁺ ions.\n(b) CH₃COOH ⇌ CH₃COO⁻ + H⁺",
+   tip:"Strong and weak are about how much the acid dissociates. They don't mean concentrated and dilute."}],
+ "ch-electrons-and-bonding":[
+  {m:4, q:"Explain why sodium chloride has a high melting point, and why it conducts electricity when molten but not when solid.", ms:[
+    ["1", "It is a giant ionic lattice, with strong electrostatic attraction between oppositely charged ions", /electrostatic|oppositely|attract/],
+    ["1", "A lot of energy is needed to overcome this attraction", /(lot|large|much|more|high).{0,20}energy/],
+    ["1", "When solid, the ions are held in fixed positions and can't move", /fixed|can't move|cannot move|not free|unable to move|held in place/],
+    ["1", "When molten, the ions are free to move and carry charge", /free to move|mobile|can move|carry (the )?(charge|current)/]],
+   model:"Sodium chloride is a giant ionic lattice. There is strong electrostatic attraction between the oppositely charged ions, so a lot of energy is needed to overcome it. In the solid the ions are held in fixed positions, so they can't move. When it melts, the ions are free to move and can carry charge.",
+   tip:"It's the ions that move in a molten ionic compound, not electrons. Electrons carry the charge in metals and graphite."},
+  {m:3, q:"(a) Write the full electron configurations of a sulfide ion, S²⁻, and a calcium ion, Ca²⁺.\n(b) State how many orbitals there are in a 3p sub-shell, and the greatest number of electrons it can hold.", ms:[
+    ["1", "(a) S²⁻: 1s² 2s² 2p⁶ 3s² 3p⁶", /1s\^?22s\^?22p\^?63s\^?23p\^?6/],
+    ["1", "(a) Ca²⁺: 1s² 2s² 2p⁶ 3s² 3p⁶ (the same: the 4s electrons are lost)", /1s\^?22s\^?22p\^?63s\^?23p\^?6.*(1s\^?22s\^?22p\^?63s\^?23p\^?6|same)|both/],
+    ["1", "(b) Three orbitals, holding up to six electrons", /(3|three) (3p )?orbitals.*(6|six)|(6|six).*(3|three) (3p )?orbitals/]],
+   model:"(a) S²⁻: 1s² 2s² 2p⁶ 3s² 3p⁶\nCa²⁺: 1s² 2s² 2p⁶ 3s² 3p⁶\n(b) There are three orbitals in a 3p sub-shell. Each one holds two electrons, so it can hold six.",
+   tip:"Work out the atom first, then add or take away electrons. Both ions have the same configuration as argon."},
+  {m:3, q:"An ammonia molecule can react with an H⁺ ion to form an ammonium ion, NH₄⁺.\nDescribe the bond that forms, and state the shape and the bond angle of the ammonium ion.", ms:[
+    ["1", "A dative covalent (coordinate) bond: both of the shared electrons come from nitrogen's lone pair", /dative|coordinate|lone pair|both.{0,40}electrons/],
+    ["1", "The ion is tetrahedral", /tetrahedral/],
+    ["1", "The bond angle is 109.5°", /109\.5/]],
+   model:"A dative covalent bond forms: nitrogen uses its lone pair, so both of the shared electrons come from nitrogen. The ammonium ion has four bonding pairs and no lone pairs, so it is tetrahedral with a bond angle of 109.5°.",
+   tip:"Once it has formed, a dative bond is the same as any other covalent bond, so all four N–H bonds are alike."}],
+ "ch-basic-concepts-of-organic-chemistry":[
+  {m:4, q:"Four alcohols have the molecular formula C₄H₁₀O.\nName all four of them.", ms:[
+    ["1", "Butan-1-ol", /butan-?1-?ol|1-butanol/],
+    ["1", "Butan-2-ol", /butan-?2-?ol|2-butanol/],
+    ["1", "2-methylpropan-1-ol", /methylpropan-?1-?ol/],
+    ["1", "2-methylpropan-2-ol", /methylpropan-?2-?ol/]],
+   model:"Butan-1-ol, butan-2-ol, 2-methylpropan-1-ol and 2-methylpropan-2-ol",
+   tip:"Go through it in order: the straight chain with the –OH in each different place, then the branched chain with the –OH in each different place."},
+  {m:3, q:"(a) Explain the difference between homolytic fission and heterolytic fission of a covalent bond.\n(b) State what a curly arrow shows in a reaction mechanism.", ms:[
+    ["1", "(a) Homolytic: each atom takes one electron from the shared pair, forming two radicals", /radical/],
+    ["1", "(a) Heterolytic: one atom takes both of the electrons, forming a positive ion and a negative ion", /both|\bions?\b|cation|anion/],
+    ["1", "(b) The movement of a pair of electrons", /pair/]],
+   model:"(a) In homolytic fission each atom takes one electron from the shared pair, so two radicals form. In heterolytic fission one atom takes both electrons, so a positive ion and a negative ion form.\n(b) The movement of a pair of electrons",
+   tip:"Curly arrows start at a bond or a lone pair, and the head points to where the pair of electrons goes."},
+  {m:3, q:"A compound contains 62.1% carbon, 10.3% hydrogen and 27.6% oxygen by mass. Its relative molecular mass is 116.\nFind its empirical formula and its molecular formula.", d:"Ar: H = 1.0, C = 12.0, O = 16.0", ms:[
+    ["1", "Divides each percentage by Ar: C 5.18, H 10.3, O 1.73", /5\.1[78]|1\.7[23]|62\.1\/12/],
+    ["1", "Empirical formula C₃H₆O", /c3h6o\b/],
+    ["1", "Molecular formula C₆H₁₂O₂ (116 ÷ 58 = 2)", /c6h12o2/]],
+   model:"C: 62.1 ÷ 12.0 = 5.18\nH: 10.3 ÷ 1.0 = 10.3\nO: 27.6 ÷ 16.0 = 1.73\nDividing by the smallest (1.73) gives 3 : 6 : 1, so the empirical formula is C₃H₆O.\nMr of C₃H₆O = 58, and 116 ÷ 58 = 2, so the molecular formula is C₆H₁₂O₂.",
+   tip:"Divide by the smallest number to get the ratio. Then check how many empirical formulae fit into the Mr."}],
+ "ch-carboxylic-acids-and-esters":[
+  {m:3, q:"Sodium carbonate is added to an aqueous solution of ethanoic acid.\nWrite an equation for the reaction and state what you would see.", ms:[
+    ["1", "Products: sodium ethanoate, water and carbon dioxide", /ch3coona|ch3coo\^?-na|sodium ethanoate/],
+    ["1", "Balanced: 2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂", /2ch3cooh.*2ch3coo/],
+    ["1", "Fizzing (effervescence): bubbles of gas", /fizz|effervesc|bubbl/]],
+   model:"2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂\nYou would see fizzing as carbon dioxide is given off.",
+   tip:"This is a test for a carboxylic acid: alcohols and phenols don't fizz with carbonates."},
+  {m:4, q:"Ethyl propanoate can be hydrolysed by heating it with dilute sulfuric acid, or with aqueous sodium hydroxide.\nCompare the two reactions, including their products.", ms:[
+    ["1", "With acid: the products are propanoic acid and ethanol", /propanoic acid/],
+    ["1", "With acid: the reaction is reversible, so it doesn't go to completion", /reversible|equilibrium|incomplete/],
+    ["1", "With alkali: the products are sodium propanoate and ethanol", /sodium propanoate|propanoate ion|propanoate salt/],
+    ["1", "With alkali: the reaction isn't reversible, so it goes to completion", /to completion|not reversible|isn't reversible|irreversible|complete/]],
+   model:"With dilute sulfuric acid the products are propanoic acid and ethanol. This reaction is reversible, so it reaches an equilibrium and some ester is left.\nWith sodium hydroxide the products are sodium propanoate and ethanol. This reaction isn't reversible, so it goes to completion.",
+   tip:"The alcohol is the same both ways. The other product is an acid in acid, and a salt in alkali."},
+  {m:4, q:"Ethyl ethanoate can be made from ethanol and either ethanoic acid or ethanoic anhydride.\nGive the conditions for each reaction, and explain why the reaction with ethanoic anhydride gives a better yield.", ms:[
+    ["1", "Ethanoic acid: heat (under reflux) with concentrated sulfuric acid", /conc|sulfuric|h2so4/],
+    ["1", "Ethanoic anhydride: warm gently; no catalyst is needed", /warm|gentl|no catalyst|without a catalyst/],
+    ["1", "The reaction with ethanoic acid is reversible, so it reaches an equilibrium", /reversible|equilibrium/],
+    ["1", "The reaction with ethanoic anhydride isn't reversible, so it goes to completion", /to completion|not reversible|isn't reversible|irreversible/]],
+   model:"With ethanoic acid, ethanol is heated under reflux with concentrated sulfuric acid as a catalyst. With ethanoic anhydride it only needs warming gently.\nThe reaction with ethanoic acid is reversible, so it reaches an equilibrium and some of the reactants are left. The reaction with ethanoic anhydride isn't reversible, so it goes to completion and gives a better yield.",
+   tip:"The acid reaction makes water, which can push the equilibrium back. The anhydride reaction makes ethanoic acid instead."}]
 };

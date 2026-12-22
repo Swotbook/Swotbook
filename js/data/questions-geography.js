@@ -13,6 +13,10 @@ const L12 = [
  ["Level 3", 7, 9, "Mostly accurate knowledge, applied well. Weighs more than one factor, with a conclusion that is supported but may be unbalanced."],
  ["Level 2", 4, 6, "Some accurate knowledge, applied in places. A partial evaluation that is mostly descriptive, with a weakly supported conclusion."],
  ["Level 1", 1, 3, "Isolated knowledge with little application. Description rather than evaluation, and no real conclusion."]];
+const L9 = [
+ ["Level 3", 7, 9, "Detailed, accurate knowledge, applied well throughout. A full evaluation that weighs both sides, with a clear conclusion based on evidence."],
+ ["Level 2", 4, 6, "Some accurate knowledge, applied in places. A partial evaluation, with a conclusion that has some support."],
+ ["Level 1", 1, 3, "Limited knowledge, with errors or few examples. Mostly description, and little or no conclusion."]];
 const CO = "Coastal landscapes and change", GL = "Glaciated landscapes and change", RE = "Regenerating places", DI = "Diverse places", HE = "Health, human rights and intervention", MI = "Migration, identity and sovereignty";
 
 export default {
@@ -218,7 +222,7 @@ export default {
    tip:"Give the cause, then its demographic effect, for each reason."},
   {m:8, v:DI, q:"Explain why people can see the same place in different ways.", lv:L8, ms:[
     ["•", "Personal characteristics: age, gender, ethnicity, sexuality, religion, income", /\bage\b|ageing|gender|ethnic|religio|sexual|income/],
-    ["•", "Insiders and outsiders: how long someone has lived there; their lived experience", /insider|outsider|lived experience|length of|long/],
+    ["•", "Insiders and outsiders: how long someone has lived there; their lived experience", /insider|outsider|lived experience|length of|(lived|been|living).{0,20}(long|all their li|years)/],
     ["•", "Representation: media, films, adverts, statistics (formal and informal)", /media|film|tv|advert|representation|statistic/],
     ["•", "Memories, attachment and sense of place", /memor|attachment|sense of place|belong/],
     ["•", "Perceptions can differ from reality, e.g. the “rural idyll”", /idyll|reality|stereotype/],
@@ -338,5 +342,35 @@ export default {
     ["•", "Future uncertainty: sea-level rise and storms, and what happens after 50 years", /sea.?level|future|climate|storm|50 years/],
     ["•", "A clear, justified decision", /most sustainable|recommend|best option|overall|conclu/]],
    model:"A strong answer could:\n• Assess Option 1: protects the most homes and the road, so socially strong in the short term, but £15 million is expensive (£50,000 per home), the wall needs maintenance and may increase erosion further along the coast; sea-level rise may make it unaffordable after 50 years.\n• Assess Option 2: cheaper and works with natural processes; new salt marsh absorbs wave energy and creates habitat; but 20 families must move and farmers lose land, so it needs compensation and consultation.\n• Assess Option 3: no cost to public funds, but 60 homes lost is socially unacceptable without help, and the town's economy may suffer.\n• Consider players and the future: the Environment Agency and the council will weigh cost–benefit; climate change makes long-term protection less certain.\n• Decide: Option 2 is likely the most sustainable balance of economic, social and environmental factors, perhaps with limited hard defences for the road.",
-   tip:"Use the figures in the resource, compare every option, and finish with a clear decision and why it beats the others."}]
+   tip:"Use the figures in the resource, compare every option, and finish with a clear decision and why it beats the others."}],
+
+ /* An AQA option (Contemporary urban environments) that Edexcel doesn't have */
+ "ge-contemporary-urban-environments":[
+  {m:4, q:"Explain why the centre of a large city is often warmer than the countryside around it.", ms:[
+    ["1", "Dark surfaces such as tarmac and brick absorb heat in the day and release it slowly at night", /tarmac|concrete|brick|dark|absorb|albedo|surfaces?/],
+    ["1", "Buildings, traffic and industry give out heat", /traffic|vehicle|heating|industr|air conditioning|give out|anthropogenic/],
+    ["1", "There are few plants and little open water, so less heat is used up by evapotranspiration", /plants?|trees?|vegetation|evapo|transpir|green/],
+    ["1", "Tall buildings trap heat between them and slow the wind that would carry it away", /tall|canyon|trap|wind/],
+    ["1", "Pollution can form a layer that traps heat radiated from the ground", /pollution|smog|particulate|pollutant/]],
+   model:"Dark surfaces such as tarmac and brick absorb heat during the day and release it slowly at night. Heating, traffic and industry also give out heat. There are few plants, so less heat is used up by evapotranspiration. Tall buildings trap heat between them and slow the wind that would carry it away.",
+   tip:"The effect is strongest on calm, clear nights. If you use that, say why: there's little wind to carry the warm air away."},
+  {m:4, q:"Outline how sustainable urban drainage systems (SuDS) reduce the risk of flooding in towns and cities.", ms:[
+    ["1", "They copy natural drainage: water is slowed down and stored near where it falls", /natural|slow|stor/],
+    ["1", "Permeable paving and swales let more water soak into the ground, so there is less surface runoff", /permeable|swale|infiltrat|soak/],
+    ["1", "Green roofs and planting intercept rainfall and return it to the air by evapotranspiration", /green roof|intercept|evapotrans|plant/],
+    ["1", "Ponds and wetlands hold water and release it slowly", /pond|wetland|basin|release/],
+    ["1", "So water takes longer to reach the river (a longer lag time) and the peak discharge is lower", /lag time|peak|discharge|longer to reach/]],
+   model:"SuDS copy natural drainage, slowing water down and storing it near where it falls. Permeable paving and swales let more water soak into the ground, so there is less surface runoff. Green roofs intercept rain and return some of it to the air. Ponds hold water and release it slowly. This gives a longer lag time and a lower peak discharge in the river, so flooding is less likely.",
+   tip:"Finish the chain: say what the scheme does to infiltration or runoff, and then what that does to lag time and peak discharge."},
+  {m:9, q:"“Gentrification does more harm than good to urban areas.”\nTo what extent do you agree with this view?", lv:L9, ms:[
+    ["•", "What it is: wealthier people move into a run-down area and improve it, so property prices rise", /wealthier|richer|middle[- ]class|run-?down|property price/],
+    ["•", "Economic benefits: investment, new businesses and jobs, more council tax", /invest|jobs?|business|tax/],
+    ["•", "Environmental benefits: old buildings restored, less dereliction, better public spaces", /restor|renovat|derelict|building|public space/],
+    ["•", "Social benefits: less crime, better services", /crime|services?|school/],
+    ["•", "Harm: rents rise, so low-income residents and small shops are pushed out", /rent|afford|displac|pushed out|priced out/],
+    ["•", "Harm: communities break up, and tension or segregation grows between newcomers and long-term residents", /communit|tension|segregat|divid|conflict/],
+    ["•", "Examples used with detail, e.g. Notting Hill, Brixton, Shoreditch or Islington in London, or Harlem and Brooklyn in New York", /notting hill|brixton|shoreditch|islington|hackney|harlem|brooklyn|ancoats|london/],
+    ["•", "A judgement: it depends who you are, and on how it's managed, e.g. with affordable housing", /depends|overall|extent|affordable housing|conclu/]],
+   model:"A strong answer could:\n• Define gentrification: wealthier people move into a run-down area and improve it, so property prices rise. Set up the debate: good for a place isn't the same as good for everyone in it.\n• Argue that it helps: private investment restores old housing without much public money, brings new shops and jobs, and can cut crime and dereliction. Parts of Islington and Shoreditch went from decline to some of London's most wanted addresses.\n• Argue that it harms: rents and house prices rise faster than local wages, so low-income tenants and long-standing shops are priced out. Long-standing communities break up. In Brixton, protests have focused on market traders and social housing tenants losing their place.\n• Weigh it up: most of the benefits go to owners and newcomers, while most of the costs fall on renters.\n• Conclude: it improves the urban area but often harms its poorest residents, so I partly agree. How far it does harm depends on whether affordable housing is protected.",
+   tip:"“To what extent” needs a clear position. Decide who gains and who loses, and use that to reach your judgement."}]
 };

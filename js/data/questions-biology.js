@@ -52,7 +52,7 @@ export default {
     ["1", "Electrons have a much shorter wavelength than light", /shorter wavelength|wavelength/],
     ["1", "So points closer together can be distinguished (higher resolution)", /closer together|distinguish|resolution/],
     ["1", "The specimen must be in a vacuum, so living cells can't be viewed", /vacuum|living|alive|dead/],
-    ["1", "Preparation is complex and can create artefacts; the specimen must be very thin; the image is black and white", /artefact|artifact|thin|black and white|complex/]],
+    ["1", "Preparation is complex and can create artefacts; the specimen must be very thin; the image is black and white", /artefact|artifact|\bthin\b|black and white|complex/]],
    model:"Electrons have a much shorter wavelength than light, so two points that are closer together can still be seen as separate: the resolution is higher.\nLimitations: the specimen must be in a vacuum, so living cells can't be viewed. Specimens must be very thin, and the complex preparation can create artefacts that weren't in the living cell. The image is black and white.",
    tip:"Resolution, not magnification, is what limits a light microscope."},
   {m:4, q:"Describe what happens to the chromosomes in each stage of mitosis.", ms:[
@@ -546,7 +546,7 @@ export default {
    tip:"Count at least 100 cells in a field of view to get a reliable index."},
   {m:3, q:"Potato cylinders are placed in sucrose solutions of different concentrations, and their change in mass is measured.\nExplain why percentage change in mass is used, and how the results show the water potential of the potato.", ms:[
     ["1", "Percentage change lets you compare cylinders with different starting masses", /starting mass|initial mass|different mass/],
-    ["1", "Plot percentage change in mass against sucrose concentration", /plot|graph/],
+    ["1", "Plot percentage change in mass against sucrose concentration", /(plot|graph).{0,60}(mass|concentration|sucrose)|(mass|concentration|sucrose).{0,60}(graph|plot)/],
     ["1", "Where the line crosses zero, the water potentials are equal: no net movement of water", /zero|cross|no (net )?change|equal/]],
    model:"The cylinders start with different masses, so percentage change allows a fair comparison.\nPlot percentage change in mass against sucrose concentration and draw a line of best fit. Where it crosses zero, there's no net movement of water, so the potato tissue has the same water potential as that sucrose solution. Read its water potential from a calibration table.",
    tip:"Blot the cylinders dry the same way each time before weighing."}],
@@ -570,5 +570,78 @@ export default {
     ["•", "Phosphorylating substances to make them more reactive, e.g. glucose in glycolysis", /phosphorylat|glycolysis/],
     ["•", "Exocytosis of neurotransmitters and hormones; DNA replication", /exocytosis|replication/]],
    model:"A strong essay could cover:\n• ATP is hydrolysed by ATP hydrolase to ADP and Pi, releasing energy in small amounts that can be coupled to reactions; it's resynthesised in respiration and photosynthesis.\n• Active transport: the sodium–potassium pump in neurones and in the ileum; loading sucrose into the phloem.\n• Muscle contraction: ATP detaches the myosin head from actin, and its hydrolysis returns the head ready for the next power stroke.\n• Protein synthesis: joining amino acids to tRNA, and forming peptide bonds in translation.\n• Photosynthesis: reducing GP to triose phosphate and regenerating RuBP in the Calvin cycle.\n• Phosphorylating glucose at the start of glycolysis, making it more reactive.\n• Exocytosis of neurotransmitters at synapses, and of hormones such as insulin.",
-   tip:"Each paragraph: where ATP is used, what it does there, and why it matters to the organism."}]
+   tip:"Each paragraph: where ATP is used, what it does there, and why it matters to the organism."}],
+
+ /* OCR topics that AQA doesn't have */
+ "bi-cloning-and-biotechnology":[
+  {m:4, q:"Describe how micropropagation is used to grow large numbers of genetically identical plants from one parent plant.", ms:[
+    ["1", "Small pieces of tissue (explants) are cut from the parent, e.g. from a shoot tip, and sterilised", /explant|shoot tip|meristem|small piece|sterili/],
+    ["1", "They are placed on a sterile growth medium containing nutrients such as sucrose, amino acids and mineral ions", /agar|medium|nutrient|sucrose|glucose|jelly/],
+    ["1", "The cells divide by mitosis to form a callus, a mass of undifferentiated cells", /callus|undifferentiated|mitosis/],
+    ["1", "Changing the balance of plant hormones (auxins and cytokinins) makes shoots and then roots grow", /auxin|cytokinin|hormone/],
+    ["1", "The callus can be divided again and again to give many more plants", /divided|subcultur|split|again/],
+    ["1", "The plantlets are moved to soil or compost in a greenhouse to grow on", /soil|compost|greenhouse|potted/]],
+   model:"Small pieces of tissue called explants are cut from the parent plant, for example from a shoot tip, and sterilised. They are placed on sterile agar containing nutrients such as sucrose and amino acids. The cells divide by mitosis to form a callus, a mass of undifferentiated cells, which can be divided up to make many more. Changing the balance of auxins and cytokinins makes the cells grow shoots and then roots. The plantlets are then moved to compost in a greenhouse.",
+   tip:"Four marks means four separate steps, in order. “Sterile” matters: say why or where it's needed."},
+  {m:4, q:"Penicillin is a secondary metabolite made by the fungus Penicillium in a large fermenter.\n(a) Explain why the temperature and the oxygen concentration inside the fermenter are controlled.\n(b) Explain why batch culture is used to make penicillin, rather than continuous culture.", ms:[
+    ["1", "(a) Temperature: respiration releases heat, and if it gets too hot the fungus's enzymes denature (too cold and they work slowly)", /denatur|enzyme/],
+    ["1", "(a) Oxygen: the fungus needs it for aerobic respiration, to make the ATP it needs for growth", /aerobic|respir|\batp\b/],
+    ["1", "(b) Secondary metabolites are made after the main period of growth, when nutrients are running low (the stationary phase)", /stationary|running low|run out|run low|nutrients?.{0,30}(low|short|limit)|after.{0,30}growth/],
+    ["1", "(b) Continuous culture keeps the fungus growing fast (the log phase), so it would make little penicillin", /log phase|exponential|keeps?.{0,40}grow/]],
+   model:"(a) Respiration releases heat, so without cooling the fermenter would get too hot and the fungus's enzymes would denature. Oxygen is needed for aerobic respiration, which provides the ATP the fungus needs to grow and to make penicillin.\n(b) Penicillin is made mostly in the stationary phase, when nutrients are running low and growth has slowed. In continuous culture fresh nutrients are always being added, which keeps the fungus in the log phase, so very little penicillin would be made.",
+   tip:"Link each part to the growth curve: primary metabolites are made in the log phase, secondary ones in the stationary phase."},
+  {m:3, q:"A culture starts with 500 bacteria. Each bacterium divides every 20 minutes.\n(a) Calculate the number of bacteria after 4 hours. Give your answer in standard form to 2 significant figures.\n(b) Suggest one reason why the real number might be lower.", ms:[
+    ["1", "(a) 4 hours is 12 divisions, so the number is 500 × 2¹²", /2\^12|4096|12 (division|generation|times|doubl)|=12\b/],
+    ["1", "(a) 2.0 × 10⁶", /2(\.0\d*)?(\*10\^|e\+?)6|2,?04[78],?\d{3}/],
+    ["1", "(b) Nutrients or oxygen run out, waste products build up, some bacteria die, or there is a lag phase before they start dividing", /nutrient|oxygen|waste|toxi|lag|die\b|dying|dead|space/]],
+   model:"(a) 4 hours = 240 minutes = 12 divisions\nNumber = 500 × 2¹² = 500 × 4096 = 2.0 × 10⁶\n(b) Nutrients run out and waste products build up, so division slows and some bacteria die.",
+   tip:"Work out the number of divisions first, then multiply the starting number by 2 to that power."},
+  {m:4, q:"The enzyme lactase can be trapped in beads of alginate gel and used to make lactose-free milk.\nGive two advantages and two disadvantages of using the immobilised enzyme instead of adding the enzyme to the milk in solution.", ms:[
+    ["1", "Advantage: the enzyme can be used again, which saves money", /re-?us|used again|use it again|again/],
+    ["1", "Advantage: the milk has no enzyme left in it, so nothing needs to be separated afterwards", /no enzyme|not contaminat|isn't contaminat|separat|enzyme-?free|contaminat/],
+    ["1", "Advantage: the enzyme is more stable, so it can cope with changes in temperature or pH", /stable|denatur|toleran|temperature/],
+    ["1", "Disadvantage: it costs more to set up", /cost|expensive|dear/],
+    ["1", "Disadvantage: the reaction can be slower, as the lactose has to diffuse into the beads to reach the active sites", /slow|diffus|active site|less active/]],
+   model:"Advantages: the enzyme can be used again and again, which saves money. The milk that comes out has no enzyme in it, so there's no need to separate them.\nDisadvantages: the beads cost more to set up. The reaction can also be slower, because the lactose has to diffuse into the beads to reach the enzyme's active sites.",
+   tip:"“Cheaper” on its own is too vague. Say what makes it cheaper: the enzyme can be used again, or there's no separation step."},
+  {m:5, q:"(a) Describe how an adult mammal can be cloned by somatic cell nuclear transfer.\n(b) Give one argument against cloning farm animals in this way.", ms:[
+    ["1", "(a) The nucleus is removed from an egg cell", /enucleat|(remov|tak).{0,40}nucle|nucle\w*.{0,40}remov|empty egg/],
+    ["1", "(a) A body (somatic) cell from the adult, or its nucleus, is put with or into the empty egg cell", /somatic|body cell|udder|skin cell/],
+    ["1", "(a) A small electric shock makes them fuse and start to divide", /electric|shock/],
+    ["1", "(a) The embryo that forms is put into the uterus of a surrogate mother", /surrogate|uterus|womb|implant/],
+    ["1", "(b) Very few attempts succeed, clones may be unhealthy or die young, or a herd of clones has no genetic variation, so one disease could kill them all", /success|fail|unhealthy|health|die|young|variation|gene pool|disease|cost|expensive/]],
+   model:"(a) The nucleus is removed from an egg cell. A body cell from the adult that is being cloned is placed next to the empty egg cell, and a small electric shock makes them fuse and begin to divide. The embryo that forms is put into the uterus of a surrogate mother, where it develops.\n(b) Very few attempts succeed, so many egg cells and embryos are wasted. Cloned animals also have no genetic variation, so one disease could affect them all.",
+   tip:"The clone has the nuclear DNA of the animal that gave the body cell, not of the egg donor or the surrogate."}],
+ "bi-communication-and-homeostasis":[
+  {m:5, q:"Explain how the body responds when its core temperature rises above normal.", ms:[
+    ["1", "The rise is detected by receptors in the hypothalamus (and by receptors in the skin)", /hypothalam|receptor/],
+    ["1", "Impulses are sent to effectors in the skin through the autonomic nervous system", /impulse|autonomic|effector|motor/],
+    ["1", "Vasodilation: arterioles near the skin's surface widen", /vasodilat|arterioles? (widen|dilat)/],
+    ["1", "More blood flows close to the surface, so more heat is lost by radiation", /radiat|more blood/],
+    ["1", "Sweat glands release more sweat, which takes heat from the skin as it evaporates", /sweat|evaporat/],
+    ["1", "The hair erector muscles relax, so the hairs lie flat and trap less insulating air", /hairs?|erector|insulat/],
+    ["1", "This is negative feedback: the temperature falls back to normal and the responses stop", /negative feedback|back to normal|returns? to|set point/]],
+   model:"The rise in temperature is detected by receptors in the hypothalamus. It sends impulses to effectors in the skin through the autonomic nervous system. Arterioles near the surface of the skin widen (vasodilation), so more blood flows close to the surface and more heat is lost by radiation. Sweat glands release more sweat, which takes heat from the skin as it evaporates. The hair erector muscles relax, so the hairs lie flat and trap less insulating air. As the temperature returns to normal, the responses stop. This is negative feedback.",
+   tip:"Blood vessels don't move towards the surface. It's the arterioles there that widen, so that more blood flows through."},
+  {m:3, q:"Compare negative feedback with positive feedback. Give an example of each.", ms:[
+    ["1", "Negative feedback reverses a change, bringing the level back to normal", /revers|back to|opposite|restor|returns?|counter/],
+    ["1", "Positive feedback increases a change, taking the level further from where it started", /increas|amplif|further|enhanc|bigger|more/],
+    ["1", "Examples: control of body temperature, blood glucose or blood water potential (negative), and oxytocin in childbirth, blood clotting or sodium ion channels opening (positive)", /(temperature|glucose|water potential|adh|insulin).*(oxytocin|birth|labour|clot|sodium|depolari|na\^?\+)|(oxytocin|birth|labour|clot|sodium|depolari|na\^?\+).*(temperature|glucose|water potential|adh|insulin)/]],
+   model:"Negative feedback reverses a change and brings the level back to normal, as in the control of body temperature. Positive feedback increases a change and takes the level further from where it started. For example, in childbirth oxytocin causes contractions, which cause more oxytocin to be released.",
+   tip:"“Compare” needs both sides. “Whereas” is a useful word here."},
+  {m:4, q:"A lizard is an ectotherm.\n(a) Describe two ways in which it can raise its body temperature.\n(b) Give one advantage and one disadvantage of being an ectotherm rather than an endotherm.", ms:[
+    ["1", "(a) It basks in the sun, or turns its body side-on to the sun to take in more heat", /bask|\bsun\b|side-?on|orient/],
+    ["1", "(a) It presses its body against a warm surface, or darkens its skin to absorb more radiation", /rock|surface|conduct|dark|colour|ground|sand/],
+    ["1", "(b) Advantage: it doesn't use up food by respiring to keep warm, so it needs less food (or more can go into growth)", /less food|less energy|fewer|growth|respir|survive.{0,30}food/],
+    ["1", "(b) Disadvantage: it is less active when it's cold, so it's at more risk from predators (or can't live in colder places)", /less active|inactive|cold|night|predator|slow|sluggish/]],
+   model:"(a) It can bask in the sun, turning side-on so that more of its body takes in heat. It can also press itself against a warm rock to gain heat by conduction.\n(b) Advantage: it doesn't need to respire extra food to keep warm, so it can survive on less food.\nDisadvantage: it is less active when it's cold, for example early in the morning, so it's more at risk from predators.",
+   tip:"Ectotherms aren't “cold-blooded”: a basking lizard can be as warm as you are. They get their heat from outside."}],
+ "bi-enzymes":[
+  {m:4, q:"The rate of an enzyme-controlled reaction is 1.8 units at 20 °C and 3.9 units at 30 °C.\n(a) Calculate the temperature coefficient, Q₁₀.\n(b) Explain why the rate at 65 °C is zero.\n(c) The enzyme works only when chloride ions are present. State the name for a helper of this kind.", ms:[
+    ["1", "(a) Q₁₀ = 3.9 ÷ 1.8 = 2.2", /2\.(1[67]|2)/],
+    ["1", "(b) The enzyme vibrates so much that bonds holding its tertiary structure break", /bonds?|vibrat|tertiary|denatur/],
+    ["1", "(b) The active site changes shape, so the substrate no longer fits", /active site|no longer fit|doesn't fit|shape|complementary/],
+    ["1", "(c) A cofactor", /co-?factor/]],
+   model:"(a) Q₁₀ = rate at 30 °C ÷ rate at 20 °C = 3.9 ÷ 1.8 = 2.2\n(b) At 65 °C the enzyme vibrates so much that the hydrogen and ionic bonds holding its tertiary structure break. The active site changes shape and is no longer complementary to the substrate, so the enzyme is denatured.\n(c) A cofactor",
+   tip:"Q₁₀ has no units, as it's one rate divided by another."}]
 };

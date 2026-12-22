@@ -216,5 +216,52 @@ export default {
 ["Aversive drugs, agonists (naltrexone), antagonists (methadone).","Antipsychotics (clozapine), SSRIs, beta blockers (propranolol).","Covert sensitisation, token economies, group support."],
 ["Methadone, naltrexone, nicotine patches.","Family therapy, dream analysis.","Flooding, stress inoculation."],
 ["Intention + norms + behaviour → attitude.","Genes + stress + family → behaviour.","Attitude + willpower + rewards → relapse."],
-["Contemplation → precontemplation → action → preparation → termination → maintenance.","Preparation → contemplation → precontemplation → maintenance → action → termination.","Precontemplation → preparation → contemplation → maintenance → action → termination."]]
+["Contemplation → precontemplation → action → preparation → termination → maintenance.","Preparation → contemplation → precontemplation → maintenance → action → termination.","Precontemplation → preparation → contemplation → maintenance → action → termination."]],
+"ps-social-area":[
+["9.4% obeyed, 14.1% refused, 76.5% blew the whistle.","65% obeyed, 25% refused, 10% blew the whistle.","50% obeyed, 40% refused, 10% blew the whistle."],
+["About 77% thought they would obey.","Everyone thought they would obey.","Half thought they would obey."],
+["The drunk man (95% of trials), not the man with a cane (50%).","Both the same: about half of the trials.","Neither: people hardly ever helped (5% of trials)."],
+["Yes: bigger groups were slower to help.","Yes: nobody helped unless they were alone.","No: only the model ever helped."],
+["New York (93%) and Rio de Janeiro (40%).","Kuala Lumpur (93%) and Rio de Janeiro (40%).","London (93%) and Tokyo (40%)."],
+["Being richer (higher economic productivity).","Having a bigger population.","Having a faster pace of life."]],
+"ps-cognitive-area":[
+["7 of 50 asked “smashed”, 16 of 50 asked “hit”. There was none.","Nobody: they all remembered the film correctly.","All 50 asked “smashed”, none of those asked “hit”."],
+["Everything gets through, if it's loud enough.","You remember them better if they're repeated.","Nothing gets through, not even your own name."],
+["You do better when you study in noise and are tested in silence.","You always do better in silence.","Noise makes no difference at all."],
+["5%: almost everyone saw the gorilla.","93%: almost nobody saw the gorilla.","0%: they all saw it but forgot to say."],
+["Being unable to see one side of a scene.","Forgetting something soon after seeing it.","Seeing something that isn't there."]],
+"ps-developmental-area":[
+["75 boys, followed for 12 years.","32 children with asthma.","One boy with a phobia of horses."],
+["A toy inhaler with no medicine in it.","A sticker chart for taking medicine.","A cartoon about how inhalers work."],
+["No: 59% were medicated the day before, against 81% with their usual spacer.","No: it made no difference (70% with both).","Yes: all of them took every dose."],
+["72 boys and girls for one day.","120 girls for a year.","One boy for 12 years."],
+["Id, ego, superego.","Concrete, formal, abstract.","Punishment, reward, praise."],
+["Canadian children thought better of lying to stay modest about a good deed.","Chinese children thought every lie was good.","They didn't differ at any age."]],
+"ps-biological-area":[
+["16 taxi drivers with large hippocampi.","11 people who had lost one hemisphere.","50 people with no brain surgery."],
+["They could name it, but neither hand could pick it out.","They could name it and draw it as normal.","They couldn't name it, but their right hand could pick it out."],
+["They could only see lines in the direction they'd never met.","They went completely blind for life.","They saw every direction equally well."],
+["16 London bus drivers and 50 taxi drivers.","50 taxi drivers before and after training.","16 identical twins, one of each a taxi driver."],
+["A smaller hippocampus all over, smaller still with more years driving.","A bigger frontal lobe, the same size for every driver.","A bigger corpus callosum, bigger in new drivers."],
+["Recognising a fearful face.","Remembering faces from childhood.","Responding quickly to any face."],
+["More activity in the frontal lobe, a control area.","No activity in the ventral striatum.","Exactly the same activity as high delayers."]],
+"ps-individual-differences-area":[
+["Dogs, which Freud said stood for his sister.","Trains, which Freud said stood for his mother.","The dark, which Freud said stood for death."],
+["Classical conditioning: horses were paired with a loud noise.","Social learning: he copied his mother's fear.","A chemical imbalance in his brain."],
+["25 photos of faces: rate how trustworthy they look.","25 cartoons: put them in the right order.","25 eye tests: read the smallest letters."],
+["20.3 out of 25, against 16.3 for other adults.","25 out of 25, the same as other adults.","5 out of 25, against 25 for other adults."],
+["Too easy, so everyone scored full marks.","Only ever given to officers.","Never marked, so there were no results."],
+["Alpha: pictures, for men who couldn't read. Beta: for those who could.","Alpha: for officers. Beta: for ordinary soldiers.","Alpha: a fitness test. Beta: an IQ test."],
+["More on family and religion, fewer “um”s.","More feeling words and more present tense.","Exactly like the other murderers."]],
+"ps-review-of-studies":[
+["Whether boys obey a camp leader who gives unfair orders.","Whether friends agree with an answer they know is wrong.","Whether boys help a stranger who seems to be hurt."],
+["Keeping the two groups apart until the camp ended.","Punishing the boys who started the fights.","Giving the same prizes to both groups."],
+["By sound (acoustically).","By how it looks (visually).","Equally by sound and by meaning."],
+["Three consonants at a time, while counting backwards.","A story from another culture, retold weeks later.","Three pairs of digits, one heard in each ear."],
+["41 people convicted of theft, and 41 prison guards.","16 taxi drivers, and 50 men who drove cars.","8 people who pretended that they heard voices."],
+["More activity in the prefrontal cortex, which controls impulses.","A larger hippocampus, which stores new memories.","No difference anywhere in the brain."],
+["He was given sweets whenever he touched a white rat.","He watched an adult scream at a white rat.","He was left alone in the dark with a white rat."],
+["Loud noises of any kind, but not animals.","New people he met, but not objects.","Nothing: he was afraid only of the rat."],
+["Acted as if they had schizophrenia for the whole stay.","Pretended to be doctors and diagnosed real patients.","Asked real patients how well they were treated."],
+["Describe the first study fully, then describe the second.","Say which study you find more convincing.","List everything the two studies have in common."]]
 };

@@ -310,5 +310,36 @@ export default {
 ["Translation, transcription, splicing, mitosis, meiosis.","Muscles, the Na⁺/K⁺ pump, phagocytosis, digestion.","Natural selection, succession, genetic drift, niches."],
 ["Triglycerides, ATP hydrolysis, peptide bonds, disulfide bridges.","Natural selection, courtship, succession, food webs.","Nerve impulses, chemiosmosis, breathing, the heartbeat."],
 ["Childbirth, depolarisation, blood clotting, fruit ripening.","Photolysis, digestion, translation, crossing over.","Natural selection, speciation, succession, genetic drift."],
-["Gas exchange, lipid absorption, the Bohr effect, osmosis.","Translation, splicing, DNA replication, binary fission.","Breathing, starch digestion, phagocytosis, mitosis."]]
+["Gas exchange, lipid absorption, the Bohr effect, osmosis.","Translation, splicing, DNA replication, binary fission.","Breathing, starch digestion, phagocytosis, mitosis."]],
+"bi-cloning-and-biotechnology":[
+["Growing plants from seeds in a greenhouse.","Joining pollen from two plants in a lab.","Moving a gene from one plant to another."],
+["Growing seeds in very small pots.","Breeding smaller plants over many generations.","Growing plants in water with no soil."],
+["Pollen and egg cell in a dish → callus → seeds → soil.","Callus on agar → sterile explant → seeds form → soil.","Shoots and roots → callus → sterile explant → agar."],
+["They grow so fast that they run out of light.","Harmful mutations appear in every generation.","They need sexual reproduction to survive."],
+["The nucleus of an egg is swapped for a body cell's.","Stem cells are taken from an embryo to grow organs.","One cell is removed to test for a disease."],
+["Sperm nucleus → body cell → electric shock → surrogate.","Egg cell nucleus → empty body cell → surrogate.","Fertilised egg → split in two → surrogate."],
+["They grow slowly, so the product is always pure.","They need no nutrients, so there's no cost.","They can't mutate, so the product never changes."],
+["Batch: fed and harvested non-stop. Continuous: runs for a set time, then emptied.","Batch: needs oxygen. Continuous: has no oxygen.","Batch: many species at once. Continuous: one species."],
+["Log → lag → death → stationary.","Stationary → lag → log → death.","Lag → stationary → log → death."],
+["Primary: extras, made later (penicillin). Secondary: needed for growth (ethanol).","Primary: made by plants. Secondary: made by bacteria.","Primary: always waste. Secondary: always enzymes."],
+["It stops the culture from respiring.","It keeps the temperature at the optimum.","It helps oxygen dissolve in the medium."],
+["Freeze it, boil it, or dry it to a powder.","Add an inhibitor, lower the pH, or remove the substrate.","Filter it, spin it in a centrifuge, or distil it."],
+["Always faster than enzymes in solution.","Cheaper to set up than enzymes in solution.","They'll work on any substrate."],
+["They end up mixed with the product.","They can only be used once.","They denature at lower temperatures."]],
+"bi-communication-and-homeostasis":[
+["Two cells swap nuclei through gaps in their walls.","A cell copies its DNA to pass on information.","Cells touch, so that ions can flow between them."],
+["Receptors respond to a change. Effectors detect it.","Receptors are always muscles. Effectors are always nerves.","Receptors carry impulses. Effectors make hormones."],
+["Ectotherm: heat from respiration. Endotherm: heat from its surroundings.","Ectotherm: always colder. Endotherm: always hotter.","Ectotherm: lives in water. Endotherm: lives on land."],
+["Shivering, sweating and raising their hairs.","Speeding up respiration in the liver.","Vasodilation controlled by the hypothalamus alone."],
+["Vasoconstriction, shivering, hairs stand up.","Vasodilation, shivering, faster respiration.","Vasoconstriction, sweating, hairs stand up."],
+["Vasodilation, sweating, hairs lie flat, slower respiration.","Vasoconstriction, sweating, hairs lie flat, faster respiration.","Vasodilation, shivering, hairs stand up, slower respiration."],
+["The cerebellum.","The medulla oblongata.","The cerebrum."],
+["Arterioles narrow: less blood near the skin, so less heat is lost.","Capillaries move up to the surface of the skin.","Veins widen, so blood gets back to the heart faster."]],
+"bi-enzymes":[
+["Inside cells: amylase, trypsin. Outside cells: catalase.","Inside cells: made of protein. Outside cells: made of fat.","Inside cells: need water. Outside cells: work when dry."],
+["The part of an enzyme that binds the substrate.","A molecule that blocks an enzyme's active site.","The product that an enzyme releases."],
+["Two enzymes joined together to work faster.","An inhibitor that fits the active site.","A metal ion fixed inside an enzyme for good."],
+["A cofactor that comes and goes (NAD in respiration).","An R group in the active site (–SH in cysteine).","An artificial enzyme used in industry."],
+["The substrate runs out, so the reaction stops.","The product denatures the enzyme that made it.","The first product speeds up the last enzyme."],
+["Rate at T °C ÷ rate at (T + 10) °C.","Rate at 100 °C ÷ rate at 10 °C.","10 × the rate at T °C."]]
 };

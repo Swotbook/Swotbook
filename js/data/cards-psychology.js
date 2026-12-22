@@ -241,13 +241,68 @@ export default {
      ["Drug therapy for addiction?","Aversive drugs, agonists (methadone), antagonists (naltrexone)."],
      ["Behavioural interventions for addiction?","Aversion therapy, covert sensitisation."],
      ["The theory of planned behaviour?","Attitude + norms + perceived control → intention."],
-     ["Prochaska's six-stage model?","Precontemplation → contemplation → preparation → action → maintenance → termination."]]}}}
+     ["Prochaska's six-stage model?","Precontemplation → contemplation → preparation → action → maintenance → termination."]]}}},
+ "ps-social-area":{
+  s:"Core studies: Milgram, Bocchiaro, Piliavin and Levine.",c:[
+    ["Bocchiaro (2012): how many obeyed, refused and blew the whistle?","76.5% obeyed, 14.1% refused, 9.4% blew the whistle."],
+    ["What did other students predict in Bocchiaro's study?","Only about 4% thought they would obey."],
+    ["Piliavin (1969): who got more help on the subway?","The man with a cane (95% of trials), not the drunk man (50%)."],
+    ["Did Piliavin find diffusion of responsibility?","No: bigger groups helped at least as fast."],
+    ["Levine (2001): most and least helpful cities?","Rio de Janeiro (93%) and Kuala Lumpur (40%)."],
+    ["What went with more helping in Levine's 23 cities?","Being poorer (lower economic productivity)."]]},
+ "ps-cognitive-area":{
+  s:"Core studies: Loftus and Palmer, Grant, Moray, and Simons and Chabris.",c:[
+    ["Loftus and Palmer: who “saw” broken glass a week later?","16 of 50 asked “smashed”, only 7 of 50 asked “hit”. There was none."],
+    ["What did Moray (1959) find about messages you ignore?","Hardly anything gets through, except your own name."],
+    ["What did Grant (1998) find about noise and memory?","You do better when study and test match: both silent or both noisy."],
+    ["Simons and Chabris (1999): how many missed the unexpected event?","46%: they didn't see the gorilla or the umbrella woman."],
+    ["What is inattentional blindness?","Missing something in plain sight because your attention is elsewhere."]]},
+ "ps-developmental-area":{
+  s:"Core studies: Bandura, Chaney, Kohlberg and Lee.",c:[
+    ["Bandura (1961): who took part?","72 nursery children: 36 boys and 36 girls."],
+    ["Chaney (2004): what was the Funhaler?","An asthma spacer with a spinner and whistle that reward good breathing."],
+    ["Did Chaney's Funhaler work?","Yes: 81% were medicated the day before, against 59% with their usual spacer."],
+    ["Kohlberg (1968): who did he study?","75 boys for 12 years."],
+    ["Kohlberg's three levels of morality?","Pre-conventional, conventional, post-conventional."],
+    ["Lee (1997): how did Chinese and Canadian children differ?","Chinese children thought better of lying to stay modest about a good deed."]]},
+ "ps-biological-area":{
+  s:"Core studies: Sperry, Casey, Blakemore and Cooper, and Maguire.",c:[
+    ["Sperry (1968): who took part?","11 people whose hemispheres had been separated to treat epilepsy."],
+    ["Sperry: what happened with a picture in the left visual field?","They couldn't name it, but their left hand could pick it out."],
+    ["Blakemore and Cooper (1970): what did striped cylinders do to kittens?","They couldn't see lines in the direction they'd never met."],
+    ["Maguire (2000): whose brains were compared?","16 London taxi drivers and 50 men who didn't drive taxis."],
+    ["What did Maguire find in the taxi drivers?","A bigger posterior hippocampus, bigger still with more years driving."],
+    ["Casey (2011): what did low delayers find harder?","Holding back when they saw a happy face."],
+    ["Casey (2011): what did the scans show in low delayers?","More activity in the ventral striatum, a reward area."]]},
+ "ps-individual-differences-area":{
+  s:"Core studies: Freud, Baron-Cohen, Gould and Hancock.",c:[
+    ["Freud (1909): what was Little Hans afraid of?","Horses, which Freud said stood for his father."],
+    ["How did Freud explain Hans's phobia?","The Oedipus complex: loving his mother and fearing his father."],
+    ["Baron-Cohen (1997): what was the Eyes Task?","25 photos of eyes: choose which of two words fits the feeling."],
+    ["Baron-Cohen: how did autistic adults score?","16.3 out of 25, against 20.3 for other adults."],
+    ["Gould (1982): what was wrong with the army IQ tests?","Biased towards American culture, and badly carried out."],
+    ["Army Alpha vs Army Beta?","Alpha: for men who could read. Beta: pictures, for those who couldn't."],
+    ["Hancock (2011): how did psychopaths describe their crimes?","More “because” and “so that”, more on food and money, more “um”."]]},
+ "ps-review-of-studies":{
+  s:"The classic studies from each topic, and how to compare them.",c:[
+    ["Sherif (1954): what was the study about?","Whether competition causes prejudice between two groups of boys."],
+    ["Sherif: what reduced the hostility between the groups?","Superordinate goals: tasks that needed both groups to work together."],
+    ["Baddeley (1966b): how is long-term memory mostly encoded?","By meaning (semantically)."],
+    ["Baddeley (1966b): what did participants learn?","The order of 10 words, similar in sound or in meaning."],
+    ["Raine (1997): who took part?","41 people who pleaded insanity to murder, and 41 controls."],
+    ["Raine: what did the PET scans show?","Less activity in the prefrontal cortex, which controls impulses."],
+    ["Watson and Rayner (1920): how was Little Albert conditioned?","A loud noise was made whenever he reached for a white rat."],
+    ["What did Little Albert's fear spread to?","Other furry things, such as a rabbit and a fur coat."],
+    ["Rosenhan (1973): what did the pseudopatients do?","Said they heard voices to be admitted, then acted normally."],
+    ["How do you compare two studies?","Pick one feature, such as the sample, and use evidence from both."]]}
 };
 
-/* OCR's applied options that overlap with AQA content (environmental and sport psychology don't) */
+/* OCR's applied options. Two overlap with AQA content; the other two have no cards yet, so they're here for you to
+   choose and add your own */
 const OCR_OPTIONS = {
   "Child psychology":[["ps-attachment", [1, 5, 6, 7]], ["ps-option-1-relationships-gender-or-cognition-and-development", [0, 1, 4], "Cognition and development"]],
-  "Criminal psychology":[["ps-option-3-aggression-forensic-psychology-or-addiction", [2, 6], "Forensic psychology"], ["ps-memory", [9, 11]]]
+  "Criminal psychology":[["ps-option-3-aggression-forensic-psychology-or-addiction", [2, 6], "Forensic psychology"], ["ps-memory", [9, 11]]],
+  "Environmental psychology":[], "Sport and exercise psychology":[]
 };
 
 /* Edexcel (9PS0) and OCR (H567) topics that cover the same content as the AQA topics above, by board.
@@ -265,11 +320,11 @@ export const alias = {
     "Child psychology":[["ps-attachment", [1, 5, 6, 7, 8, 9, 10]]],
     "Health psychology":[["ps-option-3-aggression-forensic-psychology-or-addiction", [0, 1, 2, 3, 4, 6, 7], "Addiction"]]}}},
  ocr:{
-  "ps-social-area":[["ps-social-influence", [6, 7, 8, 9]]],
-  "ps-cognitive-area":[["ps-memory", [9, 8]]],
-  "ps-developmental-area":[["ps-approaches-in-psychology", [3, 5]]],
-  "ps-biological-area":[["ps-biopsychology", [7, 8, 9]]],
-  "ps-individual-differences-area":[["ps-approaches-in-psychology", [9, 10]]],
+  "ps-social-area":["ps-social-area", ["ps-social-influence", [6, 7, 8, 9]]],
+  "ps-cognitive-area":[["ps-memory", [9]], "ps-cognitive-area", ["ps-memory", [8]]],
+  "ps-developmental-area":["ps-developmental-area", ["ps-approaches-in-psychology", [3, 5]]],
+  "ps-biological-area":["ps-biological-area", ["ps-biopsychology", [7, 8, 9]]],
+  "ps-individual-differences-area":["ps-individual-differences-area", ["ps-approaches-in-psychology", [9, 10]]],
   "ps-perspectives-issues-and-debates":["ps-issues-and-debates"],
   "ps-issues-in-mental-health":["ps-clinical-psychology"],
   "ps-first-option-child-criminal-environmental-or-sport-psychology":{v:OCR_OPTIONS},

@@ -167,7 +167,20 @@ export default {
     ["Required practical 9: what does it investigate?","Charging and discharging a capacitor."],
     ["Required practical 10: what does it investigate?","Force on a wire: B with a top-pan balance."],
     ["Required practical 11: what does it investigate?","Search coil emf vs angle."],
-    ["Required practical 12: what does it investigate?","Inverse square law for γ."]]},
+    ["Required practical 12: what does it investigate?","Inverse square law for γ."],
+    ["g by free fall: what do you plot?","Distance s against t²: gradient = g/2."],
+    ["Young modulus from a force–extension graph?","Gradient × length ÷ cross-sectional area."],
+    ["Young modulus: why use a long, thin wire?","It stretches more, so the percentage uncertainty is smaller."],
+    ["Resistivity from a graph of R against length?","Gradient × cross-sectional area."],
+    ["Why use a small current when measuring a wire's resistance?","So it doesn't heat up, which would change its resistance."],
+    ["emf and internal resistance from a V–I graph?","emf = V-intercept · r = −gradient."],
+    ["How do you measure fringe spacing accurately?","Measure across many fringes, then divide by the number of gaps."],
+    ["How do you time an oscillation accurately?","Time 10 or more, with a marker at the centre, then divide."],
+    ["g from a pendulum: what do you plot?","T² against length: gradient = 4π²/g."],
+    ["Charles's law: how do you estimate absolute zero?","Plot volume against °C and extend the line back to zero volume."],
+    ["Capacitor discharge: how do you find the time constant?","Plot ln V against t: gradient = −1/RC."],
+    ["Force on a wire: how do you find B from F against I?","Gradient = BL, so divide it by the length in the field."],
+    ["How do you test the inverse square law for gamma?","Subtract background, then plot count rate against 1/d²: a straight line."]]},
  "ph-data-analysis-and-uncertainties":{
   s:"Plotting and interpreting graphs, gradients and intercepts, error bars, uncertainty in a gradient, and log graphs.",c:[
     ["How do you find the uncertainty in a gradient?","|best gradient − worst gradient|."],
@@ -255,6 +268,7 @@ export const alias = {
   "ph-further-mechanics":[["ph-mechanics-and-materials", [0, 1]], ["ph-periodic-motion-6-1", [0, 1]]],
   "ph-materials":[["ph-mechanics-and-materials", [4, 5, 6, 7, 9]]],
   "ph-space":[["ph-option-topic", [2, 3, 4, 6, 8], "Astrophysics"]],
+  "ph-core-practicals":[["ph-required-practicals-12", [12, 13, 14, 15, 16, 17, 18, 22]]],
   "ph-electric-fields":["ph-electric-fields", ["ph-capacitors", [0, 2, 3, 4, 5, 7, 9, 10]], ["ph-magnetic-fields", [0, 1, 2, 3, 4, 7, 8, 10]]],
   "ph-waves":["ph-waves", ["ph-particles-and-radiation", [3, 6, 7, 9, 12]]],
   "ph-particles-and-radiation":[["ph-particles-and-radiation", [4, 5, 8, 10]], ["ph-nuclear-physics", [0]]],
@@ -264,6 +278,7 @@ export const alias = {
   "ph-newton-s-laws-and-momentum":[["ph-mechanics-and-materials", [0, 1, 9]]],
   "ph-astrophysics-and-cosmology":[["ph-option-topic", [2, 3, 4, 6, 7, 8], "Astrophysics"]],
   "ph-medical-imaging":[["ph-option-topic", [5, 6, 8, 9], "Medical physics"]],
+  "ph-practical-skills-pag":[["ph-required-practicals-12", [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]]],
   "ph-particles-and-radiation":[["ph-particles-and-radiation", [3, 6, 7, 9, 12]]],
   "ph-nuclear-physics":["ph-nuclear-physics", ["ph-particles-and-radiation", [1, 2, 4, 5, 8, 10]]]}
 };

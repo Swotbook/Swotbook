@@ -336,7 +336,41 @@ export default {
     ["Essay ideas for 'diffusion in living things'?","Alveoli, gills, insects, ileum, synapses, osmosis."],
     ["Essay ideas for 'the importance of hydrogen bonds'?","DNA, protein structure, cellulose, water, cohesion–tension."],
     ["Essay ideas for 'negative feedback'?","Blood glucose, water potential, heart rate, the cell cycle."],
-    ["Essay ideas for 'movement of ions across membranes'?","Nerve impulses, co-transport, chemiosmosis, loop of Henle, Ca²⁺."]]}
+    ["Essay ideas for 'movement of ions across membranes'?","Nerve impulses, co-transport, chemiosmosis, loop of Henle, Ca²⁺."]]},
+ "bi-cloning-and-biotechnology":{
+  s:"Natural and artificial cloning of plants and animals, microorganisms in biotechnology, growing them in fermenters, and immobilised enzymes.",c:[
+    ["What is vegetative propagation?","Natural cloning: new plants grow from roots, stems or leaves."],
+    ["What is micropropagation?","Growing many clones from tiny pieces of plant tissue (explants)."],
+    ["Stages of micropropagation?","Sterile explant → callus on agar → hormones make shoots and roots → soil."],
+    ["Main risk of growing cloned crops?","No genetic variation: one disease could kill them all."],
+    ["What is embryo splitting?","An early embryo is split up; each part grows in a surrogate."],
+    ["How does somatic cell nuclear transfer work?","Body cell nucleus → empty egg cell → electric shock → surrogate."],
+    ["Why use microorganisms to make food and medicines?","They grow fast on cheap waste, in any climate, and are easy to modify."],
+    ["Batch vs continuous fermentation?","Batch: runs for a set time, then emptied. Continuous: fed and harvested non-stop."],
+    ["Four phases of growth in a closed culture?","Lag → log → stationary → death."],
+    ["Primary vs secondary metabolites?","Primary: needed for growth (ethanol). Secondary: extras, made later (penicillin)."],
+    ["Why use aseptic technique with a fermenter?","Unwanted microbes compete for nutrients and spoil the product."],
+    ["Ways to immobilise an enzyme?","Adsorb it, bond it to a support, or trap it in gel or a membrane."],
+    ["Why use immobilised enzymes?","Reusable, more stable, and the product has no enzyme in it."],
+    ["Drawbacks of immobilised enzymes?","Dearer to set up, and often slower: the substrate has to reach them."]]},
+ "bi-communication-and-homeostasis":{
+  s:"Cell signalling, receptors and effectors, feedback, and temperature control in ectotherms and endotherms.",c:[
+    ["What is cell signalling?","One cell releases a chemical that receptors on another cell detect."],
+    ["Receptors vs effectors?","Receptors detect a change. Effectors (muscles, glands) respond to it."],
+    ["Ectotherm vs endotherm?","Ectotherm: heat from its surroundings. Endotherm: heat from respiration."],
+    ["How do ectotherms control their temperature?","Behaviour: bask, turn to the sun, find shade or burrow."],
+    ["How does your body cool down?","Vasodilation, sweating, hairs lie flat."],
+    ["How does your body warm up?","Vasoconstriction, shivering, hairs stand up, faster respiration."],
+    ["Which part of the brain controls temperature?","The hypothalamus."],
+    ["What does vasodilation do?","Arterioles widen: more blood near the skin, so more heat is lost."]]},
+ "bi-enzymes":{
+  s:"Extra points on enzymes for OCR: where they work, the helpers they need, and end-product inhibition.",c:[
+    ["Intracellular vs extracellular enzymes?","Inside cells: catalase. Outside cells: amylase, trypsin."],
+    ["What is a cofactor?","A non-protein helper some enzymes need (Cl⁻ for amylase)."],
+    ["What is a coenzyme?","An organic cofactor, often made from a vitamin (NAD)."],
+    ["What is a prosthetic group?","A cofactor bound to the enzyme for good (Zn²⁺ in carbonic anhydrase)."],
+    ["What is end-product inhibition?","The last product of a pathway switches off an earlier enzyme."],
+    ["How do you work out Q₁₀?","Rate at (T + 10) °C ÷ rate at T °C."]]}
 };
 
 /* Edexcel A (9BN0), Edexcel B (9BI0) and OCR A (H420) topics that cover the same content as the AQA topics
@@ -344,15 +378,17 @@ export default {
    An entry for a topic id the AQA deck also uses replaces that deck for this board only. */
 export const alias = {
  "edexcel-a":{
+  "bi-core-practicals":[["bi-required-practicals-12", [1, 3, 4, 5, 7, 8, 11, 12]]],
   "bi-lifestyle-health-and-risk":[["bi-mass-transport", [4, 5, 6, 7, 8, 9, 10]], ["bi-biological-molecules", [0, 1, 2, 3, 4, 5, 10]]],
   "bi-genes-and-health":[["bi-gas-exchange", [0, 8]], "bi-transport-across-cell-membranes", ["bi-biological-molecules", [12, 13, 14, 15, 16, 17, 18]], ["bi-dna-genes-and-protein-synthesis", [0, 1, 5, 8]], ["bi-inheritance", [0, 1]], ["bi-gene-technologies", [9]]],
   "bi-voice-of-the-genome":[["bi-cell-structure", [0, 1, 2, 3, 4, 11, 12, 13]], ["bi-genetic-diversity-and-adaptation", [4, 6]], ["bi-mutations-and-gene-expression", [0, 1, 3, 4]]],
   "bi-biodiversity-and-natural-resources":[["bi-biodiversity-and-classification", [0, 4, 7]], ["bi-genetic-diversity-and-adaptation", [7, 9]], ["bi-populations-evolution-and-speciation", [0, 1]], ["bi-biological-molecules", [4, 6]]],
   "bi-on-the-wild-side":["bi-photosynthesis", ["bi-energy-and-ecosystems", [0, 2, 5]], ["bi-populations-in-ecosystems", [0, 6, 7]], ["bi-populations-evolution-and-speciation", [4, 5]]],
   "bi-immunity-infection-and-forensics":["bi-cell-recognition-and-the-immune-system", ["bi-gene-technologies", [4, 7, 8]], ["bi-cell-structure", [5, 16]]],
-  "bi-run-for-your-life":["bi-respiration", ["bi-nervous-coordination-and-muscles", [10, 11, 12]], ["bi-stimuli-and-responses", [7, 8, 9, 10]], ["bi-homeostasis", [0, 1]], ["bi-gas-exchange", [9]]],
+  "bi-run-for-your-life":["bi-respiration", ["bi-nervous-coordination-and-muscles", [10, 11, 12]], ["bi-stimuli-and-responses", [7, 8, 9, 10]], ["bi-homeostasis", [0, 1]], ["bi-communication-and-homeostasis", [4, 5, 6, 7]], ["bi-gas-exchange", [9]]],
   "bi-grey-matter":[["bi-nervous-coordination-and-muscles", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], ["bi-stimuli-and-responses", [1, 3, 5]]]},
  "edexcel-b":{
+  "bi-core-practicals-16":[["bi-required-practicals-12", [0, 1, 2, 3, 4, 5, 6, 8, 11, 12]]],
   "bi-cells-viruses-and-reproduction-of-living-things":["bi-cell-structure", ["bi-genetic-diversity-and-adaptation", [3, 4, 5, 6]]],
   "bi-classification-and-biodiversity":["bi-biodiversity-and-classification", ["bi-genetic-diversity-and-adaptation", [7, 8, 9]]],
   "bi-exchange-and-transport":["bi-gas-exchange", "bi-transport-across-cell-membranes", "bi-mass-transport"],
@@ -360,19 +396,19 @@ export const alias = {
   "bi-microbiology-and-pathogens":["bi-cell-recognition-and-the-immune-system", ["bi-required-practicals-12", [4, 5]]],
   "bi-modern-genetics":["bi-gene-technologies", "bi-mutations-and-gene-expression"],
   "bi-origins-of-genetic-variation":["bi-genetic-diversity-and-adaptation", "bi-inheritance", "bi-populations-evolution-and-speciation"],
-  "bi-control-systems":["bi-homeostasis", "bi-nervous-coordination-and-muscles", "bi-stimuli-and-responses"],
+  "bi-control-systems":["bi-homeostasis", ["bi-communication-and-homeostasis", [2, 3, 4, 5, 6, 7]], "bi-nervous-coordination-and-muscles", "bi-stimuli-and-responses"],
   "bi-ecosystems":["bi-energy-and-ecosystems", "bi-nutrient-cycles", "bi-populations-in-ecosystems"]},
  ocr:{
   "bi-cell-structure":[["bi-cell-structure", [0, 1, 2, 3, 4, 6, 7]], ["bi-required-practicals-12", [0]]],
   "bi-biological-molecules":[["bi-biological-molecules", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 21, 22, 23]]],
   "bi-nucleotides-and-nucleic-acids":[["bi-biological-molecules", [17, 18, 19, 20]], ["bi-dna-genes-and-protein-synthesis", [0, 1, 5, 7, 8]]],
-  "bi-enzymes":[["bi-biological-molecules", [14, 15, 16]], ["bi-required-practicals-12", [12]]],
+  "bi-enzymes":[["bi-biological-molecules", [14, 15, 16]], "bi-enzymes", ["bi-required-practicals-12", [12]]],
   "bi-biological-membranes":["bi-transport-across-cell-membranes", ["bi-required-practicals-12", [3]]],
   "bi-cell-division-diversity-and-organisation":[["bi-cell-structure", [11, 12, 13]], ["bi-genetic-diversity-and-adaptation", [4, 6]], ["bi-mutations-and-gene-expression", [0]], ["bi-required-practicals-12", [1]]],
   "bi-exchange-surfaces":[["bi-gas-exchange", [0, 1, 2, 3, 6, 7, 8, 9]]],
   "bi-transport-in-animals":[["bi-mass-transport", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], ["bi-stimuli-and-responses", [7, 8]]],
   "bi-transport-in-plants":[["bi-mass-transport", [11, 12, 13, 14]], ["bi-gas-exchange", [5]]],
-  "bi-communication-and-homeostasis":[["bi-homeostasis", [0, 1]]],
+  "bi-communication-and-homeostasis":[["bi-homeostasis", [0, 1]], "bi-communication-and-homeostasis"],
   "bi-excretion":[["bi-homeostasis", [7, 8, 9, 10]]],
   "bi-neuronal-communication":[["bi-stimuli-and-responses", [4]], ["bi-nervous-coordination-and-muscles", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]]],
   "bi-hormonal-communication":[["bi-homeostasis", [2, 3, 4, 5, 6]]],

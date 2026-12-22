@@ -185,23 +185,57 @@ export default {
     ["Analysis vs interpretation?","Analysis: describe patterns. Interpretation: explain them."],
     ["What makes a strong NEA conclusion?","Answers the question, links to theory, says how sure."],
     ["How should you reference sources?","One system (e.g. Harvard) + a bibliography."],
-    ["What belongs in the appendices?","Raw data and recording sheets."]]}
+    ["What belongs in the appendices?","Raw data and recording sheets."]]},
+ "ge-contemporary-urban-environments":{
+  s:"Urbanisation, urban forms, climate, drainage, pollution and sustainable cities.",c:[
+    ["Urbanisation vs urban growth?","Urbanisation: a rising share living in towns. Urban growth: a rising number."],
+    ["What is counter-urbanisation?","People moving out of cities to smaller towns and villages."],
+    ["What is urban resurgence?","People and jobs coming back to a city, often after regeneration."],
+    ["What is a megacity?","A city of over 10 million people."],
+    ["What is a world city?","One with global influence in finance, trade and culture (London, New York)."],
+    ["What is an edge city?","Offices, shops and homes grouped by main roads on a city's outskirts."],
+    ["What is a fortress landscape?","One designed for security: gates, walls and CCTV."],
+    ["What is gentrification?","Wealthier people move into a run-down area, do it up, and prices rise."],
+    ["What are the features of a post-modern western city?","Several centres, mixed land uses, varied buildings, a big rich–poor gap."],
+    ["What is the urban heat island effect?","Cities are warmer than the countryside around them."],
+    ["What causes the urban heat island?","Dark surfaces store heat, buildings and traffic give it out, few plants cool the air."],
+    ["Why can cities get more rain?","Warm air rises, and pollution gives droplets particles to form on."],
+    ["How do tall buildings change the wind?","They slow it overall, but funnel it into fast gusts between them."],
+    ["Why do cities flood quickly?","Hard surfaces and drains: more runoff and a short lag time."],
+    ["What are SuDS?","Drainage that copies nature: swales, green roofs, ponds, permeable paving."],
+    ["How does photochemical smog form?","Sunlight reacts with nitrogen oxides and VOCs to make ozone."],
+    ["What is an ecological footprint?","The land and water needed to supply a place and absorb its waste."],
+    ["What did Urban Development Corporations do?","Regenerated run-down areas from the 1980s with private money (London Docklands)."]]},
+ "ge-geographical-skills":{
+  s:"Maps, graphs and statistics that can be tested in any paper.",c:[
+    ["What does Spearman's rank test?","How strongly two sets of data are correlated (−1 to +1)."],
+    ["When do you use a chi-squared test?","To see if counts differ from what you'd expect by chance."],
+    ["When is a statistical result significant?","When it reaches the critical value, usually at the 5% level."],
+    ["What does standard deviation show?","How spread out data is around the mean."],
+    ["What is the interquartile range?","Upper quartile − lower quartile: the middle 50% of the data."],
+    ["What is a choropleth map?","Areas shaded darker for higher values."],
+    ["What is an isoline map?","Lines joining places with equal values (contours, isobars)."],
+    ["Main weakness of a choropleth map?","It hides differences inside each area."],
+    ["What is a kite diagram for?","Showing how cover changes along a transect."],
+    ["What is GIS?","Digital maps built from layers of data you can analyse."]]}
 };
 
 /* AQA (7037) and OCR (H481) topics that overlap with the Edexcel topics above, by board.
    Each entry lists Edexcel topic ids, or [id, [card numbers], option] to lend only some of a topic's cards;
-   {v:{...}} gives one list per option. */
+   {v:{...}} gives one list per option. An option with an empty list has no cards yet: it's there to choose and add your own. */
 const COAST = ["ge-landscape-systems", null, "Coastal landscapes and change"], GLACIER = ["ge-landscape-systems", null, "Glaciated landscapes and change"];
 export const alias = {
  aqa:{
   "ge-water-and-carbon-cycles":[["ge-the-water-cycle-and-water-insecurity", [0, 1, 2, 8, 9]], ["ge-the-carbon-cycle-and-energy-security", [0, 1, 2, 6, 7, 9]]],
-  "ge-your-landscape-option-coasts-glaciers-or-hot-deserts":{v:{"Coastal systems and landscapes":[COAST], "Glacial systems and landscapes":[GLACIER]}},
-  "ge-hazards-or-ecosystems-under-stress":{v:{"Hazards":["ge-tectonic-processes-and-hazards"]}},
+  "ge-your-landscape-option-coasts-glaciers-or-hot-deserts":{v:{"Coastal systems and landscapes":[COAST], "Glacial systems and landscapes":[GLACIER], "Hot desert systems and landscapes":[]}},
+  "ge-hazards-or-ecosystems-under-stress":{v:{"Hazards":["ge-tectonic-processes-and-hazards"], "Ecosystems under stress":[]}},
   "ge-global-systems-and-global-governance":[["ge-globalisation", [0, 1, 2, 3, 5, 7, 8]], ["ge-superpowers", [3]]],
   "ge-changing-places":[["ge-shaping-places", [0, 4, 5], "Diverse places"], ["ge-shaping-places", [5, 6, 7], "Regenerating places"]],
-  "ge-your-option-urban-population-or-resource-security":{v:{"Resource security":[["ge-the-water-cycle-and-water-insecurity", [3, 5, 6, 7]], ["ge-the-carbon-cycle-and-energy-security", [3, 4, 5, 8]]]}}},
+  "ge-geographical-skills":["ge-geographical-skills", ["ge-nea-fieldwork-and-data", [0, 1, 3, 7]]],
+  "ge-your-option-urban-population-or-resource-security":{v:{"Contemporary urban environments":["ge-contemporary-urban-environments"], "Population and the environment":[],
+    "Resource security":[["ge-the-water-cycle-and-water-insecurity", [3, 5, 6, 7]], ["ge-the-carbon-cycle-and-energy-security", [3, 4, 5, 8]]]}}},
  ocr:{
-  "ge-landscape-systems-coastal-glaciated-or-dryland":{v:{"Coastal landscapes":[COAST], "Glaciated landscapes":[GLACIER]}},
+  "ge-landscape-systems-coastal-glaciated-or-dryland":{v:{"Coastal landscapes":[COAST], "Glaciated landscapes":[GLACIER], "Dryland landscapes":[]}},
   "ge-earth-s-life-support-systems":[["ge-the-water-cycle-and-water-insecurity", [0, 1, 2, 8]], ["ge-the-carbon-cycle-and-energy-security", [0, 1, 2, 7, 9]]],
   "ge-changing-spaces-making-places":[["ge-shaping-places", [0, 2, 4, 5], "Diverse places"], ["ge-shaping-places", [5, 6], "Regenerating places"]],
   "ge-global-connections-trade-or-migration":{v:{
@@ -210,6 +244,6 @@ export const alias = {
   "ge-global-connections-human-rights-or-power-and-borders":{v:{
     "Human rights":[["ge-global-development-and-connections", [0, 1, 3, 4, 5, 6, 8, 9], "Health, human rights and intervention"]],
     "Power and borders":[["ge-global-development-and-connections", [0, 1, 2, 4, 8, 9], "Migration, identity and sovereignty"]]}},
-  "ge-first-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]]}},
-  "ge-second-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]]}}}
+  "ge-first-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]], "Disease dilemmas":[], "Exploring oceans":[], "Future of food":[]}},
+  "ge-second-debate-option":{v:{"Hazardous Earth":["ge-tectonic-processes-and-hazards"], "Climate change":[["ge-the-carbon-cycle-and-energy-security", [0, 6, 7, 9]]], "Disease dilemmas":[], "Exploring oceans":[], "Future of food":[]}}}
 };

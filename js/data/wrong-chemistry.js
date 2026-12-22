@@ -16,7 +16,9 @@ export default {
 ["Al has fewer protons in its nucleus than Mg.","Al's electron is in 3s, lower in energy than 3p.","Al's 3p electron is paired, so it's repelled."],
 ["S loses a 3d electron; it's further from the nucleus.","S has one more shell, so its electrons are shielded.","P loses a paired 3s electron; pair repulsion helps."],
 ["A big jump = a new sub-shell → reveals the block.","A small jump = a new, inner shell → reveals the period.","The total = the number of protons → reveals the element."],
-["It loses an electron: M → M⁺ + e⁻.","It gains an electron: M + e⁻ → M⁻.","It loses a proton: MH → M⁻ + H⁺."]],
+["It loses an electron: M → M⁺ + e⁻.","It gains an electron: M + e⁻ → M⁻.","It loses a proton: MH → M⁻ + H⁺."],
+["s 1, p 3, d 5, f 7.","s 2, p 8, d 18, f 32.","s 2, p 4, d 6, f 8."],
+["Two in each, starting with the first.","One in each, and they never pair up.","At random, with the same spin."]],
 "ch-amount-of-substance":[
 ["6.022 × 10²³ g⁻¹: the particles in one gram.","8.31 J K⁻¹ mol⁻¹: the energy in one mole.","6.022 × 10⁻²³ mol⁻¹: the mass of one particle."],
 ["n = M ÷ m.","n = m × M.","n = m ÷ V."],
@@ -45,7 +47,11 @@ export default {
 ["The molecules themselves shrink as they lose energy.","Hydrogen bonds all break, so the molecules spread out.","The covalent O–H bonds get longer as water freezes."],
 ["Carbon ions are free to move between the layers.","Each carbon makes four bonds, so electrons pass along them.","The layers slide over each other, carrying charge as they go."],
 ["Their covalent bonds are weak and break.","There are no forces between the molecules.","Their ions are only weakly attracted."],
-["More protons → stronger covalent bonds.","Bigger molecules → more hydrogen bonds.","More mass → stronger gravity between them."]],
+["More protons → stronger covalent bonds.","Bigger molecules → more hydrogen bonds.","More mass → stronger gravity between them."],
+["Attraction between oppositely charged ions.","Attraction between metal ions and delocalised electrons.","Attraction between two polar molecules."],
+["Strong covalent bonds between its molecules.","Its hydrogen bonds need a lot of energy to break.","Its delocalised electrons hold the ions together."],
+["When solid: its electrons can move.","Always: ions are charged.","Never: its ions can't move."],
+["Their positive ions can move.","Their atoms carry charge as they vibrate.","Their covalent bonds pass electrons along."]],
 "ch-energetics":[
 ["100 kPa, usually 273 K, everything as a gas.","1000 kPa, usually 298 K, everything in solution.","1 Pa, usually 373 K, everything in its standard state."],
 ["1 mol forms from its elements, standard conditions.","1 g burns completely in O₂, standard conditions.","1 mol of O₂ is used up burning it, standard conditions."],
@@ -423,5 +429,9 @@ export default {
 ["Use a metal cup; read the last temperature.","Take the lid off; stir between readings.","Insulate with a lid; ignore the highest reading."],
 ["Water would stain the glass.","Water would react with the indicator.","Water would make the tap stick."],
 ["Compare boiling points with known substances.","Measure the mass of each substance.","Find the Mr of each substance from its spot."],
-["Ba²⁺ (Ca²⁺ only slightly).","Ba²⁺ and Sr²⁺ only.","None: they all dissolve."]]
+["Ba²⁺ (Ca²⁺ only slightly).","Ba²⁺ and Sr²⁺ only.","None: they all dissolve."]],
+"ch-electrons-and-bonding":[
+["s: a dumb-bell. p: a sphere.","s: a ring. p: a cube.","s: a spiral. p: a pyramid."],
+["s 2, p 6, d 10.","s 1, p 2, d 3.","s 3, p 5, d 7."],
+["How far apart two ions are.","How polar a molecule is.","How fast a reaction goes."]]
 };
