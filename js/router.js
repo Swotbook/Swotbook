@@ -15,19 +15,23 @@ export const onEnter = (t, f) => { (enter[t] ||= []).push(f); };   // tabs drawn
    one: a deck, the card maker, a study session. `over` holds how to close each of those, in the order they opened, so
    Back closes the top one. Every step remembers how many were open (over), and how many of those were opened before
    the last change of tab (base). In the copy inside Claude the page isn't in charge of the history, so nothing is added. */
-let over = [], inFocus = false, going = 0; const later = [];
+let over = [], inFocus = false;
 const at = () => location.hash.slice(1) || 'today';
-function add(state, url = '') { if (going) return later.push([state, url]); try { history.pushState(state, '', url); } catch (_) {} }
-function settled() { clearTimeout(going); going = 0; later.splice(0).forEach(x => add(...x)); }
+/* The browser takes a moment to step back. Until it has (going), whatever comes next waits its turn in `later`, and `now`
+   is the step you'll be on once all of it is done */
+let going = 0, now = null; const later = [];
+function turn(state, f) { if (going) { later.push(f); now = state; } else f(); }
+const add = (state, url = '') => turn(state, () => { try { history.pushState(state, '', url); } catch (_) {} });
+const back = (n, state) => { turn(state, () => { going = setTimeout(settled, 600); history.go(-n); }); now = state; };
+function settled() { clearTimeout(going); going = 0; while (later.length && !going) later.shift()(); if (!going) now = null; }
 export function setOver(closers) {
   if (window.claude) return;
-  const had = over.length, n = closers.length, st = history.state || {}, base = st.base || 0;
+  const had = over.length, n = closers.length, st = now || history.state || {}, base = st.base || 0, up = (st.over || 0) - Math.max(n, base), to = {over:n, base:n};
   over = closers;
   for (let i = had + 1; i <= n; i++) add({over:i, base});
-  if (n >= had || going) return;
-  const up = (st.over || 0) - Math.max(n, base);
-  if (up > 0) { going = setTimeout(settled, 600); history.go(-up); }
-  else if (st.over > n) history.replaceState({over:n, base:n}, '');
+  if (n >= had) return;
+  if (up > 0) back(up, {over:st.over - up, base});
+  else if (st.over > n) turn(to, () => history.replaceState(to, ''));
 }
 const leaveFocus = () => { inFocus = false; go(at(), false); };
 
@@ -52,7 +56,7 @@ export function go(t, push) {
   if (focus && was !== t) document.querySelectorAll('.toast.notice').forEach(x => x.remove());   // a message about the last thing would sit over this one
   if (push !== false && !focus && t !== 'welcome' && at() !== t) {
     const st = {over:over.length, base:over.length}, url = '#' + t;
-    if (first || left || window.claude) { try { history.replaceState(st, '', url); } catch (_) {} } else add(st, url);
+    if (!going && (first || left || window.claude)) { try { history.replaceState(st, '', url); } catch (_) {} } else add(st, url);   // stepping back first, to close something: this waits its turn
   }
   first = false;
   window.scrollTo({top:0, behavior:'instant'});

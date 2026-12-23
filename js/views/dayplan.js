@@ -244,7 +244,7 @@ let list = [], shown = '', was = '';   // what's drawn: the plan, its html and t
 export function renderDay() {
   const box = $('dayPlan'); if (!box || !KEYS.length) return;
   const L = list = items(), n = L.length, done = L.filter(x => x.done).length, all = n > 0 && done === n, mins = L.reduce((a, x) => a + (x.done || x.run ? 0 : x.m), 0);
-  const h = new Date().getHours(), about = mins ? `about ${long(mins)}` : '';
+  const h = new Date().getHours(), about = mins ? `about ${long(mins)}${L.some(x => x.hw && !x.done) ? ' plus homework' : ''}` : '';
   $('dpHi').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   $('dpSub').textContent = !n ? 'Nothing on your list today.' : all ? 'Everything on today’s list is done.' : done ? `${done} of ${n} done${about ? `, ${about} to go` : ''}` : `${plural(n, 'thing')} to do today${about ? `, ${about}` : ''}`;
   $('dpBar').innerHTML = L.map((x, i) => `<i${i < done ? ' class="ok"' : ''}></i>`).join('');

@@ -161,7 +161,7 @@ const act = f => { acts.push(f); return String(acts.length - 1); };
 function home() {
   const q = queueSize('mix'), n = q.due + q.nw, top = suggestions()[0], tools = LIST().map(([g, items]) => [g, items.filter(([, , to, when]) => to && (!when || when()))]).filter(([, i]) => i.length);
   const quick = [
-    n ? row('go', act(() => startSession('mix', 'today')), 'Review flashcards', `${n} waiting today`) : '',
+    n ? row('go', act(() => startSession('mix', 'today')), 'Review flashcards', `${n} to study`) : '',
     row('go', act(() => startQuiz('mix', 'today')), 'Quick quiz', '10 questions from your cards'),
     top ? row('go', act(() => { go('today'); startFocus(top.k, top.id, focusMins()); }), `Focus on ${esc(topicLabel(top.id))}`, `${focusMins()} minutes, ${esc(SUBJ[top.k]?.name || '')}`) : '',
   ].filter(Boolean);

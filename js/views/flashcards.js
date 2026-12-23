@@ -130,7 +130,7 @@ export function renderCards() {
   const K = KEYS.filter(k => SUBJ[k].papers.length);
   if (!K.includes(sub)) { const r = recent().map(x => topicRef(x[0]).k).find(k => K.includes(k)); sub = r || K.map(k => [k, queueSize(k).due]).sort((a, b) => b[1] - a[1])[0]?.[0] || ''; }
   const q = queueSize('mix'), n = q.due + q.nw, any = allCards().length, last = recent().find(x => deckCards(x).length), ln = last ? ready('d:' + last.join(',')) : 0;
-  $('fcTop').innerHTML = !any ? '' : `<p class="fc-n"><b>${n ? plural(n, 'card') + ' today' : 'All caught up'}</b><span>${n ? `${[q.due && `${q.due} due`, q.nw && `${q.nw} new`].filter(Boolean).join(', ')} · about ${cardMins(q.due, q.nw)} min` : 'Nothing left for today. Open a deck to practise anyway.'}</span></p>
+  $('fcTop').innerHTML = !any ? '' : `<p class="fc-n"><b>${n ? plural(n, 'card') + ' to study' : 'All caught up'}</b><span>${n ? `${[q.due && `${q.due} due`, q.nw && `${q.nw} new`].filter(Boolean).join(', ')} · about ${cardMins(q.due, q.nw)} min` : 'Nothing left for today. Open a deck to practise anyway.'}</span></p>
     <div class="row">${n ? `<button type="button" id="fcGo">${n > 10 ? 'Study all' : 'Study'}</button>` : ''}${n > 10 ? '<button type="button" class="ghost" id="fcTen">Quick 10</button>' : ''}${quizCards('mix') >= 4 ? '<button type="button" class="ghost" id="fcQuiz">Quiz</button>' : ''}</div>
     ${last ? `<button type="button" class="fc-last" data-again="${esc(last.join(','))}"><span class="sw" style="--c:var(--${esc(topicRef(last[0]).k)})"></span><span>Carry on with <b>${esc(topicLabel(last[0]))}${last.length > 1 ? ` and ${last.length - 1} more` : ''}</b></span><em>${ln || ''}</em>${CHEV}</button>` : ''}`;
   $('p-cards').style.setProperty('--c', `var(--${sub || KEYS[0]})`);

@@ -989,7 +989,7 @@ i.st-learning{background:var(--mut)}i.st-due{background:var(--amb)}i.st-learned{
 .mt-t.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .mt-t.ok,.mt-t.ok:hover{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 16%,var(--card));opacity:.35}
 .mt-t.no,.mt-t.no:hover{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
-.mt-end h2{font-size:44px;margin:0}
+.mt-end h2{margin:0}
 .mt-end .note{margin:2px 0}
 .mt-end h3{margin:20px 0 4px}
 .mt-weak{list-style:none;margin:0;padding:0}
@@ -1377,7 +1377,7 @@ h2,.pane h2{font-size:19px}
 
 .nums dd{font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
 
-.qzend h2{font-size:clamp(28px,4vw,36px)}
+.qzend h2,.mt-end h2{font-size:clamp(28px,4vw,36px)}
 .big,.nums dd{font-variant-numeric:tabular-nums}
 
 /* controls: squarer, quieter */
@@ -1928,15 +1928,15 @@ button.danger{color:var(--red-t)}
 .face>.note{margin-top:auto!important;padding-top:18px}.face>.note+.rate{margin-top:0}
 .qcard.qz:not(.qzend) .qzfoot{padding-top:16px}
 .face.mid .qback,.face.mid .a,.face.mid .sx,.face.mid #sWork>summary{text-align:center}
-.face.mid .qback{max-width:56ch;margin-left:auto;margin-right:auto}
+.face.mid .qback{max-width:56ch;margin-left:auto;margin-right:auto;text-wrap:balance}
 .face.mid #sWork{display:grid;justify-items:center}.face.mid #sWork>p{justify-self:stretch}
 .swork .hi,.swork[open] .sh{display:none}.swork[open] .hi{display:inline}
 #sFront.tap{cursor:pointer}
 #sTypeT,#sTypeT:hover,#sKnow,#sKnow:hover{border-color:transparent;background:none;color:var(--mut)}
 /* a new card, shown with its answer before it's asked */
 .flip.see .qback{color:var(--ink);font-size:clamp(20px,2.4vw,24px);font-weight:600;line-height:1.35}
-#sMet{margin-top:24px}
-#sMetTip{flex-basis:100%;margin:2px 0 0}
+#sMet{padding-top:24px}
+#sMetTip{flex-basis:100%;margin:2px 0 0;text-align:center;text-wrap:balance}
 .sswipe{margin:14px 0 0;text-align:center}
 /* while you work there's only the work: no sidebar, tab bar or footer */
 body.focusing .side,body.focusing .nav,body.focusing .foot{display:none}
@@ -1957,8 +1957,10 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
   body.focusing .pane:has(.xres,.xlook,.qzend,#lDone:not([hidden])){padding-bottom:132px}
   body.focusing .fpill{bottom:max(14px,env(safe-area-inset-bottom))}
   body.focusing .toasts,body.focusing:has(.fpill:not([hidden])) .toasts{top:max(10px,env(safe-area-inset-top));bottom:auto}
-  /* once the work is done the result is at the top, so they go to the bottom, clear of your buddy */
-  body.focusing:not(.pip-open):has(#lDone:not([hidden]),.qzend,.xdone) .toasts{top:auto;bottom:max(92px,calc(80px + env(safe-area-inset-bottom)))}
+  /* the end of a round: the result stays where the cards were, which leaves room above it for a message */
+  body.focusing .pane:has(.qzend,.mt-end,#lDone:not([hidden])){padding-top:calc(max(14px,env(safe-area-inset-top)) + 62px)}
+  /* a marked question starts at the top, so messages go to the bottom, clear of your buddy */
+  body.focusing:not(.pip-open):has(.xdone) .toasts{top:auto;bottom:max(92px,calc(80px + env(safe-area-inset-bottom)))}
 }
 @media(max-width:600px){.sgo button:first-child{flex:1}}
 /* folds: a card whose contents wait behind its title */

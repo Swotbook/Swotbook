@@ -1,7 +1,7 @@
 /* Match: five questions and their five answers, all mixed up. Tap one, then its partner, against the clock.
    A wrong pair adds 2 seconds. It's for fun and for warming up: it doesn't change when your flashcards come back.
    The best time for each set of decks is kept on this device. */
-import { $, esc, uid, T0 } from '../util.js';
+import { $, emit, esc, uid, T0 } from '../util.js';
 import { S, put, refresh, topicLabel } from '../store.js';
 import { poolFor, scIds, short, shuffle } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
@@ -78,7 +78,7 @@ function finish() {
       ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
       <div class="row"><button type="button" id="mtAgain">Play again</button><button type="button" class="ghost" id="mtBack">Done</button></div></div>`;
     $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('land');
-    gain(b, $('mtDone')); refresh();
+    gain(b, $('mtDone')); refresh(); emit('match-done', {best:best && !!old, slips:M.slips});
   }, reduced() ? 0 : 420);
 }
 const leave = () => { const f = M?.from || 'cards'; M = null; clearInterval(tick); go(f); };

@@ -73,7 +73,7 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
-const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || !$('p-match').hidden;
+const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || (!$('p-match').hidden && !$('mtBox').querySelector('.mt-end'));
 const examOn = () => (!$('p-exam').hidden && !$('xBox').querySelector('.xres,.xlook')) || (!$('p-mock').hidden && !!$('mmBox').querySelector('.mm-steps'));
 /* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
 const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
@@ -238,7 +238,8 @@ function close(quick) {
   if (back) { if (keys && !dock.hidden) me.focus({preventScroll:true}); else document.activeElement.blur(); }
   if (queue.length) setTimeout(flush, 700);
 }
-function flush() { if (!cur && canShow()) { const m = queue.shift(); if (m) show(m); } }
+/* a word about a round (tab) that had to wait isn't said once you've gone somewhere else */
+function flush() { if (cur || !canShow()) return; let m = queue.shift(); while (m?.tab && m.tab !== document.body.dataset.tab) m = queue.shift(); if (m) show(m); }
 
 /* something Pip wants to say by itself */
 function say(m) {
@@ -265,7 +266,7 @@ function menu(mine) {
   qz = null;
   const q = queueSize('mix'), n = q.due + q.nw, ask = document.body.classList.contains('ai');
   show({mode:'menu', mine, mood:'smile', t:pick(['What shall we do?', 'Hello! What do you fancy?', 'Need a hand?']),
-    d:n ? `${plural(n, 'flashcard')} ${n === 1 ? 'is' : 'are'} waiting for you today.` : '',
+    d:n ? `${plural(n, 'flashcard')} ${n === 1 ? 'is' : 'are'} waiting for you.` : '',
     html:`<div class="pip-menu">${MENU.filter(([k]) => k !== 'ask' || ask).map(([k, l, i]) => `<button type="button" data-m="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${l}</span></button>`).join('')}</div>`});
 }
 function choose(k) {
@@ -790,7 +791,7 @@ function crowded() {
   const nav = document.querySelector('.nav'), z = zoom(), foot = innerHeight - (nav && getComputedStyle(nav).position === 'fixed' ? where(nav).height : 0) - 90 * z;
   return [...document.querySelectorAll('.pane:not([hidden]) :is(button,a[href],input,summary)')].some(e => { const r = where(e); return r.width && r.top < foot - 6 && r.bottom > foot - 100 * z && r.right > innerWidth - 340 * z; });
 }
-const tell = m => { if (!crowded()) return say(m); setTimeout(() => { if (cur || pos === 'hide' || !buddyOn()) return; rig.feel(m.mood, 1900); for (const a of [].concat(m.act || [])) rig.do(a); }, 700); };
+const tell = m => { m.tab = document.body.dataset.tab; if (!crowded()) return say(m); setTimeout(() => { if (cur || pos === 'hide' || !buddyOn()) return; rig.feel(m.mood, 1900); for (const a of [].concat(m.act || [])) rig.do(a); }, 700); };
 function react(e) {
   const m = e.detail || {};
   if (!buddyOn()) return;
@@ -811,6 +812,9 @@ function react(e) {
     else if (m.n >= 5) tell({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'cards-done') {
     if (m.n >= 5) tell(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:['hop', 'sparkle'], prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
+  } else if (m.kind === 'match-done') {
+    if (m.best) tell({t:'Your fastest yet!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
+    else if (!m.slips) tell({t:'Not one slip!', mood:'happy', act:'hop', prio:2, ttl:4000});
   } else if (m.kind === 'exam-marked') {
     tell(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
       : m.pct >= 40 ? {t:'Learn the points you missed, and next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
@@ -966,7 +970,7 @@ export function initBuddy() {
   };
   const mo = new MutationObserver(later);
   for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-mock', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
-  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true}); mo.observe($('mmBox'), {childList:true});
+  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true}); mo.observe($('mmBox'), {childList:true}); mo.observe($('mtBox'), {childList:true});
   mo.observe(document.body, {attributes:true, attributeFilter:['class', 'data-tab']});
 
   document.addEventListener('swot', react);
