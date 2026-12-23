@@ -9,6 +9,6 @@
    everything still saves on the device. How to set it up: supabase/SETUP.md.
    Only ever paste the publishable key (sb_publishable_..., or the older anon key), NEVER a secret key
    (sb_secret_...) or the service_role key: this repo is public. */
-export const FEEDBACK_URL = 'https://github.com/fhawkey/my-dashboard/issues/new?title=Feature%20idea%3A%20';
+export const FEEDBACK_URL = 'https://github.com/Swotbook/Swotbook/issues/new?title=Feature%20idea%3A%20';
 export const SUPABASE_URL = 'https://ciorbxvzturzfpsbicya.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_PuW-o1og51rQ9-HvyhxKxw_Od09b8hB';

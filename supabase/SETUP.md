@@ -34,7 +34,7 @@ and change its own rows. To check: click **Table Editor** in the sidebar, then `
 ## 3. Let the site sign people in
 
 1. In the left sidebar, click **Authentication**, then **URL Configuration**.
-2. Set **Site URL** to `https://fhawkey.github.io/my-dashboard/` and click **Save**.
+2. Set **Site URL** to `https://swotbook.github.io/Swotbook/` and click **Save**.
 3. Under **Redirect URLs**, click **Add URL**, paste the same address, and save.
 4. Go to **Authentication**, then **Sign In / Providers**, then **Email**. Check **Enable Email provider** is on.
 5. On the same page, **turn off Confirm email** and click **Save**.
