@@ -118,8 +118,10 @@ function inWay(tall = .43) {
    until you've stopped scrolling */
 let moved = -1e5;
 const roomy = () => innerWidth >= 900, readsNow = () => ticking() && (roomy() || performance.now() - moved > 4000) && !inWay(.9);
-/* back in the corner: reading, peeking, or ducked if that would cover something you'd tap */
+/* back in the corner: reading, peeking, or ducked if that would cover something you'd tap. (Not while you're holding it or
+   it's on its way down: a message closing then would put it straight back) */
 function rest() {
+  if (drag || flying) return;
   if (away) return goHome();
   if (off.x || off.y) shift(0, 0);
   dock.hidden = false; setPos(readsNow() ? 'read' : inWay() ? 'low' : 'peek');
@@ -246,7 +248,7 @@ function flush() { if (cur || !canShow()) return; let m = queue.shift(); while (
 function say(m) {
   if (!buddyOn() || !dock) return false;
   const p = m.prio ?? 1;
-  if (!canShow()) { if (p >= 2) { queue.push(m); queue.splice(0, queue.length - 3); } return p >= 2; }
+  if (!canShow() || drag || flying) { if (p >= 2) { queue.push(m); queue.splice(0, queue.length - 3); } return p >= 2; }
   if (cur && cur.mode !== 'say') {
     /* you're using Pip: a celebration joins in below, anything else waits */
     if (p === 3) {
@@ -740,7 +742,7 @@ export function summonBuddy(v) { if (!buddyOn()) return; place(); if (v === 'wea
 
 /* ---------- the first visit of the day: hello. What to do is on the page already, so Pip only adds what isn't ---------- */
 function greet() {
-  if (!buddyOn() || !dock || !canShow() || busy() || $('p-today').hidden || cur || document.hidden) return;
+  if (!buddyOn() || !dock || !canShow() || busy() || $('p-today').hidden || cur || drag || flying || document.hidden) return;
   if (!mem.intro) {
     mem.intro = 1; mem.greet = T0(); keep();
     return say({t:`Hi, I’m ${petName()}!`, d:'I live down here. Tap me any time for a quick quiz, what to do next, or how you’re doing.', mood:'hi', act:'wave', prio:2, ttl:16000,
