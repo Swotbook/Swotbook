@@ -53,11 +53,11 @@ export async function setCourse(sel = {}) {
     pmt[k] = B.pmt; past[k] = B.past; home[k] = !!B.home;
     base[k] = Object.values(CATALOGUE[k].boards).find(x => x.home)?.label || '';
     /* exam ids stay as they were for the original three boards, so saved dates still line up */
-    B.exams.forEach(([p, len], i) => exams.push({id:B.legacy ? `${k}-${i + 1}` : `${k}-${b}-${i + 1}`, k, p, len}));
+    B.exams.forEach(([p, len, m, was], i) => exams.push({id:B.legacy ? `${k}-${i + 1}` : `${k}-${b}-${i + 1}`, k, p, len, m, was}));
   }
   for (const [k, v] of own) {
     subj[k] = {name:v.n, board:'', papers:[], own:true};
-    for (let i = 1; i <= v.ex; i++) exams.push({id:`${k}-${i}`, k, p:`Paper ${i}`, len:''});
+    for (let i = 1; i <= v.ex; i++) exams.push({id:`${k}-${i}`, k, p:`Paper ${i}`, len:'', m:0});
     document.documentElement.style.setProperty('--' + k, `var(--own${v.c})`);
   }
   SUBJ = subj; KEYS = [...keys, ...own.map(([k]) => k)]; SPECS = specs; PMT = pmt; PAST = past; HOME = home; BASE = base; EXAMS = exams;

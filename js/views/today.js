@@ -8,6 +8,7 @@ import { forget, confetti, reduced } from '../motion.js';
 import { renderXPHeader, xpNow, gain, notice } from '../xp.js';
 import { coming, upRow, openCalendar } from './calendar.js';
 import { ticking } from './focus.js';
+import { openPapers } from './questionbank.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -73,6 +74,8 @@ export function logTime(spent, kind, src) {
 export function initToday() {
   $('tUp').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (b) openCalendar(b.dataset.cd); });
   $('sSubj').addEventListener('change', topicOpts);
+  $('sKind').addEventListener('change', e => { $('sWhole').hidden = e.target.value !== 'Past paper'; });
+  $('sPapers').addEventListener('click', () => { $('logBox').open = false; openPapers({k:$('sSubj').value}); });
   $('fSess').addEventListener('submit', e => {
     e.preventDefault();
     let s = {subj:$('sSubj').value, topic:$('sTopic').value, mins:Math.max(1, +$('sMins').value || 0), date:$('sDate').value || T0(), kind:$('sKind').value};

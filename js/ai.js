@@ -29,7 +29,8 @@ export function aiMsg(e) {
     empty_completion:'Nothing came back. Try again with less text.',
     prompt_too_large:'That’s too much at once. Try a smaller part.',
     image_rejected:'That photo couldn’t be used. Try a JPEG or PNG.',
-    images_unavailable:'Photos can’t be sent from here. Paste the text instead.'
+    images_unavailable:'Photos can’t be sent from here. Paste the text instead.',
+    unread:'Claude couldn’t make out an answer in that. Try again in good light, with the whole page in the photo.'
   }[c] || 'Couldn’t reach Claude just now. Try again.';
 }
 const need = async () => { const s = await ai(); if (!s) throw {code:'not_granted'}; return s; };
@@ -114,9 +115,11 @@ In under 120 words, explain the answer in plain words: why it is right, and a wa
   return (await s(prompt, {onText, signal})).text;
 }
 
-/* marks an exam answer against the question's mark scheme: {points:[{i, ok, why}], level?, mark?, feedback} */
-export async function markAnswer({subject, q, answer, signal}) {
-  const s = await need();
+/* marks an exam answer against the question's mark scheme: {points:[{i, ok, why}], level?, mark?, feedback}. images: photos
+   of an answer written on paper (answer is then any part of it that was typed). read is what they say, so you can check it was
+   read right. number: the photos are of a whole paper, and this is which question it is */
+export async function markAnswer({subject, q, answer, images, number, signal}) {
+  const s = await need(), pics = images?.length ? [...images] : null, many = pics?.length > 1;
   const pts = q.ms.map((p, i) => `${i}. [${p[0]}] ${p[1]}`).join('\n');
   const lv = q.lv ? q.lv.map(([n, lo, hi, d], i) => `${i}. ${n} (${lo}–${hi} marks): ${d}`).join('\n') : '';
   const prompt = `You are an experienced A level ${subject} examiner. Mark this student's answer against the mark scheme, the way the exam board would: credit a point only if the answer clearly makes it (equivalent wording is fine, and follow-through where the scheme allows it).
@@ -127,13 +130,14 @@ ${q.d ? q.d + '\n' : ''}${q.q}
 Mark scheme points (index. [code] point):
 ${pts}
 ${lv ? `\nLevels (index. name (marks): descriptor):\n${lv}\n` : ''}
-Student's answer:
+${pics ? `The student wrote ${number ? `answers to a whole paper by hand. They're in the attached photo${many ? 's, in order' : ''}, and this was question ${number}. Find their answer to this question (they may not have numbered it) and read` : `their answer on paper. It's in the attached photo${many ? 's, in order' : ''}. Read`} all of it first, working and diagrams included, exactly as it's written: don't put right a slip, and don't fill in a step that isn't there. Leave out anything crossed out that they've replaced. If you can't ${number ? 'find an answer to this question' : 'make out an answer'} in ${many ? 'them' : 'it'}, reply with only {"read": ""}.${answer.trim() ? `
+They typed this part of it:` : ''}` : 'Student\'s answer:'}${pics && !answer.trim() ? '' : `
 """
 ${answer.slice(0, 6000)}
-"""
+"""`}
 
-Reply with only JSON: {"points": [{"i": 0, "ok": true, "why": "short reason, under 20 words"}, ...one for every point], ${lv ? '"level": the level index, or -1 if nothing is creditworthy, "mark": the mark within that level, ' : ''}"feedback": "two or three sentences, to the student, on what would have earned more marks"}.`;
-  return s.json(prompt, {signal});
+Reply with only JSON: {${pics ? '"read": "what they wrote, copied out line by line as plain text, with powers as x^2, roots as sqrt(x) and fractions as a/b, any diagram described in [square brackets], and no LaTeX", ' : ''}"points": [{"i": 0, "ok": true, "why": "short reason, under 20 words"}, ...one for every point], ${lv ? '"level": the level index, or -1 if nothing is creditworthy, "mark": the mark within that level, ' : ''}"feedback": "two or three sentences, to the student, on what would have earned more marks"}.`;
+  return s.json(prompt, pics ? {signal, images:pics} : {signal});
 }
 
 /* Pip's "Ask me a question": a short, friendly answer, streamed into onText */

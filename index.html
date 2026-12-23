@@ -94,7 +94,8 @@
         <label>Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
         <label>Date<input id="sDate" type="date" required></label>
         <label class="full">Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
-        <label class="full">Marks, for past papers (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
+        <label class="full">Marks (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
+        <p class="note full" id="sWhole" hidden>Done a whole paper? <button type="button" class="lk" id="sPapers">Tick it off in Past papers</button></p>
         <button type="submit">Log it</button>
       </form></details>
     </section>
@@ -123,25 +124,16 @@
   <div id="fcMake" class="mk-view" hidden></div>
 </div></section>
 
-<!-- EXAM QUESTIONS -->
+<!-- EXAM QUESTIONS: practice by topic (js/views/questionbank.js) and real past papers (js/views/papers.js) -->
 <section class="band pane" id="p-questions" role="tabpanel" hidden><div class="wrap">
-  <div class="secthead"><div><h2>Exam questions</h2><p class="note" id="qbStats"></p></div><div class="row"><button type="button" id="qbMock">Mini mock</button><button type="button" class="ghost" id="qbRand">Random question</button></div></div>
-  <div id="qbOn"></div>
-  <div class="qb-grid">
-    <div>
-      <div class="qb-filters">
-        <div class="seg fc-subj" role="group" aria-label="Subject" id="qbSubj"></div>
-        <div class="seg" role="group" aria-label="Year" id="qbYear" hidden></div>
-        <select id="qbTopic" aria-label="Topic"></select>
-        <details class="qb-more"><summary id="qbMoreN">Filters</summary><div class="qb-row"><div class="seg" role="group" aria-label="Marks" id="qbLen"></div><div class="seg" role="group" aria-label="Show" id="qbSt"></div></div></details>
-      </div>
-      <div id="qbList"></div>
-    </div>
-    <aside>
-      <details class="fold"><summary>Command words</summary><div id="cwBox"><dl class="cw" id="cwList"></dl></div></details>
-      <details class="fold"><summary>Real past papers</summary><div id="qbPast"></div></details>
-    </aside>
+  <div id="qbHome">
+    <div class="secthead qb-top"><h2>Exam questions</h2><div class="seg" role="group" aria-label="Show" id="qbSide"><button type="button" data-side="q" aria-pressed="true">Practice</button><button type="button" data-side="p" aria-pressed="false">Past papers</button></div></div>
+    <div id="qbOn"></div>
+    <div class="seg fc-subj" role="group" aria-label="Subject" id="qbSubj"></div>
+    <div id="qbBody"></div>
+    <details class="fold" id="cwBox"><summary>What the command words mean</summary><dl class="cw" id="cwList"></dl></details>
   </div>
+  <div id="qbPage" class="dk-view" hidden><div id="qgTop"></div><div id="qgBody"></div></div>
 </div></section>
 
 <!-- CALENDAR: the month (js/views/calendar.js) and the plan, shown week by week (js/views/timetable.js) -->

@@ -1,5 +1,6 @@
 /* Gets a photo or screenshot of a page ready to be read (js/ocr.js): makes it a sensible size, evens out shadows, straightens
-   it, and takes out the lines of tables, which get mistaken for letters. All on this device, on a canvas. */
+   it, and takes out the lines of tables, which get mistaken for letters. All on this device, on a canvas.
+   smaller() is for photos sent to Claude: a JPEG no bigger than it needs to read them. */
 const SIDE = 2200;
 const board = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const pen = c => c.getContext('2d', {willReadFrequently:true});
@@ -23,6 +24,15 @@ function unrule(px, w, h) {
   for (let y = 0; y < h; y++) run(y * w, w, 1);
   for (let x = 0; x < w; x++) run(x, h, w);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (out[i]) for (const j of [i, i - 1, i + 1, i - w, i + w]) px[j] = 255; }
+}
+export async function smaller(file, side = 2000) {
+  const url = URL.createObjectURL(file), img = new Image(); img.src = url;   // a picture on the page is always turned the right way up
+  try {
+    const b = await img.decode().then(() => img, () => createImageBitmap(file)), w = b.naturalWidth || b.width, h = b.naturalHeight || b.height;
+    const k = Math.min(1, side / Math.max(w, h)), c = board(Math.round(w * k), Math.round(h * k));
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    return (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9))) || file;
+  } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
 }
 export async function tidyPhoto(file) {
   const b = await createImageBitmap(file), k = Math.min(2, SIDE / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k);

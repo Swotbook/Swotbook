@@ -8,6 +8,8 @@ import { weekOf, weekTarget } from '../derive.js';
 import { go } from '../router.js';
 import { confCounts, confText, meter, openSubject } from './subjects.js';
 import { pastRow, openResult } from './mock.js';
+import { openPapers } from './questionbank.js';
+import { paperName, kindOf } from '../papers.js';
 import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
@@ -106,12 +108,16 @@ export function renderProgress() {
   const xs = summary(), pp = S.sess.filter(s => s.outOf);
   renderLevel(xs); renderBadges(xs); renderWeek(); renderComing(); renderSubj();
   const all = S.sess.filter(s => +s.mins || s.outOf), rs = [...all].sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).slice(0, allSess ? 40 : 5), sw = s => `<span class="sw" style="--c:var(--${esc(s.subj)})"></span>`;
-  const row = (s, big) => `<li data-id="${esc(s.id)}">${sw(s)}<span class="t"><b>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}</b><small>${fmtDay(s.date)} · ${esc(s.kind || '')}</small></span><em>${big}</em><button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
+  /* a past paper goes by its own name, and opens it */
+  const row = (s, big, paper) => {
+    const nm = paperName(s), sub = SUBJ[s.subj]?.name || '', t = `<span class="t"><b>${esc(nm || topicLabel(s.topic) || sub)}</b><small>${[nm && sub, fmtDay(s.date), !(paper && nm) && kindOf(s)].filter(Boolean).map(esc).join(' · ')}</small></span><em>${big}</em>`;
+    return `<li data-id="${esc(s.id)}">${s.pp && SUBJ[s.subj] ? `<button type="button" class="mm-row" data-paper>${sw(s)}${t}</button>` : sw(s) + t}<button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
+  };
   $('sessAll').hidden = all.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
   /* full papers you've logged, and mini mocks, newest first */
-  const ps = [...pp.map(s => [s.date, s.at || 0, row(s, `${+s.score}/${+s.outOf} <b>${Math.round(s.score / s.outOf * 100)}%</b>`)]), ...S.qz.filter(z => z.g === 'mock' && SUBJ[z.k]).map(z => [z.d, z.at, pastRow(z)])].sort((a, b) => b[0].localeCompare(a[0]) || b[1] - a[1]);
+  const ps = [...pp.map(s => [s.date, s.at || 0, row(s, `${+s.score}/${+s.outOf} <b>${Math.round(s.score / s.outOf * 100)}%</b>`, true)]), ...S.qz.filter(z => z.g === 'mock' && SUBJ[z.k]).map(z => [z.d, z.at, pastRow(z)])].sort((a, b) => b[0].localeCompare(a[0]) || b[1] - a[1]);
   $('ppSec').hidden = !ps.length;
-  $('sessRows').innerHTML = rs.map(s => row(s, `${+s.mins || 0} min`)).join('') || '<li class="empty">Nothing yet. What you do in Swotbook adds itself here, and you can log anything else on Today.</li>';
+  $('sessRows').innerHTML = rs.map(s => row(s, +s.mins || !(s.outOf > 0) ? `${+s.mins || 0} min` : '')).join('') || '<li class="empty">Nothing yet. What you do in Swotbook adds itself here, and you can log anything else on Today.</li>';
   $('ppRows').innerHTML = ps.slice(0, 20).map(x => x[2]).join('');
 }
 export function initProgress() {
@@ -133,10 +139,11 @@ export function initProgress() {
   $('sessAll').addEventListener('click', () => { allSess = !allSess; renderProgress(); });
   document.querySelector('.pg-hist').addEventListener('click', e => {
     const mz = e.target.closest('[data-mz]'); if (mz) return openResult(mz.dataset.mz, 'progress');
+    const id = e.target.closest('li')?.dataset.id, s = S.sess.find(x => x.id === id); if (!s) return;
+    if (e.target.closest('[data-paper]')) return openPapers({k:s.subj, ...(s.pp.e ? s.pp : {id:s.id})});
     if (!e.target.closest('[data-sdel]')) return;
-    const id = e.target.closest('li').dataset.id, s = S.sess.find(x => x.id === id); if (!s) return;
     S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh();
-    notice(`Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
+    notice(paperName(s) ? `Deleted ${paperName(s)}.` : `Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
   });
   $('subjAll').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) { openSubject(b.dataset.sub); go('subjects'); } });
   /* earlier and later weeks, and what's in the day under the pointer */

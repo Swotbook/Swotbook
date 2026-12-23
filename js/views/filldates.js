@@ -9,6 +9,7 @@ import { S, putMany, putPrefs, refresh } from '../store.js';
 import { readTimetable, readPages } from '../examdates.js';
 import { layout } from '../layout.js';
 import { imgMax, copyTimetable, aiMsg } from '../ai.js';
+import { smaller } from '../tidyphoto.js';
 import { hasPlan, makePlan } from './timetable.js';
 import { openCalendar } from './calendar.js';
 import { openPicker } from './welcome.js';
@@ -62,8 +63,6 @@ const otherText = () => { const L = I.other, mine = L.filter(o => KEYS.includes(
 
 /* ---------- reading a file ---------- */
 const say = t => { if (!I) return; I.msg = t; const m = $('xiMsg'); if (m) m.textContent = t; };
-/* a photo as a JPEG Claude can take */
-async function jpeg(f) { const b = await createImageBitmap(f), k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); }
 async function take(files) {
   if (!I || I.busy) return;
   const fs = [...files], pdf = fs.find(isPdf); let pics = fs.filter(isPic).slice(0, 4);
@@ -85,7 +84,7 @@ async function take(files) {
       if (claude()) {
         if (!imgMax) return stop('Photos can’t be read here. Choose the PDF, or copy and paste the words.');
         say('Claude is copying out your timetable. This can take up to a minute.');
-        const text = await copyTimetable({images:await Promise.all(pics.slice(0, imgMax).map(f => jpeg(f).catch(() => f))), signal}); if (I !== me) return;
+        const text = await copyTimetable({images:await Promise.all(pics.slice(0, imgMax).map(f => smaller(f))), signal}); if (I !== me) return;
         me.how = 'claude'; me.read = kind => readTimetable(text, opts(kind));
       } else {
         say('Getting the photo reader ready. The first time takes a little longer.');

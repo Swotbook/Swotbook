@@ -7,6 +7,7 @@ import { S, topicLabel } from '../store.js';
 import { allCards, queueSize, optionTopics, short } from '../srs.js';
 import { hasBank, loadBank, bankReady, questionsFor, placeOf } from '../questions.js';
 import { openQuestion } from './exam.js';
+import { openQuestions, openPapers } from './questionbank.js';
 import { openMock } from './mock.js';
 import { startSession } from './study.js';
 import { suggestions, startFocus, focusMins } from './focus.js';
@@ -57,16 +58,19 @@ const LIST = () => [
     ['Weak-spot check', 'Twelve quick questions that rate your topics for you, so you know where to start.', 'check', () => checkTopics().length >= 4],
   ]],
   ['Practise for the exam', [
-    ['Exam questions', 'Timed questions in the style of the real papers, marked point by point against a mark scheme.', 'questions'],
+    ['Exam questions', 'Timed questions on every topic, in the style of the real papers, marked point by point against a mark scheme. It picks the next one for you.', 'questions'],
+    ['Answer on paper', 'The question and the clock stay on the screen while you write on paper, as in the exam. Maths starts that way, and you can choose it for any subject.', 'questions'],
+    ['Past papers', 'Every real paper for your exam boards. Time yourself, add your mark, and say which topics cost you marks so your plan brings them back.', 'papers'],
     ['Mini mock paper', 'A short paper from your own topics, 20 to 60 marks against the clock, marked question by question, then what to revise next.', 'mock'],
     ['Questions to retry', 'The questions you scored under 60% on, ready for another go.', 'retry'],
     ['Command words', 'What Explain, Evaluate, Compare and the rest are asking you to do.', 'words'],
-    ['Add past paper questions', 'Copy in a real question and its mark scheme; it’s timed and marked the same way.', 'questions'],
+    ['Add a past paper question', 'Copy in a real question and its mark scheme. It’s timed and marked the same way.', 'questions'],
   ]],
   ['With Claude', [
     ['Make cards with Claude', 'Turn your notes, or photos of them, into flashcards to check and add.', 'make', () => document.body.classList.contains('ai')],
     ['Explain this', 'On any flashcard, a short explanation of the answer.', 'cards', () => document.body.classList.contains('ai')],
-    ['Mark it with Claude', 'Claude ticks the mark scheme points your answer earns, with a reason for each.', 'questions', () => document.body.classList.contains('ai')],
+    ['Mark it with Claude', 'Claude ticks the mark scheme points your answer earns, with a reason for each. It can do a whole mini mock too.', 'questions', () => document.body.classList.contains('ai')],
+    ['Mark a photo of your working', 'Answer on paper, take a photo, and Claude reads your writing and marks it. The photo isn’t kept.', 'questions', () => document.body.classList.contains('ai-img')],
   ]],
   ['See your progress', [
     ['Confidence ratings', 'Red, amber or green for every topic on your specification.', 'subjects'],
@@ -75,7 +79,7 @@ const LIST = () => [
     ['Revision history', 'Your last 15 weeks of revision, day by day.', 'progress'],
     ['Weekly hours', 'Hours on each subject, week by week, against your target.', 'progress'],
     ['Flashcards coming back', 'How many cards are due each day for the next week.', 'progress'],
-    ['Past paper scores', 'Your marks on full papers, as percentages.', 'progress'],
+    ['Past paper scores', 'Your marks paper by paper, and how they’re changing.', 'papers'],
   ]],
   ['Make it yours', [
     ['Study buddy', 'Your buddy lives in the bottom corner, cheers you on and reacts to every answer. Tap it for a one-card quiz, what to do next, or how you’re doing. Pick it up and let go: it drops to the floor, by parachute from high up, and walks home.', 'buddy'],
@@ -111,8 +115,9 @@ const AT = {
   video: () => openCards('video'),
   log: () => { go('today'); $('logBox').open = true; reveal($('logBox'), $('sSubj')); },
   mock: () => openMock(),
-  retry: () => { go('questions'); document.querySelector('#qbSt [data-qs="retry"]')?.click(); },
-  words: () => { go('questions'); reveal($('cwBox')); },
+  retry: () => openQuestions({st:'retry'}),
+  papers: () => openPapers(),
+  words: () => { openQuestions(); $('cwBox').open = true; reveal($('cwBox')); },
   look: () => { go('prefs'); reveal(document.querySelector('#p-prefs .look')); },
   buddy: () => buddyOn() ? summonBuddy() : AT.look(),
   wear: () => buddyOn() ? summonBuddy('wear') : AT.look(),

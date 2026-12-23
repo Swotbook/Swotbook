@@ -25,8 +25,8 @@ export const pendingCount = () => Object.keys(st.dirty).length;
 /* settings that joined the account later: your calendar's plan, whether you've done the weak-spot check, topics you
    haven't learned yet, your buddy and its outfit, whether new cards are shown before they're asked, whether the
    ready-made decks join your daily review, whether Year 2 topics do too (y2), and that Maths ratings have moved to its
-   newer topics (split) */
-const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'split'];
+   newer topics (split), and which subjects you answer on paper (paper) */
+const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'split', 'paper'];
 
 const othersSum = d => Object.values(st.others[d] || {}).reduce((a, b) => add(a, b), ZERO);
 

@@ -29,7 +29,7 @@ const MPM = {ma:1.2, ph:1.3, ch:1.2, bi:1.3, ge:1.25, ps:1.25};
 /* seconds allowed, to the nearest 15 s. mode: 'on', 'extra' (25% extra time) or 'off' */
 export const timeFor = (k, m, mode = 'on') => mode === 'off' ? 0 : Math.max(60, Math.round(m * (MPM[k] || 1.25) * 60 * (mode === 'extra' ? 1.25 : 1) / 15) * 15);
 export const dur = s => { const m = Math.floor(s / 60), r = s % 60; return [m && m + ' min', r && r + ' s'].filter(Boolean).join(' ') || '0 s'; };
-export const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+export const clock = s => { s = Math.max(0, Math.round(s)); const p = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
 
 export const marksOf = label => /^\D*$/.test(label) ? (label === '•' ? 0 : 1) : +String(label).match(/\d+/)[0];
 
@@ -67,6 +67,26 @@ export function topicOf(qid) {
 }
 export const attemptsOf = qid => S.exq.filter(a => a.q === qid);
 export const bestOf = qid => attemptsOf(qid).reduce((b, a) => !b || a.s / a.m > b.s / b.m ? a : b, null);
+/* your best mark on each question you've tried, by question */
+export function bests(L = S.exq) { const o = {}; for (const a of L) if (!o[a.q] || a.s / a.m > o[a.q].s / o[a.q].m) o[a.q] = a; return o; }
+/* how a set of questions has gone: how many you've tried, and the marks you've got on those as a percentage (your best go at each) */
+export function tally(qs, B = bests()) {
+  const L = qs.map(q => B[q.id]).filter(Boolean), m = L.reduce((a, x) => a + x.m, 0);
+  return {n:qs.length, tried:L.length, pct:m ? Math.round(L.reduce((a, x) => a + x.s, 0) / m * 100) : 0};
+}
+export const WEAK = .6;   // under this share of the marks, a question waits for another go
+/* the question to do next on a topic: one you haven't tried, then the one you did worst on, leaving out any you got 80% on.
+   Middling lengths come first. not: ones you've passed over */
+export function pickQuestion(id, not = []) {
+  const pc = q => { const b = bestOf(q.id); return b ? b.s / b.m : -1; }, long = q => q.m >= 3 && q.m <= 9 ? 0 : 1;
+  return questionsFor(id).filter(q => yours(q) && !not.includes(q.id)).map(q => ({q, p:pc(q), r:Math.random()})).filter(x => x.p < .8)
+    .sort((a, b) => (a.p >= 0) - (b.p >= 0) || long(a.q) - long(b.q) || a.p - b.p || a.r - b.r)[0]?.q || null;
+}
+/* working through a topic in order: the first you haven't tried, then the one that needs another go most, then any of them */
+export function nextIn(id) {
+  const L = questionsFor(id), B = bests();
+  return L.find(q => yours(q) && !B[q.id]) || pickQuestion(id) || L[Math.floor(Math.random() * L.length)] || null;
+}
 
 /* ---------- marking ---------- */
 /* answers are compared in one plain form: x⁻³ → x^-3, H₀ → h0, ≤ → <=, 3 × 4 or 3 x 4 → 3*4 */

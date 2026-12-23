@@ -16,6 +16,7 @@ import { block, done, planDays, hasPlan, makePlan, renderPlan } from './timetabl
 import { startSession } from './study.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
+import { paperName, kindOf, pct } from '../papers.js';
 
 const CK = 'swotbook-cal';
 let view = 'month';
@@ -86,7 +87,7 @@ function agenda(I) {
       : !hasPlan() ? '<p class="cal-none">No revision planned yet.</p>'
       : ds > last ? `<p class="cal-none">Your plan runs to ${esc(dm(last))}. Plan further ahead with Change times, or make a new plan nearer the day.</p>` : '';
   }
-  const done_ = D.log.length ? `<h4>Revision done <span class="h2n">${short(D.mins)}</span></h4><ul class="cal-done">${D.log.map(s => `<li${sc(s.subj)}><span class="sw"></span><span>${esc(topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}<small>${esc(s.mins)} min · ${esc(s.kind || '')}</small></span></li>`).join('')}</ul>` : '';
+  const done_ = D.log.length ? `<h4>Revision done <span class="h2n">${short(D.mins)}</span></h4><ul class="cal-done">${D.log.map(s => `<li${sc(s.subj)}><span class="sw"></span><span>${esc(paperName(s) || topicLabel(s.topic) || SUBJ[s.subj]?.name || '')}<small>${[+s.mins && `${+s.mins} min`, kindOf(s), s.outOf > 0 && `${pct(s)}%`].filter(Boolean).map(esc).join(' · ')}</small></span></li>`).join('')}</ul>` : '';
   let cards = '';
   if (n === 0) {
     const q = queueSize('mix'), t = q.due && q.nw ? `${plural(q.due, 'flashcard')} due and ${q.nw} new today.` : q.due ? `${plural(q.due, 'flashcard')} due today.` : `${plural(q.nw, 'new flashcard')} to learn today.`;

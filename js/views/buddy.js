@@ -170,7 +170,7 @@ function show(m) {
   clearTimeout(timer); stopType();
   if (m.mode !== 'ask') { askCtl?.abort(); askCtl = null; }
   const fresh = !cur;
-  cur = {...m, mode:m.mode || 'say', prio:m.prio ?? 1};
+  cur = {...m, mode:m.mode || 'say', prio:m.prio ?? 1, at:performance.now()}; bub.classList.toggle('say', cur.mode === 'say' && !m.html);
   const paras = [[m.t || '', m.d || ''], ...(m.lines || []).map(l => ['', l])].filter(([a, b]) => a || b);
   inner.innerHTML = paras.map(() => '<p class="pip-line"><b></b><span></span></p>').join('') + (m.html || '') + '<div class="pip-acts"></div>';
   const segs = [];
@@ -915,8 +915,10 @@ export function initBuddy() {
     if (a[1](b) !== true) close();
   });
   bub.addEventListener('submit', e => { e.preventDefault(); const v = $('pipAsk')?.value.trim(); if (v) ask(v); });
-  /* it waits while you're reading it */
-  bub.addEventListener('pointerenter', () => clearTimeout(timer));
+  /* it waits while you're pointing at it (a bubble that opened under a mouse that hasn't moved doesn't count) */
+  let over = null;
+  bub.addEventListener('pointerenter', e => { over = {x:e.clientX, y:e.clientY}; });
+  bub.addEventListener('pointermove', e => { if (over && Math.hypot(e.clientX - over.x, e.clientY - over.y) > 6) { over = null; clearTimeout(timer); } });
   bub.addEventListener('pointerleave', () => { if (cur) arm(cur.mode === 'say' ? 4000 : 45000); });
   bub.addEventListener('focusin', () => clearTimeout(timer));
   bub.addEventListener('focusout', e => { if (cur && !dock.contains(e.relatedTarget)) arm(cur.mode === 'say' ? 4000 : 45000); });
@@ -924,8 +926,14 @@ export function initBuddy() {
   /* how you're getting about: keys that move around, or a tap or click (typing in a box doesn't count) */
   document.addEventListener('keydown', e => { if (NAV.has(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'Tab' || e.key === 'Escape' || !e.target.closest?.('input,textarea,select,[contenteditable]'))) keys = true; }, true);
   document.addEventListener('pointerdown', () => { keys = false; }, true);
-  /* a click elsewhere closes the menu and what you opened from it */
-  document.addEventListener('pointerdown', e => { if (cur && cur.mode !== 'say' && !dock.contains(e.target)) close(); }, true);
+  /* a click elsewhere closes the menu and what you opened from it. When Pip has said something, getting on with things
+     (a click, or typing) closes it as soon as there's been time to read it: it could be covering what you want next */
+  const onWith = e => {
+    if (!cur || dock.contains(e.target)) return;
+    const left = cur.mode === 'say' ? (cur.prio > 2 ? 2600 : 1800) - (performance.now() - cur.at) : 0;
+    if (left > 0) arm(left); else close();
+  };
+  document.addEventListener('pointerdown', onWith, true); document.addEventListener('input', e => { if (cur?.mode === 'say') onWith(e); }, true);
 
   /* the session coaches: the flashcard bar stays put; the quiz redraws its bar, so Pip moves into each new one */
   coachS = makeCoach(); coachQ = makeCoach();
@@ -942,7 +950,7 @@ export function initBuddy() {
   /* out of the way during a session, a timed question or the setup screen, and back in the corner after */
   let tab = document.body.dataset.tab;
   const later = () => {
-    if (tab !== document.body.dataset.tab) { tab = document.body.dataset.tab; if (cur?.mode === 'say' && cur.prio < 3) close(); }   // a tip for the last tab doesn’t follow you to the next
+    if (tab !== document.body.dataset.tab) { tab = document.body.dataset.tab; if (cur?.mode === 'say') { if (cur.prio < 3) close(); else arm(Math.max(0, 2600 - (performance.now() - cur.at))); } }   // a tip for the last tab doesn’t follow you to the next, and big news doesn’t for long
     clearTimeout(placeT); placeT = setTimeout(place, 60);
   };
   const mo = new MutationObserver(later);

@@ -14,7 +14,7 @@ import { $, esc, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef, nextYear } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
-import { bankReady, loadBank, questionsFor, yours, findQuestion, topicOf, bestOf, timeFor } from '../questions.js';
+import { bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
 import { confetti, reduced } from '../motion.js';
 import { summary, xpNow, gain, notice } from '../xp.js';
@@ -79,12 +79,9 @@ function ready(id) {
 /* today's exam question: one you haven't tried on today's topic, or on the next topic that has one */
 function question() {
   if (day.q) { if (!ready(topicOf(day.q))) return null; const q = findQuestion(day.q); if (q) return q; }
-  const pc = q => { const b = bestOf(q.id); return b ? b.s / b.m : -1; }, long = q => q.m >= 3 && q.m <= 9 ? 0 : 1;
   for (const id of new Set([...topics(), ...sugg().map(s => s.id)])) {
     if (!ready(id)) return null;
-    const L = questionsFor(id).filter(q => yours(q) && !day.nq.includes(q.id) && pc(q) < .8).map(q => [q, Math.random()])
-      .sort(([a, r], [b, s]) => (pc(a) >= 0) - (pc(b) >= 0) || long(a) - long(b) || pc(a) - pc(b) || r - s);
-    if (L.length) { day.q = L[0][0].id; save(); return L[0][0]; }
+    const q = pickQuestion(id, day.nq); if (q) { day.q = q.id; save(); return q; }
   }
   day.q = '';
   if (day.nq.length) { day.nq = []; return question(); }

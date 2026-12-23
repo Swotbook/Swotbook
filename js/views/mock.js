@@ -1,8 +1,8 @@
 /* Mini mock papers: several questions from the bank against one clock, like a short version of the real thing. You answer
    them in any order, then mark them one by one, then see where the marks went.
    M is the paper you're on: {k, name, ids, m, lim, state:'write' | 'mark', i, used, t:[seconds on each question],
-   a:[answers], up, over, sh:[mark sheets]}. It's kept in this browser until it's marked, so leaving it or closing the page
-   only pauses it. What's saved with the rest of your revision is each answer, as an ordinary attempt at that question, and
+   a:[answers], paper, up, over, sh:[mark sheets]}. paper: you're writing it on paper, and then seen:[questions you've finished
+   with]. It's kept in this browser until it's marked, so leaving it or closing the page only pauses it. What's saved with the rest of your revision is each answer, as an ordinary attempt at that question, and
    the paper itself, as a round in S.qz: {id, d, at, g:'mock', k, name, s, m, t, lim, q:[[question, topic, mark, out of, seconds]]} */
 import { $, esc, T0, uid, fmtDay, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef, splitByYear, yearNow, notYet } from '../course.js';
@@ -10,7 +10,7 @@ import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
 import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, timeFor, dur, clock } from '../questions.js';
-import { openQuestion, plural, since, timerSeg, toTop, questionHead, questionBody, answerLines, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI } from './exam.js';
+import { openQuestion, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
 import { deckSteps } from './study.js';
 import { openTopic } from './subjects.js';
 import { unset, optionMenu } from './options.js';
@@ -18,6 +18,7 @@ import { logTime } from './today.js';
 import { renderDay } from './dayplan.js';
 import { confetti, reduced } from '../motion.js';
 import { xpNow, gain, notice } from '../xp.js';
+import { sfx } from '../sound.js';
 
 const LS = 'swotbook-mock', SIZES = [20, 40, 60], LEAST = 12;   // marks; a set of topics with fewer than LEAST can't make a paper
 let M = null, qs = [], view = '', from = 'questions', ticker = 0, last = 0, kept = 0, R = null;   // view: '', 'set', 'paper' or 'result'
@@ -92,7 +93,7 @@ async function renderSet() {
   const sizes = SIZES.filter(n => marks(usable(sc.list, n)) >= n); if (!sizes.length || (sizes.length < SIZES.length && sc.m > sizes.at(-1) + 5)) sizes.push(sc.m);   // a small set of topics: everything there is
   if (!sizes.includes(O.size)) O.size = sizes.filter(n => n <= O.size).at(-1) || sizes[0];
   const past = S.qz.filter(z => z.g === 'mock' && SUBJ[z.k]).sort((x, y) => y.at - x.at).slice(0, 4);
-  b.innerHTML = `<div class="mm-top"><h2 tabindex="-1">Mini mock paper</h2><p class="note">Several questions against one clock, then you mark them. Answer here, or on paper if you’d rather.</p></div>
+  b.innerHTML = `<div class="mm-top"><h2 tabindex="-1">Mini mock paper</h2><p class="note">Several questions against one clock, then you mark them.</p></div>
     ${on ? `<div class="panel carry"><p><b>You’re part way through one</b><span>${esc([on.name, on.text, on.time].filter(Boolean).join(' · '))}</span></p><div class="row"><button type="button" id="mmGo">Carry on</button><button type="button" class="ghost" id="mmBin">Throw it away</button></div></div>` : ''}
     <div class="panel mm-set">
       ${subj.length > 1 ? `<div class="lrow"><span class="lab">Subject</span><div class="seg fc-subj" role="group" aria-label="Subject">${subj.map(x => `<button type="button" data-mk="${x}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('')}</div></div>` : ''}
@@ -100,6 +101,7 @@ async function renderSet() {
       ${unset(k).map(o => `<div class="lrow"><span class="lab">${esc(o.t)}<small>Choose your option to include it</small></span>${optionMenu(o)}</div>`).join('')}
       <div class="lrow"><span class="lab">Length</span><div class="mm-size" role="group" aria-label="Length">${sizes.map(n => `<button type="button" data-ms="${n}" aria-pressed="${n === O.size}"><b>${n} marks</b><small>${mode() === 'off' ? 'no limit' : mins(limit(k, n))}</small></button>`).join('')}</div></div>
       <div class="lrow"><span class="lab">Timer</span>${timerSeg()}</div>
+      <div class="lrow"><span class="lab">Answer</span>${paperSeg(k)}</div>
       <div class="row mm-start"><button type="button" class="big-btn" id="mmStart">Start${on ? ' a new one' : ''}</button><button type="button" class="ghost" id="mmBack">Back</button></div>
     </div>
     ${past.length ? `<section class="mm-past"><h3>Your mini mocks</h3><ul class="panel pg-l">${past.map(z => pastRow(z)).join('')}</ul></section>` : ''}`;
@@ -110,7 +112,7 @@ export const pastRow = z => `<li><button type="button" class="mm-row" data-mz="$
 function start() {
   const sc = scopes(O.k).find(x => x.id === O.scope) || scopes(O.k)[0], L = build(sc, O.size); if (!L.length) return;
   const m = marks(L), was = M; qs = L;
-  M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
+  stopAll(); dropPhotos(pics); allSaid = ''; M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, paper:onPaper(O.k), seen:[], lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
   keep(true); paper();
   if (was) notice('Your other paper was thrown away.', () => { M = was; keep(); resumeMock(); });
 }
@@ -120,7 +122,7 @@ export async function resumeMock(back) {
   if (back) from = back;
   await loadBank(M.k); qs = M.ids.map(findQuestion);
   if (qs.some(q => !q)) {
-    const on = M.ids.map((_, i) => i).filter(i => qs[i]); for (const f of ['ids', 't', 'a', 'sh']) if (M[f]) M[f] = on.map(i => M[f][i]);
+    const on = M.ids.map((_, i) => i).filter(i => qs[i]); for (const f of ['ids', 't', 'a', 'seen', 'sh']) if (M[f]) M[f] = on.map(i => M[f][i]);
     qs = on.map(i => qs[i]); M.m = marks(qs); M.i = Math.min(M.i, Math.max(0, qs.length - 1));
     if (!qs.length) { M = null; keep(); return openMock('', back); }
   }
@@ -129,7 +131,7 @@ export async function resumeMock(back) {
 function paper() { view = 'paper'; go('mock'); render(); toTop(box()); }
 
 /* ---------- the clock ---------- */
-function count() { const s = since(last); last = Date.now(); M.used += s; M.t[M.i] += s; }
+function count() { const s = since(last, M.paper); last = Date.now(); M.used += s; M.t[M.i] += s; }
 function run() { stop(); last = Date.now(); ticker = setInterval(tick, 250); tick(); }
 const stop = () => { clearInterval(ticker); ticker = 0; };
 function tick() {
@@ -142,11 +144,11 @@ function tick() {
   if (left > 0) {
     el.textContent = clock(Math.ceil(left)); el.dataset.st = left <= Math.min(300, M.lim * .15) ? 'low' : '';
     if (!M.warned && left <= 300 && M.lim > 900) { M.warned = true; $('mmLive').textContent = 'Five minutes left.'; }
-  } else { if (!M.up) { M.up = true; keep(true); pens(true); } el.textContent = M.over ? '+' + clock(-left) : '0:00'; el.dataset.st = 'over'; }
+  } else { if (!M.up) { M.up = true; keep(true); pens(true); if (M.paper) sfx('bell', true); } el.textContent = M.over ? '+' + clock(-left) : '0:00'; el.dataset.st = 'over'; }
 }
 /* time's up: pens down, until you choose to carry on */
 function pens(now) {
-  $('mmIn').readOnly = !M.over; if (M.over) { $('mmPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; return; }
+  if ($('mmIn')) $('mmIn').readOnly = !M.over; if (M.over) { $('mmPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; return; }
   $('mmPens').innerHTML = `<div class="pens" role="alert"><span>Time’s up. Pens down.</span><div class="row"><button type="button" id="mmMark">Mark my paper</button><button type="button" class="ghost" id="mmMore">Keep writing</button></div></div>`;
   if (now) { $('mmMark').focus({preventScroll:true}); show(); }
 }
@@ -154,30 +156,37 @@ function pens(now) {
 const show = () => { const r = $('mmPens').getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) $('mmPens').scrollIntoView({block:'center', behavior:reduced() ? 'auto' : 'smooth'}); };
 
 /* ---------- the paper ---------- */
-const typed = i => !!M.a[i].trim(), sheet = () => ({...M.sh[M.i], q:qs[M.i], text:M.a[M.i]});
-let cur = null;   // the mark sheet on screen
-function render() {
+const typed = i => !!M.a[i].trim();
+/* one you've answered. On paper that's one you've said you've finished with; blank is one you never got to */
+const did = i => typed(i) || !!(M.paper && M.seen?.[i]), blank = i => !did(i) && !(M.paper && M.t[i] >= 3);
+const sheet = i => ({...M.sh[i], q:qs[i], text:M.a[i], paper:M.paper, pics, whole:i + 1, wait:!!all});
+let cur = null, pics = [], all = null, allSaid = '';   // the mark sheet on screen · photos of the paper · Claude marking all of it: {ctl, n, done} · how that went
+const score = i => scoreNow({...M.sh[i], q:qs[i]});
+/* the next one still to mark after this, or the first of those before it: -1 when they're all done */
+const rest = () => { const L = qs.map((_, i) => i).filter(i => i !== M.i && !M.sh[i].ok); return L.find(i => i > M.i) ?? L[0] ?? -1; };
+function render(o) {
   const b = box(), i = M.i, q = qs[i], n = qs.length, end = i === n - 1, writing = M.state === 'write';
-  b.style.setProperty('--c', `var(--${M.k})`);
-  const steps = `<div class="mm-steps" role="group" aria-label="Questions">${qs.map((x, j) => { const ok = writing ? typed(j) : M.sh[j].ok; return `<button type="button" data-mi="${j}" class="${ok ? 'ok' : ''}"${j === i ? ' aria-current="step"' : ''} aria-label="Question ${j + 1}, ${plural(x.m, 'mark')}${ok ? writing ? ', answered' : ', marked' : ''}">${j + 1}</button>`; }).join('')}</div>`;
+  b.style.setProperty('--c', `var(--${M.k})`); awake(writing && M.paper);
+  const steps = `<div class="mm-steps" role="group" aria-label="Questions">${qs.map((x, j) => { const ok = writing ? did(j) : M.sh[j].ok; return `<button type="button" data-mi="${j}" class="${ok ? 'ok' : ''}"${j === i ? ' aria-current="step"' : ''} aria-label="Question ${j + 1}, ${plural(x.m, 'mark')}${ok ? writing ? ', answered' : ', marked' : ''}">${j + 1}</button>`; }).join('')}</div>`;
   const chip = `<p class="xchip"><span class="sw"></span><span>${esc(paperName(M))}${writing ? '' : ' · marking'}</span></p>`, back = i ? '<button type="button" class="ghost" id="mmPrev">Back</button>' : '';
   if (writing) {
     b.innerHTML = `${chip}<div class="xbar"><div class="xtrack" aria-hidden="true"><i id="mmTrack"></i></div><div class="clock" role="timer" id="mmClock"></div></div>${steps}
-      <article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}<div id="mmPens"></div>${answerLines('mmIn', q.m)}<div id="mmAsk"></div>
-        <div class="row xfoot"><button type="button" id="mmNext">${end ? 'Finish and mark' : 'Next question'}</button>${back}<span class="note keys">Ctrl + Enter moves on.</span></div></article>
+      <article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}<div id="mmPens"></div>${answerArea('mmIn', q, M.paper)}<div id="mmAsk"></div>
+        <div class="row xfoot"><button type="button" id="mmNext">${end ? 'Finish and mark' : 'Next question'}</button>${back}${M.paper ? '' : '<span class="note kbd">Ctrl + Enter moves on.</span>'}${swapLink(M.paper)}</div></article>
       <p class="mm-out">${end ? '' : '<button type="button" class="ghost x" id="mmEnd">Finish now</button>'}<button type="button" class="ghost x" id="mmPause">Save and leave</button></p><p class="sr" aria-live="polite" id="mmLive"></p>`;
-    const ta = $('mmIn'); ta.value = M.a[i]; ruled(ta); if (M.up) pens();
-    run(); if (!M.up || M.over) ta.focus({preventScroll:true});
+    const ta = $('mmIn'); if (ta) { ta.value = M.a[i]; ruled(ta); } if (M.up) pens();
+    run(); if (ta && (!M.up || M.over)) ta.focus({preventScroll:true});
   } else {
-    stop(); cur = sheet();
-    b.innerHTML = `${chip}${steps}<article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}${markSheet(cur, 'mm', M.t[i] >= 5 ? dur(M.t[i]) : '')}
-        <div class="row xfoot"><button type="button" id="mmNext" ${canSave(cur) ? '' : 'disabled'}>${end ? 'See your result' : 'Next answer'}</button>${back}</div></article>
+    stop(); cur = o || sheet(i);
+    b.innerHTML = `${chip}${steps}<div id="mmAll">${allBox()}</div><article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}${markSheet(cur, 'mm', M.t[i] >= 5 ? dur(M.t[i]) : '')}
+        <div class="row xfoot"><button type="button" id="mmNext" ${canSave(cur) ? '' : 'disabled'}>${rest() < 0 ? 'See your result' : 'Next answer'}</button>${back}</div></article>
       <p class="mm-out"><button type="button" class="ghost x" id="mmPause">Save and leave</button></p>`;
   }
 }
 /* the sheet you're on goes back into the paper after every change */
-const hold = ok => { const {q, text, aiBusy, aiMsg, ...x} = cur; M.sh[M.i] = {...x, ok:ok || !!M.sh[M.i].ok}; keep(true); };
-const drawSheet = () => { hold(); const o = cur; render(); Object.assign(cur, {aiBusy:o.aiBusy, aiMsg:o.aiMsg}); };
+const store = ({q, text, paper, pics:_, whole, wait, aiBusy, aiMsg, ...x}, i, ok) => { M.a[i] = text; M.sh[i] = {...x, ok:ok || !!M.sh[i].ok}; };
+const hold = ok => { store(cur, M.i, ok); keep(true); };
+const drawSheet = () => { hold(); render(cur); };
 function move(i) {
   if (i < 0 || i >= qs.length || i === M.i) return;
   if (M.state === 'write') count(); else { stopAI(); hold(); }
@@ -185,27 +194,61 @@ function move(i) {
 }
 /* finishing early with blanks: say which, with a way to the first */
 function ask() {
-  count(); const none = qs.map((_, i) => i).filter(i => !typed(i)); if (M.up || !none.length) return finish();
-  const all = none.length === qs.length, one = none.length === 1, at = none.includes(M.i) ? M.i : none[0];
-  $('mmAsk').innerHTML = `<div class="pens ask" role="alert"><span>${all ? 'Nothing’s typed yet. Did you do it on paper?' : one ? `Question ${none[0] + 1} is blank.` : `${none.length} questions are blank.`}</span><div class="row"><button type="button" id="mmMark">${all ? 'Yes, mark it' : 'Finish anyway'}</button><button type="button" class="ghost" id="mmGap" data-at="${at}">${at === M.i ? 'Keep writing' : `Go to question ${at + 1}`}</button></div></div>`;
+  count(); const none = qs.map((_, i) => i).filter(blank); if (M.up || !none.length) return finish();
+  const every = none.length === qs.length && !M.paper, one = none.length === 1, at = none.includes(M.i) ? M.i : none[0];
+  $('mmAsk').innerHTML = `<div class="pens ask" role="alert"><span>${every ? 'Nothing’s typed yet. Did you do it on paper?' : M.paper ? `You haven’t got to ${one ? `question ${none[0] + 1}` : `${none.length} questions`} yet.` : one ? `Question ${none[0] + 1} is blank.` : `${none.length} questions are blank.`}</span><div class="row"><button type="button" id="mmMark">${every ? 'Yes, mark it' : 'Finish anyway'}</button><button type="button" class="ghost" id="mmGap" data-at="${at}">${at === M.i ? 'Keep writing' : `Go to question ${at + 1}`}</button></div></div>`;
   $('mmMark').focus({preventScroll:true}); if ($('mmAsk').getBoundingClientRect().bottom > innerHeight - 40) $('mmAsk').scrollIntoView({block:'center', behavior:reduced() ? 'auto' : 'smooth'});
 }
 function finish() {
   if (!M || M.state !== 'write') return;
-  count(); stop(); M.state = 'mark'; M.i = 0;
-  M.sh = qs.map((q, i) => { const {q:_, text, ...x} = startSheet({q, text:M.a[i]}); if (q.lv && !text.trim()) { x.level = -1; x.lmark = 0; } return x; });
-  keep(true); render(); toTop(box());
+  count(); stop(); if (!M.paper && qs.every((_, i) => !typed(i))) M.paper = true;   // nothing typed, and still they want to mark it: it's on paper
+  M.sh = qs.map((q, i) => { const {q:_, text, ...x} = startSheet({q, text:M.a[i]}); if (q.lv && !text.trim() && blank(i)) { x.level = -1; x.lmark = 0; } return x; });
+  M.state = 'mark'; M.i = 0; keep(true); render(); toTop(box());
 }
+
+/* ---------- Claude marks the whole paper (Claude copy only) ----------
+   From what you typed, or photos of it on paper. It does two questions at a time while you check the ones it's finished,
+   and carries on if you go and do something else */
+const toMark = () => qs.map((_, i) => i).filter(i => !M.sh[i].ai && (M.paper ? pics.length : typed(i)));
+function allBox() {
+  const left = toMark().length, box = (ai, b, t, more) => `<div class="panel xall ${ai}"><p role="status"><b>${b}</b><span>${t}</span></p>${more}</div>`;
+  if (all) return box('ai-only', 'Claude is marking your paper', all.done ? `${all.done} of ${all.n} done. Check them as they come.` : 'This can take a few minutes. You can start checking your answers.', '<button type="button" class="ghost" id="mmStop">Stop</button>');
+  if (!left && M.sh.some(x => x.ai)) return box('ai-only', `Claude has marked it: ${sum(qs.map((_, i) => i), score)} out of ${M.m}`, 'Check each one. You decide: change anything you disagree with.', rest() < 0 ? '' : '<button type="button" class="ghost" id="mmRes">See your result</button>');
+  const said = allSaid ? `<p class="note" role="status">${esc(allSaid)}</p>` : '', go = `<button type="button" ${pics.length ? '' : 'class="ghost"'} id="mmEvery">Mark ${M.sh.some(x => x.ai) ? 'the rest' : 'it all'} with Claude</button>`;
+  if (M.paper) return box('ai-img-only', pics.length ? 'Photos of your paper' : 'Want Claude to mark it?', pics.length ? 'Add every page, then Claude marks each question.' : 'Take photos of your pages. They aren’t kept.', `${thumbs(pics)}<div class="row">${pics.length ? go : ''}${photoButton('Add photos', pics)}</div>${said}`);
+  return left > 1 ? box('ai-only', 'Want Claude to mark it?', 'It marks every question, then you check them.', go + said) : '';
+}
+const drawAll = () => { if (view === 'paper' && M?.state === 'mark') { cur.wait = !!all; hold(); render(cur); } };
+async function markAll() {
+  const me = M, todo = toMark(), a = {ctl:new AbortController(), n:todo.length, done:0}, on = () => all === a && M === me, missed = [];
+  stopAI(); all = a; allSaid = ''; drawAll();
+  const work = async () => {
+    for (let i; on() && (i = todo.shift()) != null;) {
+      const o = i === M.i && view === 'paper' ? cur : sheet(i);
+      try { await claudeMarks(o, a.ctl.signal); }
+      catch (e) { if (!on()) return; if (e?.code !== 'unread') { allSaid = markMsg(e, o); todo.length = 0; return; } missed.push(i + 1); }
+      if (!on()) return; a.done++;
+      const mine = M.sh[i]; if (mine.ok) Object.assign(o, {ticks:mine.ticks, level:mine.level, lmark:mine.lmark});   // you've marked this one already: yours stands, with Claude's comments beside it
+      store(o, i); keep(view === 'paper'); if (view !== 'paper') continue;
+      if (i === M.i) render(cur = o); else $('mmAll').innerHTML = allBox();
+    }
+  };
+  await Promise.all([work(), work()]);
+  if (!on()) return; all = null;
+  if (missed.length) allSaid = `Claude couldn’t find your answer to question ${missed.sort((x, y) => x - y).join(', ').replace(/, (\d+)$/, ' or $1')} in the photos.`;
+  drawAll(); if (view !== 'paper' && !allSaid) notice('Claude has marked your mini mock.', () => resumeMock(), 'See it');
+}
+const stopAll = () => { const a = all; all = null; a?.ctl.abort(); };
 /* all marked: every answer is saved as an attempt, and the paper as a round */
 function save() {
   hold(true);
-  const at = Date.now(), d = T0(), s = i => scoreNow({...M.sh[i], q:qs[i]}), secs = M.t.map(Math.round);
+  const at = Date.now(), d = T0(), s = score, secs = M.t.map(Math.round);
   const done = qs.map((q, i) => i).filter(i => typed(i) || s(i) || secs[i] >= 30);   // one you never got to isn't an attempt
   const L = done.map(i => ({id:uid(), q:qs[i].id, topic:qs[i].topic, k:M.k, d, at, s:s(i), m:qs[i].m, t:secs[i], lim:0, o:0, a:M.a[i].slice(0, 4000)}));
   const z = {id:uid(), d, at, g:'mock', k:M.k, name:M.name, s:sum(qs, (q) => s(qs.indexOf(q))), m:M.m, t:Math.round(M.used), lim:M.lim, q:qs.map((q, i) => [q.id, q.topic, s(i), q.m, secs[i]])};
   const b = xpNow(), by = {}; done.forEach(i => { by[qs[i].topic] = (by[qs[i].topic] || 0) + secs[i]; });
   S.exq.push(...L); S.qz.push(z); putMany([...L.map(a => ['x-' + a.id, a]), ['z-' + z.id, z]]); logTime(by, 'Mini mock', 'mock');
-  M = null; keep(); refresh(); showResult(z, b);
+  stopAll(); dropPhotos(pics); allSaid = ''; M = null; keep(); refresh(); showResult(z, b);
 }
 
 /* ---------- the result ---------- */
@@ -237,7 +280,7 @@ export function initMock() {
   setGuard(t => {
     if (t === 'mock' && !view) { if (!R) return 'questions'; view = 'result'; drawResult(); }   // back from a question or some cards
     else if (t !== 'mock' && view) {
-      if (view === 'paper' && M) { if (M.state === 'write') count(); stop(); stopAI(); keep(); renderDay(); notice('Your mini mock is saved for later.', () => resumeMock(), 'Go back'); }
+      if (view === 'paper' && M) { if (M.state === 'write') count(); stop(); awake(false); stopAI(); keep(); renderDay(); notice('Your mini mock is saved for later.', () => resumeMock(), 'Go back'); }
       view = '';
     }
     return t;
@@ -246,34 +289,43 @@ export function initMock() {
   const b = box();
   b.addEventListener('click', e => {
     const x = e.target.closest('button'), d = x?.dataset; if (!x) return;
-    const same = ['tm', 'lm', 'mk', 'ms'].find(k => d[k] != null);   // these redraw the page: the focus stays on the button
+    const same = ['tm', 'pap', 'lm', 'mk', 'ms'].find(k => d[k] != null);   // these redraw the page: the focus stays on the button
     if (same) setTimeout(() => b.querySelector(`[data-${same}="${d[same]}"]`)?.focus({preventScroll:true}));
     if (view === 'set') {
       if (d.mk) { O.k = d.mk; O.scope = 'all'; renderSet(); }
       else if (d.ms) { O.size = +d.ms; renderSet(); }
       else if (d.tm) { S.prefs.timer = d.tm; putPrefs(); renderSet(); }
+      else if (d.pap != null) { setPaper(O.k, d.pap); renderSet(); }
       else if (x.id === 'mmStart') start();
       else if (x.id === 'mmGo') resumeMock();
-      else if (x.id === 'mmBin') { const was = M; M = null; keep(); renderSet(); notice('Thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
+      else if (x.id === 'mmBin') { const was = M; stopAll(); M = null; keep(); renderSet(); notice('Thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
     } else if (view === 'paper') {
       if (M.state === 'mark' && sheetClick(cur, x, 'mm', drawSheet, (me => () => view === 'paper' && M?.state === 'mark' && M.i === me)(M.i))) return;
       if (d.mi != null) move(+d.mi);
+      else if (d.sym) symbolKey(d.sym, $('mmIn'));
+      else if (d.swap != null) { count(); if ($('mmIn')) M.a[M.i] = $('mmIn').value; M.paper = !M.paper; keep(true); render(); }
+      else if (d.phx != null) { dropPhotos(pics.splice(+d.phx, 1)); render(cur); }
+      else if (x.id === 'mmEvery') markAll();
+      else if (x.id === 'mmStop') { stopAll(); drawAll(); }
+      else if (x.id === 'mmRes') save();
       else if (x.id === 'mmPrev') move(M.i - 1);
       else if (x.id === 'mmNext') next();
       else if (x.id === 'mmEnd') ask();
       else if (x.id === 'mmMark') finish();
-      else if (x.id === 'mmGap') { if (+d.at !== M.i) move(+d.at); else { $('mmAsk').innerHTML = ''; $('mmIn').focus(); } }
-      else if (x.id === 'mmMore') { M.over = true; keep(true); pens(); $('mmIn').focus(); tick(); }
+      else if (x.id === 'mmGap') { if (+d.at !== M.i) move(+d.at); else { $('mmAsk').innerHTML = ''; $('mmIn')?.focus(); } }
+      else if (x.id === 'mmMore') { M.over = true; keep(true); pens(); $('mmIn')?.focus(); tick(); }
       else if (x.id === 'mmPause') go(from);
     } else if (d.mq) openQuestion(d.mq, 'mock');
     else if (d.mt) { const t = d.mt; if (deck(t).cards.length) deckSteps(t, 'mock')[0][1](); else { openTopic(t); go('subjects'); } }
     else if (x.id === 'mmNew') openMock(R?.k);
     if (d.mz) openResult(d.mz); else if (x.id === 'mmBack') go(from);
   });
+  holdFocus(b);
   b.addEventListener('change', e => {
     if (e.target.dataset.opt) renderSet().then(() => $('mmScope')?.focus({preventScroll:true}));   // the option you've just chosen can now come up
     else if (e.target.id === 'mmScope') { O.scope = e.target.value; renderSet().then(() => $('mmScope')?.focus({preventScroll:true})); }
-    else if (view === 'paper' && M?.state === 'mark' && sheetChange(cur, e.target, 'mm', drawSheet)) hold();
+    else if (e.target.dataset.ph != null) { if (addPhotos(pics, e.target)) { allSaid = ''; render(cur); $('mmEvery')?.focus({preventScroll:true}); } }
+    else if (view === 'paper' && M?.state === 'mark' && sheetChange(cur, e.target, 'mm', drawSheet)) { hold(); if (cur.ai) $('mmAll').innerHTML = allBox(); }
   });
   b.addEventListener('input', e => { if (e.target.id === 'mmIn' && M) { M.a[M.i] = e.target.value; grow(e.target); b.querySelector('[aria-current]')?.classList.toggle('ok', typed(M.i)); } });
   b.addEventListener('keydown', e => { if (e.target.id === 'mmIn' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); next(); } });
@@ -282,7 +334,7 @@ export function initMock() {
   addEventListener('pagehide', put); document.addEventListener('visibilitychange', () => { if (document.hidden) put(); });
 }
 function next() {
-  if (M.state === 'write') return M.i < qs.length - 1 ? move(M.i + 1) : ask();
+  if (M.state === 'write') { if (M.paper) (M.seen ||= [])[M.i] = 1; return M.i < qs.length - 1 ? move(M.i + 1) : ask(); }
   if (!canSave(cur)) return;
-  if (M.i < qs.length - 1) { hold(true); move(M.i + 1); } else save();
+  const i = rest(); if (i < 0) save(); else { hold(true); move(i); }
 }

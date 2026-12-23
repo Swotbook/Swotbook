@@ -202,8 +202,8 @@ export function gain(b, at) {
   if (seen) {
     const fresh = badges(s).filter(x => x.got && !seen.has(x.id));
     fresh.forEach(x => seen.add(x.id)); if (fresh.length) saveSeen();
-    fresh.slice(0, 2).forEach(x => msgs.push([x.kind, `New badge: ${x.name}. ${x.what}.`]));
-    if (fresh.length > 2) msgs.push(['level', `And ${fresh.length - 2} more badges. See them in Progress.`]);
+    if (fresh.length === 1) msgs.push([fresh[0].kind, `New badge: ${fresh[0].name}. ${fresh[0].what}.`]);
+    else if (fresh.length) { const n = fresh.map(x => x.name), more = n.length > 3 ? [n.length - 2 + ' more'] : n.splice(-1); msgs.push([fresh[0].kind, `${fresh.length} new badges: ${n.slice(0, 2).join(', ')} and ${more[0]}.`]); }
   }
   if (msgs.length) setTimeout(() => sfx(msgs.some(([k]) => k === 'level') ? 'level' : 'goal'), 250);
   if (msgs.length && speaker?.(msgs)) return;
