@@ -16,6 +16,7 @@ import { mountPips } from '../pip.js';
 import { unset, optionMenu } from './options.js';
 import { knownSubject, ownSubject, absorb } from '../decks.js';
 import { openCards, OTHERS } from './flashcards.js';
+import { arrive, coming } from './shared.js';
 
 /* step: 'intro', 'pick', 'start' (ready-made decks or your own) or 'opts' · draft: the subjects you're picking · typed: what's in the
    box for another subject, and why it can't be added as it is */
@@ -53,7 +54,7 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
       <div class="lpa-main">
         <p class="lpa-eye">Good evening</p>
         <p class="lpa-h">Today</p>
-        <div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
+        <div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
         <div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Further differentiation</span>
           <p>What is the derivative of sin 3x?</p>
           <div class="lpa-opts"><span>−cos 3x</span><span class="ok">3 cos 3x ${ico('check', '')}</span><span>cos 3x</span></div></div>
@@ -220,6 +221,7 @@ export function renderWelcome() {
     ${editing ? '' : '<button type="button" class="lp-back" id="wBack">Back</button>'}
     <h2 tabindex="-1">${editing ? 'Your subjects' : 'Pick your subjects'}</h2>
     <p class="note" style="margin:0 0 14px">Tap the exam board for each subject you take. Not sure which board? It’s on your specification, or ask your teacher.</p>
+    ${coming() ? `<p class="w-deck">Then <b>${esc(coming())}</b> goes in your decks.</p>` : ''}
     <div class="subjects">${SUBJECT_ORDER.map(k => {
       const C = CATALOGUE[k], on = draft[k];
       return `<div class="srow${on ? ' on' : ''}${why === k ? ' look' : ''}" style="--c:var(--${k})"><span class="sname"><span class="sw"></span>${C.name}</span>
@@ -231,7 +233,7 @@ export function renderWelcome() {
     <h3 class="yh">When do you sit your exams? <span class="note">(summer)</span></h3>
     <div class="seg years" role="group" aria-label="Exam year">${years().map(y => `<button type="button" data-y="${y}" aria-pressed="${year === y}">${y}</button>`).join('')}</div>
     ${w.length ? `<p class="warn" role="status">${w.map(esc).join('<br>')}</p>` : ''}
-    <div class="row" style="margin-top:22px"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : 'Next'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
+    <div class="row wz-go"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : 'Next'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
       <span class="note" style="margin:0">${n ? `${n} subject${n === 1 ? '' : 's'}` : 'Pick at least one subject'}${n && !year ? ' · pick your exam year' : ''}</span></div>
     ${editing ? '<p class="note">Removing a subject hides it but keeps its progress, so you can add it back.</p>' : `<p class="privacy">${configured ? 'Your progress saves on this device. Sign in to back it up and use it on your other devices.' : 'Your progress is saved on this device only. Nothing is uploaded.'}</p>`}</div></div>`;
 }
@@ -262,7 +264,7 @@ export function initWelcome() {
       await save('own');
     }
     if (t.dataset.from) await save(t.dataset.from);
-    if (t.id === 'wOpt') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); } go(editing ? back : 'today'); }
+    if (t.id === 'wOpt') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); } if (!arrive()) go(editing ? back : 'today'); }
   });
 }
 /* saves what you picked and takes you on. from: whose flashcards a new user starts with */
@@ -270,9 +272,9 @@ async function save(from) {
   const was = S.prefs.course || {};
   S.prefs.course = absorb({...draft}); S.prefs.year = year; if (from === 'own' && made().length) S.prefs.ready = 'off';
   putPrefs(); await applyCourse();
-  if (from === 'own') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); refresh(); } return openCards('new'); }
+  if (from === 'own') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); refresh(); } return arrive() || openCards('new'); }
   /* options are asked for only after picking a new subject or exam board */
   if (unset().some(o => was[o.k] !== draft[o.k])) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
-  go(editing ? back : 'today');
+  if (!arrive()) go(editing ? back : 'today');
 }
 const keepFocus = sel => $('wlc').querySelector(sel)?.focus();

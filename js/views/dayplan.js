@@ -6,23 +6,27 @@
    - Flashcards: what's due and new today, up to 30, so a few days off never leaves you with a mountain.
    - A topic: today's sessions from your calendar's plan or, without one, the topic that needs you most (focus.js).
      A day your calendar leaves free stays free.
-   - One exam question, on that topic when there is one.
+   - One exam question, on that topic when there is one. At a weekend there's time for something longer, so once a weekend it's
+     a mini mock instead or, in the ten weeks before an exam, a past paper. A paper you've timed is there until you've marked it.
    - Homework due today or tomorrow, or up to a week late.
    What was chosen for today is kept on this device (localStorage 'swotbook-today') so it doesn't change under you.
    Whether each thing is done is worked out from your saved data, so it's right on every device you use. */
-import { $, esc, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
-import { SUBJ, KEYS, topicRef, nextYear } from '../course.js';
+import { $, esc, nb, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
+import { SUBJ, KEYS, topicRef, nextYear, splitByYear, yearNow } from '../course.js';
+import { examList } from '../derive.js';
+import { seriesOf, seriesName, papersOf, short, minsOf, goes, unmarked, pct, paperName } from '../papers.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
-import { bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
+import { hasBank, bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
 import { confetti, reduced } from '../motion.js';
 import { summary, xpNow, gain, notice } from '../xp.js';
-import { suggestions, startFocus, focusOn, focusMins } from './focus.js';
+import { suggestions, startFocus, focusOn, focusMins, timing } from './focus.js';
 import { startSession, deckSteps } from './study.js';
 import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
 import { openQuestion, started } from './exam.js';
-import { mockOn, resumeMock, openMock } from './mock.js';
+import { mockOn, resumeMock, openMock, mockFor } from './mock.js';
+import { openPapers } from './questionbank.js';
 import { openTopic } from './subjects.js';
 import { openCards } from './flashcards.js';
 import { openOptions } from './welcome.js';
@@ -31,8 +35,9 @@ import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock }
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export const long = m => m < 90 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 /* day: what was chosen for today. n: flashcards to do · own: how many cards you'd made by then · t: the topic · x: topics you added · q: the exam question ·
-   not, nq: topics and questions you passed over · open: you've seen it with something left to do · fin: you finished it.
+   not, nq: topics and questions you passed over · big: a mini mock {k} or a past paper {k, e, y} for the weekend, small: you'd rather have one question · open: you've seen it with something left to do · fin: you finished it.
    sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
 let day = null, sel = '', sg = null, waiting = false;
 const failed = new Set();   // subjects whose questions couldn't load (offline)
@@ -71,10 +76,10 @@ function nextTopic() {
   return L[0]?.id;
 }
 /* is this topic's question bank here? If not it's fetched, and the plan is drawn again when it arrives */
+const fetchBank = k => { if (!waiting) { waiting = true; loadBank(k).then(() => { waiting = false; if (!bankReady(k)) failed.add(k); renderDay(); }); } };
 function ready(id) {
   const k = topicRef(id)?.k; if (!k || bankReady(k) || failed.has(k)) return true;
-  if (!waiting) { waiting = true; loadBank(k).then(() => { waiting = false; if (!bankReady(k)) failed.add(k); renderDay(); }); }
-  return false;
+  fetchBank(k); return false;
 }
 /* today's exam question: one you haven't tried on today's topic, or on the next topic that has one */
 function question() {
@@ -86,6 +91,43 @@ function question() {
   day.q = '';
   if (day.nq.length) { day.nq = []; return question(); }
   return null;
+}
+
+/* ---------- something longer, at the weekend ---------- */
+const SOON = 70, SAVE = 28;   // days before an exam: when past papers start, and when to use the newest ones
+/* the days you've done a mini mock or a paper on */
+const longOnes = k => [...S.qz.filter(z => z.g === 'mock' && (!k || z.k === k)).map(z => z.d), ...S.sess.filter(s => s.pp && (!k || s.subj === k)).map(s => s.date)];
+/* the next paper to do for an exam: the older ones first, and the newest three kept for the last few weeks */
+function nextPaper(e, n) {
+  const L = seriesOf(e.k).filter(y => y !== 's'), left = L.filter(y => !goes(e.id, y).length && !unmarked(e.id, y)), old = left.filter(y => L.indexOf(y) > 2);
+  return (n > SAVE ? old.at(-1) || left.at(-1) : left[0]) || (goes(e.id, 's').length ? '' : 's');
+}
+function bigOne() {
+  const big = day.big; if (big) return SUBJ[big.k] ? big : null;
+  const w = today().getDay(); if (day.small || w && w !== 6 || longOnes().some(d => dayDiff(d) > -4 && dayDiff(d) <= 0)) return null;
+  /* the exam that's soonest, if it's close and it has papers you haven't done */
+  const X = examList().map(e => ({e, n:e.d ? dayDiff(e.d) : -1})).filter(x => x.n > 0 && x.n <= SOON && papersOf(x.e.k).some(p => p.id === x.e.id) && !(splitByYear(x.e.k) && yearNow() === 1)).sort((a, b) => a.n - b.n);
+  for (const {e, n} of X) { const y = nextPaper(e, n); if (y) { day.big = {k:e.k, e:e.id, y}; save(); return day.big; } }
+  if (S.exq.length < 3) return null;   // a few single questions come first
+  /* otherwise a mini mock: in the subject with an exam or a mock in the next three weeks, or the one that's waited longest for one */
+  const soon = k => Math.min(99, ...examList().filter(e => e.k === k && e.d).map(e => dayDiff(e.d)).concat(S.ev.filter(v => v.t === 'mock' && v.k === k).map(v => dayDiff(v.d))).filter(n => n > 0 && n <= 21)), last = k => longOnes(k).sort().pop() || '';
+  for (const k of KEYS.filter(hasBank).sort((a, b) => soon(a) - soon(b) || last(a).localeCompare(last(b)))) {
+    if (!bankReady(k) && !failed.has(k)) { fetchBank(k); return undefined; }   // it's on its way: ask again then
+    if (bankReady(k) && mockFor(k)) { day.big = {k}; save(); return day.big; }
+  }
+  return null;
+}
+const oneQuestion = () => { day.big = null; day.small = 1; sel = 'exam'; save(); renderDay(); };
+function bigItem(b) {
+  const s = esc(SUBJ[b.k].name), one = ['Just one question', oneQuestion];
+  if (b.e) {
+    const e = papersOf(b.k).find(x => x.id === b.e), m = e && minsOf(e, b.y, S.prefs.timer === 'extra'), n = e && dayDiff(examList().find(x => x.id === e.id)?.d || T0()); if (!e) return null;
+    if (hasBank(b.k) && !bankReady(b.k) && !failed.has(b.k)) fetchBank(b.k);   // for the mini mock you could do instead
+    return {id:'pp', k:b.k, t:'Past paper', b:`${SUBJ[b.k].name} ${short(e)}, ${seriesName(b.y)}`, m, done:false, run:timing(b), s:`${s} ${esc(short(e))}, ${seriesName(b.y)}${n > 0 ? ` · ${plural(n, 'day')} to go` : ''}`,
+      go:['Open the paper', () => openPapers({k:b.k, e:b.e, y:b.y})], more:[...(hasBank(b.k) && bankReady(b.k) && mockFor(b.k) ? [['Mini mock instead', () => { day.big = {k:b.k}; sel = 'mm'; save(); renderDay(); }]] : []), one]};
+  }
+  const x = bankReady(b.k) && mockFor(b.k); if (!x) return null;
+  return {id:'mm', k:b.k, t:'Mini mock', b:`${SUBJ[b.k].name} · ${x.n} marks`, m:x.m, done:false, s:`${s} · ${x.n} marks on topics you’ve started`, go:['Set it up', () => openMock(b.k, 'today', x.scope)], more:[one]};
 }
 
 /* ---------- the plan ---------- */
@@ -125,10 +167,15 @@ export function items() {
     todayPlan().forEach((b, j) => { if (topicRef(b.t)) topic('s' + j, b.t, b.m, b.done, [`planned for ${b.at}`], [['Move to tomorrow', () => moveBlock(d, j)], ['Swap topic', () => swapBlock(d, j)]], b.at); });
     if (!hasPlan() && day.t) pick('t', day.t);
     day.x.forEach((t, j) => { if (topicRef(t)) pick('x' + j, t); });
-    const a = S.exq.filter(x => x.d === d && topicRef(x.topic)).sort((x, y) => (y.q === day.q) - (x.q === day.q) || y.at - x.at)[0], xq = a || dayOff() ? null : question();
-    if (mk || mz) ;   // a mini mock is today's exam practice
+    const a = S.exq.filter(x => x.d === d && topicRef(x.topic)).sort((x, y) => (y.q === day.q) - (x.q === day.q) || y.at - x.at)[0], pd = S.sess.filter(s => s.pp && s.date === d && SUBJ[s.subj]), big = a || mk || mz || pd.length || dayOff() ? null : bigOne(), bx = big && bigItem(big), xq = a || bx || big === undefined || pd.length || dayOff() ? null : question();
+    /* a paper you've timed and not marked, from the last week */
+    const um = S.sess.filter(s => s.pp?.e && !(s.outOf > 0) && dayDiff(s.date) > -7 && SUBJ[s.subj] && unmarked(s.pp.e, s.pp.y) === s).pop();
+    if (um) L.push({id:'pm', k:um.subj, t:'Mark your past paper', b:`${SUBJ[um.subj].name} ${paperName(um)}`, s:`${esc(SUBJ[um.subj].name)} ${esc(paperName(um))}`, m:15, done:false, go:['Add your mark', () => openPapers({k:um.subj, e:um.pp.e, y:um.pp.y})], more:[]});
+    for (const s of pd) if (s.outOf > 0) L.push({id:'pp-' + s.id, k:s.subj, t:'Past paper', b:`${SUBJ[s.subj].name} ${paperName(s)}`, m:0, done:true, note:`${pct(s)}%`});
+    if (mk || mz || pd.length && !a) ;   // a mini mock or a past paper is today's exam practice
+    else if (bx) L.push(bx);
     else if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
-    else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${plural(xq.m, 'mark')}`, m:Math.round(timeFor(xq.k, xq.m) / 60) + 1, done:false,
+    else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${nb(plural(xq.m, 'mark'))}`, m:Math.round(timeFor(xq.k, xq.m) / 60) + 1, done:false,
       s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:started(xq.id) ? ['Carry on', () => openQuestion(xq.id, 'today', true)] : ['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another one', swapQuestion], ['Mini mock', () => openMock(xq.k, 'today')]]});
     else if (waiting) L.push({id:'exam', t:'Exam question', b:'Finding one for you', s:'', m:0, done:false, wait:true, more:[]});
   }
@@ -166,12 +213,12 @@ function tickHw(h, on, el) {
 
 /* the next thing to start: what the finish screens offer, and what your buddy suggests */
 export const nextUp = () => items().find(x => !x.done && !x.hw && !x.run && !x.wait) || null;
-export const upLabel = x => x.id === 'exam' ? 'Exam question on ' + topicLabel(topicOf(day.q)) : x.topic ? `${x.m} min on ${x.t}` : x.t;
+export const upLabel = x => x.id === 'exam' ? 'Exam question on ' + topicLabel(topicOf(day.q)) : x.id === 'mm' ? `${SUBJ[x.k].name} mini mock` : x.id === 'pp' ? x.b : x.topic ? `${x.m} min on ${x.t}` : x.t;
 /* a wide button that carries you on to it, or a line to say there's nothing left */
 export function nextButton() {
   const L = items(), x = L.find(y => !y.done && !y.hw && !y.run && !y.wait);
   if (!x) return L.length && L.every(y => y.done) ? '<p class="dp-fin"><b>That’s everything for today.</b> Your plan is done.</p>' : '';
-  return `<button type="button" class="dp-next" data-dpn="${esc(x.id)}"><span><small>Next today</small><b>${esc(upLabel(x))}</b></span>${x.topic ? '' : `<em>${x.m} min</em>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button>`;
+  return `<button type="button" class="dp-next" data-dpn="${esc(x.id)}"><span><small>Next today</small><b>${esc(upLabel(x))}</b></span>${x.topic ? '' : `<em>${long(x.m)}</em>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button>`;
 }
 const startNext = id => { const x = items().find(y => y.id === id && !y.done && y.go) || nextUp(); if (x) x.go[1](); else go('today'); };
 
@@ -180,15 +227,16 @@ const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const IC = {make:svg('<path d="M12 6v12M6 12h12"/>'), opts:svg('<path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/>'), check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
   exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), mock:svg('<path d="M15 3.5H9.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V7z"/><path d="M15 3.5V7h3.5M11 11h4M11 14h3M5 8v10.5a2 2 0 0 0 2 2h8"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
+IC.mm = IC.pp = IC.pm = IC.mock;
 /* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
 const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
   : x.done ? `<span class="dp-c ok"><i>${TICK}</i><span class="sr">Done: </span></span>` : `<span class="dp-c ic">${IC[x.run ? 'run' : x.id]}</span>`;
 function row(x, open, fresh) {
   const sw = x.k ? '<span class="sw"></span>' : '', st = x.k ? ` style="--c:var(--${x.k})"` : '', due = x.due ? `<b class="${x.late ? 'late' : 'soon'}">${esc(x.due)}</b>` : '';
-  if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || x.id.startsWith('mock-') ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
-  if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? `${x.m} min` : '')}</em>${CHEV}</button></li>`;
+  if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || /^(?:mock|pp)-/.test(x.id) ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
+  if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? long(x.m) : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
-    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? ` · about ${x.m} min` : ''}</p>
+    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? ` · about ${long(x.m)}` : ''}</p>
     <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;
 }
 
@@ -196,12 +244,12 @@ let list = [], shown = '', was = '';   // what's drawn: the plan, its html and t
 export function renderDay() {
   const box = $('dayPlan'); if (!box || !KEYS.length) return;
   const L = list = items(), n = L.length, done = L.filter(x => x.done).length, all = n > 0 && done === n, mins = L.reduce((a, x) => a + (x.done || x.run ? 0 : x.m), 0);
-  const h = new Date().getHours(), about = mins ? `about ${mins} min` : '';
+  const h = new Date().getHours(), about = mins ? `about ${long(mins)}` : '';
   $('dpHi').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   $('dpSub').textContent = !n ? 'Nothing on your list today.' : all ? 'Everything on today’s list is done.' : done ? `${done} of ${n} done${about ? `, ${about} to go` : ''}` : `${plural(n, 'thing')} to do today${about ? `, ${about}` : ''}`;
   $('dpBar').innerHTML = L.map((x, i) => `<i${i < done ? ' class="ok"' : ''}></i>`).join('');
   $('dpBar').hidden = n < 2; $('dpBar').setAttribute('aria-label', `${done} of ${n} done`);
-  if (sel && !L.some(x => x.id === sel && !x.done)) sel = '';
+  if (sel && !L.some(x => x.id === sel && !x.done && !(x.id === 'pp' && x.run))) sel = '';
   const cur = sel || (focusOn() ? '' : (L.find(x => !x.done && !x.hw && !x.wait) || L.find(x => !x.done && !x.wait))?.id) || '', more = homework().length - HW;
   const html = open => (all ? finished() : !n ? empty() : '') + (n ? `<ol class="dp">${L.map(x => row(x, x.id === cur, open)).join('')}</ol>` : '')
     + (more > 0 ? `<p class="dp-more"><button type="button" class="ghost x" data-go="homework">${more} more due soon in Homework</button></p>` : '');

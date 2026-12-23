@@ -70,7 +70,7 @@ const KNOWN = {ma:/^(?:a[ -]?level )?math(?:s|ematics)?$/i, ph:/^physics$/i, ch:
 export const knownSubject = name => Object.keys(KNOWN).find(k => KNOWN[k].test(name.trim())) || '';
 /* the entry for one of your own subjects, in the first colour you aren't using */
 export function ownSubject(name, course = S.prefs.course || {}) {
-  const n = tidy(name, 40), k = ownKey(n), used = new Set(Object.values(course).map(v => v?.c)); let c = 1;
+  const n = tidy(String(name).replace(/[<>"]/g, ''), 40) || 'My subject', k = ownKey(n), used = new Set(Object.values(course).map(v => v?.c)); let c = 1;
   while (used.has(c) && c < OWN_COLOURS) c++;
   return {k, v:{n:n.charAt(0).toUpperCase() + n.slice(1), c, ex:2}};
 }

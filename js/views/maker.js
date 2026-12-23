@@ -12,7 +12,8 @@ import { SUBJ, KEYS, topicRef, ownDecks } from '../course.js';
 import { refresh, topicLabel } from '../store.js';
 import { deck } from '../srs.js';
 import { newDeck, saveDeck, deleteDeck, deckById, addCards, deleteCard, MAX_NAME, MAX_NOTES } from '../decks.js';
-import { notesToCards, titleOf, parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { notesToCards, setIn, titleOf, parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { deckIn, readDeck } from '../share.js';
 import { readPhotos } from '../ocr.js';
 import { takeFiles, isPdf, isPic } from '../files.js';
 import { guessTopic } from '../whichdeck.js';
@@ -84,7 +85,7 @@ const notesBody = () => `<div class="mk-scan">
       <label class="filebtn">${M.pics.length ? 'Add another photo' : 'Scan photos or choose a PDF'}<input type="file" id="mkPic" accept="image/*,application/pdf,.pdf" multiple ${M.busy ? 'disabled' : ''}></label>
       ${M.pics.length ? `<ul class="mk-pics">${M.pics.map((p, i) => `<li><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="mk-rm" data-mkrm="${i}" aria-label="Remove photo ${i + 1}" ${M.busy ? 'disabled' : ''}>×</button></li>`).join('')}</ul>` : ''}
     </div>
-    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste or type your notes here. A set from Quizlet or Anki works too.&#10;Osmosis is the movement of water across a partially permeable membrane.&#10;Catalyst – speeds up a reaction without being used up" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
+    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste or type your notes here. A set from Quizlet or Anki, or the link to a friend’s deck, works too.&#10;Osmosis is the movement of water across a partially permeable membrane.&#10;Catalyst – speeds up a reaction without being used up" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
     ${go(M.pics.length && !(claude() && imgMax > 0) ? 'Read photos and make cards' : 'Make cards')}`;
 /* with Claude: it looks the video up, or follows the transcript. Without: a box to write notes in while you watch */
 const videoBody = () => !M.v ? '' : claude() ? `
@@ -168,6 +169,9 @@ async function make() {
   if (M.busy) { M.busy.abort(); return; }
   if (M.mode === 'video') return makeVideo();
   if (!M.text.trim() && !M.pics.length) { say('Scan a photo or paste some notes first.'); $('mkText')?.focus(); return; }
+  if (deckIn(M.text)) return fromLink();
+  const set = !M.pics.length && setIn(M.text);
+  if (set) { place(M.text); setCards(set, 'notes'); M.msg = ''; renderMaker(true); show(); return; }   // already cards: nothing to work out
   const ctl = M.busy = new AbortController(), me = M, picsAI = claude() && imgMax > 0;
   renderMaker(true);
   try {
@@ -208,6 +212,15 @@ async function make() {
   } finally {
     if (M === me) { M.busy = null; renderMaker(true); if (M.cards?.length) show(); }
   }
+}
+
+/* a friend's deck, from its link: pasted here because the copy inside Claude, or the app on a phone, can't open one itself */
+async function fromLink() {
+  const me = M, d = await readDeck(deckIn(M.text)); if (M !== me) return;
+  if (!d) { say('That deck link has been cut short. Ask for it again, or for the cards as text.'); return; }
+  const k = d.k && KEYS.includes(d.k) ? d.k : KEYS.find(x => norm(SUBJ[x].name) === norm(d.s)); M.text = '';
+  if (M.to === 'new' && !M.named) { M.n = d.n; M.named = true; } if (k && !M.filed) { M.k = k; M.filed = true; }
+  setCards(d.cards, 'notes'); M.msg = ''; renderMaker(true); show();
 }
 
 /* ---------- from a video ---------- */

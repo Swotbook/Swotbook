@@ -10,7 +10,7 @@ import { coming, upRow, openCalendar } from './calendar.js';
 import { ticking } from './focus.js';
 import { openPapers } from './questionbank.js';
 
-export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${SUBJ[k].name}</option>`).join(''); if (val) el.value = val; }
+export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${esc(SUBJ[k].name)}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
 export function fillSubjects(el) { const sig = KEYS.join(); if (el.dataset.sig === sig) return; const v = el.value; selOpts(el, KEYS.includes(v) ? v : KEYS[0]); el.dataset.sig = sig; }
 export function topicOpts() {

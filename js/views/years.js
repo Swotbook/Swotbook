@@ -1,6 +1,7 @@
 /* The Year 1 / Year 2 switch, for a subject whose topics are split by year (Maths). Flashcards and Subjects share it, so
    they show the same year, starting with the one you're in. While you're in Year 1 the Year 2 topics wait (nextYear in
    js/course.js): their side of the switch says so, and lets you start on them early. */
+import { esc } from '../util.js';
 import { SUBJ, splitByYear, yearNow, schoolYear, topicRef } from '../course.js';
 import { S, putPrefs, refresh } from '../store.js';
 import { notice } from '../xp.js';
@@ -19,7 +20,7 @@ export const yearWaits = k => !splitByYear(k) || yearNow() === 2 || yearShown() 
   : `<div class="yr-wait"><p>These wait until you start Year 2, so they’re not in your daily review or your plan. You can still open any of them.</p><button type="button" class="ghost x" data-yradd>Add them now</button></div>`;
 
 /* which years you're learning, as a menu for Settings */
-export const yearMenu = k => !splitByYear(k) ? '' : `<label class="ms-opt"><span>Topics in your reviews and plan</span><select data-yrset aria-label="${SUBJ[k].name} topics in your reviews and plan"><option value="1">Year 1</option><option value="2" ${yearNow() === 2 ? 'selected' : ''}>Year 1 and Year 2</option></select></label>`;
+export const yearMenu = k => !splitByYear(k) ? '' : `<label class="ms-opt"><span>Topics in your reviews and plan</span><select data-yrset aria-label="${esc(SUBJ[k].name)} topics in your reviews and plan"><option value="1">Year 1</option><option value="2" ${yearNow() === 2 ? 'selected' : ''}>Year 1 and Year 2</option></select></label>`;
 function setYears(both) { S.prefs.y2 = both ? 'on' : 'off-' + schoolYear(); putPrefs(); refresh(); }
 
 export function initYears() {

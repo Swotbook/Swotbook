@@ -13,7 +13,7 @@ import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
 import { openTopic } from './subjects.js';
 import { norm } from '../parsecards.js';
-import { show } from '../maths.js';
+import { show, lines } from '../maths.js';
 import { newDeck, knownSubject, addSubject, setBoard, MAX_NAME } from '../decks.js';
 import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 import { startMaker, renderMaker, initMaker } from './maker.js';
@@ -159,7 +159,7 @@ function renderFind() {
   picking = was;
 }
 /* cards as rows that open their deck */
-const cardList = (cs, foot = where) => `<ul class="fc-list">${cs.map(c => `<li><button type="button" data-deck="${esc(c.topic)}"><b>${show(c.q, c.k)}</b><span>${show(short(c), c.k)}</span><em>${foot(c)}</em></button></li>`).join('')}</ul>`;
+const cardList = (cs, foot = where) => `<ul class="fc-list">${cs.map(c => `<li><button type="button" data-deck="${esc(c.topic)}"><b>${show(c.q, c.k)}</b><span>${lines(short(c), c.k)}</span><em>${foot(c)}</em></button></li>`).join('')}</ul>`;
 
 /* your trickiest cards, or the ones you added to ready-made decks */
 function renderList() {

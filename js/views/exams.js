@@ -33,7 +33,7 @@ export function renderExams() {
   const M = editing ? [] : S.ev.filter(v => v.t === 'mock' && evEnd(v) >= T0()).sort((a, b) => a.d.localeCompare(b.d) || (a.at || a.s || '').localeCompare(b.at || b.s || ''));
   $('exTitle').textContent = M.length ? 'Exams' : `Exams, summer ${yr()}`;
   $('exMocks').innerHTML = M.length ? `<h3 class="ex-h">Mocks</h3><ol class="exl">${M.map(v => `<li style="--c:var(--${SUBJ[v.k] ? v.k : 'acc'})">${when(v.d)}
-      <span class="p"><button type="button" class="ex-m" data-exm="${esc(v.d)}">${esc(evName(v).replace(/ mock$/i, ''))}</button><small>${[wd(v.d), v.at || v.s].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="p"><span class="sw"></span><button type="button" class="ex-m" data-exm="${esc(v.d)}">${esc(evName(v).replace(/ mock$/i, ''))}</button><small>${[wd(v.d), v.at || v.s].filter(Boolean).map(esc).join(' · ')}</small></span>
       <span class="left">${away(dayDiff(v.d))}</span></li>`).join('')}</ol><h3 class="ex-h">Summer ${yr()}</h3>` : '';
   $('exTip').hidden = !editing; $('exMore').hidden = true;
   $('exEdit').textContent = editing ? 'Done' : 'Edit dates'; $('exEdit').hidden = set === 0 && exEdit === null;
@@ -47,7 +47,7 @@ export function renderExams() {
     const n = dayDiff(e.d), p = parts(e);
     return `<li class="${n < 0 ? 'past' : ''} ${nx && nx.id === e.id ? 'next' : ''}" style="--c:var(--${e.k})">
       ${when(e.d)}
-      <span class="p">${esc(p.name)}<small>${[wd(e.d), e.s, p.sub, e.len].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="p"><span class="sw"></span>${esc(p.name)}<small>${[wd(e.d), e.s, p.sub, e.len].filter(Boolean).map(esc).join(' · ')}</small></span>
       <span class="left">${away(n)}</span></li>`;
   }).join('');
   const miss = KEYS.map(k => [k, L.filter(e => e.k === k && !e.d)]).filter(([, m]) => m.length);

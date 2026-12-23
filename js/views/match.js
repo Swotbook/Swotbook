@@ -8,7 +8,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { reduced, confetti } from '../motion.js';
 import { xpNow, gain, matchLeft } from '../xp.js';
 import { sfx } from '../sound.js';
-import { show } from '../maths.js';
+import { show, lines } from '../maths.js';
 
 const N = 5, SLIP = 2000, BK = 'swotbook-match';
 const norm = s => String(s).trim().toLowerCase().replace(/[.\s]+$/, '');
@@ -75,7 +75,7 @@ function finish() {
     if (!M?.ms) return;
     $('mtBox').innerHTML = `<div class="qcard mt-end"><p class="note">${best && old ? 'New best time' : best ? 'Your first time on this one' : `Best ${secs(old)}`}</p>
       <h2 id="mtDone" tabindex="-1">${secs(M.ms)}</h2><p class="note">${M.slips ? `${M.slips} ${M.slips === 1 ? 'slip' : 'slips'}, ${M.slips * 2} seconds added.` : 'No slips.'}${x ? ` +${x} XP` : ''}</p>
-      ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${show(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
+      ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
       <div class="row"><button type="button" id="mtAgain">Play again</button><button type="button" class="ghost" id="mtBack">Done</button></div></div>`;
     $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('land');
     gain(b, $('mtDone')); refresh();

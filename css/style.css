@@ -105,7 +105,7 @@ details[open]>summary::before{content:'−'}
 .hw .t{font-weight:500}
 .hw .m{grid-column:2/4;font-size:13px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* homework tab */
-.hwtools{margin-bottom:14px}
+.hwtools{margin-bottom:26px}
 .drawer{margin-bottom:18px}
 .grp{display:flex;align-items:center;gap:8px;margin:22px 0 2px;font-size:13px;font-weight:600;color:var(--mut)}
 .grp span{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
@@ -124,14 +124,12 @@ details[open]>summary::before{content:'−'}
 /* exams */
 /* exams: timeline of dated papers */
 .exl{list-style:none;margin:0;padding:0}
-.exl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);position:relative}
-.exl li::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--c)}
+.exl li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .exl .d{text-align:center;font:700 26px/1 var(--hfont)}
 .exl .d small,.exl .p small,.exedit small{display:block;font:500 13px/1.35 Inter,sans-serif;color:var(--mut);margin-top:3px}
 .exl .p{font-weight:600}
 .exl .left{font-size:14px;font-weight:600;white-space:nowrap}
-.exl li.next{background:var(--mint2);border-radius:14px;border-bottom-color:transparent;margin:0 -14px;padding-left:28px;padding-right:14px}
-.exl li.next::before{left:14px}
+.exl li.next{background:var(--mint2);border-radius:14px;border-bottom-color:transparent;margin:0 -14px;padding-left:14px;padding-right:14px}
 .exl li.next .left{color:var(--ink)}
 .exl li.past{opacity:.5}
 .missing{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px}
@@ -230,8 +228,8 @@ label.filebtn input{position:absolute;inset:0;width:100%;min-height:0;padding:0;
 .a.short{--tfont:var(--hfont);font:700 clamp(24px,3.4vw,32px)/1.25 var(--hfont);letter-spacing:var(--hls);text-wrap:balance}
 .swork{margin:14px 0 0}
 .swork summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--acc-ink);font-size:15px;font-weight:600;cursor:pointer}
-.swork p{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--card2);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:15px;line-height:1.55}
-.yours{font-size:15px;color:var(--mut);margin:0 0 14px;white-space:pre-wrap;border-left:3px solid var(--line);padding-left:12px}
+.swork p{margin:6px 0 0;padding:12px 14px;background:var(--card2);border-radius:var(--r-sm);font-size:15px;line-height:1.55}
+.yours{font-size:15px;color:var(--mut);margin:0 0 14px;white-space:pre-wrap}
 .rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rate button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;line-height:1.2;padding:0 8px;background:transparent;color:var(--ink);border-color:var(--line)}
 .rate small{font-weight:500;font-size:13px;color:var(--mut);margin-top:3px}
@@ -357,7 +355,7 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .picker{max-width:760px}
 .subjects{display:grid;gap:8px}
 .srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
-.srow.on{border-color:var(--c);box-shadow:inset 4px 0 0 var(--c)}
+.srow.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
 .sname{display:flex;align-items:center;font-weight:600}
 .sname .sw{background:var(--c)}
 .srow:not(.on) .sname{color:var(--mut)}
@@ -367,12 +365,14 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
 .years button{min-height:44px}
 .yh .note{font:500 14px Inter,sans-serif}
-.warn{margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--amb);background:color-mix(in srgb,var(--amb) 14%,var(--card));border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:14px;font-weight:500}
+.warn{margin:16px 0 0;padding:10px 14px;background:color-mix(in srgb,var(--amb) 14%,var(--card));border-radius:var(--r-sm);font-size:14px;font-weight:500}
 @media(max-width:480px){.srow{padding:10px 12px}.srow .seg{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.srow .seg button{padding:0 6px}}
 /* a subject that isn't listed, and the choice of whose decks to start with */
 .srow-own{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mut)}
 .srow.look{border-color:var(--tint);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 25%,transparent)}
 .srow-add{border-style:dashed}
+.w-deck{margin:0 0 14px;padding:10px 14px;border-radius:var(--r-sm);background:var(--mint2);font-size:15px}
+.wz-go{margin-top:22px;align-items:center}
 .srow-add label.sname{flex:none;font-size:16px;color:var(--ink)}
 .w-add{display:flex;flex:1 1 260px;gap:8px;max-width:360px}
 .srow-add .note{flex-basis:100%;margin:2px 0 0;font-size:14px}
@@ -470,7 +470,7 @@ textarea.lines[readonly]{color:var(--mut)}
 .mgrid h4 small{font-size:14px;font-weight:400;color:var(--mut)}
 .mgrid .onp{margin:0;color:var(--mut);font-size:15px}
 .mgrid section>.note{margin:0 0 8px}
-.yourans{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;padding:12px 14px;border-left:3px solid var(--pen);background:hsl(221 60% 97%);border-radius:0 8px 8px 0;max-height:460px;overflow:auto}
+.yourans{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;padding:12px 14px;background:hsl(221 60% 97%);border-radius:12px;max-height:460px;overflow:auto}
 .mnote{margin:0 0 6px}
 .ms{list-style:none;margin:0;padding:0}
 .ms li{border-bottom:1px solid var(--line)}
@@ -489,17 +489,36 @@ textarea.lines[readonly]{color:var(--mut)}
 .lvl span{grid-column:2;color:var(--mut)}
 .model summary{min-height:40px}
 .model p{margin:4px 0 0;line-height:1.6}
-.tip{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--margin);background:var(--card2);border-radius:0 8px 8px 0;font-size:15px}
+.tip{margin:14px 0 0;padding:12px 14px;background:var(--card2);border-radius:12px;font-size:15px}
 /* result */
 .xres{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
 .xres .big{font-size:clamp(56px,9vw,84px)}
 .xres .pct{font:700 clamp(24px,3vw,32px)/1 var(--hfont);color:var(--mut)}
 .xdone .block{border-top:1px solid var(--line);margin-top:18px}
-.sugg{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);margin-left:4px}
-/* after a mark: three even buttons, with "suggested" as a tab on the top edge of one */
-.xdone .conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:440px;padding-top:10px}
-.xdone .conf button{position:relative;justify-content:center}
-.xdone .conf .sugg{position:absolute;top:-10px;left:50%;transform:translateX(-50%);margin:0;padding:0 6px;background:var(--card);font-size:13px;line-height:18px;white-space:nowrap}
+/* after a mark: three even buttons, and which one the mark suggests */
+.xdone .conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:440px}
+.xdone .conf button{justify-content:center}
+.xdone .conf+.note{margin:10px 0 0}
+.xmore{margin:16px 0 0;color:var(--mut);font-size:14px}
+.xwas{margin:0 0 16px;font-size:15px}
+/* looking back at an answer (js/views/lookback.js): the points you got are ticked, the ones you didn't have an empty ring */
+.ms.look li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:9px 0;font-size:15px;line-height:1.5}
+.ms.look .pt{position:relative;top:4px;width:20px;height:20px;border:2px solid var(--line);border-radius:50%}
+.ms.look .got .pt{border:0;background:var(--grn)}
+.ms.look .pt svg{display:block;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.miss .ms.look li,.ms.look li:not([class]){grid-template-columns:auto minmax(0,1fr)}
+.miss .ms.look{margin:0 0 12px}.miss>.note{margin:0 0 12px}
+.xlook:focus{outline:none}
+.mk-in{display:flex;align-items:center;min-height:36px}.note.mk-in{margin:0}
+.xlook .mgrid [data-mkcard],.xlook .note.mk-in{margin:6px 0 10px}
+.xgoes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.xgoes [aria-pressed=true]{border-color:var(--ink);background:var(--card2)}
+.lk-lv{display:grid;gap:2px;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15px}
+.lk-lv span{color:var(--mut);font-size:14px}
+.mm-tap{margin:-4px 0 10px}
+/* an answer on more than one line keeps its lines, on a card or as an option */
+.face .q,.qback,.face .a,.qzopts button{white-space:pre-line}
+.ln{display:block}.ln+.ln{margin-top:.5em}
 @media(max-width:480px){.clock{font-size:26px}.qn{min-width:40px;height:40px;font-size:18px}textarea.lines{--lh:34px;font-size:16px}}
 
 /* the focus timer, floating in the corner while you're on another tab */
@@ -549,8 +568,8 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 .lv-facts b{color:var(--ink)}
 .lv-facts .ico{width:18px;height:18px;color:hsl(221 20% 72%)}
 .lv-facts li.lit .ico{color:var(--amb)}
-.lv-facts li:nth-child(2) .ico{color:var(--amb)}
-.lv-facts li:nth-child(3) .ico{color:#74b1dc}
+.lv-facts li.best .ico{color:var(--amb)}
+.lv-facts li.rest .ico{color:#74b1dc}
 .heat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 6px;width:100%}
 .hm-mo{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;font-size:13px;line-height:1.3;color:var(--mut)}
 .hm-mo span{white-space:nowrap}
@@ -624,8 +643,8 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 .qzopts button.wrong .k{border-color:var(--red);background:var(--red);color:#fff}
 .qzopts button.dim{color:var(--mut)}
 .qzopts button[aria-disabled]{cursor:default}
-.qzwork{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--c,var(--line));background:var(--card2);border-radius:0 var(--r-sm) var(--r-sm) 0}
-.qzwork b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.qzwork{margin:14px 0 0;padding:12px 14px;background:var(--card2);border-radius:var(--r-sm)}
+.qzwork b{display:block;font-size:14px;font-weight:600;color:var(--mut)}
 .qzwork p{margin:4px 0 0;font-size:15px;line-height:1.5}
 .qzfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;min-height:48px;margin-top:16px}
 .qzfb{margin:0;flex:1 1 260px;font-size:16px}
@@ -851,6 +870,28 @@ label.fc-join{margin:14px 0 0;color:var(--mut)}
 .dk-head .row{margin:18px 0 0}
 .dk-name{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .dk-name h2{overflow-wrap:anywhere}
+.dk-acts{display:flex;flex:none;gap:8px}
+.dk-share{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.dk-share p{margin:0;max-width:62ch;font-size:15px;line-height:1.5}
+.dk-share .row,.dk-head .dk-share .row{margin:12px 0 10px}
+.dk-share .note{font-size:14px}
+.dk-share label{display:grid;gap:6px}
+.dk-share textarea{width:100%;font-size:14px}
+/* a deck a friend sent */
+dialog.sheet.shd{width:min(460px,calc(100vw - 32px))}
+@media(max-width:600px){dialog.sheet.shd{width:100vw;max-width:100vw;padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+.shd h2:focus{outline:none}
+.shd-n b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.shd-n span{display:flex;align-items:center;margin-top:2px;font-size:14px;color:var(--mut)}
+.shd-l{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.shd-l li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.shd-l b{display:block;font-weight:600}
+.shd-l span{color:var(--mut)}
+.shd .note{margin:8px 0 0}
+.shd-p{margin:16px 0 0;font-size:15px;line-height:1.5}
+.shd-to:not(:empty){margin:16px 0 0}
+.shd-to label{display:grid;gap:6px}
+.shd .row{margin-top:18px}
 .dk-sub{display:flex;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mut)}
 .dk-edit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .dk-edit .row{grid-column:1/-1;margin:2px 0 0}
@@ -1157,7 +1198,7 @@ label.mk-keep{flex-direction:row;align-items:center;gap:10px;margin:14px 0 0;fon
 .tt-exam{justify-self:start;margin:0;padding:4px 12px;border-radius:var(--pill);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
 .tt-day .empty{padding:4px 0}
 .tt-blocks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.tt-blocks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px}
+.tt-blocks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tt-blocks li.done .tt-main{opacity:.55}
 .tt-blocks li.done .tt-topic{text-decoration:line-through}
 .tt-tick{display:flex;flex:none}
@@ -1166,7 +1207,7 @@ label.mk-keep{flex-direction:row;align-items:center;gap:10px;margin:14px 0 0;fon
 .tt-time{font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .tt-topic,.tt-topic:hover{min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;font-size:15px;text-align:left;white-space:normal;filter:none}
 .tt-topic:hover{text-decoration:underline}
-.tt-how{display:flex;align-items:center;font-size:13px;color:var(--mut)}
+.tt-how{display:flex;align-items:baseline;font-size:13px;color:var(--mut)}
 .tt-blocks li>.x,.tt-btns .x{min-height:34px}
 .tt-empty{max-width:680px}
 .tt-empty p{margin:8px 0 0;color:var(--mut)}
@@ -1436,7 +1477,7 @@ body:has(.fpill:not([hidden])) .pip-dock{bottom:max(64px,calc(env(safe-area-inse
 .pip-fit[aria-disabled=true]{color:var(--mut)}.pip-fit[aria-disabled=true] .pip-por{opacity:.42;filter:grayscale(1)}
 .pip-fit small{min-height:15px;font-size:11.5px;font-weight:500;color:var(--mut)}
 .pip-menu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--tint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pip-card{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--card2)}
+.pip-card{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--card2)}
 .pip-chip{margin:0 0 6px;color:var(--mut);font-size:13px}
 .pip-q{margin:0;font-weight:600}
 .pip-a{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
@@ -1700,7 +1741,7 @@ dialog.sheet.acct{width:min(440px,calc(100vw - 32px))}
 .tt-pager .hicon,.cal-nav .hicon{width:36px;height:36px}
 .tt-pager .hicon svg,.cal-nav .hicon svg{width:18px;height:18px}
 .tt-ev{justify-self:start;margin:0;padding:4px 12px;border-radius:var(--pill);background:var(--card2);color:var(--ink);font-size:13px;font-weight:600}
-.tt-ev.mock,.tt-ev.due{background:color-mix(in srgb,var(--c,var(--amb)) 18%,var(--card));box-shadow:inset 3px 0 0 var(--c,var(--amb))}
+.tt-ev.mock,.tt-ev.due{background:color-mix(in srgb,var(--c,var(--amb)) 20%,var(--card))}
 .tt-ev.hol{background:color-mix(in srgb,var(--tint) 12%,var(--card))}
 .tt-ev.busy{background:repeating-linear-gradient(135deg,var(--card2) 0 6px,var(--card) 6px 12px);box-shadow:inset 0 0 0 1px var(--line)}
 
@@ -1755,14 +1796,12 @@ dialog.sheet.acct{width:min(440px,calc(100vw - 32px))}
 .cal-ag h4{display:flex;align-items:baseline;gap:4px;margin:18px 0 8px}
 .cal-ag h4 .h2n{font-size:13px}
 .cal-list,.cal-done{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-.cal-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px 9px 12px;border:1px solid var(--line);border-left:4px solid var(--c,var(--lines));border-radius:10px}
-.cal-li.mock,.cal-li.due{border-left-color:var(--c,var(--amb))}
-.cal-li.hol{border-left-color:var(--tint)}
+.cal-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:10px}
 .cal-li .t{display:grid;gap:1px;min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .cal-li small{font-size:12.5px;font-weight:500;color:var(--mut)}
 .cal-li.done .t{text-decoration:line-through;color:var(--mut)}
 .cal-li .x{min-height:32px}
-.cal-tag{padding:3px 7px;border-radius:5px;background:var(--card2);color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.cal-tag{padding:3px 7px;border-radius:5px;background:var(--card2);color:var(--mut);font-size:12px;font-weight:600}
 .cal-li.x .cal-tag{background:var(--c);color:var(--on-c)}
 .cal-li.mock .cal-tag,.cal-li.due .cal-tag{background:color-mix(in srgb,var(--c,var(--amb)) 20%,var(--card));color:var(--ink)}
 .cal-ag .tt-blocks{grid-template-columns:minmax(0,1fr)}
@@ -1861,14 +1900,38 @@ button.danger{color:var(--red-t)}
   .tt-bars small{white-space:normal}
 }
 /* ===== Working screens: a study session, quiz, exam question or Match ===== */
-.sbar .note{white-space:nowrap}
+/* the bar at the top: the way out, how far you are, and your pet looking over the card's edge. The count is beside the button,
+   so your pet's words only ever cover the end of the line */
+.sbar .note{margin:0;white-space:nowrap}
+.sbx svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sundo{margin:12px 0 0;text-align:center}
+.sundo .lk{padding:8px 12px;color:var(--mut);font-size:14px;font-weight:500}
+@media(max-width:599.98px){
+  button.sbx,button.sbx:hover{justify-content:center;width:44px;min-height:44px;padding:0;margin:0 -12px 0 -16px;border-color:transparent;background:none;color:var(--mut)}
+  .sbx svg{display:block;margin:auto}.sbx span{display:none}
+}
 .flip{position:relative;touch-action:pan-y}
 .swl{position:absolute;top:64px;z-index:3;padding:6px 14px;border:3px solid;border-radius:10px;background:var(--card);font-size:20px;pointer-events:none}
 .swl-y{left:18px;color:var(--grn);transform:rotate(-10deg);opacity:var(--y,0)}
 .swl-n{right:18px;color:var(--red);transform:rotate(10deg);opacity:var(--n,0)}
 .sgo{margin-top:16px;align-items:center}
+/* a flashcard looks like one: the same height whichever side is up, what's on it in the middle, the buttons along the bottom.
+   On a phone it fills the screen, so the buttons are by your thumb. A question with options is the same height, with the
+   feedback and Next at the bottom */
+.study,.quiz{--cardh:clamp(340px,60vh,520px)}
+.face,.qcard.qz:not(.qzend){display:flex;flex-direction:column;min-height:var(--cardh)}
+.face .q,.qback{margin-top:auto}
+.face .q{margin-bottom:auto;padding:10px 0;font-size:clamp(23px,2.5vw,30px);line-height:1.3;text-align:center;text-wrap:balance}
+.face .q.long{font-size:clamp(19px,2vw,23px);line-height:1.5;text-align:left;text-wrap:pretty}
+.face .sgo,.face .rate,.qcard.qz:not(.qzend) .qzfoot{margin-top:auto}
+.face .sgo{padding-top:16px}
+.face>.note{margin-top:auto!important;padding-top:18px}.face>.note+.rate{margin-top:0}
+.qcard.qz:not(.qzend) .qzfoot{padding-top:16px}
+.face.mid .qback,.face.mid .a,.face.mid .sx,.face.mid #sWork>summary{text-align:center}
+.face.mid .qback{max-width:56ch;margin-left:auto;margin-right:auto}
+.face.mid #sWork{display:grid;justify-items:center}.face.mid #sWork>p{justify-self:stretch}
+.swork .hi,.swork[open] .sh{display:none}.swork[open] .hi{display:inline}
 #sFront.tap{cursor:pointer}
-#sFront.tap .q{min-height:5.2em}
 #sTypeT,#sTypeT:hover,#sKnow,#sKnow:hover{border-color:transparent;background:none;color:var(--mut)}
 /* a new card, shown with its answer before it's asked */
 .flip.see .qback{color:var(--ink);font-size:clamp(20px,2.4vw,24px);font-weight:600;line-height:1.35}
@@ -1879,13 +1942,19 @@ button.danger{color:var(--red-t)}
 body.focusing .side,body.focusing .nav,body.focusing .foot{display:none}
 /* saving, sharing and feedback: on Today and in Settings, not under every page */
 body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
-@media(min-width:900px){body.focusing .app{display:block}body.focusing .pane{min-height:100vh}}
+@media(min-width:900px){
+  body.focusing .app{display:block}body.focusing .pane{min-height:100vh}
+  body.focusing:is([data-tab=study],[data-tab=quiz]) .pane{padding-top:clamp(20px,calc((100vh - 620px)/3),110px)}
+  .face .sgo{justify-content:center}
+}
 @media(max-width:899.98px){
   /* the header is short except on Today */
   body:not([data-tab=today]) .side .kpis,body:not([data-tab=today]) #today{display:none}
   body.focusing{padding-bottom:env(safe-area-inset-bottom)}
   body.focusing .pane{padding-top:max(14px,env(safe-area-inset-top))}
   body.focusing .pip-dock{bottom:0}
+  /* a result: room for your pet below it, so the last link is never underneath */
+  body.focusing .pane:has(.xres,.xlook,.qzend,#lDone:not([hidden])){padding-bottom:132px}
   body.focusing .fpill{bottom:max(14px,env(safe-area-inset-bottom))}
   body.focusing .toasts,body.focusing:has(.fpill:not([hidden])) .toasts{top:max(10px,env(safe-area-inset-top));bottom:auto}
   /* once the work is done the result is at the top, so they go to the bottom, clear of your buddy */
@@ -1909,22 +1978,14 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
 #fcHome>.secthead h2,#qbHome>.secthead h2,.dk-view h2{font-size:26px;letter-spacing:-.02em}
 .dk-view .dk-head h2{font-size:24px}
 @media(max-width:899.98px){
-  /* studying on a phone: the card fills the screen, with the buttons down by your thumb */
-  .face{display:flex;flex-direction:column;min-height:min(72svh,620px)}
-  .face .sgo,.face .rate{margin-top:auto}
-  .face>.note{margin-top:auto!important}.face>.note+.rate{margin-top:0}
+  .study,.quiz{--cardh:min(72svh,620px)}
   .sgo button:first-child{min-height:52px}
-  .face #sMet{margin-top:auto;padding-top:20px}
-  /* the same for a question with options: the feedback and Next stay at the bottom */
-  .qcard.qz:not(.qzend){display:flex;flex-direction:column;min-height:min(72svh,620px)}
-  .qcard.qz:not(.qzend) .qzfoot{margin-top:auto;padding-top:16px}
 }
 @media(max-width:600px){.qzfoot button{flex:1 1 100%;min-height:52px}}
 @media(max-width:600px){
-  .exl li.next{margin:0 -8px;padding-left:22px;padding-right:12px}.exl li.next::before{left:8px}
+  .exl li.next{margin:0 -10px;padding-left:10px;padding-right:10px}
   /* smaller than 16px and an iPhone zooms the page in */
   #impText,#bkText,textarea.code{font-size:16px}
-  #sFront.tap .q{display:grid;align-content:center;flex:1;min-height:0;font-size:24px;line-height:1.3;text-align:center;text-wrap:balance}
 }
 .main-col,#p-welcome{overflow-x:clip}   /* nothing that moves near the edge can make the page scroll sideways */
 .dk-cards em{font-style:normal;font-size:13px}
@@ -1952,7 +2013,7 @@ body>.sr{top:0;margin:0}
 .dp-c input:focus-visible+i{outline:3px solid var(--ma);outline-offset:2px}
 .dp-t{flex:1;display:grid;gap:2px;min-width:0;margin:0}
 .dp-t b{font-weight:600}
-.dp-t>span{display:flex;align-items:center;font-size:13.5px;color:var(--mut)}
+.dp-t>span{display:flex;align-items:baseline;font-size:13.5px;color:var(--mut)}
 .dp-row,.dp-row:hover,.dp-row:disabled{flex:1;display:flex;align-items:center;gap:12px;min-height:64px;margin-right:-20px;padding:10px 20px 10px 0;border:0;border-radius:0;background:none;color:var(--ink);font-size:16px;font-weight:400;text-align:left;white-space:normal;opacity:1;filter:none}
 .dp-row em,.dp-i.done>em{flex:none;font-style:normal;font-size:13.5px;font-weight:500;color:var(--mut);white-space:nowrap}
 .dp-i:has(.dp-row:hover:not(:disabled)){background:color-mix(in srgb,var(--ink) 3%,var(--card))}
@@ -1993,7 +2054,8 @@ body>.sr{top:0;margin:0}
   .dp-row,.dp-row:hover,.dp-row:disabled{margin-right:-16px;padding-right:16px}
   .dp-i.on{flex-wrap:wrap}
   .dp-i.on .row button:first-child:not(.ghost){flex:1 1 100%;min-height:48px}
-  .dp-i.on .row button:first-child:not(.ghost)+.ghost{margin-left:-12px}
+  .dp-i.on .row{gap:4px 24px}
+  .dp-i.on .row .ghost,.dp-i.on .row .ghost:hover{padding:0;background:none}   /* words in line with the ones above, however they wrap */
 }
 @media(prefers-reduced-motion:no-preference){
   .dp-i.fresh .dp-t{animation:dp-open .24s ease both}
@@ -2072,6 +2134,14 @@ body>.sr{top:0;margin:0}
 .week .hm-tip>span{display:block}
 .week .hm-tip .sw{display:inline-block}
 .pg-wk .hicon:disabled{opacity:.35}
+/* a chart with nothing to show is a line of text instead */
+.pg-2 .panel.none :is(.week,.daylab,.legend,.cal-nav){display:none}
+.pg-2 .panel.none .td-h{margin:0}
+.pg-new{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:28px;padding:20px}
+.pg-new h3{margin:0 0 4px}.pg-new p{margin:0;color:var(--mut);font-size:15px;max-width:52ch}
+.pg-t .none,.pg-t .none small{color:var(--mut);font-weight:400}
+.pg-t .wk{display:none}.pg-t .old{color:var(--mut);font-weight:400}
+.pg-rest{margin:0;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--mut)}
 .pg-by{padding:4px 20px;margin-bottom:28px}
 .pg-t th,.pg-t td{padding:14px 16px 14px 0;vertical-align:middle}
 .pg-t thead th{padding-block:10px;font-size:13px}
@@ -2085,7 +2155,7 @@ body>.sr{top:0;margin:0}
 .pg-t small{font-size:13px;color:var(--mut)}
 .pg-s,.pg-s:hover{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;filter:none}
 .pg-s:hover{text-decoration:underline;text-underline-offset:3px}
-.pg-l{list-style:none;margin:0;padding:2px 8px 2px 20px}
+.pg-l{list-style:none;margin:0;padding:2px 20px}
 .pg-l li{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--line)}
 .pg-l li:last-child{border-bottom:0}
 .pg-l li.empty{font-size:14.5px;color:var(--mut)}
@@ -2095,7 +2165,7 @@ body>.sr{top:0;margin:0}
 .pg-l .t small{font-size:13px;color:var(--mut)}
 .pg-l em{flex:none;font-style:normal;font-size:14px;font-variant-numeric:tabular-nums;color:var(--mut)}
 .pg-l em b{margin-left:6px;color:var(--ink)}
-.pg-x,.pg-x:hover{flex:none;width:36px;height:36px;background:none;color:var(--mut)}
+.pg-x,.pg-x:hover{flex:none;width:36px;height:36px;margin-right:-11px;background:none;color:var(--mut)}
 .pg-x:hover{background:var(--card2);color:var(--ink)}
 .pg-x svg{width:15px;height:15px}
 .pg-hist .after{margin:10px 0 0}
@@ -2108,8 +2178,11 @@ body>.sr{top:0;margin:0}
   .pg-t tr:last-child{border-bottom:0}
   .pg-t tbody th{margin-bottom:2px;padding:0;border:0;font-size:16px}
   .pg-t td,.pg-t td.n,.pg-t td:last-child{display:grid;grid-template-columns:80px minmax(0,1fr) 122px;gap:0 12px;align-items:center;width:auto;padding:0;border:0;text-align:left;font-size:14px}
-  .pg-t td.n{grid-template-columns:80px minmax(0,1fr)}
   .pg-t td::before{content:attr(data-l);font-size:13px;font-weight:500;color:var(--mut)}
+  /* only what there is: this week's hours go beside the subject's name */
+  .pg-t tr{grid-template-columns:minmax(0,1fr) auto}.pg-t tr>td{grid-column:1/-1}.pg-t td.none{display:none}
+  .pg-t td.n,.pg-t td.n:last-child{display:block;grid-area:1/2;align-self:center}.pg-t td.n.none{display:none}.pg-t td.n::before{content:none}
+  .pg-t .wk{display:inline;font-weight:400;color:var(--mut)}.pg-t .dash{display:none}
   .pg-t .meter{margin:0}
 }
 
@@ -2132,6 +2205,7 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .ex-tip p{margin:4px 0 0;font-size:15px;color:var(--mut)}
 .ex-h{margin:22px 0 4px;font-size:18px}
 #exMocks .ex-h:first-child{margin-top:0}
+#exTip[hidden]+#exMocks .ex-h:first-child{margin-top:22px}
 .ex-m{min-height:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;white-space:normal}
 .ex-m:hover{background:none;text-decoration:underline;text-underline-offset:3px}
 .exedit{margin-top:14px}

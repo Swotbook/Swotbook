@@ -14,7 +14,7 @@ import { withWrong, optionsFor, choices } from './quiz.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
-import { show, typed, aloud } from '../maths.js';
+import { show, lines, typed, aloud } from '../maths.js';
 
 let ss = null, lastSum = null, again = null;   // the session, what it was for, and what “Keep going” starts
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -37,7 +37,7 @@ export function startSession(sc, from, most) {
 export const startLearn = (sc, from) => withWrong(newCards(sc).map(c => c.k), () => { const q = learnNext(sc); if (q.length) begin(q, {from:from || 'cards', sc, learn:true}); });
 /* o: {from, sc, most, learn}, kept for the finish screen */
 function begin(q, o) {
-  spend(); ss = {q, learn:!!o.learn, step:{}, pick:null, seen:new Set, ok:0, n:0, miss:[], spent:{}, all:0, last:Date.now(), x0:xpNow().total, rev:false, typed:'', undo:null};
+  spend(); ss = {q, of:q.length, learn:!!o.learn, step:{}, pick:null, seen:new Set, ok:0, n:0, miss:[], spent:{}, all:0, last:Date.now(), x0:xpNow().total, rev:false, typed:'', undo:null};
   /* practice questions are asked straight away, except in Learn, where the first look is a worked example */
   if (o.learn || S.prefs.meet !== 'off') for (const c of q) if (isNew(c) && (o.learn || !c.s)) ss.step[c.id] = 'see';
   ss.work = left(); lastSum = o; view('sess'); go('study'); renderCard();
@@ -58,6 +58,8 @@ export function deckSteps(id, from) {
 }
 /* a leading quote mark hangs into the margin so the words line up with the text below */
 const hung = (t, k) => { const h = show(t, k), m = /^[“‘«]/.exec(h); return m ? `<span class="hang">${m[0]}</span>${h.slice(1)}` : h; };
+/* an answer with several points keeps them apart */
+const inLines = (t, k) => t.includes('\n') ? t.split(/\n+/).filter(l => l.trim()).map(l => `<span class="ln">${hung(l.trim(), k)}</span>`).join('') : hung(t, k);
 /* the card's height follows whichever face is showing */
 const fitCard = () => { if (!$('sFlip').hidden) $('sCard').style.height = $(backUp() ? 'sAns' : 'sFront').offsetHeight + 'px'; };
 /* Explain this (Claude copy only): streams a short explanation under the answer */
@@ -94,19 +96,20 @@ function renderCard(fresh) {
   exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
   $('sProg').style.setProperty('--k', 1 - left() / ss.work);
   $('sLeft').textContent = ss.q.length + ' left';
-  const chip = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
+  const chip = `<span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k].name)} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
   const pk = st === 'pick'; flip.hidden = pk; $('sPick').hidden = !pk; $('sHint').hidden = st !== 'ask'; $('sUndo').hidden = !ss.undo;
   if (pk) { $('sSwipe').hidden = true; return renderPick(c, chip, fresh); }
   $('sPick').innerHTML = '';
   $('sChip').innerHTML = $('sChip2').innerHTML = chip;
-  $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q, c.k);
+  $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q, c.k); $('sQ').classList.toggle('long', c.q.length > 130);
   $('sFront').inert = back; $('sAns').inert = !back;
   const ty = typing(); $('sType').hidden = !ty; $('sFront').classList.toggle('tap', !ty); $('sTypeT').textContent = ty ? 'Don’t type' : 'Type my answer';
   $('sSwipe').hidden = !ss.rev || !touch() || !!how.swiped;
   if (back) {
     $('sYours').hidden = !ss.typed.trim(); $('sYours').innerHTML = 'You wrote: ' + typed(ss.typed, c.k);
     /* the answer in a few words, big enough to stick; a practice question's working waits behind a tap */
-    const a = short(c); $('sA').innerHTML = hung(a, c.k); $('sA').classList.toggle('short', a.length <= 90);
+    const a = short(c); $('sA').innerHTML = inLines(a, c.k); $('sA').classList.toggle('short', a.length <= 90);
+    $('sAns').classList.toggle('mid', a.length <= 90 && !ss.typed.trim());   // like the front, unless there's your own answer to compare it with
     $('sWork').hidden = !c.s; $('sWork').open = see; $('sWorkP').innerHTML = c.s ? show(c.a, c.k) : '';
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
   }
@@ -157,8 +160,8 @@ function rate(g) {
   ss.q.shift(); delete ss.step[c.id];
   if (g >= 3) confetti(b, g === 4 ? 18 : 12);
   recordReview(c, g, b);
-  emit('card-rated', {g});
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
+  emit('card-rated', {g, at:ss.n, of:ss.of});
   clock(c);
   if (g === 1) { if (!ss.miss.includes(c)) ss.miss.push(c); ss.q.splice(Math.min(3 + Math.floor(Math.random() * 3), ss.q.length), 0, c); }
   ss.rev = false; ss.typed = '';
@@ -215,7 +218,7 @@ function endSession() {
   $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
   $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` · ${mins} min` : ''} · +${xp} XP`;
   const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
-  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${show(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
+  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
   /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
   const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
   const nw = deckOnly ? Math.min(BATCH, newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10);

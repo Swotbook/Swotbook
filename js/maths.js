@@ -383,12 +383,13 @@ function kind(k) {
   const n = SUBJ[k]?.name || ''; return /math|mechanic|statistic/i.test(n) ? 'ma' : /physic|engineer|electron/i.test(n) ? 'ph' : /chem/i.test(n) ? 'ch' : '';
 }
 const seen = new Map();
+const hold = h => h.replace(/ · /g, NB + '· ');   // a dot between two things stays at the end of a line, never at the start of the next
 /* text for the page, as HTML. k: the subject key it belongs to */
 export function show(s, k) {
   s = String(s ?? ''); if (!s) return '';
-  const m = kind(k); if (!m && !/[\^√_]/.test(s)) return esc(curly(s));
+  const m = kind(k); if (!m && !/[\^√_]/.test(s)) return hold(esc(curly(s)));
   const key = m + '\n' + s; let h = seen.get(key);
-  if (h == null) { h = typeset(s, m); if (seen.size > 600) seen.clear(); seen.set(key, h); }
+  if (h == null) { h = hold(typeset(s, m)); if (seen.size > 600) seen.clear(); seen.set(key, h); }
   return h;
 }
 function typeset(s, m) {
@@ -429,4 +430,4 @@ const SAY = [
 ];
 export const spoken = s => SAY.reduce((t, [a, b]) => t.replace(a, b), String(s ?? '')).trim().replace(/,$/, '').replace(/,(?=[.,;?])/g, '');
 /* the same for a card, by its subject */
-export const aloud = (s, k) => kind(k) ? spoken(s) : String(s ?? '').replace(/[_^*]/g, ' ');
+export const aloud = (s, k) => { const t = String(s ?? '').replace(/([^\s.,;:?!])[ \t]*\n+/g, '$1.\n'); return kind(k) ? spoken(t) : t.replace(/[_^*]/g, ' '); };      // a new line is a pause

@@ -35,7 +35,7 @@ export default {
 ["Makes proteins by joining amino acids on its ribosomes.","Breaks down old organelles and pathogens with enzymes.","Controls which substances go in and out of the cell."],
 ["A nucleus, 80S ribosomes, linear DNA, cellulose wall, vacuole.","No nucleus, 80S ribosomes, linear DNA, cellulose wall, plasmids.","No DNA, no ribosomes, a protein coat, attachment proteins."],
 ["Circular DNA in a murein wall, with plasmids.","A nucleus in a membrane, with ribosomes.","Protein in a cell wall, with mitochondria."],
-["Actual ÷ image. Think \"A MI\": Actual = Magnification × Image.","Image × actual. Think \"M IA\": Magnification = Image × Actual.","Image − actual. Think \"I MA\": Image = Magnification + Actual."],
+["Actual size ÷ image size, from A = I × M.","Image size × actual size, from M = I × A.","Image size − actual size, from I = A + M."],
 ["Electrons have a much longer wavelength than light.","Electron microscopes just magnify the image more.","Electrons pass through the specimen faster than light."],
 ["Filter → homogenise → ultracentrifuge, slower each spin.","Ultracentrifuge → homogenise → filter, same speed each time.","Stain → slice → view, higher magnification each time."],
 ["Cold: stops osmosis. Isotonic: no denaturing. Buffered: slows enzymes.","Cold: kills bacteria. Isotonic: no enzymes. Buffered: no osmosis.","Cold: denatures enzymes. Isotonic: bursts cells. Buffered: slows osmosis."],

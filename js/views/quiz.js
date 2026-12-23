@@ -22,7 +22,7 @@ import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { logTime } from './today.js';
 import { loadWrong, wrongFor } from '../wrong.js';
-import { show } from '../maths.js';
+import { show, lines } from '../maths.js';
 
 const N = 10;
 /* Q: the round. list: [{c, opts, right}] · i: question shown · picked: the answer chosen (null before)
@@ -137,7 +137,7 @@ function answer(o) {
   put('z-' + z.id, z);
   render();
   gain(b, $('qzOpts')?.children[o]);
-  emit('quiz-answer', {right, run:Q.run, check:Q.check, nl});
+  emit('quiz-answer', {right, run:Q.run, check:Q.check, nl, at:Q.i + 1, of:Q.list.length});
 }
 function next() {
   if (!Q || Q.picked == null) return;
@@ -183,14 +183,14 @@ function render() {
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
       ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
-      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${show(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${lines(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
     (box.querySelector('.dp-next') || $('qzAgain')).focus({preventScroll:true});
     return;
   }
   const it = Q.list[Q.i], c = it.c, done = Q.picked != null, n = Q.list.length, right = done && Q.picked === it.right;
   box.style.setProperty('--c', `var(--${c.k})`);
-  box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x" id="qzEnd">End ${Q.check ? 'check' : 'quiz'}</button><div class="prog"><i style="--k:${(Q.i + (done ? 1 : 0)) / n}"></i></div>
-      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run}<span class="w"> in a row</span></span><span class="note qzn">${Q.i + 1} of ${n}</span></div>
+  box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x sbx" id="qzEnd" aria-label="End ${Q.check ? 'check' : 'quiz'}">${CROSS}<span>End ${Q.check ? 'check' : 'quiz'}</span></button><span class="note sn qzn">${Q.i + 1} of ${n}</span>
+      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run}<span class="w"> in a row</span></span><div class="prog"><i style="--k:${(Q.i + (done ? 1 : 0)) / n}"></i></div></div>
     <div class="qcard qz">
       <div class="chip"><span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}</span></div>
       <p class="q" id="qzQ">${show(c.q, c.k)}</p>

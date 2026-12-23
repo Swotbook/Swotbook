@@ -10,7 +10,8 @@ import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
 import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, timeFor, dur, clock } from '../questions.js';
-import { openQuestion, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
+import { marksKept } from './lookback.js';
+import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
 import { deckSteps } from './study.js';
 import { openTopic } from './subjects.js';
 import { unset, optionMenu } from './options.js';
@@ -53,12 +54,14 @@ function scopes(k) {
   const all = SUBJ[k].papers.flatMap(p => p.ids.flatMap(id => questionsFor(id))).filter(yours), tried = new Set(S.exq.map(a => a.topic));
   const known = all.filter(q => S.conf[q.topic] || !notYet(q.topic)), begun = {}, has = id => begun[id] ??= !!S.conf[id] || tried.has(id) || deck(id).cards.some(c => S.srs[c.id]);
   const split = splitByYear(k), y1 = split && yearNow() === 1, fits = y1 ? known : all;
-  const L = [['all', y1 ? 'All of Year 1' : 'Whole course', known], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
+  const L = [['all', y1 ? 'All of Year 1' : 'Whole course', known, null, known.every(q => has(q.topic))], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
   if (split && !y1) for (const y of [1, 2]) L.push(['y' + y, `Year ${y}`, all.filter(q => topicRef(q.topic).y === y)]);
   papers(k).forEach((p, i) => { const own = fits.filter(q => p.ids.includes(q.topic)); if (own.length) L.push(['p' + i, p.name, p.wide ? [...new Set([...known, ...own])] : own, p.wide ? p.ids : null]); });
   if (y1) L.push(['y', 'Year 1 and Year 2', all]);
-  return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (!['mine', 'weak'].includes(id) || q.length < known.length))).map(([id, name, list, own]) => ({id, name, list, own, m:marks(list)}));
+  return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (!['mine', 'weak'].includes(id) || q.length < known.length))).map(([id, name, list, own, mine]) => ({id, name, list, own, m:marks(list), mine:mine || id === 'mine'}));
 }
+/* one for the weekend: 20 marks on the topics you've started, or null if you haven't started enough of them. Its questions must be loaded */
+export function mockFor(k) { const sc = scopes(k).find(x => x.mine), n = SIZES[0]; return sc && marks(usable(sc.list, n)) >= n ? {scope:sc.id, n, m:Math.round(limit(k, n) / 60)} : null; }
 /* no single question takes more than about four fifths of a paper */
 const usable = (list, want) => list.filter(q => q.m <= Math.max(want * .8, 4));
 /* questions adding up to about the marks you asked for: spread over topics, mostly ones you haven't tried or didn't do well
@@ -82,8 +85,8 @@ function build({list, own}, want) {
 }
 
 /* ---------- setting one up ---------- */
-export async function openMock(k, back = 'questions') {
-  from = back; O.k = [k, O.k, ...KEYS].find(x => x && KEYS.includes(x) && hasBank(x)); if (!O.k) return;
+export async function openMock(k, back = 'questions', scope) {
+  from = back; if (scope) { O.scope = scope; O.size = SIZES[0]; } O.k = [k, O.k, ...KEYS].find(x => x && KEYS.includes(x) && hasBank(x)); if (!O.k) return;
   view = 'set'; go('mock'); renderSet(); box().querySelector('h2')?.focus({preventScroll:true});
 }
 async function renderSet() {
@@ -244,7 +247,7 @@ function save() {
   hold(true);
   const at = Date.now(), d = T0(), s = score, secs = M.t.map(Math.round);
   const done = qs.map((q, i) => i).filter(i => typed(i) || s(i) || secs[i] >= 30);   // one you never got to isn't an attempt
-  const L = done.map(i => ({id:uid(), q:qs[i].id, topic:qs[i].topic, k:M.k, d, at, s:s(i), m:qs[i].m, t:secs[i], lim:0, o:0, a:M.a[i].slice(0, 4000)}));
+  const L = done.map(i => ({id:uid(), q:qs[i].id, topic:qs[i].topic, k:M.k, d, at, s:s(i), m:qs[i].m, t:secs[i], lim:0, o:0, a:M.a[i].slice(0, 4000), ...marksKept({...M.sh[i], paper:M.paper})}));
   const z = {id:uid(), d, at, g:'mock', k:M.k, name:M.name, s:sum(qs, (q) => s(qs.indexOf(q))), m:M.m, t:Math.round(M.used), lim:M.lim, q:qs.map((q, i) => [q.id, q.topic, s(i), q.m, secs[i]])};
   const b = xpNow(), by = {}; done.forEach(i => { by[qs[i].topic] = (by[qs[i].topic] || 0) + secs[i]; });
   S.exq.push(...L); S.qz.push(z); putMany([...L.map(a => ['x-' + a.id, a]), ['z-' + z.id, z]]); logTime(by, 'Mini mock', 'mock');
@@ -259,6 +262,8 @@ function showResult(z, b) {
   if (!b) return;
   const pct = Math.round(z.s / z.m * 100); gain(b, $('mmBig')); emit('mock-done', {pct}); if (pct >= 70) confetti($('mmBig'), 24);
 }
+/* your answer to one of a paper's questions, if you got to it */
+const goAt = (z, i) => S.exq.find(a => a.q === z.q[i][0] && a.at === z.at)?.id;
 function drawResult(fresh) {
   const z = R, b = box(), pct = Math.round(z.s / z.m * 100), pace = z.lim ? z.lim / z.m : 0, left = z.lim ? z.lim - z.t : 0; b.style.setProperty('--c', `var(--${z.k})`);
   /* topics where you lost the most marks */
@@ -269,8 +274,8 @@ function drawResult(fresh) {
   b.innerHTML = `<p class="xchip"><span class="sw"></span><span>${esc(paperName(z))}${fresh ? '' : ' · ' + fmtDay(z.d)}</span></p>
     <article class="paper xdone mm-res"><div class="xres"><h2 class="big" id="mmBig" tabindex="-1">${z.s}/${z.m}</h2><span class="pct">${pct}%</span></div>
       <p class="meta">${mins(z.t)}${!z.lim ? ', no time limit' : left >= 60 ? `, with ${mins(left)} to spare` : left < -59 ? `, ${mins(-left)} over time` : ', right on time'}. Real grade boundaries change every year, so there’s no grade here.</p>
-      <h3>Question by question</h3>
-      <ol class="mm-q">${z.q.map(([id, t, s, m, secs], i) => { const q = findQuestion(id), T = topicLabel(t); return `<li><button type="button" ${q ? `data-mq="${esc(id)}"` : 'disabled'} aria-label="Question ${i + 1}, ${esc(T)}, ${s} out of ${m}. Try it again"><b>${i + 1}</b><span class="t">${esc(T || 'Not on your course now')}<small>${q ? esc(q.q.split('\n')[0]) : ''}</small></span><span class="mm-bar" aria-hidden="true"><i style="width:${s / m * 100}%"></i></span><em>${s}/${m}</em><small class="n">${secs >= 60 ? mins(secs) : secs >= 5 ? `${secs} s` : s ? '' : 'Not tried'}</small></button></li>`; }).join('')}</ol>
+      <h3>Question by question</h3><p class="note mm-tap">Open one to see your answer, its mark scheme and what you missed.</p>
+      <ol class="mm-q">${z.q.map(([id, t, s, m, secs], i) => { const q = findQuestion(id), T = topicLabel(t); return `<li><button type="button" ${q ? `data-mq="${i}"` : 'disabled'} aria-label="Question ${i + 1}, ${esc(T)}, ${s} out of ${m}. ${goAt(z, i) ? 'See your answer' : 'Try it'}"><b>${i + 1}</b><span class="t">${esc(T || 'Not on your course now')}<small>${q ? esc(q.q.split('\n')[0]) : ''}</small></span><span class="mm-bar" aria-hidden="true"><i style="width:${s / m * 100}%"></i></span><em>${s}/${m}</em><small class="n">${secs >= 60 ? mins(secs) : secs >= 5 ? `${secs} s` : s ? '' : 'Not tried'}</small></button></li>`; }).join('')}</ol>
       ${slow ? `<p class="note">Question ${slow.i + 1} took ${mins(slow.t)} for ${plural(slow.m, 'mark')}. At the pace of the paper it’s about ${mins(slow.m * pace)}: when you’re stuck, move on and come back.</p>` : ''}
       ${weak.length ? `<h3>Worth another look</h3><ul class="mm-weak">${weak.map(x => { const [verb, n, what] = deck(x.t).cards.length ? deckSteps(x.t)[0][0].split(' ') : ['Open']; return `<li><span class="t"><b>${esc(topicLabel(x.t))}</b><small>${x.s} of ${plural(x.m, 'mark')}${n ? ` · ${what === 'due' ? `${plural(+n, 'card')} due` : `${n} new card${n === '1' ? '' : 's'}`}` : ''}</small></span><button type="button" class="ghost" data-mt="${esc(x.t)}">${esc(verb)}</button></li>`; }).join('')}</ul>` : ''}
       <div class="row xfoot"><button type="button" id="mmNew">Another mini mock</button><button type="button" class="ghost" id="mmBack">${({today:'Back to Today', progress:'Back to Progress'})[from] || 'Back to questions'}</button></div>
@@ -315,7 +320,7 @@ export function initMock() {
       else if (x.id === 'mmGap') { if (+d.at !== M.i) move(+d.at); else { $('mmAsk').innerHTML = ''; $('mmIn')?.focus(); } }
       else if (x.id === 'mmMore') { M.over = true; keep(true); pens(); $('mmIn')?.focus(); tick(); }
       else if (x.id === 'mmPause') go(from);
-    } else if (d.mq) openQuestion(d.mq, 'mock');
+    } else if (d.mq) { const a = goAt(R, +d.mq); if (a) openAnswer(a, 'mock', R.q.map((_, i) => goAt(R, i)).filter(Boolean)); else openQuestion(R.q[+d.mq][0], 'mock'); }
     else if (d.mt) { const t = d.mt; if (deck(t).cards.length) deckSteps(t, 'mock')[0][1](); else { openTopic(t); go('subjects'); } }
     else if (x.id === 'mmNew') openMock(R?.k);
     if (d.mz) openResult(d.mz); else if (x.id === 'mmBack') go(from);

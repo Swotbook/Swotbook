@@ -189,7 +189,7 @@ class Rig {
       gx:sp(0, 650, 44), gy:sp(0, 650, 44), hy:sp(0, 85, 15), hx:sp(0, 85, 15), hr:sp(M.hr, 90, 13), hp:sp(M.hp, 110, 15), yb:sp(0, 60, 12),
       tp:sp(M.tp, 130, 12), tu:sp(0, 190, 7), tt:sp(0, 260, 9), tv:sp(0, 210, 8), lg:sp(0, 120, 6), lk:sp(0, 150, 12), sw:sp(0, 55, 3.4), wg:sp(0, 80, 12),
       tl:sp(0, 120, 14), lw:sp(0, 210, 26), pl:sp(1, 1100, 62), ck:sp(0, 150, 10), gs:sp(1, 90, 9)};
-    this.hand = [0, 1].map(() => ({p:null, v:V()}));      // where each hand is: springs in space
+    this.hand = [0, 1].map(() => ({p:null, v:V(), on:false, held:false}));      // where each hand is: springs in space. on: it's over the edge. held: it's settled there
     this.J = newPose(); this.M = null; this.face = calmFace(); this.was = null;
     this.jy = 0; this.jv = 0; this.air = false; this.pend = null; this.flip = null; this.held = null; this.lift = false; this.piv = [60, 38]; this.flapTo = 0;
     this.blinks = []; this.blinkAt = now + rnd(1200, 3500); this.bk = 0;
@@ -392,8 +392,8 @@ class Rig {
     s.aL.t = aL; s.aR.t = aR; s.fw.t = f; s.rc.t = rc; s.ln.t = ln; s.hr.t = hr;
     s.sq.t = g === 'stretch' ? -.09 : this.chuteOn ? -.03 : this.lift ? -.06 : this.press ? .2 : this.air ? -clamp(abs(this.jv) / 3600, 0, .07) : clamp(s.by.v / 2600, -.1, .1);
     s.dz.t = this.asleep || g === 'chin' ? 8 : 0;
-    /* its paws hold the edge while it's peeking over it */
-    s.gr.t = this.o.ledge && !this.lift && !this.air && s.by.t > 14 && s.by.t < 78 ? 1 : 0;
+    /* its paws hold the edge while it's peeking over it. A jump lifts them off, and they reach for it again on the way down */
+    s.gr.t = this.o.ledge && !this.lift && !(this.air && this.jv < 0) && s.by.t > 14 && s.by.t < 78 ? 1 : 0;
     s.lk.t = up ? up === 1 ? 34 : -20 : this.air ? clamp(this.jv * .05, -24, 16) : this.lift ? 6 : 0; s.pl.t = this.air || this.lift ? 0 : 1;
     s.wg.t = this.chuteOn || now < this.flapTo || this.air ? 1 : this.W ? .42 * this.W.run : 0;
     s.tt.t = s.tu.x;
@@ -551,22 +551,27 @@ class Rig {
         const a = ((m.armOut ?? 32) + ups[i] * .8 + 2 * br2 + (W ? 7 * W.w + 6 * max(0, -sw) : 0)) * PI / 180, f = (18 + s.fw.x + go + (this.air || this.lift || W ? 0 : clamp(s.lg.x, -20, 20))) * PI / 180, b = this.M, o = B.body * 12;
         const v = [d * sin(a) * cos(f) * L1, -cos(a) * cos(f) * L1, sin(f) * L1]; w = [Sh[0] + b[o] * v[0] + b[o + 1] * v[1] + b[o + 2] * v[2], Sh[1] + b[o + 4] * v[0] + b[o + 5] * v[1] + b[o + 6] * v[2], Sh[2] + b[o + 8] * v[0] + b[o + 9] * v[1] + b[o + 10] * v[2]];
       }
-      /* holding on to the edge: a place on the screen, whatever the body does */
-      const gr = clamp(s.gr.x, 0, 1); let elbow = null;
-      if (gr > .01) {
+      /* holding on to the edge: a place on the screen, whatever the body does. A paw comes over the edge from above, and leaves
+         the same way: until it's over it's behind, out of sight like the rest of the body */
+      const H = this.hand[i], grab = s.gr.t > 0, gr = clamp(s.gr.x, 0, 1); let elbow = null;
+      if (!this.o.ledge || this.lift) H.on = H.held = false; else if (rest) H.on = H.held = grab;
+      if (gr > .01 || H.on) {
         /* the forearm lies flat across the edge, so what you see is the round end of a paw */
-        const tapUp = gest === 'tap' && i ? 5 * max(0, sin(now / 75)) : 0, x = d * (m.hold || 25) * R0.g + s.bx.x * .3, y = (this.o.over ? .4 : 6.4) * R0.g + (1 - gr) * -14;
+        const tapUp = gest === 'tap' && i ? 5 * max(0, sin(now / 75)) : 0, x = d * (m.hold || 25) * R0.g + s.bx.x * .3, y = (!this.o.over ? 6.4 : H.on && grab ? .4 : 11) * R0.g, k = H.on ? 1 : min(1, gr * 1.6);
         const e = R0.un([x, y + tapUp, 25 * R0.g]); elbow = R0.un([x + d * R0.g, y + 1.2 * R0.g + tapUp * .4, 9 * R0.g]);
-        for (let j = 0; j < 3; j++) w[j] = lerp(w[j], e[j], gr);
+        for (let j = 0; j < 3; j++) w[j] = lerp(w[j], e[j], k);
       }
-      const H = this.hand[i];
+      if (H.on && H.p && this.rootWas) H.p = R0.un(this.rootWas.to(H.p));      // over the edge, it keeps its place on the screen while the body moves
       if (!H.p || rest) { H.p = w.slice(); H.v = V(); }
       else { const hk = W ? 900 : 260, hd = W ? 44 : 24; for (let h = min(this.dt || .016, .05); h > 1e-6;) { const e = min(h, 1 / 120); h -= e; for (let j = 0; j < 3; j++) { H.v[j] += (hk * (w[j] - H.p[j]) - hd * H.v[j]) * e; H.p[j] += H.v[j] * e; } } }
-      if (gr > .97) H.p = w.slice();
-      this.reach(i, Sh, H.p, H0, elbow, gr);
+      if (H.held &&= grab) H.p = w.slice();
+      else if (H.on && grab) H.held = hypot(H.p[0] - w[0], H.p[1] - w[1], H.p[2] - w[2]) < 1.2;
+      this.reach(i, Sh, H.p, H0, elbow, H.on ? 1 : gr);
+      const up = R0.to(H.p)[1] > 7 * R0.g;
+      if (grab) H.on ||= up; else if (up || s.by.x > 110) H.on = false;
     }
     if (W || !rest && s.pl.x > .02 && s.by.x < 30) this.tread(W, R0);
-    R0.apply(this.M);
+    this.rootWas = R0; R0.apply(this.M);
     /* how the head is speeding up, for everything that hangs off it */
     const p = point(this.M, B.head, m.piv[B.topR]), f = point(this.M, B.body, [0, 10, 0]);
     if (this.was && !rest && this.dt) {
@@ -671,9 +676,9 @@ class Rig {
       const ss = slow || this.o.fine ? 1 : clamp(2 / dpr, 1, 2) * [1, .85, .72, .6][lite], L = Math.floor((x0 + ox) * u), T = Math.floor((oy - y1) * u), W = Math.ceil((x1 - x0) * u), H = Math.ceil((y1 - y0) * u), w = Math.round(W * ss), h = Math.round(H * ss);
       const cx0 = L / u - ox, cy1 = oy - T / u;
       this.shade(x2, u, ox, oy, R0, ledge);
-      if (ledge && this.o.over && this.s.gr.x > .4) this.grips(x2, u, ox, oy, R0);
+      if (ledge && this.o.over) this.grips(x2, u, ox, oy, R0);
       if (sc.behind) sc.behind(x2, u, ox, oy);
-      const G3 = draw3d(m, {M:this.M, f:this.face, w, h, cx:cx0 + W / u / 2, cy:cy1 - H / u / 2, hw:W / u / 2, hh:H / u / 2, vx, vy, line:ledge ? 0 : this.o.cut ?? -999, paw:m.hand, extra:sc.things, hide:sc.hide, bare:sc.bare, shells:this.o.fine ? 26 : slow ? 4 : [R0.g * u * ss > 2.2 ? 14 : 10, 9, 7, 5][lite], size:R0.g, comb:[-s_(this.s.lg.x), -.5, 0]});
+      const G3 = draw3d(m, {M:this.M, f:this.face, w, h, cx:cx0 + W / u / 2, cy:cy1 - H / u / 2, hw:W / u / 2, hh:H / u / 2, vx, vy, line:ledge ? 0 : this.o.cut ?? -999, paw:m.hand, grip:[this.hand[0].on ? B.foreL : -9, this.hand[1].on ? B.foreR : -9, 0, 0], extra:sc.things, hide:sc.hide, bare:sc.bare, shells:this.o.fine ? 26 : slow ? 4 : [R0.g * u * ss > 2.2 ? 14 : 10, 9, 7, 5][lite], size:R0.g, comb:[-s_(this.s.lg.x), -.5, 0]});
       if (G3) { x2.drawImage(G3.c, 0, 0, w, h, L, T, W, H); }
     }
     if (this.parts.length) this.effects(now, u, ox, oy);
@@ -691,9 +696,9 @@ class Rig {
   }
   /* and under each paw that's holding the edge */
   grips(x, u, ox, oy, R0) {
-    const dark = document.documentElement.dataset.look === 'dark', a = (dark ? .6 : .26) * clamp((this.s.gr.x - .4) / .5, 0, 1), r = 9.5 * R0.g;
+    const dark = document.documentElement.dataset.look === 'dark', r = 9.5 * R0.g;
     for (const h of this.hand) {
-      if (!h.p) continue; const [hx, hy] = R0.to(h.p), cx = (ox + hx) * u, cy = (oy - hy + 3.4 * R0.g) * u, g = x.createRadialGradient(cx, cy, 0, cx, cy, r * u);
+      if (!h.p || !h.on) continue; const [hx, hy] = R0.to(h.p), a = (dark ? .6 : .26) * clamp(1 - hy / (8 * R0.g), 0, 1), cx = (ox + hx) * u, cy = (oy - hy + 3.4 * R0.g) * u, g = x.createRadialGradient(cx, cy, 0, cx, cy, r * u);
       g.addColorStop(0, `rgba(10,14,24,${a})`); g.addColorStop(.55, `rgba(10,14,24,${a * .6})`); g.addColorStop(1, 'rgba(10,14,24,0)'); x.fillStyle = g; x.beginPath(); x.rect(cx - r * u, max(oy * u, cy - r * u), 2 * r * u, 2 * r * u); x.fill();
     }
   }

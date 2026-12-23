@@ -10,6 +10,7 @@
    Banks are written for one board; js/data/lend-questions.js lists them under the other boards' topics.
    Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
    Your own questions are 'u:<id>'. */
+import { dayDiff } from './util.js';
 import { topicRef, HOME } from './course.js';
 import { S, topicLabel } from './store.js';
 import { LENT } from './data/lend-questions.js';
@@ -66,6 +67,7 @@ export function topicOf(qid) {
   return t;
 }
 export const attemptsOf = qid => S.exq.filter(a => a.q === qid);
+export const ago = d => { const n = -dayDiff(d); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? `${n} days ago` : `${Math.round(n / 7)} weeks ago`; };
 export const bestOf = qid => attemptsOf(qid).reduce((b, a) => !b || a.s / a.m > b.s / b.m ? a : b, null);
 /* your best mark on each question you've tried, by question */
 export function bests(L = S.exq) { const o = {}; for (const a of L) if (!o[a.q] || a.s / a.m > o[a.q].s / o[a.q].m) o[a.q] = a; return o; }

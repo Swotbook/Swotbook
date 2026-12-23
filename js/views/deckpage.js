@@ -1,8 +1,8 @@
 /* One deck's page, on the Flashcards tab: how much of it you've learned, the ways to study it, and every card in it.
    Add cards opens a small form for writing them one after another: Enter goes from the question to the answer, then
    to the next card. A list pasted into it is offered as cards. Cards you made (in your own decks, or added to a
-   ready-made one) are changed where they are. A deck you made can also be renamed, moved to another subject or
-   deleted, and it keeps notes on a second tab. */
+   ready-made one) are changed where they are. A deck you made can also be renamed, moved to another subject, sent to a
+   friend or deleted, and it keeps notes on a second tab. */
 import { $, esc, T0, emit, draw, fit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, putPrefs, refresh, topicLabel } from '../store.js';
@@ -12,12 +12,13 @@ import { quizCards } from './quiz.js';
 import { canMatch } from './match.js';
 import { saveDeck, deleteDeck, deckById, addCards, saveCard, deleteCard, MAX_NAME, MAX_NOTES } from '../decks.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { deckLink, deckText } from '../share.js';
 import { notesHtml, untimed } from '../notes.js';
 import { videoBox } from './video.js';
 import { suggestAnswer, aiMsg } from '../ai.js';
 import { notice } from '../xp.js';
 import { sfx } from '../sound.js';
-import { show } from '../maths.js';
+import { show, lines } from '../maths.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 export const plural = (n, w) => `${n0(n)} ${w}${n === 1 ? '' : 's'}`;
@@ -31,10 +32,10 @@ export function stat(id) {
 
 /* P: the deck shown. tab: 'cards' or 'notes' · cover: answers hidden · write: the form for new cards is open · just: cards you've
    added since you opened it, newest first, kept at the top so you see each one land · ed: the card you're changing ·
-   head: you're changing the deck's name or subject · nt: you're changing its notes · sure: Delete has been tapped once */
+   head: you're changing the deck's name or subject · share: how to send it is showing, and the link, once it's ready · nt: you're changing its notes · sure: Delete has been tapped once */
 let P = null, X = {}, sug = null;
 export function openPage(id, o = {}) {
-  P = {id, tab:'cards', cover:false, write:!deck(id).cards.length && !stat(id).choose, just:[], ed:'', head:false, nt:false, sure:false, ...o};
+  P = {id, tab:'cards', cover:false, write:!deck(id).cards.length && !stat(id).choose, just:[], ed:'', head:false, share:null, nt:false, sure:false, ...o};
   $('fcDeck').innerHTML = ''; renderPage();
 }
 
@@ -58,14 +59,39 @@ function head(s, k, own) {
   const {d} = s, t = esc(topicLabel(P.id)), sc = 'd:' + P.id, on = s.seen - s.l;
   return `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> ${own ? 'Flashcards' : esc(SUBJ[k].name)}</button>
     <div class="panel dk-head">
-      <div class="dk-name"><h2 id="dkTitle" tabindex="-1">${t}</h2>${own ? '<button type="button" class="ghost x" id="dkEdit">Edit</button>' : ''}</div>
+      <div class="dk-name"><h2 id="dkTitle" tabindex="-1">${t}</h2>${own ? `<span class="dk-acts">${s.n ? `<button type="button" class="ghost x" id="dkShare" aria-expanded="${!!P.share}">Share</button>` : ''}<button type="button" class="ghost x" id="dkEdit">Edit</button></span>` : ''}</div>
       ${own || d.r.y ? `<p class="dk-sub"><span class="sw"></span>${esc(own ? SUBJ[k].name : d.r.paper)}</p>` : ''}
       ${d.choices ? `<div class="opt">Your option<select data-dchoice="${esc(k + '-' + d.r.t)}" aria-label="Your option for ${t}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}
       ${s.n ? `<p class="fc-st">${n0(s.l)} of ${n0(s.n)} learned${on ? ` · ${on} on the way` : ''}</p>
       <div class="fc-bar" role="img" aria-label="${s.l} of ${s.n} learned, ${on} on the way"><i style="width:${s.l / s.n * 100}%"></i><i class="on" style="width:${on / s.n * 100}%"></i></div>
       <div class="row">${deckSteps(P.id, 'cards').map(([l], i) => `<button type="button" id="${i ? 'dkNew' : 'dkGo'}" data-step="${i}"${i ? ' class="ghost"' : ''}>${esc(l)}</button>`).join('')}${quizCards(sc) >= 4 ? '<button type="button" class="ghost" id="dkQuiz">Quiz</button>' : ''}${canMatch(sc) ? '<button type="button" class="ghost" id="dkMatch">Match</button>' : ''}</div>`
       : `<p class="fc-st">${s.choose ? 'Choose your option to see its cards.' : own ? 'Add a few cards, then learn them, quiz yourself and play Match.' : 'No ready-made cards here yet. Add your own.'}</p>`}
+      ${P.share && s.n ? shareBox(s) : ''}
     </div>`;
+}
+/* sending it to a friend: a link they open, or the cards as text. The copy inside Claude is private, so it has no link to give */
+const phone = () => !!navigator.share && matchMedia('(pointer:coarse)').matches;
+const shareBox = s => window.claude ? `<div class="dk-share"><p>Copy the cards and send them to a friend, who can paste them into a new deck in Swotbook or Quizlet. Your scores and notes aren’t included.</p>
+        <div class="row"><button type="button" id="dkTxt">Copy the cards</button></div><p class="note" id="dkSaid" role="status"></p></div>`
+  : `<div class="dk-share"><p>Send a friend this deck’s link and they get their own copy of ${s.n === 1 ? 'the card' : `all ${plural(s.n, 'card')}`}. Your scores and notes aren’t included.</p>
+        <div class="row"><button type="button" id="dkLnk" ${P.share.link ? '' : 'disabled'}>${phone() ? 'Send the link' : 'Copy the link'}</button><button type="button" class="ghost" id="dkTxt">Copy as text</button></div>
+        <p class="note" id="dkSaid" role="status">It’s a long link, because the cards travel inside it.</p></div>`;
+async function share() {
+  if (P.share) { P.share = null; renderPage(true); $('dkShare').focus({preventScroll:true}); return; }
+  const me = P, id = P.id; P.share = {}; renderPage(true); $('dkShare').focus({preventScroll:true});
+  if (window.claude) return;
+  const link = await deckLink(id).catch(() => ''); if (P === me && P.share) { P.share.link = link; const b = $('dkLnk'); if (b) b.disabled = !link; }
+}
+/* copies it, or shows it in a box to copy by hand if the browser won't let us */
+async function copy(t, done) {
+  const said = $('dkSaid');
+  try { await navigator.clipboard.writeText(t); said.textContent = done; }
+  catch (_) { said.innerHTML = '<label>Copy it from here<textarea rows="3" readonly></textarea></label>'; const b = said.querySelector('textarea'); b.value = t; b.focus(); b.select(); }
+}
+async function send() {
+  const link = P.share?.link, t = topicLabel(P.id); if (!link) return;
+  if (phone()) { try { await navigator.share({title:t, text:`${t}: ${plural(deck(P.id).cards.length, 'flashcard')} on Swotbook`, url:link}); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  copy(link, 'Copied. Paste it in a message to your friend.');
 }
 const subjOpts = k => (KEYS.includes(k) ? KEYS : [k, ...KEYS]).map(x => `<option value="${esc(x)}" ${x === k ? 'selected' : ''}>${esc(SUBJ[x]?.name || 'Other')}</option>`).join('');
 const editHead = (own, s) => `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> Flashcards</button>
@@ -125,8 +151,8 @@ function list(s, own) {
   return `<ol class="dk-cards">${L.map((c, i) => {
     const st = state(c), mark = c.mine && !own ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${TAG[st]}"></i><b>${show(c.q, c.k)}<span class="sr"> (${TAG[st]})</span></b>`;
     if (c.mine && c.mine === P.ed) return `<li class="ed"><textarea id="edQ" rows="1" maxlength="${MAX_Q}" aria-label="Question">${esc(c.q)}</textarea><textarea id="edA" rows="1" maxlength="${MAX_A}" aria-label="Answer">${esc(c.a)}</textarea><div class="row"><button type="button" class="x" id="edOk">Done</button><button type="button" class="ghost x" id="edDel">Delete</button></div></li>`;
-    if (P.cover) return `<li><details><summary>${q}</summary><span>${show(short(c), c.k)}${mark}</span></details></li>`;
-    return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${show(short(c), c.k)}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
+    if (P.cover) return `<li><details><summary>${q}</summary><span>${lines(short(c), c.k)}${mark}</span></details></li>`;
+    return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${lines(short(c), c.k)}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
   }).join('')}</ol>
   <p class="dk-key" aria-hidden="true">${['new', 'learning', 'due', 'learned'].filter(x => s.cs.some(c => state(c) === x)).map(x => `<span><i class="st-${x}"></i>${TAG[x]}</span>`).join('')}</p>`;
 }
@@ -187,7 +213,10 @@ export function initPage(o) {
     else if (b.dataset.edit) edit(b.dataset.edit);
     else if (b.id === 'edOk') endEdit();
     else if (b.id === 'edDel') { const c = P.ed; P.ed = ''; const undo = deleteCard(c); renderPage(true); refresh(); notice('Card deleted.', () => { undo(); refresh(); }); }
-    else if (b.id === 'dkEdit') { P.head = true; P.sure = false; renderPage(true); const n = $('dkN'); n.focus(); n.select(); }
+    else if (b.id === 'dkShare') share();
+    else if (b.id === 'dkLnk') send();
+    else if (b.id === 'dkTxt') copy(deckText(id), 'Copied. It pastes into Swotbook or Quizlet as cards.');
+    else if (b.id === 'dkEdit') { P.head = true; P.share = null; P.sure = false; renderPage(true); const n = $('dkN'); n.focus(); n.select(); }
     else if (b.id === 'dkEdX') { P.head = false; renderPage(true); $('dkEdit')?.focus(); }
     else if (b.id === 'dkDel') {
       if (!P.sure && deck(id).cards.length) { P.sure = true; renderPage(true); $('dkDel').focus(); return; }

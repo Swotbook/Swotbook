@@ -28,7 +28,7 @@ const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
   ['Plan your revision', [
-    ['Today’s plan', 'A short list for the day: flashcards, a topic, an exam question and any homework due. It ticks itself off as you go.', 'today'],
+    ['Today’s plan', 'A short list for the day: flashcards, a topic, an exam question and any homework due, with a mini mock or a past paper at the weekend. It ticks itself off as you go.', 'today'],
     ['Revision calendar', 'Your month at a glance: exams, mocks, deadlines, homework, and the revision planned and done each day.', 'plan'],
     ['Revision plan', 'One, two or four weeks of sessions made from your free time, weakest topics and exam dates. It works around busy days and holidays.', 'plan'],
     ['Add a mock or deadline', 'Put mocks, coursework deadlines, busy days and school holidays on your calendar. Your plan works around them.', 'addev'],
@@ -43,6 +43,7 @@ const LIST = () => [
     ['Make a deck', 'Your own flashcards for any subject, even one that isn’t listed. Type them one after another, or paste a set from Quizlet, Anki or a spreadsheet.', 'newdeck'],
     ['Make cards from your notes', 'Scan a photo of your notes, choose a PDF or paste them, check the cards it finds, and save them as a deck. The notes stay with it.', 'make'],
     ['Notes and cards from a YouTube video', 'Paste a video’s link, make notes on it with the times in, and turn them into flashcards.', 'video'],
+    ['Share a deck', web() ? 'Send a friend a link to one of your decks, and they get their own copy. Open a deck you made and tap Share.' : 'Copy the cards in one of your decks to send to a friend, who can paste them into Swotbook or Quizlet. Open a deck you made and tap Share.', 'cards'],
   ]],
   ['Learn it', [
     ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, along with your own. Each card comes back just before you’d forget it.` : 'Your own decks, with cards that come back just before you’d forget them.', 'cards'],
@@ -59,6 +60,7 @@ const LIST = () => [
   ]],
   ['Practise for the exam', [
     ['Exam questions', 'Timed questions on every topic, in the style of the real papers, marked point by point against a mark scheme. It picks the next one for you.', 'questions'],
+    ['Look back at an answer', 'Every answer you’ve given, with the points you got and missed. Turn the ones you missed into a flashcard with one tap.', 'questions'],
     ['Answer on paper', 'The question and the clock stay on the screen while you write on paper, as in the exam. Maths starts that way, and you can choose it for any subject.', 'questions'],
     ['Past papers', 'Every real paper for your exam boards. Time yourself, add your mark, and say which topics cost you marks so your plan brings them back.', 'papers'],
     ['Mini mock paper', 'A short paper from your own topics, 20 to 60 marks against the clock, marked question by question, then what to revise next.', 'mock'],

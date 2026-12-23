@@ -39,7 +39,7 @@ export default {
     ["Function of the Golgi apparatus?","Modifies proteins and lipids and packages them into vesicles."],
     ["How do prokaryotic cells differ from eukaryotic cells?","No nucleus, 70S ribosomes, circular DNA, murein wall, plasmids."],
     ["Structure of a virus?","Nucleic acid in a capsid, with attachment proteins."],
-    ["Magnification formula?","Image ÷ actual. Think \"I AM\": Image = Actual × Magnification."],
+    ["Magnification formula?","Image size ÷ actual size, from I = A × M."],
     ["Why do electron microscopes have higher resolution?","Electrons have a much shorter wavelength than light."],
     ["Steps of cell fractionation?","Homogenise → filter → ultracentrifuge, faster each spin."],
     ["Why is the solution cold, isotonic and buffered?","Cold: slows enzymes. Isotonic: no osmosis. Buffered: no denaturing."],

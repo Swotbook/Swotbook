@@ -2,6 +2,7 @@
    - Quizlet and Anki exports and spreadsheet rows: question and answer split by a tab
    - notes such as "term - definition", "term: definition", "term = definition" or "term | definition"
    - Q: and A: lines, and a question line ending in "?" with its answer on the lines below.
+   A spreadsheet cell with several lines in it stays in one piece.
    Returns {cards:[{q, a}], sep}, where sep says how the lines were split. */
 
 /* [name, pattern, weight]: the separator that splits the most lines wins; weak ones need to win clearly */
@@ -40,8 +41,10 @@ function splitAt(line, re) {
   const q = unquote(line.slice(0, m.index)), a = unquote(line.slice(m.index + m[0].length));
   return q && a ? [q, a] : null;
 }
+/* a spreadsheet puts quotes round a cell with more than one line in it: its line breaks become BR until the end */
+const BR = '\u2028', cells = t => t.includes('\t') ? t.replace(/(^|\t|\n)"((?:[^"\t]|"")*)"(?=\t|\n|$)/g, (m, b, s) => s.includes('\n') ? b + s.replace(/""/g, '"').replace(/\s*\n\s*/g, BR) : m) : t;
 export function parseCards(text) {
-  const lines = clean(text).split('\n')
+  const lines = cells(clean(text)).split('\n')
     .filter(l => !/^#[a-z ]+:/i.test(l))   // Anki's header lines, e.g. #separator:tab
     .map(l => l.replace(/^\s*(?:[-*•·▪◦‣]|\d{1,3}[.)])\s+/, '').replace(/[ \u00a0]+/g, ' ').trim());
   const qa = lines.some(l => QL.test(l)) && lines.some(l => AL.test(l));
@@ -70,7 +73,7 @@ export function parseCards(text) {
   close();
   const seen = new Set(), cards = [];
   for (const c of out) {
-    const q = c.q.trim().slice(0, MAX_Q), a = c.a.trim().slice(0, MAX_A), k = norm(q) + '\n' + norm(a);
+    const q = c.q.replaceAll(BR, ' ').trim().slice(0, MAX_Q), a = c.a.replaceAll(BR, '\n').trim().slice(0, MAX_A), k = norm(q) + '\n' + norm(a);
     if (q && a && !seen.has(k)) { seen.add(k); cards.push({q, a}); }
   }
   /* a spreadsheet's header row isn't a card */
@@ -114,12 +117,15 @@ export function titleOf(text) {
   const t = l.replace(/^(?:topic|chapter|unit|lesson|section|module|title)\s*[\d.]*\s*[:\-–—]\s*/i, '').replace(/[\s:]+$/, '');
   return cap(t);
 }
+/* a set of cards somebody has already made (a Quizlet or spreadsheet export, or Q: and A: lines), rather than notes: its cards, or null */
+export function setIn(text, P = parseCards(text)) {
+  const some = clean(text).split('\n').filter(l => l.trim() && !/^#[a-z ]+:/i.test(l));
+  return P.cards.length && (P.sep === 'Q: and A: lines' || P.sep === 'tabs' && /\t/.test(some[0]) && some.filter(l => /\t/.test(l)).length >= .5 * some.length) ? P.cards : null;
+}
 export function notesToCards(text) {
-  const P = parseCards(text);
+  const P = parseCards(text), set = setIn(text, P);
   const all = clean(text).replace(/(\w)-\n(\w)/g, '$1$2').split('\n').map(l => l.replace(/[ \u00a0]+/g, ' ').trim());
-  /* a whole export, rather than a table in the middle of some notes */
-  const some = all.filter(l => l && !/^#[a-z ]+:/i.test(l));
-  if (P.sep === 'Q: and A: lines' || P.sep === 'tabs' && /\t/.test(some[0]) && some.filter(l => /\t/.test(l)).length >= .5 * some.length) return P.cards;
+  if (set) return set;   // a whole export, rather than a table in the middle of some notes
   /* a bullet that runs onto the next line is still one bullet */
   const lines = []; let bul = false;
   for (const l of all) { if (bul && /^[a-z(]/.test(l) && !BUL.test(l)) lines[lines.length - 1] += ' ' + l; else { lines.push(l); bul = BUL.test(l); } }

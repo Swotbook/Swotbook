@@ -76,7 +76,7 @@ function agenda(I) {
     const when = [SUBJ[v.k]?.name, v.at || v.s, evWhen(v)].filter(Boolean);
     items.push(`<li class="cal-li ${esc(v.t)}"${sc(v.k)}><span class="cal-tag">${esc(EV[v.t].tag || 'Event')}</span><span class="t">${esc(evName(v))}${when.length ? `<small>${when.map(esc).join(' · ')}</small>` : ''}</span><button type="button" class="ghost x" data-ce="${esc(v.id)}" aria-label="Edit ${esc(evName(v))}">Edit</button></li>`);
   }
-  for (const h of D.hw) items.push(`<li class="cal-li hw${h.done ? ' done' : ''}"${sc(h.subj)}><input type="checkbox" data-ch="${esc(h.id)}" aria-label="Mark ${esc(h.title)} done"${h.done ? ' checked' : ''}><span class="t">${esc(h.title)}<small>${esc(SUBJ[h.subj]?.name || '')} homework due</small></span></li>`);
+  for (const h of D.hw) items.push(`<li class="cal-li hw${h.done ? ' done' : ''}"${sc(h.subj)}><input type="checkbox" data-ch="${esc(h.id)}" aria-label="Mark ${esc(h.title)} done"${h.done ? ' checked' : ''}><span class="t">${esc(h.title)}<small>${SUBJ[h.subj] ? '<span class="sw"></span>' : ''}${esc(SUBJ[h.subj]?.name || '')} homework due</small></span></li>`);
   let plan = '';
   if (D.pl.length) {
     const ok = D.pl.filter(b => done(ds, b)).length;

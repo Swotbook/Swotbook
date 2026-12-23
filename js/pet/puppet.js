@@ -88,11 +88,11 @@ function eyeBone(M, E, s, big, out) {
 }
 const EB = new Float32Array(BONES * 12);
 /* draws a pet. o: the size of the picture in pixels (w, h), the box it shows (cx, cy: the middle, hw, hh: half its size),
-   M: its bones, f: its face, line: where the ledge cuts it off, extra: things to draw with it (clothes, a parachute) */
+   M: its bones, f: its face, line: where the ledge cuts it off, grip: the forearms whose paws are over it, extra: things to draw with it (clothes, a parachute) */
 export function paint(m, o) {
   const R = gl(); if (!R) return null;
   const {M, f} = o, px = o.hw * 2 / o.w;
-  R.begin(o.w, o.h, {uCam:[o.cx, o.cy, o.hw, o.hh], uVan:[o.vx ?? 0, o.vy ?? 58], uDist:FAR, uLine:o.line ?? -999, uPx:px, uGrip:[B.foreL, B.foreR, 0, 0], uPaw:o.paw || [0, 0, 0], uComb:[0, 0, 0], uFur:0});
+  R.begin(o.w, o.h, {uCam:[o.cx, o.cy, o.hw, o.hh], uVan:[o.vx ?? 0, o.vy ?? 58], uDist:FAR, uLine:o.line ?? -999, uPx:px, uGrip:o.grip || [-9, -9, 0, 0], uPaw:o.paw || [0, 0, 0], uComb:[0, 0, 0], uFur:0});
   const fur = (m.fur || 0) * (o.size || 1), skin = {uB:M, uFur:fur, uPal:m.palFlat, uFace:1, uDens:m.dens || .8, uSoft:m.soft ?? .45, uGloss:m.gloss || 0, uComb:o.comb || [0, -.5, 0],
     uM1:[0, m.mouth.y + f.mouth.up, f.mouth.w, f.mouth.sm], uM2:[f.mouth.open, f.mouth.round, m.mouth.z, f.mouth.teeth || 0],
     uBrow:[m.brow.x, m.brow.y, m.brow.w, m.brow.t], uBrow2:[f.browL, f.browR, f.browTilt, m.brow.a * (f.brow ?? 1)], uCheek:[m.cheek.x, m.cheek.y, m.cheek.r, f.blush], uLip:m.lip, uScale:m.scale || [0, 1, 1, 0]};

@@ -5,7 +5,8 @@ import { $, esc, T0, uid, topOffset, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
 import { S, put, putConf, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf } from '../questions.js';
+import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf, ago, WEAK } from '../questions.js';
+import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
 import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
 import { logTime } from './today.js';
@@ -17,7 +18,8 @@ import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
 import { show, lines, typed } from '../maths.js';
 
-/* X: the open question. state: intro → write → mark → done */
+/* X: the open question. state: intro → write → mark → done, or look: an attempt you've marked before (X.look), and with list,
+   the ones to go through after it */
 let X = null, ticker = 0, last = 0, kept = 0;
 /* the clock counts while the page is awake: a gap of more than five minutes means the phone or laptop was asleep. If you're
    writing on paper it may well sleep while you work, so only a gap of an hour and a half means you've gone */
@@ -162,6 +164,15 @@ export async function openQuestion(qid, from, on) {
   stop(); X = {q, state:'intro', text:'', from:back};
   go('exam'); if (on && D[qid]) carryOn(); else render();
 }
+/* an answer you've already marked, beside its mark scheme. list: attempts to go through one after another (a mini mock's) */
+export async function openAnswer(id, from, list = []) {
+  const a = S.exq.find(x => x.id === id), r = a && topicRef(a.topic); if (!r) return;
+  await loadBank(r.k);
+  const q = findQuestion(a.q); if (!q) return;
+  if (X) { keepAnswer(); dropPhotos(X.pics); }
+  stopAI(); stop(); X = {q, state:'look', look:a, list, text:'', from:from || X?.from || 'questions'};
+  go('exam'); render(); toTop();
+}
 /* back to where you left it: the clock starts again from the time you'd used */
 function carryOn() {
   const d = D[X.q.id]; if (!d) return render();
@@ -187,10 +198,11 @@ function render() {
     </article>`;
     $('xOn').focus({preventScroll:true});
   } else if (X.state === 'intro') {
-    const t = timeFor(q.k, q.m, mode());
+    const t = timeFor(q.k, q.m, mode()), was = attemptsOf(q.id).reduce((a, b) => !a || b.at > a.at ? b : a, null);
     box.innerHTML = `${chip}<article class="paper xintro">
       <h2>${plural(q.m, 'mark')}, ${t ? dur(t) : 'no time limit'}</h2>
       <p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. Then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>
+      ${was ? `<p class="xwas">You got <b>${was.s} out of ${was.m}</b> ${ago(was.d)}. <button type="button" class="lk" data-look="${esc(was.id)}">See your answer</button></p>` : ''}
       <div class="xset">${timerSeg()}${paperSeg(q.k)}</div>
       <ul class="xtips">${q.k === 'ma' ? '<li>Show your working: most of the marks are for method.</li>' : '<li>Use the key terms, and make a separate point for each mark.</li>'}${onPaper(q.k) ? '<li class="ai-img-only">Take a photo of it afterwards and Claude can mark it.</li>' : ''}</ul>
       <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">${backLabel()}</button></div>
@@ -211,15 +223,22 @@ function render() {
       ${markSheet(X, 'x', dur(X.spent) + (X.limit ? (over ? `, ${dur(over)} over time` : ', in time') : ', untimed'))}
       <div class="row xfoot"><button type="button" id="xSave" ${canSave(X) ? '' : 'disabled'}>Save mark</button><button type="button" class="ghost" id="xRedo">Try again</button><button type="button" class="ghost" id="xExit">Leave</button></div>
     </article>`;
+  } else if (X.state === 'look') {
+    const a = X.look, after = X.list?.[X.list.indexOf(a.id) + 1];
+    box.innerHTML = chip + lookPage(q, a, {head:qhead + qbody, foot:`${X.saved ? '<button type="button" id="xMarkB">Back to your mark</button>' : after ? `<button type="button" data-next="${esc(after)}">Next answer</button>` : ''}
+      <button type="button" class="${X.saved || after ? 'ghost' : ''}" data-xq="${esc(q.id)}">Try it again</button>${X.saved ? '' : `<button type="button" class="ghost" id="xBack">${backLabel()}</button>`}`});
+    $('xLook').focus({preventScroll:true});
   } else {
     const a = X.saved, pct = Math.round(a.s / a.m * 100), tries = attemptsOf(q.id).length;
     const sug = pct < 40 ? 1 : pct < 70 ? 2 : 3, cur = S.conf[q.topic] || 0, home = X.from === 'today', on = home ? nextButton() : '', go1 = on.startsWith('<button');
     box.innerHTML = `${chip}<article class="paper xdone">
       <div class="xres"><span class="big" id="xBig">${a.s}/${a.m}</span><span class="pct">${pct}%</span></div>
       <p class="meta">${dur(a.t)}${a.lim ? (a.o ? `, ${dur(a.o)} over time` : ', in time') : ', untimed'} · ${tries > 1 ? `attempt ${tries}` : 'first attempt'}</p>
+      ${missedBlock(q, a)}
       <div class="block"><h4>How confident are you on ${esc(topicLabel(q.topic))} now?</h4>
-        <div class="conf" role="group" aria-label="Confidence">${[[1, 'Red', 'r1'], [2, 'Amber', 'r2'], [3, 'Green', 'r3']].map(([v, l, c]) => `<button type="button" data-xcf="${v}" aria-pressed="${cur === v}"><span class="dot ${c}"></span>${l}${v === sug && cur !== v ? '<em class="sugg">suggested</em>' : ''}</button>`).join('')}</div></div>
+        <div class="conf" role="group" aria-label="Confidence">${[[1, 'Red', 'r1'], [2, 'Amber', 'r2'], [3, 'Green', 'r3']].map(([v, l, c]) => `<button type="button" data-xcf="${v}" aria-pressed="${cur === v}"><span class="dot ${c}"></span>${l}</button>`).join('')}</div>${cur === sug ? '' : `<p class="note">This mark suggests ${['', 'red', 'amber', 'green'][sug]}.</p>`}</div>
       ${on}<div class="row">${next ? `<button type="button" class="${home || go1 ? 'ghost' : ''}" data-xq="${esc(next.id)}">${home ? 'Another question' : 'Next question'}</button>` : ''}<button type="button" class="${(next && !home) || go1 ? 'ghost' : ''}" id="xBack">${backLabel()}</button></div>
+      <p class="xmore">${a.s / a.m < WEAK ? 'This question comes round again in a few days. ' : ''}<button type="button" class="lk" data-look="${esc(a.id)}">See your answer and the mark scheme</button></p>
     </article>`;
     if (pct >= 80 && !X.cheered) { X.cheered = true; confetti($('xBig'), 16); }
   }
@@ -297,7 +316,7 @@ async function aiMark(o, draw, on) {
 }
 function save() {
   const q = X.q, s = scoreNow(X);
-  const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000)};
+  const a = {id:uid(), q:q.id, topic:q.topic, k:q.k, d:T0(), at:Date.now(), s, m:q.m, t:X.spent, lim:X.limit || 0, o:X.limit && X.spent > X.limit ? X.spent - X.limit : 0, a:X.text.slice(0, 4000), ...marksKept(X)};
   const b = xpNow(); S.exq.push(a); put('x-' + a.id, a); logTime({[a.topic]:a.t}, 'Exam questions', 'exam'); gain(b, $('xSave'));
   X.saved = a; X.state = 'done'; forget(q.id); refresh(); render(); toTop();
   if (a.m) emit('exam-marked', {pct:Math.round(a.s / a.m * 100)});
@@ -335,6 +354,10 @@ export function initExam() {
     else if (b.dataset.sym) symbolKey(b.dataset.sym, $('xIn'));
     else if (b.dataset.swap != null) { count(); if ($('xIn')) X.text = $('xIn').value; X.paper = !X.paper; render(); }
     else if (b.dataset.xq) openQuestion(b.dataset.xq, X.from);
+    else if (b.dataset.look) { X.look = S.exq.find(a => a.id === b.dataset.look) || X.look; X.state = 'look'; render(); toTop(); }
+    else if (b.dataset.next) openAnswer(b.dataset.next, X.from, X.list);
+    else if (b.dataset.mkcard != null) makeCard(X.q, X.look && X.state === 'look' ? X.look : X.saved, () => { if (X?.state === 'done' || X?.state === 'look') { const y = scrollY; render(); window.scrollTo(0, y); } });
+    else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
     else if (b.dataset.xcf) { S.conf = {...S.conf, [X.q.topic]:+b.dataset.xcf}; putConf(); refresh(); render(); }
     else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor(X.q.k, X.q.m, mode()); X.used = 0; render(); toTop(); }

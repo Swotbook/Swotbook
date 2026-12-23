@@ -1,12 +1,12 @@
 /* The Questions tab. Practice goes one subject at a time: the question to do next, then every topic, folded by paper, with how
    you've done on each. Open a topic for its questions, or see all of the subject's to search and filter. The other side of the
    switch is your real past papers (js/views/papers.js). Built-in banks load the first time their subject is shown. */
-import { $, esc, uid, draw, centre, dayDiff } from '../util.js';
+import { $, esc, nb, uid, draw, centre, dayDiff } from '../util.js';
 import { SUBJ, KEYS, topicRef, topicGroups, ownDecks } from '../course.js';
 import { S, put, putMany, refresh, topicLabel } from '../store.js';
 import { go, onEnter, setOver } from '../router.js';
 import { optionTopics } from '../srs.js';
-import { hasBank, bankReady, loadBank, questionsFor, findQuestion, attemptsOf, bestOf, bests, tally, pickQuestion, nextIn, yours, placeOf, brief, timeFor, parseScheme, WEAK } from '../questions.js';
+import { hasBank, bankReady, loadBank, questionsFor, findQuestion, attemptsOf, bestOf, bests, tally, pickQuestion, nextIn, yours, placeOf, brief, timeFor, parseScheme, ago, WEAK } from '../questions.js';
 import { lostOn, paperName } from '../papers.js';
 import { openQuestion, started, lastStarted } from './exam.js';
 import { openMock, resumeMock, mockOn } from './mock.js';
@@ -42,14 +42,13 @@ function nextFor(k, ids) {
   if (!q && N.not.length) { N.not = []; return nextFor(k, ids); }   // you've been through them all
   Object.assign(N, {id:q?.id || '', tries:q ? attemptsOf(q.id).length : 0}); return q || null;
 }
-const ago = d => { const n = -dayDiff(d); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? `${n} days ago` : `${Math.round(n / 7)} weeks ago`; };
 function whyNext(q) {
   const b = bestOf(q.id), c = S.conf[q.topic], P = lostOn()[q.topic];
   return b ? `You got ${b.s} out of ${b.m}, ${ago(b.d)}.` : P ? `This topic cost you marks in ${esc(paperName(P) || 'a past paper')}.` : c === 1 || c === 2 ? `You rated this topic ${c === 1 ? 'red' : 'amber'}.` : S.exq.some(a => a.topic === q.topic) ? '' : 'You haven’t tried this topic yet.';
 }
 const mins = q => Math.max(1, Math.round(timeFor(q.k, q.m, S.prefs.timer === 'extra' ? 'extra' : 'on') / 60));
 const nextCard = q => `<section class="panel nq" aria-labelledby="nqT"><h3 id="nqT">Next question</h3>
-    <p class="note">${esc(placeOf(q))} · ${plural(q.m, 'mark')} · about ${mins(q)} min</p>
+    <p class="note">${esc(placeOf(q))} · ${nb(plural(q.m, 'mark'))} · ${nb(`about ${mins(q)} min`)}</p>
     <p class="nq-q">${show(brief(q), q.k)}</p>
     <div class="row"><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button><button type="button" class="ghost" id="qbSkip">Another one</button><span class="note">${whyNext(q)}</span></div></section>`;
 
@@ -88,7 +87,7 @@ const startOn = () => { const k = S.exq.reduce((a, b) => !a || b.at > a.at ? b :
 /* ---------- a list of questions ---------- */
 function row(q, B, name) {
   const b = B[q.id], opt = !yours(q) ? ` · ${esc(q.v)}` : '';
-  return `<li class="qrow${q.mine ? ' own' : ''}"><button type="button" data-xq="${esc(q.id)}"><span class="q-t"><b>${esc(name)}</b> · ${plural(q.m, 'mark')}${opt}${q.src ? ` · ${esc(q.src)}` : q.mine ? ' · yours' : ''}</span><span class="xq">${show(brief(q), q.k)}</span>
+  return `<li class="qrow${q.mine ? ' own' : ''}"><button type="button" data-xq="${esc(q.id)}"><span class="q-t"><b>${esc(name)}</b> · ${nb(plural(q.m, 'mark'))}${opt}${q.src ? ` · ${esc(q.src)}` : q.mine ? ' · yours' : ''}</span><span class="xq">${show(brief(q), q.k)}</span>
     <span class="q-m">${started(q.id) ? 'Carry on' : b ? `<b class="${b.s / b.m < WEAK ? 'lo' : 'hi'}">${b.s}/${b.m}</b>` : ''}</span>${CHEV}</button>${q.mine ? `<span class="q-own"><button type="button" class="ghost x" data-qed="${esc(q.mine)}">Change</button><button type="button" class="ghost x" data-qdel="${esc(q.mine)}">Delete</button></span>` : ''}</li>`;
 }
 const backTo = (label, id = 'qbBack') => `<button type="button" class="ghost x dk-back" id="${id}"><span aria-hidden="true">←</span> ${esc(label)}</button>`;

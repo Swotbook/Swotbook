@@ -202,7 +202,7 @@
 <!-- STUDY SESSION (opened from Today or Subjects) -->
 <section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap">
   <div id="lSess" class="study">
-    <div class="sbar"><button type="button" class="ghost x" id="sEnd" aria-label="End session">End</button><button type="button" class="ghost x" id="sUndo" title="Undo the last rating (U)" hidden>Undo</button><div class="prog"><i id="sProg"></i></div><span class="note" id="sLeft" style="margin:0;white-space:nowrap"></span></div>
+    <div class="sbar"><button type="button" class="ghost x sbx" id="sEnd" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>End</span></button><span class="note sn" id="sLeft"></span><div class="prog"><i id="sProg"></i></div></div>
     <div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
       <div class="fcard" id="sCard">
         <div class="qcard face front" id="sFront">
@@ -216,7 +216,7 @@
           <p class="qback" id="sQ2"></p>
           <p class="yours" id="sYours"></p>
           <p class="a" id="sA"></p>
-          <details class="swork" id="sWork" hidden><summary>Show working</summary><p id="sWorkP"></p></details>
+          <details class="swork" id="sWork" hidden><summary><span class="sh">Show working</span><span class="hi">Hide working</span></summary><p id="sWorkP"></p></details>
           <div class="sx ai-only"><button type="button" class="ghost x" id="sExplain">Explain this</button><p class="sxp" id="sExp" aria-live="polite" hidden></p></div>
           <div class="row sgo" id="sMet" hidden><button type="button" id="sNext">Next</button><button type="button" class="ghost x" id="sKnow">I know this one</button><p class="note" id="sMetTip">Read it, then say it without looking. You’ll be asked it soon.</p></div>
           <p class="note" id="sHow" style="margin:16px 0 8px">How well did you know it?</p>
@@ -232,6 +232,7 @@
     <div class="qcard qz" id="sPick" hidden></div>
     <p class="note sswipe" id="sSwipe" hidden>You can swipe too: right if you knew it, left if you forgot.</p>
     <p class="hint" id="sHint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
+    <p class="sundo"><button type="button" class="lk" id="sUndo" title="Undo the last rating (U)" hidden>Undo last rating</button></p>
   </div>
   <div id="lDone" class="study" hidden>
     <div class="qcard fin">
@@ -300,7 +301,8 @@
 <section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">
   <h2>Progress</h2>
   <div class="panel xpbox" id="lvlBox"></div>
-  <div class="pg-2">
+  <div class="panel pg-new" id="pgNew" hidden><div><h3>The rest fills in as you revise</h3><p>Your hours, the flashcards you’ve learned and your exam question marks all show up here.</p></div><button type="button" id="pgGo">Open today’s plan</button></div>
+  <div class="pg-2" id="pgCharts">
     <section class="panel pg-wk" aria-labelledby="weekTitle">
       <div class="td-h"><div><h3 id="weekTitle"></h3><p class="note" id="weekSub"></p></div><div class="cal-nav"><button type="button" class="hicon" data-wk="1" aria-label="Earlier week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="hicon" data-wk="-1" aria-label="Later week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
       <div class="week" id="week"></div>
@@ -313,8 +315,8 @@
       <p class="note" id="fcNote"></p>
     </section>
   </div>
-  <h2>By subject</h2>
-  <div class="panel pg-by"><table class="pg-t"><thead><tr><th>Subject</th><th>Topics</th><th>Flashcards</th><th>Exam questions</th><th>This week</th></tr></thead><tbody id="subjAll"></tbody></table></div>
+  <section id="pgBy"><h2>By subject</h2>
+  <div class="panel pg-by"><table class="pg-t"><thead><tr><th>Subject</th><th>Topics</th><th>Flashcards</th><th>Exam questions</th><th>This week</th></tr></thead><tbody id="subjAll"></tbody></table><p class="pg-rest" id="subjRest"></p></div></section>
   <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
   <ul class="badges" id="badges"></ul>
   <p class="after"><button type="button" class="ghost x" id="bdgAll" aria-expanded="false" aria-controls="badges">Show all</button></p>

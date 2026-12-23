@@ -34,6 +34,7 @@ import { renderPlan, initPlan } from './views/timetable.js';
 import { renderCal, initCal } from './views/calendar.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
+import { initShared } from './views/shared.js';
 
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
@@ -49,7 +50,7 @@ await applyCourse();
 initXP();
 renderWelcome();
 go(moved() ? document.body.dataset.tab : h0, false);
-initBuddy();
+initBuddy(); initShared();
 /* the page was closed, or a phone dropped the tab, part way through an answer: offer the way back to it */
 const at = [mockOn(), lastStarted()].filter(x => x?.open && Date.now() - x.at < 72e5).sort((a, b) => b.at - a.at)[0];
 if (at) notice(at.id ? 'You were part way through a question.' : 'You were part way through a mini mock.', () => at.id ? openQuestion(at.id, at.from, true) : resumeMock('questions'), 'Carry on');

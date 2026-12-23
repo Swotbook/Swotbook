@@ -28,7 +28,7 @@ import { startSession, recordReview } from './study.js';
 import { startQuiz } from './quiz.js';
 import { startFocus, focusMins, ticking } from './focus.js';
 import { missed } from './timetable.js';
-import { items, upLabel } from './dayplan.js';
+import { items, upLabel, long } from './dayplan.js';
 import { openCalendar } from './calendar.js';
 import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '../pip.js';
@@ -48,9 +48,9 @@ const MENU = [
 /* what the small Pip in a quiz or flashcard session says: short, so it fits beside it */
 const SAY = {
   right:['Nice!', 'Yes!', 'Spot on!', 'Correct!', 'Good one!', 'You know it!'],
-  wrong:['Not quite.', 'Not this time.', 'You’ll get it.', 'Next one’s yours.'],
+  wrong:['Not quite.', 'Unlucky.', 'You’ll get it.', 'Next time!'],
   check:['Good to know.', 'That’s fine.', 'Noted!'],
-  1:['It’ll come back.', 'Still learning.', 'See it again soon.'],
+  1:['It’ll stick soon.', 'Still learning.', 'Back in a bit.'],
   2:['Getting there.', 'Nearly there.', 'Keep going.'],
   3:['Nice!', 'Got it!', 'Good one!', 'Yes!'],
   4:['Easy!', 'Brilliant!', 'Nailed it!', 'Too easy!'],
@@ -74,7 +74,7 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
 const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || !$('p-match').hidden;
-const examOn = () => (!$('p-exam').hidden && !$('xBox').querySelector('.xres')) || (!$('p-mock').hidden && !!$('mmBox').querySelector('.mm-steps'));
+const examOn = () => (!$('p-exam').hidden && !$('xBox').querySelector('.xres,.xlook')) || (!$('p-mock').hidden && !!$('mmBox').querySelector('.mm-steps'));
 /* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
 const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
 /* a dialog is open, a timed exam question is running, or you're typing: a hello can wait */
@@ -177,7 +177,7 @@ function show(m) {
   inner.querySelectorAll('.pip-line').forEach((p, i) => { const [a, b] = paras[i]; segs.push([p.firstChild, a], [p.lastChild, (a && b ? ' ' : '') + b]); });
   setActs(m.acts); paintPortraits(inner);
   if (away) pause();
-  bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open'); aim();
+  dock.hidden = bub.hidden = false; me.setAttribute('aria-expanded', 'true'); document.body.classList.add('pip-open'); aim();   // aim measures the two of them, so they have to be on the page
   if (!reduced()) { bub.classList.remove('in', 'again', 'out'); void bub.offsetWidth; bub.classList.add(fresh ? 'in' : 'again'); }
   rig.poke(); rig.feel(m.mood || 'smile');
   /* from the corner Pip jumps up first, then does the rest once it has landed */
@@ -415,7 +415,7 @@ function ideas() {
     : {t:`${evName(ev)} is due ${when(de)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(ev.d), 1]]});
   /* what's left in today's plan, in order */
   const L = items(), left = L.filter(x => !x.done && !x.hw && !x.run && !x.wait);
-  left.forEach((x, i) => out.push({t:i ? `Or ${lower(upLabel(x))}.` : `Next today: ${lower(upLabel(x))}.`, d:x.at ? `Planned for ${x.at}.` : x.topic ? '' : `About ${x.m} min.`, mood:i ? 'curious' : 'smile', acts:[[x.go[0], () => x.go[1](), 1]]}));
+  left.forEach((x, i) => out.push({t:i ? `Or ${lower(upLabel(x))}.` : `Next today: ${lower(upLabel(x))}.`, d:x.at ? `Planned for ${x.at}.` : x.topic ? '' : `About ${long(x.m)}.`, mood:i ? 'curious' : 'smile', acts:[[x.go[0], () => x.go[1](), 1]]}));
   if (!left.length && L.length && !out.length) out.push({t:'You’ve done today’s plan.', d:'Fancy one more?', mood:'proud', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   return out;
 }
@@ -766,46 +766,57 @@ const coachY = c => 38 - c.rig.low;
 let watching = null;
 function popUp() {
   const c = buddyOn() ? liveCoach() : null; if (c === watching) return;
-  watching = c; if (c) { c.rig.place(Y.hide, 'snap'); setTimeout(() => { if (watching === c) c.rig.place(coachY(c), 'hop'); }, 260); }
+  watching = c; since = 9; runC = 0; if (c) { c.rig.place(Y.hide, 'snap'); setTimeout(() => { if (watching === c) c.rig.place(coachY(c), 'hop'); }, 260); }
 }
-/* a face, a move and a word or two, then back to watching */
+/* a face and a move for every answer, then back to watching. A word or two only now and then, or it turns into noise: on the
+   first answer, on a run or at halfway, and otherwise every fourth time */
+let since = 9, runC = 0;   // answers since it last said something · flashcards known in a row
+const now = L => { if (since < 3) { since++; return ''; } since = 0; return pick(L); };
+const big = m => { const s = !m.check && m.run >= 3 && (m.run === 3 || m.run % 5 === 0) ? `${m.run} in a row!` : m.of >= 8 && m.at === Math.ceil(m.of / 2) ? 'Halfway there!' : ''; if (s) since = 0; return s; };
 function cheer(c, mood, text, ...acts) {
   if (!c || !buddyOn()) return;
   c.rig.feel(mood, 1900); acts.forEach(a => c.rig.do(a));
-  c.say.textContent = text; c.say.classList.remove('on'); void c.say.offsetWidth; c.say.classList.add('on');
+  c.say.classList.remove('on'); if (text) { c.say.textContent = text; void c.say.offsetWidth; c.say.classList.add('on'); }
   clearTimeout(c.t); c.t = setTimeout(() => calm(c), 2600);
 }
 function calm(c) { clearTimeout(c.t); c.say.classList.remove('on'); c.rig.feel('idle'); }
 const liveCoach = () => !$('p-quiz').hidden && $('qzBox').querySelector('.qzbar') ? coachQ : !$('p-study').hidden && !$('lSess').hidden ? coachS : null;
 
 /* ---------- moments the rest of the app reports ---------- */
+/* On a phone the words sit over the bottom of the page. When there are buttons there, a face and a move say it instead: the
+   page has the result on it already */
+function crowded() {
+  if (roomy()) return false;
+  const nav = document.querySelector('.nav'), z = zoom(), foot = innerHeight - (nav && getComputedStyle(nav).position === 'fixed' ? where(nav).height : 0) - 90 * z;
+  return [...document.querySelectorAll('.pane:not([hidden]) :is(button,a[href],input,summary)')].some(e => { const r = where(e); return r.width && r.top < foot - 6 && r.bottom > foot - 100 * z && r.right > innerWidth - 340 * z; });
+}
+const tell = m => { if (!crowded()) return say(m); setTimeout(() => { if (cur || pos === 'hide' || !buddyOn()) return; rig.feel(m.mood, 1900); for (const a of [].concat(m.act || [])) rig.do(a); }, 700); };
 function react(e) {
   const m = e.detail || {};
   if (!buddyOn()) return;
   if (m.kind === 'quiz-answer') {
-    if (m.right && !m.check && m.run >= 10 && m.run % 5 === 0) cheer(coachQ, 'cheer', `${m.run} in a row!`, 'flip', 'sparkle');
-    else if (m.right && !m.check && m.run >= 5 && m.run % 5 === 0) cheer(coachQ, 'cheer', `${m.run} in a row!`, 'jump', 'sparkle');
-    else if (m.right) cheer(coachQ, 'happy', !m.check && m.run >= 3 ? `${m.run} in a row!` : pick(SAY.right), 'hop');
-    else if (m.check) cheer(coachQ, 'think', pick(SAY.check), 'nod');
-    else cheer(coachQ, 'oops', pick(SAY.wrong), 'wobble', 'sweat');
+    if (m.right && !m.check && m.run >= 5 && m.run % 5 === 0) cheer(coachQ, 'cheer', big(m), m.run >= 10 ? 'flip' : 'jump', 'sparkle');
+    else if (m.right) cheer(coachQ, 'happy', big(m) || now(SAY.right), 'hop');
+    else if (m.check) cheer(coachQ, 'think', now(SAY.check), 'nod');
+    else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'learn-pick') {
-    if (m.right) cheer(coachS, 'happy', pick(SAY.right), 'hop'); else cheer(coachS, 'oops', pick(SAY.wrong), 'wobble', 'sweat');
+    if (m.right) cheer(coachS, 'happy', now(SAY.right), 'hop'); else cheer(coachS, 'oops', now(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'card-rated') {
     const r = {1:['oops', 'wobble', 'sweat'], 2:['think', 'nod'], 3:['happy', 'hop'], 4:['cheer', 'jump', 'sparkle']}[m.g];
-    if (r) cheer(coachS, r[0], pick(SAY[m.g]), ...r.slice(1));
+    runC = m.g >= 3 ? runC + 1 : 0; if (r) cheer(coachS, r[0], (m.g > 1 && big({...m, run:runC})) || now(SAY[m.g]), ...r.slice(1));
   } else if (m.kind === 'quiz-end') {
     /* the score is on the page, so Pip only reacts to it */
-    if (m.check) say({t:'Thanks! Now I know where to start you.', mood:'happy', act:'hop', prio:2, ttl:4000});
-    else if (m.n >= 5 && m.ok === m.n) say({t:'Every answer right!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
-    else if (m.n >= 5) say({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
+    if (m.check) tell({t:'Thanks! Now I know where to start you.', mood:'happy', act:'hop', prio:2, ttl:4000});
+    else if (m.n >= 5 && m.ok === m.n) tell({t:'Every answer right!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
+    else if (m.n >= 5) tell({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'cards-done') {
-    if (m.n >= 5) say(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:['hop', 'sparkle'], prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
+    if (m.n >= 5) tell(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:['hop', 'sparkle'], prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
   } else if (m.kind === 'exam-marked') {
-    say(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
-      : m.pct >= 40 ? {t:'Read the mark scheme for the points you missed. Next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
-      : {t:'Tricky one.', d:'Read the mark scheme, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
+    tell(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
+      : m.pct >= 40 ? {t:'Learn the points you missed, and next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
+      : {t:'Tricky one.', d:'Learn the points you missed, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'mock-done') {
-    say(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
+    tell(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
       : {t:'You finished a whole paper.', d:'The topics to look at next are on the page. That’s exactly what mocks are for.', mood:'proud', act:'hop', prio:2});
   } else if (m.kind === 'focus') {
     lookUnder(m.brk ? 1500 : 250); if (m.brk && !cur && pos !== 'hide') rig.do('stretch');
