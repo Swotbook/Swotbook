@@ -19,6 +19,7 @@ import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from 
 import { startMaker, renderMaker, initMaker } from './maker.js';
 import { startMatch } from './match.js';
 import { stat, plural, openPage, renderPage, leavePage, initPage } from './deckpage.js';
+import { load, keep } from '../local.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 const where = c => `<span class="sw" style="--c:var(--${esc(c.k)})"></span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}`;
@@ -39,10 +40,10 @@ let N = null;
 
 /* the decks you used last, newest first (this device only) */
 const RK = 'swotbook-decks';
-const recent = () => { try { const r = JSON.parse(localStorage.getItem(RK) || '[]'); return Array.isArray(r) ? r.filter(x => Array.isArray(x) && x.length && x.every(id => topicRef(id))) : []; } catch (e) { return []; } };
+const recent = () => { const r = load(RK); return Array.isArray(r) ? r.filter(x => Array.isArray(x) && x.length && x.every(id => topicRef(id))) : []; };
 function remember(ids) {
   const key = ids.join(','), r = [ids, ...recent().filter(x => x.join(',') !== key)].slice(0, 12);
-  try { localStorage.setItem(RK, JSON.stringify(r)); } catch (e) {}
+  keep(RK, r);
 }
 /* study or quiz on some decks, and remember them */
 function study(ids, quiz) {

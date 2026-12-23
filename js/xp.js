@@ -9,6 +9,7 @@ import { S } from './store.js';
 import { allCards, learned } from './srs.js';
 import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
 import { sfx } from './sound.js';
+import { load, keep } from './local.js';
 
 export const fmt = n => Math.round(n).toLocaleString('en-GB');
 
@@ -135,7 +136,7 @@ function counts(s) {
 /* once earned, a badge stays, even if (say) a topic is later rated amber again */
 const SEEN = 'swotbook-badges';
 let seen = null;
-const saveSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch (e) {} };
+const saveSeen = () => keep(SEEN, [...seen]);
 export function badges(s = summary()) {
   const c = counts(s);
   return BADGES.map(([id, name, what, kind, target, get, show]) => {
@@ -200,6 +201,7 @@ export function gain(b, at) {
   }
   if (s.st.bank > b.bank) msgs.push(['rest', 'Rest day earned: if you miss a day, it keeps your streak going.']);
   if (seen) {
+    for (const id of load(SEEN) || []) seen.add(id);   // another tab may have said so already
     const fresh = badges(s).filter(x => x.got && !seen.has(x.id));
     fresh.forEach(x => seen.add(x.id)); if (fresh.length) saveSeen();
     if (fresh.length === 1) msgs.push([fresh[0].kind, `New badge: ${fresh[0].name}. ${fresh[0].what}.`]);
@@ -234,7 +236,7 @@ export function renderXPHeader(s = summary()) {
 export function initXP() {
   tbox = document.createElement('div'); tbox.className = 'toasts'; tbox.setAttribute('role', 'status'); tbox.setAttribute('aria-live', 'polite');
   document.body.append(tbox);
-  try { const v = JSON.parse(localStorage.getItem(SEEN)); if (Array.isArray(v)) seen = new Set(v); } catch (e) {}
+  const v = load(SEEN); if (Array.isArray(v)) seen = new Set(v);
   if (!seen) {
     seen = new Set; const got = KEYS.length ? badges().filter(b => b.got) : [];
     got.forEach(b => seen.add(b.id)); saveSeen();

@@ -1,9 +1,9 @@
 /* Starts the page: wires up each tab, draws everything, then connects saved data. */
-import { S, onRefresh, migrateKnown, connect, setAfterReplace, refresh } from './store.js';
+import { S, onRefresh, migrateKnown, connect, setAfterReplace, refresh, watchTabs, trouble, onTrouble } from './store.js';
 import { KEYS } from './course.js';
 import { go, initRouter, setGate, moved } from './router.js';
 import { applyCourse } from './setup.js';
-import { renderWelcome, initWelcome } from './views/welcome.js';
+import { renderWelcome, initWelcome, changing } from './views/welcome.js';
 import { animateCounts } from './motion.js';
 import { initPaper } from './paper.js';
 import { renderHeader, renderToday, topicOpts, initToday } from './views/today.js';
@@ -24,7 +24,8 @@ import { initAccount } from './views/account.js';
 import { renderTimer, initFocus } from './views/focus.js';
 import { renderDay, initDay } from './views/dayplan.js';
 import { $, T0 } from './util.js';
-import { startCloud } from './sync/cloud.js';
+import { startCloud, cloud, onCloud, configured } from './sync/cloud.js';
+import { bar, unbar } from './bar.js';
 import { initXP, notice } from './xp.js';
 import { initAI } from './ai.js';
 import { applyLook, initLook, renderLook } from './look.js';
@@ -36,27 +37,41 @@ import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
 import { initShared } from './views/shared.js';
 
+/* inside another site's page (js/look-boot.js): go no further */
+if (document.documentElement.hasAttribute('data-framed')) {
+  document.body.innerHTML = '<main class="framed"><p>Swotbook opens in a tab of its own.</p><p><a href="./" target="_blank" rel="noopener">Open Swotbook</a></p></main>';
+  await new Promise(() => {});
+}
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
-setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden) go('today'); });
+setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden && !changing()) go('today'); });
 
 initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
-initXP();
+initXP(); watchTabs();
 renderWelcome();
 go(moved() ? document.body.dataset.tab : h0, false);
 initBuddy(); initShared();
 /* the page was closed, or a phone dropped the tab, part way through an answer: offer the way back to it */
 const at = [mockOn(), lastStarted()].filter(x => x?.open && Date.now() - x.at < 72e5).sort((a, b) => b.at - a.at)[0];
 if (at) notice(at.id ? 'You were part way through a question.' : 'You were part way through a mini mock.', () => at.id ? openQuestion(at.id, at.from, true) : resumeMock('questions'), 'Carry on');
+/* this browser isn't keeping your progress: say so, and what would */
+function saving() {
+  if (!trouble) return unbar('save');
+  const out = configured && !cloud.email, acc = out ? [['Sign in', () => document.getElementById('acctBtn').click()]] : [];
+  bar('save', (trouble === 'full' ? 'This device has no room left to save your progress' : 'This browser isn’t saving your progress, so it goes when you close the page. You may be in a private window') + (window.claude ? '.' : out ? '. Sign in, and it’s kept in your account instead.' : cloud.email ? ', but it’s still backing up to your account.' : '.'), acc);
+}
+onTrouble(saving); onCloud(saving); saving();
 connect().catch(() => {});
 initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});
+/* ask the browser not to clear what's saved here when the device runs short of room. Firefox stops to ask you, so it's left out */
+if (S.prefs.course && !window.claude && !navigator.userAgent.includes('Firefox/')) navigator.storage?.persist?.().catch(() => {});
 /* left open overnight: the page moves on to the new day when you come back to it */
 let shown = T0();
 const newDay = () => { if (document.hidden || shown === T0()) return; shown = T0(); $('sDate').value = shown; refresh(); };

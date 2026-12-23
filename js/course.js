@@ -75,9 +75,9 @@ export async function setCourse(sel = {}) {
 const subjOf = d => KEYS.includes(d.k) ? d.k : 'own';
 export const ownDecks = k => k == null ? S.decks : S.decks.filter(d => subjOf(d) === k);
 /* a subject's topics in groups: its papers, then the decks you've made for it */
-export const topicGroups = k => { const L = ownDecks(k); return [...SUBJ[k].papers, ...(L.length ? [{p:'Your decks', d:'', t:L.map(d => d.n), ids:L.map(d => d.id), own:true}] : [])]; };
+export const topicGroups = k => { const L = ownDecks(k); return [...(SUBJ[k]?.papers || []), ...(L.length ? [{p:'Your decks', d:'', t:L.map(d => d.n), ids:L.map(d => d.id), own:true}] : [])]; };
 /* the topics you rate and plan: the specification's or, in a subject of your own, the decks you've made for it */
-export const topicIds = k => SUBJ[k].own ? ownDecks(k).map(d => d.id) : SUBJ[k].papers.flatMap(p => p.ids);
+export const topicIds = k => !SUBJ[k] ? [] : SUBJ[k].own ? ownDecks(k).map(d => d.id) : SUBJ[k].papers.flatMap(p => p.ids);
 /* the ones that are yours to learn now: next year's wait */
 export const myTopics = k => topicIds(k).filter(id => !nextYear(id));
 /* everything a plan can pick from, in spec order. In Year 2 the two years take turns, so a plan doesn't open with weeks of

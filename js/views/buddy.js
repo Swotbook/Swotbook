@@ -35,6 +35,7 @@ import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '
 import { askPip, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
 import { show as maths, aloud } from '../maths.js';
+import { load, keep as store } from '../local.js';
 
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const MENU = [
@@ -67,8 +68,8 @@ const ago = n => iso(addDays(today(), -n));
 
 const BK = 'swotbook-buddy';
 let mem = {};
-try { mem = JSON.parse(localStorage.getItem(BK)) || {}; } catch (e) { mem = {}; }
-const keep = () => { try { localStorage.setItem(BK, JSON.stringify(mem)); } catch (e) {} };
+mem = load(BK) || {};
+const keep = () => store(BK, mem);
 const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(); return true; };
 
 export const buddyOn = () => S.prefs.buddy !== 'off';

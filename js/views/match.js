@@ -9,6 +9,7 @@ import { reduced, confetti } from '../motion.js';
 import { xpNow, gain, matchLeft } from '../xp.js';
 import { sfx } from '../sound.js';
 import { show, lines } from '../maths.js';
+import { load, keep } from '../local.js';
 
 const N = 5, SLIP = 2000, BK = 'swotbook-match';
 const norm = s => String(s).trim().toLowerCase().replace(/[.\s]+$/, '');
@@ -23,7 +24,7 @@ function fits(sc) {
 }
 export const canMatch = sc => fits(sc).length >= N;
 
-const bests = () => { try { return JSON.parse(localStorage.getItem(BK)) || {}; } catch (e) { return {}; } };
+const bests = () => load(BK) || {};
 const secs = ms => (ms / 1000).toFixed(1) + 's';
 
 /* M: the round. pairs: the cards · as: the order of the answers · sel: the tile picked, [side, i] · miss: cards you slipped on */
@@ -67,7 +68,7 @@ function choose(b) {
 function finish() {
   M.ms = now(); clearInterval(tick);
   const all = bests(), old = all[M.sc], best = !old || M.ms < old, ok = N - M.miss.size;
-  if (best) { all[M.sc] = Math.round(M.ms); try { localStorage.setItem(BK, JSON.stringify(all)); } catch (e) {} }
+  if (best) { all[M.sc] = Math.round(M.ms); keep(BK, all); }
   const x = Math.min(ok, matchLeft()), b = xpNow(), z = {id:uid(), d:T0(), at:Date.now(), sc:M.sc, g:'match', n:N, ok, best:0, x, fin:false};
   S.qz.push(z); put('z-' + z.id, z);
   const weak = [...M.miss].map(i => M.pairs[i]);

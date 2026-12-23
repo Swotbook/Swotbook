@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<!-- The only places this page may load anything from. Code from anywhere else, or written into the page, won't run (see "Keeping it safe" in README.md) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co https://www.youtube.com/oembed https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swotbook: free A level revision planner with flashcards, exam questions and countdowns</title>
 <meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, timed exam questions with mark schemes, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
@@ -76,6 +78,8 @@
 
 <div class="main-col">
 <main>
+<!-- a message that stays until it's dealt with (js/bar.js) -->
+<div class="mbar" id="bar" role="status" hidden></div>
 <!-- WELCOME (first visit, and changing subjects from Settings) -->
 <section class="band pane" id="p-welcome" role="tabpanel" hidden><div class="wrap" id="wlc"></div></section>
 
@@ -275,7 +279,7 @@
   </form>
   <div id="impBox" class="panel drawer" hidden>
     <p class="note" style="margin:0 0 10px">Works with Satchel One, Google Classroom, Microsoft Teams, Class Charts or any list. Copy your homework from there and paste it below, or choose a calendar (.ics) file. Each task can be on one line, or have its date and class on the lines under it.</p>
-    <textarea id="impText" class="code" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;&#10;Coastal case study notes&#10;Due tomorrow, 23:59&#10;13B Geography"></textarea>
+    <textarea id="impText" class="code" aria-label="Your homework list" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;&#10;Coastal case study notes&#10;Due tomorrow, 23:59&#10;13B Geography"></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
@@ -379,9 +383,10 @@
     <div class="row" style="margin-top:10px"><button type="button" id="installBtn" hidden>Install Swotbook</button></div>
   </div></div>
   <details class="fold"><summary>Backup</summary>
-    <p class="note" style="margin-top:0">Your progress is saved on this device only, in this browser. To move it to another phone or laptop, or to keep it safe, copy a backup and paste it back there.</p>
+    <p class="note" style="margin-top:0">Copy everything you’ve saved, to keep it somewhere safe or move it to another browser. To restore one, paste it into the box: it takes the place of what’s here now.</p>
     <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
-    <textarea id="bkText" class="code" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
+    <textarea id="bkText" class="code" style="margin-top:10px" aria-label="Your backup" placeholder="Paste a backup here to restore it"></textarea>
+    <p class="note" id="bkMsg" role="status"></p>
   </details>
   <details class="fold"><summary>About</summary>
     <p style="margin:0">A free revision planner made by a student. Topic lists follow each exam board’s specification, but always check your own spec and exam timetable.</p>

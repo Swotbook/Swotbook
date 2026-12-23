@@ -1,7 +1,7 @@
 /* Settings > Account and sync, and the small sync status label in the sidebar. Signing in happens in the
    account sheet (account.js). */
 import { $, esc } from '../util.js';
-import { cloud, onCloud, configured, sync, pendingCount } from '../sync/cloud.js';
+import { cloud, onCloud, configured, sync, pendingCount, keptIn } from '../sync/cloud.js';
 import { syncStatus } from './account.js';
 
 const LABEL = {loading:'Connecting…', syncing:'Syncing…', synced:'Synced', offline:'Offline', error:'Sync error'};
@@ -9,7 +9,7 @@ const LABEL = {loading:'Connecting…', syncing:'Syncing…', synced:'Synced', o
 function renderPill() {
   const p = $('syncPill'), show = configured && LABEL[cloud.state] && !(cloud.state === 'loading');
   /* only on a device that's signed in (offline, Supabase can't say who you are yet, but the saved sign-in is still here) */
-  const mine = cloud.email || localStorage.getItem('alevel-auth');
+  const mine = cloud.email || keptIn();
   p.hidden = !show || cloud.state === 'signed-out' || !mine;
   if (p.hidden) return;
   p.dataset.state = cloud.state;

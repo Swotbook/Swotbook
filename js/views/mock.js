@@ -20,12 +20,15 @@ import { renderDay } from './dayplan.js';
 import { confetti, reduced } from '../motion.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
+import { common } from '../local.js';
 
 const LS = 'swotbook-mock', SIZES = [20, 40, 60], LEAST = 12;   // marks; a set of topics with fewer than LEAST can't make a paper
 let M = null, qs = [], view = '', from = 'questions', ticker = 0, last = 0, kept = 0, R = null;   // view: '', 'set', 'paper' or 'result'
 const O = {k:'', scope:'all', size:20};   // what you chose last
-try { M = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
-const keep = open => { kept = Date.now(); if (M) { M.at = kept; M.open = !!open; } try { M ? localStorage.setItem(LS, JSON.stringify(M)) : localStorage.removeItem(LS); } catch (e) {} };
+const P = common(LS); M = P.get();
+const keep = open => { kept = Date.now(); if (M) { M.at = kept; M.open = !!open; } P.set(M); };
+/* one you've carried on with, finished or thrown away in another tab */
+const fresh = () => { if (P.get() === M) return false; M = P.get(); return true; };
 const mode = () => S.prefs.timer || 'on', box = () => $('mmBox');
 const sum = (L, f) => L.reduce((a, x) => a + f(x), 0), marks = L => sum(L, q => q.m);
 /* the whole minutes allowed for m marks */
@@ -36,6 +39,7 @@ const paperName = x => `${SUBJ[x.k]?.name || ''} mini mock${x.name ? ` · ${x.na
 /* the paper you've started, for a reminder on Questions and Today: null when there isn't one.
    open: it was still on screen when the page went away */
 export function mockOn() {
+  if (view !== 'paper') fresh();
   if (!M || !KEYS.includes(M.k)) return null;
   const left = M.lim ? Math.max(0, M.lim - M.used) : 0, mark = M.state === 'mark';
   return {k:M.k, name:SUBJ[M.k].name, text:`${mark ? 'Marking question' : 'Question'} ${M.i + 1} of ${M.ids.length}`, time:mark || !M.lim ? '' : left ? `${mins(Math.max(60, left))} left` : 'time’s up',
@@ -336,7 +340,9 @@ export function initMock() {
   b.addEventListener('keydown', e => { if (e.target.id === 'mmIn' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); next(); } });
   /* put away safely when the page is closed or the phone locks */
   const put = () => { if (view === 'paper' && M) { if (M.state === 'write' && ticker) count(); keep(true); } };
-  addEventListener('pagehide', put); document.addEventListener('visibilitychange', () => { if (document.hidden) put(); });
+  addEventListener('pagehide', put);
+  /* back to this tab: if you've been doing the same paper in another one, carry on from there */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return put(); if (view !== 'paper' || !fresh()) return; stop(); stopAI(); if (M) resumeMock(); else go(from); });
 }
 function next() {
   if (M.state === 'write') { if (M.paper) (M.seen ||= [])[M.i] = 1; return M.i < qs.length - 1 ? move(M.i + 1) : ask(); }

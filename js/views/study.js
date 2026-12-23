@@ -15,6 +15,7 @@ import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
 import { show, lines, typed, aloud } from '../maths.js';
+import { load, keep } from '../local.js';
 
 let ss = null, lastSum = null, again = null;   // the session, what it was for, and what “Keep going” starts
 const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 'done'; };
@@ -22,8 +23,8 @@ const view = v => { $('lSess').hidden = v !== 'sess'; $('lDone').hidden = v !== 
 /* how you like to study, on this device: whether you type your answers (laptops do, phones don't, until you say),
    and whether you've found out about swiping */
 const LK = 'swotbook-study';
-let how = {}; try { how = JSON.parse(localStorage.getItem(LK)) || {}; } catch (e) {}
-const keepHow = o => { how = {...how, ...o}; try { localStorage.setItem(LK, JSON.stringify(how)); } catch (e) {} };
+let how = load(LK) || {};
+const keepHow = o => { how = {...how, ...o}; keep(LK, how); };
 const touch = () => matchMedia('(pointer:coarse)').matches;
 const typing = () => how.type ? how.type === 'on' : !touch();
 

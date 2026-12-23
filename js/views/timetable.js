@@ -203,7 +203,7 @@ function weekBar() {
 
 /* the plan, exams, mocks, events and homework as a calendar file, for Google Calendar, Outlook or Apple Calendar */
 function ics() {
-  const t = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const t = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const fold = l => l.length <= 74 ? l : l.match(/.{1,73}/g).join('\r\n ');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const at = (d, m) => d.replace(/-/g, '') + 'T' + hhmm(m).replace(':', '') + '00';

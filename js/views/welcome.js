@@ -211,12 +211,14 @@ function warnings() {
   return out;
 }
 
+/* you're changing your subjects, not setting up for the first time */
+export const changing = () => editing;
 export function renderWelcome() {
   const W = $('wlc');
   if (step === 'intro') { W.innerHTML = intro(); mountPips(W); return; }
   if (step === 'start') { W.innerHTML = `${top()}<div class="lp-in"><div class="picker">${start()}</div></div>`; return; }
   if (step === 'opts') { W.innerHTML = `${top()}<div class="lp-in"><div class="picker">${options()}</div></div>`; return; }
-  const n = Object.keys(draft).length, w = warnings();
+  const n = Object.keys(draft).length, w = warnings(), a = document.activeElement, at = a?.id === 'wOther' && [a.selectionStart, a.selectionEnd];   // it can be drawn again while you're typing, when your other device's changes arrive
   W.innerHTML = `${top()}<div class="lp-in"><div class="picker">
     ${editing ? '' : '<button type="button" class="lp-back" id="wBack">Back</button>'}
     <h2 tabindex="-1">${editing ? 'Your subjects' : 'Pick your subjects'}</h2>
@@ -236,6 +238,7 @@ export function renderWelcome() {
     <div class="row wz-go"><button type="button" id="wGo" ${n && year ? '' : 'disabled'}>${editing ? 'Save' : 'Next'}</button>${editing ? '<button type="button" class="ghost" id="wCancel">Cancel</button>' : ''}
       <span class="note" style="margin:0">${n ? `${n} subject${n === 1 ? '' : 's'}` : 'Pick at least one subject'}${n && !year ? ' · pick your exam year' : ''}</span></div>
     ${editing ? '<p class="note">Removing a subject hides it but keeps its progress, so you can add it back.</p>' : `<p class="privacy">${configured ? 'Your progress saves on this device. Sign in to back it up and use it on your other devices.' : 'Your progress is saved on this device only. Nothing is uploaded.'}</p>`}</div></div>`;
+  if (at) { $('wOther').focus({preventScroll:true}); $('wOther').setSelectionRange(...at); }
 }
 
 export function initWelcome() {

@@ -2,21 +2,60 @@
    S is one object that is never replaced, so every module can import it directly. */
 import { $, T0 } from './util.js';
 import { topicRef } from './course.js';
+import { merge } from './merge.js';
+import { clean } from './clean.js';
+import { read, write, drop, changedHands, stopSaving } from './local.js';
 
 const LS = 'alevel-revision-v1';
 const normP = o => { const p = Object.assign({exam:'', target:12, newPerDay:15, choice:{}, exams:{}, course:null, year:0, timer:'on'}, o || {}); p.choice = {...(p.choice || {})}; p.exams = {...(p.exams || {})}; p.course = p.course && typeof p.course === 'object' ? {...p.course} : null; return p; };
 /* my: flashcards you made · decks: the decks you made to put them in (js/decks.js)
    exq: your exam question attempts · myq: questions you added from real papers · qz: quiz rounds
    ev: calendar events (mocks, deadlines, busy days, holidays), see js/views/calendar.js */
-const fromObj = o => ({hw:o.hw || [], ev:o.ev || [], sess:o.sess || [], conf:o.conf || {}, known:o.known || {}, my:o.my || [], decks:o.decks || [], srs:o.srs || {}, stats:{days:{...(o.stats?.days || {})}}, prefs:normP(o.prefs), exq:o.exq || [], myq:o.myq || [], qz:o.qz || []});
+const fromObj = x => { const o = clean(x); return {hw:o.hw, ev:o.ev, sess:o.sess, conf:o.conf, known:o.known, my:o.my, decks:o.decks, srs:o.srs, stats:o.stats, prefs:normP(o.prefs), exq:o.exq, myq:o.myq, qz:o.qz}; };
 
 export const S = fromObj({});
 export function replaceS(o) { const n = fromObj(o); for (const k of Object.keys(n)) S[k] = n[k]; }
-try { const raw = localStorage.getItem(LS); if (raw) replaceS(JSON.parse(raw)); } catch (e) {}
+let base = read(LS);   // the save this tab last read or wrote, to compare with when another tab has saved since
+try { if (base) replaceS(JSON.parse(base)); } catch (e) {}
+
+/* ---------- saving in this browser ---------- */
 /* other modules (cloud sync) can ask to hear about every save */
 const saveHooks = [];
 export const onSave = f => saveHooks.push(f);
-export const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} saveHooks.forEach(f => f()); };
+/* why this browser isn't keeping your progress: '' when it is, 'blocked' when it won't save anything, 'full' when there's no room */
+export let trouble = '';
+const told = [];
+export const onTrouble = f => told.push(f);
+function setTrouble(t) { if (t === trouble) return; trouble = t; told.forEach(f => f(t)); }
+if (write('swotbook-test', '1')) drop('swotbook-test'); else trouble = base === null ? 'blocked' : 'full';
+
+/* You can have Swotbook open in more than one tab. Before a tab saves, and when you come back to it, it takes in whatever
+   the others have saved, so nothing done in one is lost by using another. True if anything had changed */
+let gone = false;
+export function catchUp() {
+  if (!gone && changedHands()) { gone = true; stopSaving(); location.reload(); }   // signed out and cleared in another tab
+  const raw = gone ? null : read(LS); if (raw === null || raw === base) return false;
+  try { merge(S, fromObj(JSON.parse(base || '{}')), fromObj(JSON.parse(raw))); } catch (e) { return false; }
+  base = raw; return true;
+}
+/* the same, and draws the page again if anything came in */
+export function takeIn() { const came = catchUp(); if (came) setTimeout(fresh); return came; }
+export function saveLocal() {
+  takeIn(); if (gone) return;
+  const now = JSON.stringify(S);
+  if (write(LS, now)) { base = now; setTrouble(''); } else setTrouble(trouble === 'blocked' ? 'blocked' : 'full');
+  saveHooks.forEach(f => f());
+}
+/* the screen, after another tab's changes have come in */
+let seen = '';
+const look = () => JSON.stringify([S.prefs.course, S.prefs.y2, S.prefs.year]);
+function fresh() { const now = look(), same = now === seen; seen = now; if (same) refresh(); else reloaded(); }
+export function watchTabs() {
+  seen = look();
+  const check = () => { if (!document.hidden && catchUp()) fresh(); };
+  addEventListener('storage', check);
+  addEventListener('pageshow', check); addEventListener('focus', check); document.addEventListener('visibilitychange', check);
+}
 
 /* other modules ask for a full redraw through refresh() */
 const listeners = [];
@@ -38,7 +77,10 @@ let col = null, loaded = false;
 const chains = {}, timers = {};
 export function put(docId, body) { putMany([[docId, body]]); }
 /* several docs at once: one save in this browser, then each one online */
+const LIST = {h:'hw', s:'sess', c:'my', d:'decks', x:'exq', q:'myq', z:'qz', e:'ev'};
 export function putMany(pairs) {
+  /* something you're part way through (a quiz round, say) goes back in its list if another device's changes have swapped it out */
+  for (const [docId, body] of pairs) { const L = docId[1] === '-' && body?.id && S[LIST[docId[0]]]; if (L && !L.includes(body)) { const i = L.findIndex(x => x?.id === body.id); if (i < 0) L.push(body); else L[i] = body; } }
   saveLocal();
   if (!col || !loaded) return;
   for (const [docId, body] of pairs) chains[docId] = (chains[docId] || Promise.resolve())
@@ -50,10 +92,15 @@ export const putConf = () => later('conf', () => ({map:S.conf}));
 export const putSrs = () => later('srs', () => ({map:S.srs}), 1000);
 export const putStats = () => later('stats', () => ({days:S.stats.days}), 1000);
 export const putPrefs = () => put('prefs', JSON.parse(JSON.stringify(S.prefs)));
-export function putAll() {
-  S.hw.forEach(h => put('h-' + h.id, h)); S.sess.forEach(s => put('s-' + s.id, s)); S.my.forEach(c => put('c-' + c.id, c)); S.decks.forEach(d => put('d-' + d.id, d));
-  S.exq.forEach(x => put('x-' + x.id, x)); S.myq.forEach(q => put('q-' + q.id, q)); S.qz.forEach(z => put('z-' + z.id, z)); S.ev.forEach(v => put('e-' + v.id, v));
-  put('conf', {map:S.conf}); put('known', {map:S.known}); put('srs', {map:S.srs}); put('stats', {days:S.stats.days}); putPrefs();
+const docs = () => Object.entries(LIST).flatMap(([p, k]) => S[k].map(x => [p + '-' + x.id, x]));
+export function putAll(gone = []) {
+  putMany([...gone, ...docs(), ['conf', {map:S.conf}], ['known', {map:S.known}], ['srs', {map:S.srs}], ['stats', {days:S.stats.days}], ['prefs', JSON.parse(JSON.stringify(S.prefs))]]);
+}
+/* a backup takes the place of everything here. Returns a function that puts it all back */
+export function restore(o) {
+  const was = JSON.stringify(S), old = docs().map(x => x[0]); replaceS(o);
+  const kept = new Set(docs().map(x => x[0])); putAll(old.filter(d => !kept.has(d)).map(d => [d, null])); reloaded();
+  return () => restore(JSON.parse(was));
 }
 
 /* data saved before you could choose subjects belongs to the original three: keep it working */

@@ -1729,6 +1729,20 @@ dialog.sheet.acct{width:min(440px,calc(100vw - 32px))}
 .acct-av{display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mint);color:var(--acc-ink)}
 .acct-av svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .acct h3{margin-top:24px}
+.acct-opts{display:grid;gap:10px;margin-top:14px}
+.acct-opt{display:grid;gap:3px;width:100%;padding:12px 14px;text-align:left;white-space:normal}
+.acct-opt b{font-weight:600}
+.acct-opt small{color:var(--mut);font-size:14px;font-weight:400;line-height:1.45}
+/* a message at the top of the page that stays until it's dealt with (js/bar.js) */
+.mbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:clamp(14px,2vw,22px) clamp(16px,3.4vw,48px) 0;padding:12px 64px 12px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.mbar p{flex:1 1 300px;margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.mbar .row{flex:none;gap:8px;margin:0}
+.mbar .row button{min-height:38px;padding:7px 14px;font-size:14px}
+.mbar .hicon{position:absolute;top:8px;right:8px;background:none;border-color:transparent}
+/* opened inside another site's page (js/look-boot.js) */
+.framed{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:24px;text-align:center}
+.framed p{margin:0}
+body.focusing .mbar{display:none}
 .acct h2:focus{outline:none}
 
 /* ---------- Calendar tab: the plan bar, the month and the day you picked (js/views/calendar.js) ---------- */

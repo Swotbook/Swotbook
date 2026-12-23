@@ -62,7 +62,7 @@ export function findQuestion(qid) { const t = topicOf(qid); return t && topicRef
 /* the topic a question is listed under on your board */
 export function topicOf(qid) {
   if (qid.startsWith('u:')) return S.myq.find(y => y.id === qid.slice(2))?.topic;
-  const [, t, i] = qid.split(':'), k = t.slice(0, 2), L = LENT[k]?.[S.prefs.course?.[k]];
+  const [, t, i] = qid.split(':'); if (!t) return ''; const k = t.slice(0, 2), L = LENT[k]?.[S.prefs.course?.[k]];
   for (const id in L || {}) if (lentTo(id)?.some(([src, n]) => src === t && (!n || n.includes(+i)))) return id;
   return t;
 }

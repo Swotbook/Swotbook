@@ -17,10 +17,11 @@ import { startSession } from './study.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
 import { paperName, kindOf, pct } from '../papers.js';
+import { read, write } from '../local.js';
 
 const CK = 'swotbook-cal';
 let view = 'month';
-try { if (localStorage.getItem(CK) === 'week') view = 'week'; } catch (e) {}
+if (read(CK) === 'week') view = 'week';
 let pick = T0(), mon = pick.slice(0, 7);   // the day picked, and the month shown (YYYY-MM)
 let edit = null, type = 'mock';             // the event in the form: its id, '' for a new one, null when closed
 
@@ -207,7 +208,7 @@ function applyView() {
   $('calMonth').hidden = view !== 'month'; $('calWeek').hidden = view !== 'week';
   $('calView').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === view));
 }
-export function setCalView(v) { view = v === 'week' ? 'week' : 'month'; try { localStorage.setItem(CK, view); } catch (e) {} applyView(); renderPlan(); renderCal(); }
+export function setCalView(v) { view = v === 'week' ? 'week' : 'month'; write(CK, view); applyView(); renderPlan(); renderCal(); }
 /* from search or Pip: the calendar on a day, with the form open to add something */
 export function openCalendar(ds = T0(), add = false) {
   view = 'month'; pick = ds; mon = ds.slice(0, 7); go('plan'); setCalView('month');

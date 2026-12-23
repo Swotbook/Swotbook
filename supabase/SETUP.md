@@ -31,6 +31,12 @@ This creates one table called `items` and turns on **Row Level Security**, so ea
 and change its own rows. To check: click **Table Editor** in the sidebar, then `items`. There should be no
 "RLS disabled" warning.
 
+It also gives each account a limit (60,000 saved items or 40 MB, far more than years of revision needs), so
+nobody can sign up and fill your database.
+
+**Set this up before 23 December 2026?** Do these steps again with the new `schema.sql`. It adds the limits
+and tightens who can do what. Everything saved stays as it is, and it's safe to run more than once.
+
 ## 3. Let the site sign people in
 
 1. In the left sidebar, click **Authentication**, then **URL Configuration**.
@@ -65,7 +71,9 @@ turn **Confirm email** back on if you like.
    export const SUPABASE_ANON_KEY = 'sb_publishable_...';
    ```
 
-5. Commit the change, or send both values to Claude and ask it to do it.
+5. Open `index.html`. Near the top, a line starting `<meta http-equiv="Content-Security-Policy"` lists every
+   address the page is allowed to talk to. Change the `supabase.co` address in it to your Project URL.
+6. Commit the change, or send both values to Claude and ask it to do it.
 
 The publishable key is designed to be public. On its own it can't read anything: Row Level Security only
 lets a signed-in account read and change its own rows.
@@ -80,7 +88,19 @@ lets a signed-in account read and change its own rows.
 4. On your other device, open the site, tap **Sign in** and use the same email and password. Your subjects
    and progress download.
 
-Change your password any time from the account screen (tap **Account** in the sidebar).
+Change your password any time from the account screen (tap **Account** in the sidebar). On a shared computer,
+sign out when you've finished: it offers to clear your revision off that computer too.
+
+## 6. Keep the keys to it safe
+
+The site can only be as safe as the two accounts that run it.
+
+- Turn on **two-step sign-in** for GitHub (**Settings**, then **Password and authentication**). Whoever has your GitHub account
+  can change the site.
+- Do the same for Supabase (click your picture, then **Account preferences**, then **Security**) if you sign in there with an email and password. If you
+  sign in with GitHub, the first one covers it.
+- Never send anyone the **database password**, a **Secret** key (`sb_secret_...`) or the **service_role** key, whoever they
+  say they are. Nothing on the site needs them. If one ever gets out, make a new one straight away under **Project Settings**.
 
 ## If something goes wrong
 

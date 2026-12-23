@@ -60,7 +60,7 @@ export function renderSubjects() {
 
 function blurtPanel(cs) {
   if (!blurt || blurt.topic !== lTopic) return '';
-  if (blurt.stage === 'write') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Write everything you remember</h4><p class="note" style="margin:0 0 10px">No notes. Definitions, equations, examples, case study facts.</p><textarea id="bText" placeholder="Start typing…">${esc(blurt.text)}</textarea><div class="row" style="margin-top:10px"><button type="button" id="bCheck">Check against key points</button><button type="button" class="ghost" id="bCancel">Cancel</button></div></div>`;
+  if (blurt.stage === 'write') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Write everything you remember</h4><p class="note" style="margin:0 0 10px">No notes. Definitions, equations, examples, case study facts.</p><textarea id="bText" aria-label="Everything you remember about it" placeholder="Start typing…">${esc(blurt.text)}</textarea><div class="row" style="margin-top:10px"><button type="button" id="bCheck">Check against key points</button><button type="button" class="ghost" id="bCancel">Cancel</button></div></div>`;
   if (blurt.stage === 'check') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Tick each point you got</h4><p class="yours">${typed(blurt.text, lSubj) || '(nothing written)'}</p><ul class="clist chk">${cs.map((c, i) => `<li><label><input type="checkbox" data-bi="${i}"><span><b>${show(c.q, c.k)}</b><br>${show(short(c), c.k)}</span></label></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" id="bDone">Finish</button></div></div>`;
   return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">You recalled ${blurt.got} of ${blurt.of}</h4><p class="note" style="margin:0">${blurt.of - blurt.got ? `The ${blurt.of - blurt.got} you missed are now in today's review.` : 'Everything. Those cards stay on their schedule.'}</p><div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="bCancel">Close</button></div></div>`;
 }
@@ -91,7 +91,7 @@ export function renderDetail() {
   ${examBlock()}`;
 }
 
-export function openTopic(id) { lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
+export function openTopic(id) { if (!topicRef(id)) return; lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
 export function openSubject(k) { lSubj = k; lTopic = firstTopic(k); blurt = null; renderSubjects(); renderDetail(); }
 export const currentTopic = () => lTopic;
 const redraw = () => { refresh(); renderDetail(); };

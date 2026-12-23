@@ -2,6 +2,7 @@
 import { slug, iso, addDays, today, T0 } from './util.js';
 import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks, nextYear } from './course.js';
 import { S } from './store.js';
+import { read, write } from './local.js';
 
 /* the cards you made, by topic: worked out again only when some have been added or deleted */
 let by = {}, byRef = null, byN = -1;
@@ -36,10 +37,10 @@ export const allCards = k => { const seen = new Set(); return [...(k ? [k] : KEY
 /* the cards in a set of topics (decks), once each */
 export const deckCards = ids => { const seen = new Set(); return ids.flatMap(id => topicRef(id) ? deck(id).cards : []).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'd:<id>,<id>…' (decks you picked),
-   'r:<id>,…' (only what's due in those decks) or 'a:<id>,…' (every card in them, due or not).
-   scIds gives the topics for all but the first two, otherwise null */
+   'r:<id>,…' (only what's due in those decks), 'a:<id>,…' (every card in them, due or not) or 'hard' (the ones you forget).
+   scIds gives the topics for the ones that name them, otherwise null */
 export const scIds = sc => sc.startsWith('t:') ? [sc.slice(2)] : /^[dar]:/.test(sc) ? sc.slice(2).split(',').filter(Boolean) : null;
-export const poolFor = sc => { const ids = scIds(sc); return ids ? deckCards(ids) : allCards(sc === 'mix' ? null : sc); };
+export const poolFor = sc => { const ids = scIds(sc); return ids ? deckCards(ids) : sc === 'hard' ? hardest() : allCards(sc === 'mix' ? null : sc); };
 export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
 export const learned = c => (S.srs[c.id]?.i || 0) >= 3;
@@ -61,9 +62,9 @@ export const hardest = () => allCards().filter(c => S.srs[c.id]?.l > 0).sort((a,
 export const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* the card the last session opened on, so the next one never opens on it again (this device only) */
 const FK = 'swotbook-first';
-const lastFirst = () => { try { return localStorage.getItem(FK) || ''; } catch (e) { return ''; } };
-const setFirst = id => { try { localStorage.setItem(FK, id); } catch (e) {} };
-/* sc: as for poolFor, or 'hard' (your 20 trickiest cards, due or not).
+const lastFirst = () => read(FK) || '';
+const setFirst = id => write(FK, id);
+/* sc: as for poolFor. 'hard' is your 20 trickiest cards, due or not.
    Cards come in a fresh random order each time. New cards from red topics still come before amber,
    unrated and green ones (shuffled within each), and subjects (or topics) still take turns.
    New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready) or

@@ -1,6 +1,6 @@
 /* Settings tab: daily XP goal, weekly target, new cards per day and focus timer length (sliders), backup and restore. */
 import { $, esc } from '../util.js';
-import { S, put, putAll, putPrefs, refresh, replaceS, setStatus, reloaded } from '../store.js';
+import { S, putPrefs, refresh, restore, setStatus } from '../store.js';
 import { SUBJ, KEYS } from '../course.js';
 import { FEEDBACK_URL } from '../config.js';
 import { openPicker } from './welcome.js';
@@ -9,7 +9,7 @@ import { optionMenu } from './options.js';
 import { yearMenu } from './years.js';
 import { weekTarget } from '../derive.js';
 import { focusMins } from './focus.js';
-import { goal } from '../xp.js';
+import { goal, notice } from '../xp.js';
 
 const NP = [5, 10, 15, 20, 30], FM = [15, 20, 25, 30, 45, 60], GL = [50, 100, 150, 200, 300];
 const nearest = (v, L = NP) => L.reduce((b, x, i) => Math.abs(x - v) < Math.abs(L[b] - v) ? i : b, 0);
@@ -55,7 +55,7 @@ export function initSettings() {
   });
   $('bkCopy').addEventListener('click', async () => {
     const t = JSON.stringify(S); $('bkText').value = t;
-    try { await navigator.clipboard.writeText(t); setStatus('Backup copied.'); } catch (e) { $('bkText').select(); setStatus('Backup is in the box; copy it from there.'); }
+    try { await navigator.clipboard.writeText(t); $('bkMsg').textContent = 'Copied. Paste it somewhere safe, like a note or an email to yourself.'; } catch (e) { $('bkText').select(); $('bkMsg').textContent = 'It’s in the box. Copy it from there.'; }
   });
   $('subChange').addEventListener('click', openPicker);
   $('installBtn').addEventListener('click', async () => { const e = installEv; if (!e) return; installEv = null; e.prompt(); try { await e.userChoice; } catch (_) {} renderInstall(); });
@@ -63,12 +63,9 @@ export function initSettings() {
   document.querySelectorAll('[data-feedback]').forEach(a => { a.href = FEEDBACK_URL; });
   document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) share(b); });
   $('bkLoad').addEventListener('click', () => {
-    try {
-      const o = JSON.parse($('bkText').value); if (!Array.isArray(o.hw) || !Array.isArray(o.sess)) throw 0;
-      S.hw.forEach(h => put('h-' + h.id, null)); S.sess.forEach(s => put('s-' + s.id, null)); S.my.forEach(c => put('c-' + c.id, null)); S.decks.forEach(d => put('d-' + d.id, null));
-      S.exq.forEach(x => put('x-' + x.id, null)); S.myq.forEach(q => put('q-' + q.id, null)); S.qz.forEach(z => put('z-' + z.id, null)); S.ev.forEach(v => put('e-' + v.id, null));
-      replaceS(o); putAll(); reloaded(); setStatus('Backup restored.');
-    } catch (e) { setStatus('That doesn’t look like a backup from this page.'); }
+    let o = null; try { o = JSON.parse($('bkText').value); } catch (e) {}
+    if (!Array.isArray(o?.hw) || !Array.isArray(o?.sess)) { $('bkMsg').textContent = $('bkText').value.trim() ? 'That isn’t a Swotbook backup, or part of it is missing. Copy all of it and try again.' : 'Paste a backup into the box first.'; return; }
+    const undo = restore(o); $('bkText').value = ''; $('bkMsg').textContent = ''; notice('Backup restored.', undo);
   });
 }
 

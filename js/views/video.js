@@ -23,26 +23,36 @@ export const videoBox = v => plays()
   : `<a class="yt-link" href="${watch(esc(v.id))}" target="_blank" rel="noopener"><span class="yt-i">${PLAY}</span><span><b>${esc(v.n || 'YouTube video')}</b><em>${v.by ? esc(v.by) + ' · ' : ''}Opens YouTube</em></span></a>`;
 
 /* ---------- playing it on the page (the website only) ---------- */
-let api = null, cur = null, told = null;   // YouTube's script · the video playing: {id, box, yt: its controls, once they've loaded}
-const controls = () => api ||= new Promise((ok, no) => {
-  if (window.YT?.Player) return ok(window.YT);
-  window.onYouTubeIframeAPIReady = () => ok(window.YT);
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; s.remove(); no(); }; document.head.append(s);
-});
-const ERR = {100:'That video is private or has been taken down.', 101:'This video can only be watched on YouTube.', 150:'This video can only be watched on YouTube.'};
+/* The player is YouTube's own page in a frame, and the two pages talk by sending each other messages. None of YouTube's code runs on
+   this page, where it could read what you've saved, and only messages from the player itself are listened to. If it never answers,
+   the video still plays, and going to a moment starts it again from there. */
+const HOST = 'https://www.youtube-nocookie.com';
+let cur = null, told = null;   // the video playing: {id, box, f: its frame, up: it has answered, t: where it's got to, at: when it said so, on: it's playing}
+const ERR = {2:'YouTube can’t find that video.', 100:'That video is private or has been taken down.', 101:'This video can only be watched on YouTube.', 150:'This video can only be watched on YouTube.'};
+const send = (c, o) => { try { c.f.contentWindow.postMessage(JSON.stringify({...o, id:1, channel:'widget'}), HOST); } catch (e) {} };
+const ask = (c, func, ...args) => send(c, {event:'command', func, args});
 function play(box, at = 0) {
-  const id = box.dataset.yt, f = box.querySelector('.yt-f'), me = cur = {id, box, yt:null}; if (!/^[\w-]{11}$/.test(id)) return;
-  f.innerHTML = `<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&autoplay=1${at ? `&start=${at}` : ''}&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  controls().then(YT => {
-    if (cur !== me || !f.firstChild) return;
-    const p = new YT.Player(f.firstChild, {host:'https://www.youtube-nocookie.com', events:{
-      onReady:() => { if (cur !== me) return; me.yt = p; const d = p.getVideoData?.() || {}; told?.(id, {n:d.title || '', by:d.author || ''}); },
-      onError:e => { if (cur === me && ERR[e.data]) { f.innerHTML = `<p class="yt-err">${ERR[e.data]}</p>`; cur = null; } }}});
-  }).catch(() => {});
+  const id = box.dataset.yt; if (!/^[\w-]{11}$/.test(id)) return;
+  const f = document.createElement('iframe'), me = cur = {id, box, f, up:false, t:null, at:0, on:false}; let n = 0;
+  f.title = 'YouTube video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `${HOST}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&autoplay=1${at ? `&start=${at}` : ''}&origin=${encodeURIComponent(location.origin)}`;
+  /* it starts listening a moment after it has loaded, so say hello until it answers */
+  f.addEventListener('load', () => { const hello = setInterval(() => { if (cur !== me || me.up || !f.isConnected || ++n > 40) clearInterval(hello); else send(me, {event:'listening'}); }, 250); }, {once:true});
+  box.querySelector('.yt-f').replaceChildren(f);
 }
-const live = () => cur?.box.isConnected ? cur : null;
+const live = () => cur?.f.isConnected ? cur : null;
+addEventListener('message', e => {
+  const c = live(); if (!c || e.origin !== HOST || e.source !== c.f.contentWindow || typeof e.data !== 'string') return;
+  let m = null; try { m = JSON.parse(e.data); } catch (_) {} if (!m?.event) return;
+  const i = m.info, d = i?.videoData;
+  if (!c.up) { c.up = true; ask(c, 'addEventListener', 'onError'); }
+  if (m.event === 'onError' && ERR[i]) { const p = document.createElement('p'); p.className = 'yt-err'; p.textContent = ERR[i]; c.f.replaceWith(p); cur = null; return; }
+  if (Number.isFinite(i?.playerState)) c.on = i.playerState === 1;
+  if (Number.isFinite(i?.currentTime)) { c.t = i.currentTime; c.at = performance.now(); }
+  if (d?.title && !c.told) { c.told = true; told?.(c.id, {n:String(d.title).slice(0, 200), by:String(d.author || '').slice(0, 100)}); }
+});
 /* where the video has got to, in seconds, or null if that can't be read */
-export const videoTime = () => { try { const t = live()?.yt?.getCurrentTime?.(); return Number.isFinite(t) ? Math.floor(t) : null; } catch (e) { return null; } };
+export const videoTime = () => { const c = live(); return c?.t == null ? null : Math.floor(c.t + (c.on ? Math.min(2, (performance.now() - c.at) / 1000) : 0)); };
 /* f(id, {n, by}) when the title and channel of the video on the page are known */
 export const onVideo = f => { told = f; };
 /* the title and channel without playing it, where YouTube allows that */
@@ -55,7 +65,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-ytat]'); if (!a || !plays() || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const box = document.querySelector(`.yt[data-yt="${a.dataset.ytid}"]`); if (!box?.offsetParent) return;   // no player for it here: the link opens YouTube
   e.preventDefault(); const at = +a.dataset.ytat, c = live();
-  if (c?.box === box && c.yt?.seekTo) { try { c.yt.seekTo(at, true); c.yt.playVideo?.(); } catch (_) { play(box, at); } } else play(box, at);
+  if (c?.box === box && c.up) { ask(c, 'seekTo', at, true); ask(c, 'playVideo'); c.t = at; c.at = performance.now(); } else play(box, at);
   const r = box.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({block:'nearest', behavior:'smooth'});
 });
 

@@ -19,6 +19,7 @@ import { logSession } from './today.js';
 import { paperName, paperOf, short, lostOn } from '../papers.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx, ambient, AMBIENT } from '../sound.js';
+import { common } from '../local.js';
 
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const inDays = n => n === 0 ? 'is today' : n === 1 ? 'is tomorrow' : `is in ${n} days`;
@@ -65,9 +66,13 @@ export function suggestions(off = 0) {
 /* F: {k, topic, mins, start, day, paused (when it was paused, or null), away (ms spent paused), brk (a break), pp (the past
    paper being timed)} */
 const FK = 'swotbook-focus';
-let F = null;
-try { F = JSON.parse(localStorage.getItem(FK) || 'null'); if (F && !(F.start > 0 && F.mins > 0 && F.k)) F = null; } catch (e) { F = null; }
-const saveF = () => { try { if (F) localStorage.setItem(FK, JSON.stringify(F)); else localStorage.removeItem(FK); } catch (e) {} };
+const T = common(FK), whole = f => f && f.start > 0 && f.mins > 0 && f.k ? f : null;
+let F = whole(T.get());
+const saveF = () => { T.set(F); mine = true; };
+/* every open tab shows the same timer: true if another one has started, paused or ended it. The rain or fire only plays in
+   the one you used last (mine) */
+let mine = true;
+function fresh() { const f = whole(T.get()); if (f === F) return false; F = f; mine = false; return true; }
 const elapsed = () => F ? (F.paused || Date.now()) - F.start - (F.away || 0) : 0;
 const left = () => F ? F.mins * 60000 - elapsed() : 0;
 /* is the timer running? With a topic: is it running on that topic? A break doesn't count */
@@ -93,14 +98,15 @@ const name = x => x.pp ? paperName(x) : (topicRef(x.topic) && topicLabel(x.topic
 
 /* pp: the past paper it's for, if it is one. A timer that was already running is logged first, so its time isn't lost */
 export function startFocus(k, topic, mins, pp) {
-  if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
+  fresh(); if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
   F = {k, topic, mins:+mins || focusMins(), start:Date.now(), day:T0(), paused:null, away:0, ...(pp ? {pp} : {})}; done = null;
   saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(F)}.`); emit('focus');
 }
-function log(f, mins) { if (mins >= 1 && KEYS.includes(f.k)) return logSession({subj:f.k, topic:topicRef(f.topic) ? f.topic : '', mins, date:f.day, kind:'Focus timer', ...(f.pp ? {pp:f.pp} : {})}); }
+/* named after when it started, so two tabs can't add the same one twice */
+function log(f, mins) { if (mins >= 1 && KEYS.includes(f.k)) return logSession({id:'f' + f.start.toString(36), subj:f.k, topic:topicRef(f.topic) ? f.topic : '', mins, date:f.day, kind:'Focus timer', ...(f.pp ? {pp:f.pp} : {})}); }
 /* stopped by accident: the time it logged comes back off, and the clock carries on from there */
 export function carryOn(s, len) {
-  if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
+  fresh(); if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
   S.sess = S.sess.filter(x => x !== s); put('s-' + s.id, null);
   F = {k:s.subj, topic:s.topic || '', mins:len, start:Date.now() - s.mins * 60000, day:T0(), paused:null, away:0, ...(s.pp ? {pp:s.pp} : {})}; done = null;
   saveF(); run(); refresh(); emit('focus');
@@ -108,7 +114,7 @@ export function carryOn(s, len) {
 function startBreak() { F = {k:done?.k || KEYS[0], topic:'', mins:BREAK, start:Date.now(), day:T0(), paused:null, away:0, brk:1}; done = null; saveF(); run(); refresh(); emit('focus', {brk:true}); }
 function run() { clearInterval(iv); iv = F ? setInterval(tick, 500) : 0; tick(); }
 function finish(full) {
-  if (!F) return;
+  if (fresh()) { run(); refresh(); } if (!F) return;
   const f = F, mins = full ? f.mins : Math.round(elapsed() / 60000);
   F = null; saveF(); run(); emit('focus');
   if (f.brk) { refresh(); if (full) { chime(); emit('break-done'); if (!$('p-today').hidden) return; notice('Break’s over.', () => go('today'), 'Back to Today'); } return; }
@@ -126,15 +132,16 @@ function finish(full) {
 }
 function cancel() { F = null; saveF(); run(); refresh(); emit('focus'); setStatus('Focus timer cancelled. Nothing was logged.'); }
 function pause() {
-  if (!F) return;
+  fresh(); if (!F) return refresh();
   if (F.paused) { F.away = (F.away || 0) + Date.now() - F.paused; F.paused = null; } else F.paused = Date.now();
   saveF(); refresh(); tick(); emit('focus');
 }
 
 /* every half second: the clock, the bar, the tab title, and the floating timer on other tabs */
 function tick() {
+  if (fresh()) { run(); refresh(); return; }
   const pill = $('focusPill');
-  ambient(F && !F.paused && !F.brk ? fsnd() : '');
+  ambient(mine && F && !F.paused && !F.brk ? fsnd() : '');
   if (!F) { pill.hidden = true; if (title) { document.title = title; title = ''; } return; }
   const l = left();
   if (l <= 0 && !F.paused) return finish(true);
@@ -207,5 +214,6 @@ export function initFocus() {
     if (y > 0) window.scrollTo({top:y});
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  addEventListener('storage', e => { if (e.key === FK) tick(); });
   addEventListener('scroll', () => { if (F) tick(); }, {passive:true});
 }

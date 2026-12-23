@@ -17,6 +17,7 @@ import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
 import { show, lines, typed } from '../maths.js';
+import { common } from '../local.js';
 
 /* X: the open question. state: intro → write → mark → done, or look: an attempt you've marked before (X.look), and with list,
    the ones to go through after it */
@@ -31,20 +32,19 @@ export const since = (t, paper) => { const s = (Date.now() - t) / 1000; return s
    open}}. paper: you're writing it on paper. read: the text is what Claude read in a photo of it. open: it was still on screen
    when the page went away */
 const LS = 'swotbook-answers', KEEP = 12;
-let D = {};
-try { D = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) {}
-const saveD = () => { D = Object.fromEntries(Object.entries(D).sort((a, b) => b[1].at - a[1].at).slice(0, KEEP)); try { localStorage.setItem(LS, JSON.stringify(D)); } catch (e) {} };
-const forget = id => { if (D[id]) { delete D[id]; saveD(); } };
+const D = common(LS), drafts = () => { const d = D.get(); return d && typeof d === 'object' ? d : {}; };
+const saveD = d => D.set(Object.fromEntries(Object.entries(d).sort((a, b) => b[1].at - a[1].at).slice(0, KEEP)));
+const forget = id => { const {[id]:gone, ...d} = drafts(); if (gone) saveD(d); };
 function keepAnswer(open) {
   if (!X || (X.state !== 'write' && X.state !== 'mark')) return false;
   if (X.state === 'write') count();
   if (!X.text.trim() && !(X.paper ? X.used >= 20 || X.state === 'mark' : X.state === 'mark' && (X.ticks.some(Boolean) || X.level != null))) { forget(X.q.id); return false; }   // nothing written, nothing marked
   const {q, text, used, limit, up, over, state, ticks, level, lmark, ai, paper, read, part} = X;
-  D[q.id] = {topic:q.topic, text, used, limit, up, over, state, ticks, level, lmark, ai, paper, read, part, at:Date.now(), open, from:X.from}; kept = Date.now(); saveD(); return true;
+  saveD({...drafts(), [q.id]:{topic:q.topic, text, used, limit, up, over, state, ticks, level, lmark, ai, paper, read, part, at:Date.now(), open, from:X.from}}); kept = Date.now(); return true;
 }
-export const started = id => D[id] || null;
+export const started = id => drafts()[id] || null;
 /* the answer you started most recently, for a reminder: null when there isn't one from the last week */
-export const lastStarted = () => { const [id, d] = Object.entries(D).sort((a, b) => b[1].at - a[1].at)[0] || []; return d && Date.now() - d.at < 6048e5 && topicOf(id) ? {id, ...d} : null; };
+export const lastStarted = () => { const [id, d] = Object.entries(drafts()).sort((a, b) => b[1].at - a[1].at)[0] || []; return d && Date.now() - d.at < 6048e5 && topicOf(id) ? {id, ...d} : null; };
 const words = t => t.trim().split(/\s+/).filter(Boolean).length;
 const MODES = [['on', 'Timed'], ['extra', '25% extra time'], ['off', 'No timer']];
 const mode = () => S.prefs.timer || 'on';
@@ -162,7 +162,7 @@ export async function openQuestion(qid, from, on) {
   const back = from || X?.from || 'subjects';
   if (X) { keepAnswer(); dropPhotos(X.pics); }
   stop(); X = {q, state:'intro', text:'', from:back};
-  go('exam'); if (on && D[qid]) carryOn(); else render();
+  go('exam'); if (on && started(qid)) carryOn(); else render();
 }
 /* an answer you've already marked, beside its mark scheme. list: attempts to go through one after another (a mini mock's) */
 export async function openAnswer(id, from, list = []) {
@@ -175,7 +175,7 @@ export async function openAnswer(id, from, list = []) {
 }
 /* back to where you left it: the clock starts again from the time you'd used */
 function carryOn() {
-  const d = D[X.q.id]; if (!d) return render();
+  const d = started(X.q.id); if (!d) return render();
   Object.assign(X, {text:d.text, paper:d.paper, used:+d.used || 0, limit:d.limit, up:d.up, over:d.over, warned:!!d.limit && d.limit - d.used <= 60});
   if (d.state === 'mark') { startSheet(X); if (d.ticks?.length === X.ticks.length) X.ticks = d.ticks; X.level = d.level ?? null; X.lmark = d.lmark ?? null; X.ai = d.ai; X.read = d.read; X.part = d.part; X.spent = Math.round(X.used); if (d.read) X.sugg = X.sugg.map(() => false); }
   X.state = d.state; render();
@@ -189,8 +189,8 @@ function render() {
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
   awake(X.state === 'write' && X.paper);
 
-  if (X.state === 'intro' && D[q.id]) {
-    const d = D[q.id], n = words(d.text), left = d.limit ? d.limit - d.used : 0;
+  if (X.state === 'intro' && started(q.id)) {
+    const d = started(q.id), n = words(d.text), left = d.limit ? d.limit - d.used : 0;
     box.innerHTML = `${chip}<article class="paper xintro">
       <h2>You’ve started this one</h2>
       <p>${d.state === 'mark' ? 'You’ve written your answer. All that’s left is to mark it.' : `${d.paper ? `You were writing it on paper` : `Your answer is saved: ${plural(n, 'word')} so far`}${d.limit ? left >= 1 ? `, with ${dur(Math.round(left))} left` : ', and the time’s up' : ''}.`}</p>

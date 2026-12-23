@@ -32,6 +32,7 @@ import { openCards } from './flashcards.js';
 import { openOptions } from './welcome.js';
 import { unset } from './options.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
+import { common } from '../local.js';
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -41,9 +42,9 @@ export const long = m => m < 90 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 
    sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
 let day = null, sel = '', sg = null, waiting = false;
 const failed = new Set();   // subjects whose questions couldn't load (offline)
-const save = () => { try { localStorage.setItem(TK, JSON.stringify(day)); } catch (e) {} };
+const K = common(TK), save = () => K.set(day);
 function read() {
-  let o = null; try { o = JSON.parse(localStorage.getItem(TK)); } catch (e) {}
+  const o = K.get();
   return {n:0, t:'', x:[], q:'', not:[], nq:[], ...(o?.d === T0() ? o : {}), d:T0()};
 }
 const sugg = () => sg ||= suggestions();
@@ -55,7 +56,7 @@ const topics = () => [...(hasPlan() ? todayPlan().map(b => b.t) : [day.t]), ...d
 
 /* ---------- choosing ---------- */
 function choose(first) {
-  if (day?.d !== T0()) { day = read(); sel = ''; }
+  if (day?.d !== T0()) { day = read(); sel = ''; } else if (K.get()?.d === T0()) day = K.get();   // another tab may have changed it
   const was = JSON.stringify(day);
   /* cards you make during the day join today's */
   const own = S.my.length, more = own - (day.own ?? own); day.own = own; if (day.n && more > 0) day.n = Math.min(MOST, day.n + more);
