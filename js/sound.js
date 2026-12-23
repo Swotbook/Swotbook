@@ -1,5 +1,6 @@
 /* Sounds: short, quiet and made on the spot with the Web Audio API, so there are no files to load.
-   sfx(name) plays one: right and wrong answers, a card flipping, a tick, a level or goal, the focus timer's bell,
+   sfx(name) plays one: right and wrong answers, a card flipping, a tick, a sheet opening, something deleted, a level or goal,
+   the focus timer's bell,
    and the study buddy's squeaks, landings, pops, parachute and soft footsteps. ambient(kind) plays a steady bed of rain,
    brown noise or a fire while the focus timer runs. Nothing plays until you've clicked or pressed a key on the page (browsers
    don't allow it before), while the page is hidden, or with sounds turned off in Settings (S.prefs.sound = 'off'). */
@@ -45,6 +46,8 @@ const SOUNDS = {
   right:() => { tone(N.A5, N.A5, 0, .1, .11, 'triangle'); tone(N.E6, N.E6, .08, .2, .11, 'triangle'); },
   wrong:() => { tone(330, 320, 0, .12, .1); tone(262, 245, .1, .2, .1); },
   flip:() => noise(0, .09, .22, 2600, .7),
+  sheet:() => { noise(0, .13, .09, 1500, .5); tone(430, 620, .01, .09, .035); },
+  off:() => { noise(0, .1, .12, 900, .7); tone(420, 210, 0, .13, .06, 'triangle'); },
   pop:() => tone(520, 1050, 0, .07, .08),
   squeak:() => tone(780, 1450, 0, .09, .07, 'triangle'),
   lift:() => tone(380, 920, 0, .16, .07, 'triangle'),

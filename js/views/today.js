@@ -6,7 +6,9 @@ import { S, put, refresh, label } from '../store.js';
 import { weekOf, nextExam, examList, weekTarget } from '../derive.js';
 import { forget, confetti, reduced } from '../motion.js';
 import { renderXPHeader, xpNow, gain, notice } from '../xp.js';
-import { coming, upRow, openCalendar } from './calendar.js';
+import { coming, upRow } from './calendar.js';
+import { openAdd } from './add.js';
+import { openItem } from './prep.js';
 import { ticking } from './focus.js';
 import { openPapers } from './questionbank.js';
 
@@ -28,7 +30,7 @@ export function renderHeader() {
   $('stripe').style.gridTemplateColumns = `repeat(${Math.max(1, KEYS.length || 3)},1fr)`;
   renderXPHeader(); forget($('kExam'));
   const nx = nextExam(), set = examList().filter(e => e.d).length;
-  if (nx) { const n = dayDiff(nx.d); $('kExam').textContent = n + ' day' + (n === 1 ? '' : 's'); $('kExamSub').textContent = `to ${SUBJ[nx.k].name} ${nx.p.split(':')[0]}`; }
+  if (nx) { const n = dayDiff(nx.d), t = `${SUBJ[nx.k].name} ${nx.p.split(':')[0]}`; $('kExam').textContent = n > 1 ? n + ' days' : n ? 'Tomorrow' : 'Today'; $('kExamSub').textContent = n > 1 ? 'to ' + t : t; }
   else if (set) { $('kExam').textContent = 'Done'; $('kExamSub').textContent = 'all exams finished'; }
   else { $('kExam').textContent = '–'; $('kExamSub').textContent = 'add dates in Exams'; }
 }
@@ -38,7 +40,7 @@ export function renderToday() {
   /* the next month, without the homework that's already in today's plan, and always the next exam */
   const L = coming().filter(x => x.c !== 'hol' && !(x.hw && dayDiff(x.d) <= 1)), ex = L.find(x => x.c === 'ex'), up = L.filter(x => dayDiff(x.d) <= 28).slice(0, 4);
   if (ex && !up.includes(ex)) { if (up.length > 3) up.pop(); up.push(ex); }
-  $('tUp').innerHTML = (up.length ? `<ul class="cal-ul">${up.map(upRow).join('')}</ul>` : '')
+  $('tUp').innerHTML = (up.length ? `<ul class="cal-ul">${up.map(x => upRow(x, true)).join('')}</ul>` : '')
     + (examList().some(e => e.d) ? up.length ? '' : '<p class="note">Nothing coming up.</p>' : `<div class="td-add"><p class="note">Add your exam dates and the countdown starts here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`);
   /* this week, Monday to Sunday: hours against your target, day by day */
   const w = weekOf(), t = weekTarget(), day = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...day), low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : '';
@@ -72,7 +74,8 @@ export function logTime(spent, kind, src) {
 }
 
 export function initToday() {
-  $('tUp').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (b) openCalendar(b.dataset.cd); });
+  $('tUp').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) openItem(b.dataset.up); });
+  $('tAdd').addEventListener('click', () => openAdd({t:'hw', kinds:'some'}));
   $('sSubj').addEventListener('change', topicOpts);
   $('sKind').addEventListener('change', e => { $('sWhole').hidden = e.target.value !== 'Past paper'; });
   $('sPapers').addEventListener('click', () => { $('logBox').open = false; openPapers({k:$('sSubj').value}); });

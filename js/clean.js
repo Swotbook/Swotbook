@@ -32,8 +32,8 @@ const paper = v => { const o = obj({e:id, y:id, n:text(120)})(v); return o && (o
 const card = {id, topic:code, q:text(4000), a:text(8000), w:list(text(4000))};
 export const LISTS = {
   hw:obj({id, subj:code, title:text(500), due:now, done:yes, dd:day, src:text(40)}, ['id', 'title', 'due']),
-  ev:obj({id, t:code, title:text(300), d:day, e:day, k:code, at:clock, s:clock, rep:code}, ['id', 't', 'd']),
-  sess:marked(obj({id, date:day, at:num, subj:code, topic:code, mins:num, sec:num, kind:text(80), src:code, via:code, score:num, outOf:num, g:text(12), lost:list(id), pp:paper}, ['id', 'date'])),
+  ev:obj({id, t:code, title:text(300), d:day, e:day, k:code, at:clock, s:clock, rep:code, tp:list(id), ask:v => v === 'no' ? v : day(v)}, ['id', 't', 'd']),
+  sess:marked(obj({id, date:day, at:num, subj:code, topic:code, mins:num, sec:num, kind:text(80), src:code, via:code, score:num, outOf:num, g:text(12), lost:list(id), pp:paper, ev:id}, ['id', 'date'])),
   my:obj(card, ['id', 'q', 'a']),
   decks:obj({id:v => /^my-/.test(v) ? id(v) : undefined, n:text(200), k:code, at:num, notes:text(100000), v:obj({id:code, n:text(400), by:text(200)}, ['id'])}, ['id', 'n']),
   exq:obj({id, q:id, topic:code, k:code, d:day, at:num, s:num, m:num, t:num, lim:num, o:num, a:text(8000), p:v => typeof v === 'string' && /^[01]{0,60}$/.test(v) ? v : undefined, l:num, f:text(4000), w:num}, ['id', 'q', 'd', 's', 'm']),

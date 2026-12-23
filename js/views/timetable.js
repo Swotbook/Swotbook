@@ -1,8 +1,8 @@
 /* The Calendar tab's plan: one, two or four weeks of revision sessions made for you, shown in the Week
    view here and on the month calendar (js/views/calendar.js). It fills the free time you set with
-   the topics that need you most (weakest first, nearest exam, least revised this week), spread out so
+   the topics that need you most (on a test this week, weakest, nearest exam, least revised), spread out so
    no topic comes back within a few days and subjects take turns. Exam and mock days are marked, the
-   day before one starts with that subject, and those days are lighter. Busy days get nothing, school
+   day before one starts with what's on it, and those days are lighter. Busy days get nothing, school
    holidays get your weekend hours, and sessions you missed last time come back first.
    A session counts as done when you log revision on its topic that day (the focus timer does this
    for you), or when you tick it, which logs it like revision you log yourself (with its XP), or once a
@@ -20,7 +20,8 @@ import { suggestions, startFocus, focusOn } from './focus.js';
 import { openTopic } from './subjects.js';
 import { logSession } from './today.js';
 import { xpNow, gain, notice } from '../xp.js';
-import { EV, evOn, evEnd, evName, dayKind } from '../events.js';
+import { EV, evOn, evEnd, evFull, dayKind } from '../events.js';
+import { asks } from '../prep.js';
 
 const P0 = {wk:60, we:120, wkAt:'17:00', weAt:'10:00', len:45, off:[], wks:1};
 const P = () => ({...P0, ...(S.prefs.plan || {})});
@@ -42,21 +43,26 @@ function how(id, k) {
   return 'Learn it: notes, then flashcards';
 }
 
-export function makePlan() {
-  const p = P(), later = S.prefs.later || {}, last = {}, uses = {}, subj = {}, days = [], old = p.days || [];
+/* Today's sessions you've done stay, and count towards today. keep: it's being made again because something was added, so
+   today stays as it was (unless you're busy) and only the days after it change */
+export function makePlan(keep) {
+  const p = P(), later = S.prefs.later || {}, last = {}, uses = {}, subj = {}, days = [], old = p.days || [], had = old.find(x => x.d === T0()), now = had?.b || [];
   const ex = examList().filter(e => e.d && dayDiff(e.d) >= 0), mocks = S.ev.filter(v => v.t === 'mock');
   /* sessions you missed in the last week come back first */
   const miss = new Set(old.filter(x => x.d < T0() && dayDiff(x.d) >= -7).flatMap(x => x.b.filter(b => !done(x.d, b)).map(b => b.t)));
-  /* exams and mocks on a day: their subjects ('' for a mock with no subject) */
-  const sitting = ds => [...ex.filter(e => e.d === ds).map(e => e.k), ...mocks.filter(v => v.d <= ds && evEnd(v) >= ds).map(v => v.k || '')];
+  /* exams and mocks on a day: the subject ('' for a mock with none) and the topics that can come up, or null for any of them */
+  const sitting = ds => [...ex.filter(e => e.d === ds).map(e => [e.k, asks(e)]), ...mocks.filter(v => v.d <= ds && evEnd(v) >= ds).map(v => [v.k || '', v.tp])].map(([k, ids]) => [k, ids?.length ? new Set(ids) : null]);
+  const on_ = (L, s) => L.some(([k, ids]) => k === s.k && (!ids || ids.has(s.id)));
   for (let i = 0; i < 7 * (WKS.includes(+p.wks) ? +p.wks : 1); i++) {
     const d = addDays(today(), i), ds = iso(d), dow = d.getDay(), kind = dayKind(ds), we = dow === 0 || dow === 6 || kind === 'hol';
-    const on = ex.filter(e => e.d === ds), sits = sitting(ds), next = new Set(sitting(iso(addDays(d, 1))).filter(Boolean)), sat = new Set(sits);
+    const on = ex.filter(e => e.d === ds), sits = sitting(ds), next = sitting(iso(addDays(d, 1))), sat = new Set(sits.map(x => x[0]));
     let mins = kind === 'busy' || p.off.includes(dow) ? 0 : we ? p.we : p.wk;
     if (sits.length) mins = Math.floor(mins / 2);
     const n = Math.min(8, Math.floor(mins / p.len)), b = [], sug = n ? suggestions(i).filter(s => !later[s.id]) : [];
     let at = toMin(we ? p.weAt : p.wkAt);
-    for (let j = 0; j < n; j++) {
+    if (!i) for (const x of now) if (topicRef(x.t) && (done(ds, x) || keep && kind !== 'busy')) { b.push(x); last[x.t] = 0; uses[x.t] = 1; subj[x.k] = (subj[x.k] || 0) + 1; at = Math.max(at, toMin(x.at) + x.m + BREAK); }
+    if (!i && keep && had && (had.o !== 'busy' || kind === 'busy')) sug.length = 0;
+    for (let j = b.length; j < n; j++) {
       let best = null, top = -Infinity;
       for (const s of sug) {
         if (b.some(x => x.t === s.id)) continue;                          // once a day per topic
@@ -64,7 +70,7 @@ export function makePlan() {
         if (last[s.id] != null) v -= Math.max(0, 9 - 3 * (i - last[s.id])); // and a topic isn't back within three days
         v -= 1.5 * b.filter(x => x.k === s.k).length;                     // subjects take turns in a day too
         if (b.length && b[b.length - 1].k === s.k) v -= 2;
-        if (next.has(s.k)) v += j ? 2 : 6;                                  // exam tomorrow: that subject first
+        if (on_(next, s)) v += j ? 2 : 6;                                   // exam tomorrow: what's on it first
         if (sat.has(s.k)) v -= 8;                                           // not the subject you sat today
         if (miss.has(s.id) && !uses[s.id]) v += 3;                          // missed last time: back in soon
         if (v > top) { top = v; best = s; }
@@ -152,7 +158,7 @@ function removeBlock(d, j) {
 }
 
 let wkOff = 0, setOpen = null;   // the week the Week view shows; the times panel (null: open until there's a plan)
-const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${EV[v.t].tag ? esc(EV[v.t].tag) + ': ' : ''}${esc(evName(v))}${v.at || v.s ? ' · ' + esc(v.at || v.s) : ''}</p>`;
+const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${esc(evFull(v))}${v.at || v.s ? ' · ' + esc(v.at || v.s) : ''}</p>`;
 const offs = p => WK.filter(d => p.off.includes(d)).map(d => DAY[d]);
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
 
@@ -214,7 +220,7 @@ function ics() {
   const ev = [
     ...live().flatMap(x => x.b.filter(b => topicRef(b.t)).map((b, j) => vev(`${x.d}-${j}-${b.t}`, timed(x.d, toMin(b.at), toMin(b.at) + b.m), SUBJ[b.k].name + ': ' + topicLabel(b.t), b.how + '. Planned in Swotbook.'))),
     ...examList().filter(e => e.d && dayDiff(e.d) >= 0).map(e => vev('exam-' + e.id, allDay(e.d), `Exam: ${SUBJ[e.k]?.name || ''} ${e.p.split(':')[0]}${e.s ? ' (' + e.s + ')' : ''}`, e.p)),
-    ...S.ev.filter(v => EV[v.t] && evEnd(v) >= T0()).map(v => vev('ev-' + v.id, [...(v.at && (v.rep || evEnd(v) === v.d) ? timed(v.d, toMin(v.at), toMin(v.at) + 60) : allDay(v.d, v.rep ? v.d : evEnd(v))), ...(v.rep ? [`RRULE:FREQ=WEEKLY${v.e ? ';UNTIL=' + day(v.e) : ''}`] : [])], (EV[v.t].tag ? EV[v.t].tag + ': ' : '') + evName(v), SUBJ[v.k]?.name || '')),
+    ...S.ev.filter(v => EV[v.t] && evEnd(v) >= T0()).map(v => vev('ev-' + v.id, [...(v.at && (v.rep || evEnd(v) === v.d) ? timed(v.d, toMin(v.at), toMin(v.at) + 60) : allDay(v.d, v.rep ? v.d : evEnd(v))), ...(v.rep ? [`RRULE:FREQ=WEEKLY${v.e ? ';UNTIL=' + day(v.e) : ''}`] : [])], evFull(v), SUBJ[v.k]?.name || '')),
     ...S.hw.filter(h => !h.done && h.due >= T0()).map(h => vev('hw-' + h.id, allDay(h.due), 'Homework due: ' + h.title, SUBJ[h.subj]?.name || '')),
   ];
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Swotbook//Revision calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Swotbook', ...ev.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';

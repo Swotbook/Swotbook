@@ -33,6 +33,8 @@ import { renderCards, initCards } from './views/flashcards.js';
 import { renderQs, initQs } from './views/questionbank.js';
 import { renderPlan, initPlan } from './views/timetable.js';
 import { renderCal, initCal } from './views/calendar.js';
+import { initAdd } from './views/add.js';
+import { renderPrep, initPrep } from './views/prep.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
 import { initShared } from './views/shared.js';
@@ -42,14 +44,14 @@ if (document.documentElement.hasAttribute('data-framed')) {
   document.body.innerHTML = '<main class="framed"><p>Swotbook opens in a tab of its own.</p><p><a href="./" target="_blank" rel="noopener">Open Swotbook</a></p></main>';
   await new Promise(() => {});
 }
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderPrep(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course ? t : 'welcome');
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden && !changing()) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initCal(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initMatch(); initMock(); initHomework(); initExams(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initAdd(); initCal(); initPrep(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();

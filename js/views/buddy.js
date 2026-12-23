@@ -30,6 +30,8 @@ import { startFocus, focusMins, ticking } from './focus.js';
 import { missed } from './timetable.js';
 import { items, upLabel, long } from './dayplan.js';
 import { openCalendar } from './calendar.js';
+import { openPrep } from './prep.js';
+import { ahead, known } from '../prep.js';
 import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '../pip.js';
 import { askPip, aiMsg } from '../ai.js';
@@ -406,19 +408,20 @@ function rate(ok) {
 /* ---------- What should I do next? ---------- */
 /* 'Find your weak spots' reads better in the middle of a sentence as 'find your weak spots'; '20 min on Waves' stays as it is */
 const lower = s => s.replace(/^(Find|Exam)/, m => m.toLowerCase()).replace(/^exam/, 'an exam');
+/* "Biology test" as "Your Biology test", and a plain "Mock exam" as "Your mock" */
+const yours = t => 'Your ' + t.replace(/^Mock exam$/, 'mock').replace(/^Class test$/, 'class test');
 function ideas() {
   if (!KEYS.length) return [];
   const out = [], s = summary(), h = new Date().getHours();
   if (s.st.n >= 2 && !s.st.on && h >= 18) out.push({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   const nx = nextExam(), dn = nx ? dayDiff(nx.d) : 99;
   if (nx && dn <= 14) out.push({t:`${SUBJ[nx.k].name} ${nx.p.split(':')[0]} is ${when(dn)}.`, d:'Timed exam questions are the best practice now.', mood:'wow', acts:[['Exam questions', () => go('questions'), 1]]});
-  /* a mock or deadline this week */
-  const ev = upcoming(7)[0], de = ev ? Math.max(0, dayDiff(ev.d)) : 0;
-  if (ev && !(nx && dn <= de)) out.push(ev.t === 'mock'
-    ? {t:`Your ${evName(ev)} is ${when(de)}.`.replace('Your Mock exam', 'Your mock'), d:'Treat it like the real thing: timed exam questions are the best practice.', mood:de <= 2 ? 'wow' : 'think', acts:[['Exam questions', () => go('questions'), 1], ['Calendar', () => openCalendar(ev.d)]]}
-    : {t:`${evName(ev)} is due ${when(de)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(ev.d), 1]]});
+  /* a class test, a mock or a deadline this week */
+  const p = ahead(7).find(x => x.v), dp = p ? dayDiff(p.d) : 99, due = upcoming(7).find(v => v.t === 'due'), dd = due ? Math.max(0, dayDiff(due.d)) : 99;
+  if (p && !(nx && dn <= dp)) { const c = known(p.ids); out.push({t:`${yours(p.t)} is ${when(dp)}.`, d:!dp ? 'A quick look over and you’re ready. Good luck!' : !p.set && p.c === 'test' ? 'Tell me what’s on it and I’ll get you ready for it.' : c.n ? `You know ${c.l} of its ${plural(c.n, 'flashcard')}.` : 'Timed exam questions are the best practice for it.', mood:dp <= 2 ? 'wow' : 'think', acts:[['Get ready', () => openPrep(p.id, 'today'), 1]]}); }
+  if (due) out.push({t:`${evName(due)} is due ${when(dd)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(due.d), 1]]});
   /* what's left in today's plan, in order */
-  const L = items(), left = L.filter(x => !x.done && !x.hw && !x.run && !x.wait);
+  const L = items(), left = L.filter(x => !x.done && !x.hw && !x.run && !x.wait && !x.prep && !x.ask);
   left.forEach((x, i) => out.push({t:i ? `Or ${lower(upLabel(x))}.` : `Next today: ${lower(upLabel(x))}.`, d:x.at ? `Planned for ${x.at}.` : x.topic ? '' : `About ${long(x.m)}.`, mood:i ? 'curious' : 'smile', acts:[[x.go[0], () => x.go[1](), 1]]}));
   if (!left.length && L.length && !out.length) out.push({t:'You’ve done today’s plan.', d:'Fancy one more?', mood:'proud', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   return out;
@@ -478,9 +481,9 @@ function insights() {
     out.push({score:dn <= 30 ? 72 : 46, mood:dn <= 14 ? 'wow' : undefined, html:`<b>${name(nx.k)} ${esc(nx.p.split(':')[0])}</b> is ${when(dn)}.${tail}`,
       act:red.length ? reviseTopic(red[0]) : dn <= 21 ? ['Exam questions', () => go('questions')] : null});
   }
-  /* mocks coming up, and planned sessions you missed */
-  const mk = upcoming(21).find(v => v.t === 'mock');
-  if (mk) { const dm = Math.max(0, dayDiff(mk.d)); out.push({score:dm <= 7 ? 70 : 50, mood:dm <= 3 ? 'wow' : undefined, html:`Your <b>${esc(evName(mk))}</b> is ${when(dm)}.`.replace('Your <b>Mock exam</b>', 'Your <b>mock</b>'), act:['Calendar', () => openCalendar(mk.d)]}); }
+  /* tests and mocks coming up, and planned sessions you missed */
+  const mk = ahead(21).find(x => x.v);
+  if (mk) { const dm = dayDiff(mk.d), c = known(mk.ids); out.push({score:dm <= 7 ? 70 : 50, mood:dm <= 3 ? 'wow' : undefined, html:`<b>${esc(yours(mk.t))}</b> is ${when(dm)}${c.n && mk.set ? `. You know <b>${c.l} of its ${plural(c.n, 'flashcard')}</b>` : ''}.`, act:['Get ready', () => openPrep(mk.id, 'today')]}); }
   const ms = missed().filter(([d]) => dayDiff(d) >= -7).length;
   if (ms) out.push({score:52, html:`You missed <b>${plural(ms, 'planned session')}</b> this week. Make a new plan and they’ll come back first.`, act:['Calendar', () => go('plan')]});
   /* cards due today and tomorrow */
@@ -822,6 +825,9 @@ function react(e) {
     tell(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
       : m.pct >= 40 ? {t:'Learn the points you missed, and next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
       : {t:'Tricky one.', d:'Learn the points you missed, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
+  } else if (m.kind === 'mock-done' && m.test) {
+    tell(m.pct >= 70 ? {t:'That’s a great mark!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
+      : {t:'Thanks for telling me.', d:'The topics that went badly come up first in your plan now. Next time they’re yours.', mood:'proud', act:'hop', prio:2});
   } else if (m.kind === 'mock-done') {
     tell(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
       : {t:'You finished a whole paper.', d:'The topics to look at next are on the page. That’s exactly what mocks are for.', mood:'proud', act:'hop', prio:2});
@@ -831,6 +837,9 @@ function react(e) {
     if (m.full) say({t:'Nice work. Have five minutes away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:5000});
   } else if (m.kind === 'day-done') {
     say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:['flip', 'sparkle'], prio:2});
+  } else if (m.kind === 'ev-add' && m.t === 'test') {
+    /* its notice offers the next step, so this is only a word */
+    if (m.tp) say({t:m.n > 7 ? 'Plenty of time. We’ve got this.' : 'We’ve got this.', d:m.plan ? 'I’ve put its topics in your plan.' : m.n > 7 ? 'Its topics come up first in the week before.' : 'Its topics come first in your plan now.', mood:'happy', act:'hop', prio:1, ttl:4500});
   } else if (m.kind === 'ev-add' && m.t === 'mock') {
     const subj = SUBJ[m.k]?.name;
     say({t:`Good luck in your ${m.name.replace(/^Mock exam$/, 'mock')}!`, d:m.plan && subj ? `I’ve put more ${subj} in your plan before it.` : m.n > 3 ? 'Timed exam questions are the best practice for it.' : 'You’ve got this.', mood:'cheer', act:'hop', prio:2});
@@ -845,7 +854,7 @@ function react(e) {
     else if (at) say({t:`That’s ${at === n ? n : 'over ' + at} cards of your own!`, mood:'cheer', act:['jump', 'sparkle'], prio:1, ttl:3500});
     else if (!cur && pos !== 'hide') rig.feel('happy', 900).do('nod');
   } else if (m.kind === 'plan-tick') {
-    if (items().some(x => !x.done)) say({t:pick(['Nice one.', 'One down.', 'Good work.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
+    if (items().some(x => !x.done && !x.ask)) say({t:pick(['Nice one.', 'One down.', 'Good work.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
   }
 }
 

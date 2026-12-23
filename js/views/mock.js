@@ -6,6 +6,8 @@
    the paper itself, as a round in S.qz: {id, d, at, g:'mock', k, name, s, m, t, lim, q:[[question, topic, mark, out of, seconds]]} */
 import { $, esc, T0, uid, fmtDay, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef, splitByYear, yearNow, notYet } from '../course.js';
+import { evName, evEnd } from '../events.js';
+import { isTest, been } from '../prep.js';
 import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
@@ -22,7 +24,7 @@ import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
 import { common } from '../local.js';
 
-const LS = 'swotbook-mock', SIZES = [20, 40, 60], LEAST = 12;   // marks; a set of topics with fewer than LEAST can't make a paper
+const LS = 'swotbook-mock', SIZES = [20, 40, 60]; export const LEAST = 12;   // marks; a set of topics with fewer than LEAST can't make a paper
 let M = null, qs = [], view = '', from = 'questions', ticker = 0, last = 0, kept = 0, R = null;   // view: '', 'set', 'paper' or 'result'
 const O = {k:'', scope:'all', size:20};   // what you chose last
 const P = common(LS); M = P.get();
@@ -51,7 +53,7 @@ export function mockOn() {
    wide: a paper that can ask about anything, so it draws on the whole course, but mostly on its own topics */
 const papers = k => splitByYear(k) ? [...new Set(SUBJ[k].papers.map(p => p.s))].map(name => ({name, ids:SUBJ[k].papers.filter(p => p.s === name).flatMap(p => p.ids)}))
   : SUBJ[k].papers.map(p => ({name:p.p, ids:p.ids, wide:/\b(any topic|all topics|all modules)\b/i.test(p.p + ' ' + p.d)}));
-/* what a paper can cover: the whole course, topics you've started, your weak ones, one paper or one year. Topics you've
+/* what a paper can cover: the whole course, topics you've started, your weak ones, what a test you've got coming is on, one paper or one year. Topics you've
    said you haven't learned yet are left out, unless you ask for the paper they're on. In Year 1, so are Year 2's, unless
    you ask for both years */
 function scopes(k) {
@@ -60,6 +62,7 @@ function scopes(k) {
   const split = splitByYear(k), y1 = split && yearNow() === 1, fits = y1 ? known : all;
   const L = [['all', y1 ? 'All of Year 1' : 'Whole course', known, null, known.every(q => has(q.topic))], ['mine', 'Topics I’ve started', known.filter(q => has(q.topic))], ['weak', 'My red and amber topics', known.filter(q => S.conf[q.topic] === 1 || S.conf[q.topic] === 2)]];
   if (split && !y1) for (const y of [1, 2]) L.push(['y' + y, `Year ${y}`, all.filter(q => topicRef(q.topic).y === y)]);
+  for (const v of S.ev) if (isTest(v) && v.k === k && v.tp?.length && !been(evEnd(v), v.at || v.s)) L.push(['t' + v.id, 'What’s on your ' + evName(v), all.filter(q => v.tp.includes(q.topic))]);
   papers(k).forEach((p, i) => { const own = fits.filter(q => p.ids.includes(q.topic)); if (own.length) L.push(['p' + i, p.name, p.wide ? [...new Set([...known, ...own])] : own, p.wide ? p.ids : null]); });
   if (y1) L.push(['y', 'Year 1 and Year 2', all]);
   return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (!['mine', 'weak'].includes(id) || q.length < known.length))).map(([id, name, list, own, mine]) => ({id, name, list, own, m:marks(list), mine:mine || id === 'mine'}));
@@ -282,7 +285,7 @@ function drawResult(fresh) {
       <ol class="mm-q">${z.q.map(([id, t, s, m, secs], i) => { const q = findQuestion(id), T = topicLabel(t); return `<li><button type="button" ${q ? `data-mq="${i}"` : 'disabled'} aria-label="Question ${i + 1}, ${esc(T)}, ${s} out of ${m}. ${goAt(z, i) ? 'See your answer' : 'Try it'}"><b>${i + 1}</b><span class="t">${esc(T || 'Not on your course now')}<small>${q ? esc(q.q.split('\n')[0]) : ''}</small></span><span class="mm-bar" aria-hidden="true"><i style="width:${s / m * 100}%"></i></span><em>${s}/${m}</em><small class="n">${secs >= 60 ? mins(secs) : secs >= 5 ? `${secs} s` : s ? '' : 'Not tried'}</small></button></li>`; }).join('')}</ol>
       ${slow ? `<p class="note">Question ${slow.i + 1} took ${mins(slow.t)} for ${plural(slow.m, 'mark')}. At the pace of the paper it’s about ${mins(slow.m * pace)}: when you’re stuck, move on and come back.</p>` : ''}
       ${weak.length ? `<h3>Worth another look</h3><ul class="mm-weak">${weak.map(x => { const [verb, n, what] = deck(x.t).cards.length ? deckSteps(x.t)[0][0].split(' ') : ['Open']; return `<li><span class="t"><b>${esc(topicLabel(x.t))}</b><small>${x.s} of ${plural(x.m, 'mark')}${n ? ` · ${what === 'due' ? `${plural(+n, 'card')} due` : `${n} new card${n === '1' ? '' : 's'}`}` : ''}</small></span><button type="button" class="ghost" data-mt="${esc(x.t)}">${esc(verb)}</button></li>`; }).join('')}</ul>` : ''}
-      <div class="row xfoot"><button type="button" id="mmNew">Another mini mock</button><button type="button" class="ghost" id="mmBack">${({today:'Back to Today', progress:'Back to Progress'})[from] || 'Back to questions'}</button></div>
+      <div class="row xfoot"><button type="button" id="mmNew">Another mini mock</button><button type="button" class="ghost" id="mmBack">${({today:'Back to Today', progress:'Back to Progress', prep:'Back to getting ready'})[from] || 'Back to questions'}</button></div>
     </article>`;
 }
 export function initMock() {

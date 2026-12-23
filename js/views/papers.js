@@ -16,7 +16,7 @@ import { confetti } from '../motion.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
-const GRADES = ['A*', 'A', 'B', 'C', 'D', 'E', 'U'];
+export const GRADES = ['A*', 'A', 'B', 'C', 'D', 'E', 'U'];
 const extra = () => S.prefs.timer === 'extra';
 const away = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
 let X = {};   // {open(page), close(), redraw(), top(), sub()}, from the Questions tab

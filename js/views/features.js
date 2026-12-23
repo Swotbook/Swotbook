@@ -18,7 +18,8 @@ import { reveal, openCards } from './flashcards.js';
 import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
-import { openCalendar } from './calendar.js';
+import { openAdd } from './add.js';
+import { openItem } from './prep.js';
 import { openDates } from './filldates.js';
 import { openOptions } from './welcome.js';
 import { EV, evName, evEnd } from '../events.js';
@@ -31,11 +32,13 @@ const LIST = () => [
     ['Today’s plan', 'A short list for the day: flashcards, a topic, an exam question and any homework due, with a mini mock or a past paper at the weekend. It ticks itself off as you go.', 'today'],
     ['Revision calendar', 'Your month at a glance: exams, mocks, deadlines, homework, and the revision planned and done each day.', 'plan'],
     ['Revision plan', 'One, two or four weeks of sessions made from your free time, weakest topics and exam dates. It works around busy days and holidays.', 'plan'],
-    ['Add a mock or deadline', 'Put mocks, coursework deadlines, busy days and school holidays on your calendar. Your plan works around them.', 'addev'],
+    ['Add homework', 'Its subject, what it is and the day it’s due. It shows up in today’s plan when it’s nearly time.', 'addhw'],
+    ['Add a class test', 'Say the day and the topics it’s on. Swotbook gets you ready for it, then asks how it went.', 'addtest'],
+    ['Add a mock, a deadline or a busy day', 'Coursework, school holidays and days away go on your calendar too. Your plan works around them.', 'addev'],
     ['Add to your phone’s calendar', 'Save your plan, exams, mocks and homework as a calendar file for Google, Apple or Outlook calendars.', 'plan', web],
     ['Focus timer', '15 to 60 minutes on one topic, then a five-minute break. It keeps going if you switch tabs and logs itself when it ends.', 'today'],
     ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
-    ['Homework', 'Your homework list. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
+    ['Homework list', 'Everything you’ve got to hand in. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
     ['Fill in dates from a timetable', 'Choose the PDF or a photo of your exam or mock timetable, or paste it. Your dates fill themselves in for you to check.', 'dates'],
   ]],
@@ -108,7 +111,9 @@ const KEYS_HELP = [[[['Ctrl', 'K'], ['/']], 'Search'], [[['↑'], ['↓']], 'Mov
 const AT = {
   find: () => { go('cards'); reveal($('fcFind'), $('fcFind')); },
   ten: () => startSession('mix', 'cards', 10),
-  addev: () => openCalendar(T0(), true),
+  addhw: () => openAdd({t:'hw', kinds:'some'}),
+  addtest: () => openAdd({t:'test', kinds:'some'}),
+  addev: () => openAdd({t:'mock', kinds:'all'}),
   dates: () => openDates(),
   opts: () => openOptions(document.body.dataset.tab),
   check: () => startCheck('mix', 'today'),
@@ -179,9 +184,11 @@ function results(words, raw) {
   const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110, x.k), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
   const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
     .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
+  const hws = S.hw.filter(h => !h.done && has(h.title + ' homework ' + (SUBJ[h.subj]?.name || ''), words)).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4)
+    .map(h => row('tool', act(() => openAdd({id:h.id})), mark(h.title, words), esc(['Homework', 'due ' + parseISO(h.due).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})].join(' · ')), SUBJ[h.subj] ? ` style="--c:var(--${h.subj})"` : ''));
   const evs = S.ev.filter(v => EV[v.t] && has(evName(v) + ' ' + EV[v.t].n + ' ' + (SUBJ[v.k]?.name || ''), words)).sort((a, b) => (evEnd(a) < T0()) - (evEnd(b) < T0()) || a.d.localeCompare(b.d)).slice(0, 4)
-    .map(v => row('tool', act(() => openCalendar(v.d)), mark(evName(v), words), esc([EV[v.t].n, parseISO(v.d).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})].join(' · ')), SUBJ[v.k] ? ` style="--c:var(--${v.k})"` : ''));
-  const out = group(topics.length && ids.some(mine) ? 'Topics and decks' : 'Topics', topics) + group('On your calendar', evs) + group('Flashcards', cardRows, cards.length > 5 ? `${cards.length} found` : '') + group('Exam questions', qRows, qs.length > 5 ? `${qs.length} found` : '') + group('Tools', tools);
+    .map(v => row('tool', act(() => openItem(v.id)), mark(evName(v), words), esc([EV[v.t].n, parseISO(v.d).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})].join(' · ')), SUBJ[v.k] ? ` style="--c:var(--${v.k})"` : ''));
+  const out = group(topics.length && ids.some(mine) ? 'Topics and decks' : 'Topics', topics) + group('Homework', hws) + group('On your calendar', evs) + group('Flashcards', cardRows, cards.length > 5 ? `${cards.length} found` : '') + group('Exam questions', qRows, qs.length > 5 ? `${qs.length} found` : '') + group('Tools', tools);
   return out || `<p class="empty">Nothing matches “${esc(raw)}”. Try a topic, like “moments” or “cell”, or a word from a question.</p>`;
 }
 function render(raw = '') {

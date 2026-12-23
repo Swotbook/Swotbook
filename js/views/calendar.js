@@ -1,20 +1,23 @@
 /* The Calendar tab's Month view: a month at a glance with your exams, your own events (mocks, deadlines,
    busy days and school holidays, see js/events.js), homework due, the revision planned for each day and
    the revision you logged. Pick a day (or move with the arrow keys) to see it in full beside the month:
-   tick off homework and planned sessions, start one, or add an event to that day. Coming up, under it, counts
-   down to the next exams, mocks, deadlines and homework. Print gives a wall planner of the month (or week).
+   tick off homework and planned sessions, start one, get ready for a test, or add something to that day (js/views/add.js).
+   Coming up, under it, counts down to the next exams, mocks, tests, deadlines and homework. Print gives a wall planner of
+   the month (or week).
    The Week view is the plan as a list (js/views/timetable.js). The view you last used is kept in this browser. */
-import { $, esc, iso, parseISO, addDays, T0, dayDiff, uid, emit } from '../util.js';
+import { $, esc, iso, parseISO, addDays, T0, dayDiff } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
-import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
-import { openDates } from './filldates.js';
+import { S, put, refresh, topicLabel } from '../store.js';
 import { examList } from '../derive.js';
 import { onEnter, go } from '../router.js';
 import { queueSize, allCards } from '../srs.js';
-import { EV, evOn, evEnd, evName, evWhen, dayKind } from '../events.js';
-import { block, done, planDays, hasPlan, makePlan, renderPlan } from './timetable.js';
+import { EV, evOn, evEnd, evName, evFull, evWhen, dayKind } from '../events.js';
+import { isTest, been, resultOf, isMarked } from '../prep.js';
+import { block, done, planDays, hasPlan, renderPlan } from './timetable.js';
 import { startSession } from './study.js';
-import { xpNow, gain, notice } from '../xp.js';
+import { openAdd, onAdd } from './add.js';
+import { openItem } from './prep.js';
+import { xpNow, gain } from '../xp.js';
 import { sfx } from '../sound.js';
 import { paperName, kindOf, pct } from '../papers.js';
 import { read, write } from '../local.js';
@@ -23,7 +26,6 @@ const CK = 'swotbook-cal';
 let view = 'month';
 if (read(CK) === 'week') view = 'week';
 let pick = T0(), mon = pick.slice(0, 7);   // the day picked, and the month shown (YYYY-MM)
-let edit = null, type = 'mock';             // the event in the form: its id, '' for a new one, null when closed
 
 const long = ds => parseISO(ds).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
 const dm = ds => parseISO(ds).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
@@ -49,7 +51,7 @@ function cell(ds, I, first) {
   const D = day(ds, I), d = parseISO(ds), past = ds < T0(), chips = [], said = [];
   for (const e of D.ex) { chips.push(`<span class="cal-c x"${sc(e.k)} title="${esc(SUBJ[e.k].name + ' ' + paper(e))}"><b>${esc(exShort(e))}</b></span>`); said.push(`${SUBJ[e.k].name} ${paper(e)} exam`); }
   for (const v of D.ev) {
-    said.push((EV[v.t].tag ? EV[v.t].tag + ': ' : '') + evName(v));
+    said.push(evFull(v));
     const rng = (v.t === 'busy' || v.t === 'hol') && !v.rep && evEnd(v) > v.d;   // a long one is named on its first day and at the start of each week
     if (!rng || v.d === ds || d.getDay() === 1 || ds === first) chips.push(`<span class="cal-c ${esc(v.t)}${rng ? ' rng' : ''}"${sc(v.k)} title="${esc(evName(v))}"><b>${esc(evName(v))}</b></span>`);
   }
@@ -69,15 +71,20 @@ function cell(ds, I, first) {
 }
 
 /* ---------- the day you picked ---------- */
+/* the way to the page for an exam or a test (js/views/prep.js): to get ready for it, or once it's over, your mark */
+function ready(id, name, v) {
+  const over = v && been(evEnd(v), v.at || v.s), r = over && resultOf(id), t = !over ? 'Get ready' : isMarked(r) ? `${pct(r)}%` : 'Add your mark';
+  return `<button type="button" class="ghost x" data-ci="${esc(id)}" aria-label="${esc(`${t}: ${name}`)}">${t}</button>`;
+}
 function agenda(I) {
   const ds = pick, D = day(ds, I), n = dayDiff(ds), items = [];
   const rel = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`;
-  for (const e of D.ex) items.push(`<li class="cal-li x"${sc(e.k)}><span class="cal-tag">Exam</span><span class="t">${esc(SUBJ[e.k].name + ' ' + paper(e))}<small>${[e.s, e.p.split(': ')[1], e.len].filter(Boolean).map(esc).join(' · ')}</small></span></li>`);
+  for (const e of D.ex) items.push(`<li class="cal-li x"${sc(e.k)}><span class="cal-tag">Exam</span><span class="t">${esc(SUBJ[e.k].name + ' ' + paper(e))}<small>${[e.s, e.p.split(': ')[1], e.len].filter(Boolean).map(esc).join(' · ')}</small></span>${been(e.d, e.s) ? '' : ready(e.id, SUBJ[e.k].name + ' ' + paper(e))}</li>`);
   for (const v of D.ev) {
     const when = [SUBJ[v.k]?.name, v.at || v.s, evWhen(v)].filter(Boolean);
-    items.push(`<li class="cal-li ${esc(v.t)}"${sc(v.k)}><span class="cal-tag">${esc(EV[v.t].tag || 'Event')}</span><span class="t">${esc(evName(v))}${when.length ? `<small>${when.map(esc).join(' · ')}</small>` : ''}</span><button type="button" class="ghost x" data-ce="${esc(v.id)}" aria-label="Edit ${esc(evName(v))}">Edit</button></li>`);
+    items.push(`<li class="cal-li ${esc(v.t)}"${sc(v.k)}><span class="cal-tag">${esc(EV[v.t].tag || 'Event')}</span><span class="t">${esc(evName(v))}${when.length ? `<small>${when.map(esc).join(' · ')}</small>` : ''}</span>${isTest(v) && SUBJ[v.k] ? ready(v.id, evName(v), v) : `<button type="button" class="ghost x" data-ci="${esc(v.id)}" aria-label="Edit ${esc(evName(v))}">Edit</button>`}</li>`);
   }
-  for (const h of D.hw) items.push(`<li class="cal-li hw${h.done ? ' done' : ''}"${sc(h.subj)}><input type="checkbox" data-ch="${esc(h.id)}" aria-label="Mark ${esc(h.title)} done"${h.done ? ' checked' : ''}><span class="t">${esc(h.title)}<small>${SUBJ[h.subj] ? '<span class="sw"></span>' : ''}${esc(SUBJ[h.subj]?.name || '')} homework due</small></span></li>`);
+  for (const h of D.hw) items.push(`<li class="cal-li hw${h.done ? ' done' : ''}"${sc(h.subj)}><input type="checkbox" data-ch="${esc(h.id)}" aria-label="Mark ${esc(h.title)} done"${h.done ? ' checked' : ''}><button type="button" class="t" data-ci="${esc(h.id)}">${esc(h.title)}<small>${SUBJ[h.subj] ? '<span class="sw"></span>' : ''}${esc(SUBJ[h.subj]?.name || '')} homework due</small></button></li>`);
   let plan = '';
   if (D.pl.length) {
     const ok = D.pl.filter(b => done(ds, b)).length;
@@ -101,22 +108,23 @@ function agenda(I) {
 }
 
 /* ---------- coming up: exams, mocks, deadlines, holidays and homework, soonest first (Today shows some of these too) ---------- */
-/* each: {d the day, k subject, c class, kind, t title, s when in the day, hw the homework} */
+/* each: {id, d the day, k subject, c class, kind, t title, s when in the day, hw the homework} */
 export function coming() {
   const L = [], t0 = T0();
-  for (const e of examList()) if (e.d >= t0 && SUBJ[e.k]) L.push({d:e.d, k:e.k, c:'ex', kind:'Exam', t:`${SUBJ[e.k].name} ${paper(e)}`, s:e.s});
-  for (const v of S.ev) if (EV[v.t] && v.t !== 'busy' && !v.rep && evEnd(v) >= t0 && !(v.t === 'hol' && v.d < t0)) L.push({d:v.d < t0 ? t0 : v.d, k:v.k, c:v.t, kind:EV[v.t].tag || 'Event', t:evName(v), s:v.at || v.s});
-  for (const h of S.hw) if (!h.done && h.due >= t0) L.push({d:h.due, k:h.subj, c:'hw', kind:'Homework', t:h.title, hw:h});
+  for (const e of examList()) if (e.d >= t0 && SUBJ[e.k]) L.push({id:e.id, d:e.d, k:e.k, c:'ex', kind:'Exam', t:`${SUBJ[e.k].name} ${paper(e)}`, s:e.s});
+  for (const v of S.ev) if (EV[v.t] && v.t !== 'busy' && !v.rep && evEnd(v) >= t0 && !(v.t === 'hol' && v.d < t0)) L.push({id:v.id, d:v.d < t0 ? t0 : v.d, k:v.k, c:v.t, kind:EV[v.t].tag || 'Event', t:evName(v), s:v.at || v.s});
+  for (const h of S.hw) if (!h.done && h.due >= t0) L.push({id:h.id, d:h.due, k:h.subj, c:'hw', kind:'Homework', t:h.title, hw:h});
   return L.sort((a, b) => a.d.localeCompare(b.d) || (a.c === 'ex' ? -1 : 0));
 }
 const away = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`;
-export function upRow(x) {
+/* here a row picks its day; on Today (open) it opens the thing itself */
+export function upRow(x, open) {
   const d = parseISO(x.d);
-  return `<li><button type="button" class="cal-ui ${esc(x.c)}" data-cd="${x.d}"${sc(x.k)}><span class="cal-ud"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('en-GB', {month:'short'}))}</span><span class="t">${esc(x.t)}<small>${esc(x.kind)}${x.s ? ' · ' + esc(x.s) : ''}</small></span><em>${away(dayDiff(x.d))}</em></button></li>`;
+  return `<li><button type="button" class="cal-ui ${esc(x.c)}" ${open === true ? `data-up="${esc(x.id)}"` : `data-cd="${x.d}"`}${sc(x.k)}><span class="cal-ud"><b>${d.getDate()}</b>${esc(d.toLocaleDateString('en-GB', {month:'short'}))}</span><span class="t">${esc(x.t)}<small>${esc(x.kind)}${x.s ? ' · ' + esc(x.s) : ''}</small></span><em>${away(dayDiff(x.d))}</em></button></li>`;
 }
 function comingUp() {
   const L = coming(), noEx = !examList().some(e => e.d);
-  $('calUp').innerHTML = (L.length ? `<ul class="cal-ul">${L.slice(0, 6).map(upRow).join('')}</ul>${L.length > 6 ? `<p class="cal-none">And ${L.length - 6} more after that.</p>` : ''}` : '<p class="cal-none">Nothing coming up. Add mocks and deadlines to see them here.</p>')
+  $('calUp').innerHTML = (L.length ? `<ul class="cal-ul">${L.slice(0, 6).map(x => upRow(x)).join('')}</ul>${L.length > 6 ? `<p class="cal-none">And ${L.length - 6} more after that.</p>` : ''}` : '<p class="cal-none">Nothing coming up. Add tests, mocks and deadlines to see them here.</p>')
     + (noEx ? '<p class="cal-none">Add your exam dates to count down to them here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button>' : '');
 }
 
@@ -130,76 +138,17 @@ export function renderCal() {
   $('calGrid').innerHTML = [...Array(weeks * 7)].map((_, i) => cell(iso(addDays(start, i)), I, first)).join('');
   if (!$('calGrid').querySelector('[tabindex="0"]')) $('calGrid').querySelector(`[data-cd="${mon}-01"]`)?.setAttribute('tabindex', 0);
   if (had) $('calGrid').querySelector('[tabindex="0"]')?.focus();
-  /* keep what you're typing: the day is drawn again only when the form isn't in use */
-  if (!$('calDay').contains(document.activeElement)) agenda(I);
+  /* the keyboard stays on what you pressed, or goes to Add if that's gone */
+  const f = $('calDay').contains(document.activeElement) ? document.activeElement : null, at = f && [...f.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  agenda(I); if (f) ((at && $('calDay').querySelector(at)) || $('calAdd')).focus({preventScroll:true});
   comingUp();
   $('calPrint').hidden = !!window.claude;
 }
 const dayDiffFrom = (a, b) => Math.round((b - a) / 864e5);
 
-/* ---------- events: add, change, delete ---------- */
-function setType(t) {
-  type = EV[t] ? t : 'mock';
-  $('cType').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.et === type));
-  const span = type === 'busy' || type === 'hol';
-  $('cTitle').placeholder = EV[type].ph; $('cHint').textContent = EV[type].hint; $('cHint').hidden = !EV[type].hint; $('cImpP').hidden = type !== 'mock' || !!edit;
-  $('cSubjL').hidden = span; $('cAtL').hidden = span;
-  $('cRepL').hidden = !(type === 'busy' || type === 'other'); repHint();
-}
-/* repeating: Until ends the repeats */
-function repHint() {
-  const r = !$('cRepL').hidden && $('cRep').checked;
-  $('cToN').textContent = r ? `Repeats every ${parseISO($('cFrom').value || pick).toLocaleDateString('en-GB', {weekday:'long'})}. Set Until to stop it, or leave it empty to keep it going.` : 'Leave Until empty for one day.';
-}
-function openForm(v) {
-  edit = v ? v.id : '';
-  $('cSubj').innerHTML = `<option value="">No subject</option>` + KEYS.map(k => `<option value="${k}">${esc(SUBJ[k].name)}</option>`).join('');
-  setType(v?.t || 'mock');
-  $('cTitle').value = v?.title || ''; $('cSubj').value = SUBJ[v?.k] ? v.k : '';
-  $('cFrom').value = v?.d || pick; $('cTo').value = v?.e || ''; $('cAt').value = v?.at || ''; $('cRep').checked = !!v?.rep; repHint();
-  $('calFormT').textContent = v ? 'Change this event' : `Add to ${dm(pick)}`;
-  $('cDel').hidden = !v; $('calForm').hidden = false; $('calAdd').hidden = true; $('calAdd').setAttribute('aria-expanded', true);
-  $('cTitle').focus();
-}
-function closeForm(focus = true) {
-  edit = null; $('calForm').hidden = true; $('calAdd').hidden = false; $('calAdd').setAttribute('aria-expanded', false);
-  if (focus) $('calAdd').focus();
-}
-/* busy days, holidays and mocks change the plan: make it again if they touch it */
-function replan(...vs) {
-  const days = Object.keys(planDays()).filter(d => d >= T0()).sort();
-  if (!hasPlan() || !vs.some(v => v && ['busy', 'hol', 'mock'].includes(v.t) && v.d <= days.at(-1) && evEnd(v) >= T0())) return '';
-  makePlan(); return ' Your plan now works around it.';
-}
-function save(e) {
-  e.preventDefault();
-  let d = $('cFrom').value, to = $('cTo').value; if (!d) return;
-  if (to && to < d) [d, to] = [to, d];
-  const span = type === 'busy' || type === 'hol', title = $('cTitle').value.trim().slice(0, 80), k = span ? '' : $('cSubj').value, at = span ? '' : $('cAt').value;
-  const rep = !$('cRepL').hidden && $('cRep').checked, was = S.ev.find(x => x.id === edit);
-  const v = {id:edit || uid(), t:type, d, ...(to && to > d ? {e:to} : {}), ...(SUBJ[k] ? {k} : {}), ...(/^\d\d:\d\d$/.test(at) ? {at} : was?.s && was.d === d ? {s:was.s} : {}), ...(title ? {title} : {}), ...(rep ? {rep:'w'} : {})};
-  const old = S.ev.find(x => x.id === v.id);
-  S.ev = old ? S.ev.map(x => x.id === v.id ? v : x) : [...S.ev, v];
-  put('e-' + v.id, v);
-  const msg = replan(v, old);
-  pick = d; mon = d.slice(0, 7); closeForm(false); refresh();
-  notice(`Saved ${evName(v)}.${msg}`); sfx('tick');
-  if (!old && v.t === 'mock') emit('ev-add', {t:v.t, name:evName(v), n:dayDiff(v.d), k:v.k, plan:!!msg});
-  $('calGrid').querySelector(`[data-cd="${d}"]`)?.focus();
-}
-/* deleting can be undone, plan and all */
-function del() {
-  const v = S.ev.find(x => x.id === edit); if (!v) return closeForm();
-  const plan = JSON.stringify(S.prefs.plan || null);
-  S.ev = S.ev.filter(x => x.id !== v.id); put('e-' + v.id, null);
-  const msg = replan(v); closeForm(); refresh();
-  notice(`Deleted ${evName(v)}.${msg}`, () => { S.ev = [...S.ev, v]; put('e-' + v.id, v); if (msg) { S.prefs.plan = JSON.parse(plan); putPrefs(); } refresh(); });
-}
-
 /* ---------- moving around ---------- */
 function show(ds, focus) {
   pick = ds; mon = ds.slice(0, 7);
-  if (edit === '' && !$('calForm').hidden) $('cFrom').value = ds;
   renderCal();
   if (focus) $('calGrid').querySelector(`[data-cd="${ds}"]`)?.focus();
 }
@@ -209,16 +158,13 @@ function applyView() {
   $('calView').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === view));
 }
 export function setCalView(v) { view = v === 'week' ? 'week' : 'month'; write(CK, view); applyView(); renderPlan(); renderCal(); }
-/* from search or Pip: the calendar on a day, with the form open to add something */
-export function openCalendar(ds = T0(), add = false) {
-  view = 'month'; pick = ds; mon = ds.slice(0, 7); go('plan'); setCalView('month');
-  if (add) openForm(null);
-}
+/* the calendar on a day */
+export function openCalendar(ds = T0()) { view = 'month'; pick = ds; mon = ds.slice(0, 7); go('plan'); setCalView('month'); }
 
 export function initCal() {
   onEnter('plan', () => { applyView(); renderPlan(); renderCal(); });
   applyView();
-  $('cType').innerHTML = Object.entries(EV).map(([k, x]) => `<button type="button" data-et="${k}" aria-pressed="false">${esc(x.n)}</button>`).join('');
+  onAdd(d => { if (!$('p-plan').hidden && view === 'month') show(d, true); });   // something new or changed: its day
   $('calView').addEventListener('click', e => { const b = e.target.closest('[data-cv]'); if (b) setCalView(b.dataset.cv); });
   $('calMonth').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -227,16 +173,10 @@ export function initCal() {
       if (matchMedia('(max-width: 900px)').matches) $('calDay').scrollIntoView({block:'nearest', behavior:'smooth'});
     }
     else if (b.dataset.cm) { const n = +b.dataset.cm; show(n ? shiftMonth(pick, n) : T0()); }
-    else if (b.dataset.ce) openForm(S.ev.find(x => x.id === b.dataset.ce));
-    else if (b.dataset.et) setType(b.dataset.et);
+    else if (b.dataset.ci) openItem(b.dataset.ci);
     else if ('cst' in b.dataset) startSession('mix', 'plan');
-    else if (b.id === 'calAdd') openForm(null);
-    else if (b.id === 'cCancel') closeForm();
-    else if (b.id === 'cImp') { closeForm(false); openDates(); }
-    else if (b.id === 'cDel') del();
+    else if (b.id === 'calAdd') openAdd({t:'hw', kinds:'all', d:pick});
   });
-  $('calForm').addEventListener('submit', save);
-  $('cRep').addEventListener('change', repHint); $('cFrom').addEventListener('change', repHint);
   /* phones: swipe the month sideways to change it */
   let sw = null;
   $('calGrid').addEventListener('touchstart', e => { const t = e.touches[0]; sw = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, {passive:true});
@@ -244,7 +184,6 @@ export function initCal() {
     if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1]; sw = null;
     if (Math.abs(dx) > 60 && Math.abs(dy) < 40) show(shiftMonth(pick, dx < 0 ? 1 : -1));
   }, {passive:true});
-  $('calForm').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } });
   /* homework ticked off from the calendar */
   $('calDay').addEventListener('change', e => {
     const c = e.target, h = c.dataset.ch && S.hw.find(x => x.id === c.dataset.ch); if (!h) return;

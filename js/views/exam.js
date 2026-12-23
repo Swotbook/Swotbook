@@ -323,7 +323,7 @@ function save() {
 }
 const redraw = () => { keepAnswer(true); render(); };   // your marks, or Claude's, are kept as they're made
 const stillOn = me => () => X === me && X.state === 'mark';
-const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to calendar', mock:'Back to your result'})[X.from] || 'Back';
+const backLabel = () => ({subjects:'Back to topic', questions:'Back to questions', today:'Back to Today', plan:'Back to calendar', prep:'Back to getting ready', mock:'Back to your result'})[X.from] || 'Back';
 function leave() { const t = X.q.topic, f = X.from; if (f === 'subjects') openTopic(t); go(f); }
 
 export function initExam() {

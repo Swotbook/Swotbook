@@ -1,7 +1,8 @@
 /* What to revise next, and the focus timer.
-   suggestions() puts your topics in order of need. It weighs how you rated each topic, how soon that subject's
-   first exam (or mock) is, which subject has had least time this week, flashcards due, and how long it is
-   since you last touched the topic. Today's plan (dayplan.js), the calendar's plan, search and your buddy use it.
+   suggestions() puts your topics in order of need. It weighs how you rated each topic, whether it's on a class test this
+   week, how soon it could next come up in an exam (or mock), which subject has had least time this week, flashcards due,
+   and how long it is since you last touched it. A topic no paper still to come can ask about is left out (js/prep.js).
+   Today's plan (dayplan.js), the calendar's plan, search and your buddy use it.
    The focus timer sits at the top of Today. It counts down, keeps going when you switch tabs or reload (it is
    kept in this browser), and adds itself to your week when it ends. After a full one it offers a 5-minute break,
    which isn't logged. A past paper (js/views/papers.js) is timed the same way, and what it logs is waiting for its mark. */
@@ -9,7 +10,7 @@ import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset, emit } from '..
 import { SUBJ, KEYS, planTopics, topicRef } from '../course.js';
 import { S, refresh, setStatus, topicLabel, putPrefs, put } from '../store.js';
 import { deck, isDue } from '../srs.js';
-import { weekSums, examList } from '../derive.js';
+import { weekSums } from '../derive.js';
 import { clock } from '../questions.js';
 import { confetti, reduced } from '../motion.js';
 import { go } from '../router.js';
@@ -17,6 +18,7 @@ import { openTopic } from './subjects.js';
 import { openPapers } from './questionbank.js';
 import { logSession } from './today.js';
 import { paperName, paperOf, short, lostOn } from '../papers.js';
+import { testedOn, askedOn, gone } from '../prep.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx, ambient, AMBIENT } from '../sound.js';
 import { common } from '../local.js';
@@ -41,23 +43,24 @@ const CW = {1:[6, 'rated red'], 2:[4, 'rated amber'], 0:[3, 'not started yet'], 
 /* off: days from now, for the calendar's plan, which weighs each day as it will look then */
 export function suggestions(off = 0) {
   if (!KEYS.length) return [];
-  const t = touched(), w = weekSums(), soon = {}, lost = lostOn();
-  for (const e of examList()) if (e.d) { const n = dayDiff(e.d) - off; if (n >= 0 && !(soon[e.k]?.n <= n)) soon[e.k] = {n, p:e.p.split(':')[0]}; }
-  for (const v of S.ev) if (v.t === 'mock' && SUBJ[v.k]) { const n = dayDiff(v.d) - off; if (n >= 0 && !(soon[v.k]?.n <= n)) soon[v.k] = {n, p:'Your mock'}; }   // a mock counts like an exam
-  const first = Object.keys(soon).sort((a, b) => soon[a].n - soon[b].n)[0];
+  const t = touched(), w = weekSums(), lost = lostOn(), tests = testedOn(off), next = askedOn(off), over = gone(off), near = {};
+  for (const [id, x] of Object.entries(next)) { const k = topicRef(id)?.k; if (k && !(near[k] <= x.n)) near[k] = x.n; }
+  const first = Object.keys(near).sort((a, b) => near[a] - near[b])[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
-  return planTopics().map((id, order) => {
+  return planTopics().filter(id => !over.has(id)).map((id, order) => {
     const k = topicRef(id).k, cs = deck(id).cards, due = cs.filter(isDue).length, why = [];
     const add = (n, s) => { if (n) why.push([n, s]); };
     add(...(S.conf[id] ? CW[S.conf[id]] : S.prefs.later?.[id] ? [0, ''] : CW[0]));   // not learned yet: wait
-    const x = soon[k];
-    if (x && x.n <= 60) add(3 - x.n / 20 + (k === first ? 1 : 0), `${x.p} ${inDays(x.n)}`);
+    const x = next[id], y = tests[id];
+    if (y) add(9 - y.n, `${y.t} ${inDays(y.n)}`);
+    if (x && x.n <= 60) add(3 - x.n / 20 + (k === first ? 1 : 0), y?.n === x.n ? '' : `${x.p} ${inDays(x.n)}`);
     else if (k === first) add(1, 'your first exam');
     if (k === low) add(1.5, 'least revised this week');
     if (due) add(Math.min(2, due / 4), `${plural(due, 'flashcard')} due`);
-    const last = [t[id] || '', lastCard(cs)].sort().pop(), P = lost[id];
-    if (P) add(last > P.date ? 1 : 5, last > P.date ? '' : `cost you marks in ${P.pp?.e ? short(paperOf(P.pp.e) || {p:'a past paper'}) : 'a past paper'}`);
-    if (last) { const n = off - dayDiff(last); if (n <= 1) add(-5, ''); else if (n <= 3) add(-2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
+    /* raw: it cost you marks, and you haven't been back to it since */
+    const last = [t[id] || '', lastCard(cs)].sort().pop(), P = lost[id], raw = P && !(last > P.date);
+    if (P) add(raw ? 7 : 1, !raw ? '' : `cost you marks in ${P.pp?.e ? short(paperOf(P.pp.e) || {p:'a past paper'}) : P.ev && P.pp?.n ? `your ${P.pp.n}` : P.pp?.n || 'a past paper'}`);
+    if (last) { const n = off - dayDiff(last); if (n <= 1) add(raw && n ? 0 : y && n ? -2 : -5, ''); else if (n <= 3) add(raw ? 0 : y ? -1 : -2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
     return {id, k, order, score:why.reduce((a, [n]) => a + n, 0), why:why.filter(([n, s]) => s && n > .5).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1])};
   }).sort((a, b) => b.score - a.score || a.order - b.order);
 }

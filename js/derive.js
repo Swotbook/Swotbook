@@ -1,7 +1,8 @@
 /* Figures worked out from saved data, shared by several tabs. */
-import { iso, addDays, today, dayDiff } from './util.js';
+import { iso, addDays, today } from './util.js';
 import { KEYS, EXAMS } from './course.js';
 import { S } from './store.js';
+import { been } from './prep.js';
 
 /* minutes on each subject, day by day, over seven days from `start` */
 function sums(start) {
@@ -19,6 +20,7 @@ export function examList() {
   return EXAMS.map(e => ({...e, ...(S.prefs.exams[e.id] || {})}))
     .sort((a, b) => (a.d || '9999').localeCompare(b.d || '9999') || (a.s === 'PM') - (b.s === 'PM'));
 }
-export const nextExam = () => examList().find(e => e.d && dayDiff(e.d) >= 0);
+/* the next exam you haven't sat: the morning's paper is behind you by the afternoon */
+export const nextExam = () => examList().find(e => e.d && !been(e.d, e.s));
 /* weekly target in hours; 0 means no target */
 export const weekTarget = () => { const t = S.prefs.target; return t === 0 || t === '0' ? 0 : (+t || 12); };

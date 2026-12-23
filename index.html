@@ -89,7 +89,7 @@
   <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
   <div class="panel dp-box" id="dayPlan"></div>
   <div class="td-cols">
-    <section class="panel td-up" aria-labelledby="tUpT"><div class="td-h"><h3 id="tUpT">Coming up</h3><button type="button" class="ghost x" data-go="plan">Calendar</button></div><div id="tUp"></div></section>
+    <section class="panel td-up" aria-labelledby="tUpT"><div class="td-h"><h3 id="tUpT">Coming up</h3><div class="row"><button type="button" class="ghost x" data-go="plan">Calendar</button><button type="button" class="x" id="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div></div><div id="tUp"></div></section>
     <section class="panel td-wk" aria-labelledby="tWkT"><div class="td-h"><h3 id="tWkT">This week</h3><button type="button" class="ghost x" data-go="progress">Progress</button></div><div id="tWeek"></div>
       <details class="logbox" id="logBox"><summary>Log revision</summary>
       <form id="fSess">
@@ -161,25 +161,12 @@
         <div class="cal-nav"><button type="button" class="hicon" data-cm="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="ghost x" data-cm="0">Today</button><button type="button" class="hicon" data-cm="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
       <div class="cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="cal-grid" id="calGrid" role="group" aria-labelledby="calTitle"></div>
-      <div class="cal-key" aria-hidden="true"><span><i class="k-x"></i>Exam</span><span><i class="k-ev"></i>Mock or deadline</span><span><i class="k-hw"></i>Homework due</span><span><i class="k-p"></i>Planned</span><span><i class="k-ok"></i>Done</span><span><i class="k-miss"></i>Missed</span><span><i class="k-hol"></i>Holiday</span><span><i class="k-busy"></i>Busy</span></div>
+      <div class="cal-key" aria-hidden="true"><span><i class="k-x"></i>Exam</span><span><i class="k-ev"></i>Mock, test or deadline</span><span><i class="k-hw"></i>Homework due</span><span><i class="k-p"></i>Planned</span><span><i class="k-ok"></i>Done</span><span><i class="k-miss"></i>Missed</span><span><i class="k-hol"></i>Holiday</span><span><i class="k-busy"></i>Busy</span></div>
     </div>
     <div class="cal-side">
     <aside class="panel cal-ag" aria-labelledby="calDayT">
       <div id="calDay"></div>
-      <button type="button" class="ghost cal-add" id="calAdd" aria-expanded="false" aria-controls="calForm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to this day</button>
-      <form class="cal-form" id="calForm" hidden>
-        <h4 id="calFormT">Add to your calendar</h4>
-        <div class="seg cal-types" role="group" aria-label="What is it?" id="cType"></div>
-        <label>What<input id="cTitle" maxlength="80" autocomplete="off"></label>
-        <label id="cSubjL">Subject<select id="cSubj"></select></label>
-        <div class="cal-f2"><label>Date<input type="date" id="cFrom" required></label><label>Until<input type="date" id="cTo" aria-describedby="cToN"></label></div>
-        <p class="note cal-hint" id="cToN">Leave Until empty for one day.</p>
-        <label id="cAtL">Time<input type="time" id="cAt" step="300"></label>
-        <label class="lchk" id="cRepL"><input type="checkbox" id="cRep"> Every week</label>
-        <p class="note cal-hint" id="cHint"></p>
-        <p class="note cal-hint" id="cImpP" hidden>Got a mock timetable? <button type="button" class="ghost x" id="cImp">Add them all at once</button></p>
-        <div class="row"><button type="submit" id="cSave">Save</button><button type="button" class="ghost" id="cCancel">Cancel</button><button type="button" class="ghost danger" id="cDel" hidden>Delete</button></div>
-      </form>
+      <button type="button" class="ghost cal-add" id="calAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to this day</button>
     </aside>
     <section class="panel cal-upp" aria-labelledby="calUpT"><h3 id="calUpT">Coming up</h3><div id="calUp"></div></section>
     </div>
@@ -268,22 +255,16 @@
       <button type="button" data-f="done" aria-pressed="false">Done</button>
     </div></div>
   <div class="row hwtools">
-    <button type="button" id="hwAddBtn" aria-expanded="false" aria-controls="fHw">+ Add homework</button>
+    <button type="button" id="hwAddBtn">+ Add homework</button>
     <button type="button" class="ghost" id="hwImpBtn" aria-expanded="false" aria-controls="impBox">Paste a list</button>
   </div>
-  <form id="fHw" class="panel drawer" hidden>
-    <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
-    <label>Subject<select id="hSubj"></select></label>
-    <label>Due<input id="hDue" type="date" required></label>
-    <div class="row"><button type="submit">Add</button><button type="button" class="ghost" data-close="fHw">Close</button></div>
-  </form>
   <div id="impBox" class="panel drawer" hidden>
     <p class="note" style="margin:0 0 10px">Works with Satchel One, Google Classroom, Microsoft Teams, Class Charts or any list. Copy your homework from there and paste it below, or choose a calendar (.ics) file. Each task can be on one line, or have its date and class on the lines under it.</p>
     <textarea id="impText" class="code" aria-label="Your homework list" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;&#10;Coastal case study notes&#10;Due tomorrow, 23:59&#10;13B Geography"></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
-      <button type="button" class="ghost" data-close="impBox">Close</button>
+      <button type="button" class="ghost" id="impClose">Close</button>
     </div>
     <div id="impPrev"></div>
   </div>
@@ -292,7 +273,7 @@
 
 <!-- EXAMS -->
 <section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow" id="exMain">
-  <div class="secthead"><h2 id="exTitle">Exams</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
+  <div class="secthead"><h2>Exams</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
   <div class="panel ex-tip" id="exTip"><div><b>Got your exam timetable?</b><p>Choose the PDF or a photo of it, or paste it in. Swotbook fills in your dates for you to check. It works for mocks too.</p></div><button type="button" id="exUse">Use my timetable</button></div>
   <div id="exMocks"></div>
   <ol class="exl" id="exList"></ol>
@@ -300,6 +281,9 @@
   <p class="note" id="exNote"></p>
   <p class="ex-more" id="exMore"><button type="button" class="ghost x" id="exUse2">Add dates from a timetable</button></p>
 </div><div class="wrap narrow" id="exImp" hidden></div></section>
+
+<!-- GETTING READY for a test, a mock or an exam (js/views/prep.js) -->
+<section class="band pane" id="p-prep" role="tabpanel" hidden><div class="wrap narrow dk-view" id="prBox"></div></section>
 
 <!-- PROGRESS -->
 <section class="band pane" id="p-progress" role="tabpanel" hidden><div class="wrap">

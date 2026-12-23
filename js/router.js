@@ -2,7 +2,7 @@
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
 
-export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'match', 'mock', 'homework', 'exams', 'progress', 'prefs'];
+export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'match', 'mock', 'homework', 'exams', 'prep', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
 const FOCUS = ['study', 'exam', 'quiz', 'match', 'mock'];   // screens you work in, opened from another tab
 const guards = [], navs = [], enter = {}; let gate = t => t, first = true;

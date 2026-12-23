@@ -1,12 +1,15 @@
-/* Exams tab: your mocks, a timeline of dated papers, a short list of papers still missing a date, and a date editor. Dates can
-   also be filled in from a timetable (js/views/filldates.js). */
-import { $, esc, parseISO, dayDiff, T0 } from '../util.js';
+/* Exams tab: your class tests and mocks, a timeline of dated papers, a short list of papers still missing a date, and a date
+   editor. Each date opens its page (js/views/prep.js). Dates can also be filled in from a timetable (js/views/filldates.js). */
+import { $, esc, parseISO, dayDiff } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, putPrefs, refresh } from '../store.js';
 import { applyCourse } from '../setup.js';
 import { examList, nextExam } from '../derive.js';
 import { evName, evEnd } from '../events.js';
-import { openCalendar } from './calendar.js';
+import { isTest, been, resultOf, isMarked } from '../prep.js';
+import { pct } from '../papers.js';
+import { openAdd } from './add.js';
+import { openItem } from './prep.js';
 import { filling, openDates, renderDates, initDates } from './filldates.js';
 
 let exEdit = null;
@@ -26,29 +29,37 @@ function editor(L) {
   }).join('') + (own ? `<p class="exe-n">${n < 6 ? `<button type="button" class="ghost x" data-exn="${k}" data-n="${n + 1}">Add a paper</button>` : ''}${n ? `<button type="button" class="ghost x" data-exn="${k}" data-n="${n - 1}">Take off Paper ${n}</button>` : ''}</p>` : '') + '</li>'; }).join('');
 }
 
+/* your class tests and mocks: the ones to come, then the last four weeks' with your mark, or a way to add it */
+const PAST = 28;
+function tests() {
+  const over = v => been(evEnd(v), v.at || v.s), L = S.ev.filter(v => isTest(v) && dayDiff(evEnd(v)) > -PAST).sort((a, b) => a.d.localeCompare(b.d) || (a.at || a.s || '').localeCompare(b.at || b.s || ''));
+  const head = `<div class="secthead ex-hd"><h3 class="ex-h">Tests and mocks</h3><button type="button" class="ghost x" id="exNew">Add one</button></div>`;
+  if (!L.length) return head + '<p class="note">Got a class test or a mock coming up? Add it, and Swotbook gets you ready for it.</p>';
+  return `${head}<ol class="exl">${[...L.filter(v => !over(v)), ...L.filter(over).reverse()].map(v => {
+    const gone = over(v), r = gone ? resultOf(v.id) : null, k = SUBJ[v.k] ? v.k : '', left = !gone ? away(Math.max(0, dayDiff(v.d))) : isMarked(r) ? pct(r) + '%' : k ? '<span class="lk">Add your mark</span>' : 'Done';
+    return `<li class="go" style="--c:var(--${k || 'acc'})">${when(v.d)}
+      <span class="p"><span class="sw"></span><button type="button" class="ex-m" data-exm="${esc(v.id)}">${esc(evName(v))}</button><small>${[wd(v.d), v.at || v.s].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="left">${left}</span></li>`; }).join('')}</ol>`;
+}
+
 export function renderExams() {
   const L = examList(), dated = L.filter(e => e.d), set = dated.length, editing = exEdit ?? set === 0, nx = nextExam(), todo = L.length - set;
   $('exMain').hidden = filling(); renderDates();
-  /* mocks still to come, from your calendar */
-  const M = editing ? [] : S.ev.filter(v => v.t === 'mock' && evEnd(v) >= T0()).sort((a, b) => a.d.localeCompare(b.d) || (a.at || a.s || '').localeCompare(b.at || b.s || ''));
-  $('exTitle').textContent = M.length ? 'Exams' : `Exams, summer ${yr()}`;
-  $('exMocks').innerHTML = M.length ? `<h3 class="ex-h">Mocks</h3><ol class="exl">${M.map(v => `<li style="--c:var(--${SUBJ[v.k] ? v.k : 'acc'})">${when(v.d)}
-      <span class="p"><span class="sw"></span><button type="button" class="ex-m" data-exm="${esc(v.d)}">${esc(evName(v).replace(/ mock$/i, ''))}</button><small>${[wd(v.d), v.at || v.s].filter(Boolean).map(esc).join(' · ')}</small></span>
-      <span class="left">${away(dayDiff(v.d))}</span></li>`).join('')}</ol><h3 class="ex-h">Summer ${yr()}</h3>` : '';
+  $('exMocks').innerHTML = editing && set ? '' : tests() + `<h3 class="ex-h">Summer ${yr()}</h3>`;
   $('exTip').hidden = !editing; $('exMore').hidden = true;
   $('exEdit').textContent = editing ? 'Done' : 'Edit dates'; $('exEdit').hidden = set === 0 && exEdit === null;
   $('exList').className = editing ? 'exedit' : 'exl';
   if (editing) {
     $('exList').innerHTML = editor(L); $('exMissing').innerHTML = '';
-    $('exNote').textContent = 'Or pick them yourself. They save as you go.'; $('exList').before($('exNote'));
+    $('exNote').textContent = 'Pick a date for each paper. They save as you go.'; $('exList').before($('exNote'));
     return;
   }
   $('exList').innerHTML = dated.map(e => {
     const n = dayDiff(e.d), p = parts(e);
-    return `<li class="${n < 0 ? 'past' : ''} ${nx && nx.id === e.id ? 'next' : ''}" style="--c:var(--${e.k})">
+    return `<li class="go ${been(e.d, e.s) ? 'past' : ''} ${nx && nx.id === e.id ? 'next' : ''}" style="--c:var(--${e.k})">
       ${when(e.d)}
-      <span class="p"><span class="sw"></span>${esc(p.name)}<small>${[wd(e.d), e.s, p.sub, e.len].filter(Boolean).map(esc).join(' · ')}</small></span>
-      <span class="left">${away(n)}</span></li>`;
+      <span class="p"><span class="sw"></span><button type="button" class="ex-m" data-exm="${esc(e.id)}">${esc(p.name)}</button><small>${[wd(e.d), e.s, p.sub, e.len].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="left">${been(e.d, e.s) ? 'Done' : away(n)}</span></li>`;
   }).join('');
   const miss = KEYS.map(k => [k, L.filter(e => e.k === k && !e.d)]).filter(([, m]) => m.length);
   $('exMissing').innerHTML = miss.length ? `<div class="panel missing"><div><b>${todo} paper${todo === 1 ? "" : "s"} still need${todo === 1 ? "s" : ""} a date</b>
@@ -60,7 +71,7 @@ export function renderExams() {
 export function initExams() {
   initDates(saved => { if (saved) exEdit = null; renderExams(); });   // once they're saved, show the list
   $('exUse').addEventListener('click', openDates); $('exUse2').addEventListener('click', openDates);
-  $('exMocks').addEventListener('click', e => { const b = e.target.closest('[data-exm]'); if (b) openCalendar(b.dataset.exm); });
+  $('exMain').addEventListener('click', e => { if (e.target.closest('#exNew')) return openAdd({t:'test', kinds:'some'}); const li = e.target.closest('li.go'), b = li?.querySelector('[data-exm]'); if (b) openItem(b.dataset.exm); });   // anywhere on its row
   const toggle = () => { const set = examList().filter(e => e.d).length; exEdit = !(exEdit ?? set === 0); renderExams(); };
   $('exEdit').addEventListener('click', toggle);
   $('exMissing').addEventListener('click', e => { if (e.target.id === 'exAdd') { exEdit = true; renderExams(); } else if (e.target.id === 'exUse3') openDates(); });
