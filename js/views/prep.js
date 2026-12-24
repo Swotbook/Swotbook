@@ -5,7 +5,7 @@
 import { $, esc, dayDiff, parseISO, iso, addDays, today, emit } from '../util.js';
 import { SUBJ, CONF, topicRef, topicIds } from '../course.js';
 import { S, put, refresh, topicLabel } from '../store.js';
-import { BATCH } from '../srs.js';
+import { BATCH, batch } from '../srs.js';
 import { hasBank, bankReady, loadBank, pickQuestion, questionsFor, yours } from '../questions.js';
 import { prepOf, been, known, weakest, resultOf, isMarked } from '../prep.js';
 import { papersOf, pct } from '../papers.js';
@@ -54,7 +54,7 @@ function steps(p, ids, c, n) {
   const sc = ids.join(','), L = [], k = p.k, bank = bankReady(k);
   if (!n && c.n) L.push(['Quick look over', () => startSession('l:' + sc, 'prep', 15)]);
   if (c.due) L.push([`Review ${c.due} due`, () => startSession('r:' + sc, 'prep')]);
-  if (n && c.nw) L.push([`Learn ${Math.min(BATCH, c.nw)} new`, () => startLearn('d:' + sc, 'prep')]);
+  if (n && c.nw) L.push([`Learn ${batch(c.nw)} new`, () => startLearn('d:' + sc, 'prep')]);
   if (quizCards('d:' + sc) >= 4) L.push(['Quiz me', () => startQuiz('d:' + sc, 'prep')]);
   if (n && ids.some(canPractise)) L.push(['Quick practice', () => startPractice({ids, from:'prep'})]);
   if (!n || !bank) return L;
@@ -73,7 +73,7 @@ function pace(c, n) {
   const a = Math.ceil(c.nw / Math.max(1, n - 1)), left = `${c.nw} new one${c.nw === 1 ? '' : 's'} to learn`;
   if (n > 21 && c.nw > BATCH) return `${left}: about ${Math.ceil(c.nw / (n / 7 - 1))} a week gets you there with time to spare.`;
   return n === 1 ? `${left}. Do your weakest topic tonight, then go over what you know.` : a > 40 ? `${left}, which is a lot for ${n} days. Start at the top of the list.`
-    : n === 2 ? `${left}: do ${c.nw === 1 ? 'it' : 'them'} today, with tomorrow to go over everything.` : c.nw <= BATCH ? `${left}, then keep up your reviews.` : `${left}: about ${a} a day, with the last day to go over them.`;
+    : n === 2 ? `${left}: do ${c.nw === 1 ? 'it' : 'them'} today, with tomorrow to go over everything.` : batch(c.nw) === c.nw ? `${left}, then keep up your reviews.` : `${left}: about ${a} a day, with the last day to go over them.`;
 }
 
 /* ---------- drawing it ---------- */

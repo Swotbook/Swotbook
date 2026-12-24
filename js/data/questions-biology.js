@@ -50,7 +50,7 @@ export default {
    tip:"1 mm = 1000 µm. Get both sizes in the same unit before you divide."},
   {m:4, q:"Explain why a transmission electron microscope (TEM) gives a higher resolution than a light microscope, and give two limitations of the TEM.", ms:[
     ["1", "Electrons have a much shorter wavelength than light", /shorter wavelength|wavelength/],
-    ["1", "So points closer together can be distinguished (higher resolution)", /closer together|distinguish|resolution/],
+    ["1", "So points closer together can be distinguished (higher resolution)", /close(r)? together|distinguish|(seen|see|viewed|told) (as )?(separate|apart)/],
     ["1", "The specimen must be in a vacuum, so living cells can't be viewed", /vacuum|living|alive|dead/],
     ["1", "Preparation is complex and can create artefacts; the specimen must be very thin; the image is black and white", /artefact|artifact|\bthin\b|black and white|complex/]],
    model:"Electrons have a much shorter wavelength than light, so two points that are closer together can still be seen as separate: the resolution is higher.\nLimitations: the specimen must be in a vacuum, so living cells can't be viewed. Specimens must be very thin, and the complex preparation can create artefacts that weren't in the living cell. The image is black and white.",
@@ -103,7 +103,7 @@ export default {
     ["1", "Reverse transcriptase makes DNA from the viral RNA, which is inserted into the host's DNA", /reverse transcriptase/],
     ["1", "T helper cells are destroyed, so their number falls", /destroy|fall|fewer|decreas/],
     ["1", "B cells and cytotoxic T cells can't be activated, so the body can't fight opportunistic infections", /opportunistic|can'?t (be )?activat|cannot (be )?activat|immune system/]],
-   model:"HIV's attachment protein binds to a receptor on T helper cells. The virus injects its RNA, and reverse transcriptase uses it to make DNA, which is inserted into the cell's DNA. New viruses are made and the T helper cells are destroyed. With few T helper cells, B cells and cytotoxic T cells aren't activated, so the immune system can't respond to other pathogens. People with AIDS die of opportunistic infections, not of HIV itself.",
+   model:"HIV's attachment protein binds to a receptor on T helper cells. The virus fuses with the cell membrane, so its RNA and reverse transcriptase get inside. Reverse transcriptase uses the RNA to make DNA, which is inserted into the cell's DNA. New viruses are made and the T helper cells are destroyed. With few T helper cells, B cells and cytotoxic T cells aren't activated, so the immune system can't respond to other pathogens. People with AIDS die of opportunistic infections, not of HIV itself.",
    tip:"HIV doesn't kill directly: the mark is in 'opportunistic infections'."},
   {m:3, q:"Explain how vaccination protects an individual, and how it can protect people who are not vaccinated.", ms:[
     ["1", "A vaccine contains antigens (e.g. a dead or weakened pathogen), triggering a primary response", /antigen|dead|weakened|attenuated/],
@@ -183,8 +183,8 @@ export default {
    tip:"Use 'affinity' and 'unload'. Examiners look for both."},
   {m:4, q:"Explain how water moves up the xylem, according to the cohesion–tension theory.", ms:[
     ["1", "Water evaporates from the leaves (transpiration)", /evaporat|transpir/],
-    ["1", "This pulls water up the xylem, creating tension", /tension|pull/],
-    ["1", "Water molecules stick together by hydrogen bonds (cohesion)", /cohesi|hydrogen bond/],
+    ["1", "This pulls water up the xylem, creating tension", /pull|(under|creat\w*|produc\w*|causes?|in) (a )?tension|negative pressure/],
+    ["1", "Water molecules stick together by hydrogen bonds (cohesion)", /hydrogen bond|stick together|cohesive|held together|attract(ed)? (to )?each other|cohesion (between|of|means|because|due|holds|keeps|is)|(because of|due to) cohesion/],
     ["1", "forming a continuous column of water", /continuous|column/]],
    model:"Water evaporates from the mesophyll cells and diffuses out through the stomata (transpiration). This lowers the water potential of the leaf cells, so water moves into them from the xylem, pulling water up the xylem under tension. Water molecules are held together by hydrogen bonds (cohesion), so a continuous column of water is pulled up from the roots. Adhesion to the xylem walls also helps.",
    tip:"Water is pulled from the top, not pushed from the bottom."},
@@ -193,7 +193,7 @@ export default {
     ["1", "This lowers the water potential in the sieve tube", /water potential/],
     ["1", "Water enters by osmosis from the xylem", /osmosis/],
     ["1", "Creating a high hydrostatic pressure at the source end", /hydrostatic pressure|high pressure/],
-    ["1", "At the sink, sucrose is removed (used or stored), so solution flows from high to low pressure", /sink|used|stored/]],
+    ["1", "At the sink, sucrose is removed (used or stored), so solution flows from high to low pressure", /\bused\b|stored|unloaded|removed|respired|low(er)?.{0,3}pressure/]],
    model:"At the source, sucrose is actively transported into companion cells and then into the sieve tube elements. This lowers the water potential in the sieve tube, so water enters by osmosis from the nearby xylem, increasing the hydrostatic pressure. At the sink, sucrose is removed to be used in respiration or stored as starch, so water leaves and the pressure there is lower. The solution moves by mass flow from the high-pressure source end to the low-pressure sink end.",
    tip:"It's a pressure gradient that drives mass flow, created by osmosis."}],
 
@@ -298,11 +298,11 @@ export default {
     ["1", "Pyruvate is reduced to lactate, which regenerates NAD so glycolysis can continue", /regenerat|nad/]],
    model:"Without oxygen as the final electron acceptor, the electron transfer chain stops, so reduced NAD isn't reoxidised and the Krebs cycle stops too. Only glycolysis makes ATP, a net 2 per glucose. Pyruvate is reduced to lactate using reduced NAD, which regenerates NAD so that glycolysis can keep going.",
    tip:"The point of making lactate is regenerating NAD, not making ATP."},
-  {m:2, q:"An organism takes in 25 cm³ of oxygen and gives out 18 cm³ of carbon dioxide. Calculate its respiratory quotient (RQ) and suggest what it is respiring.", ms:[
+  {m:2, q:"In the same time, an organism takes in 25 cm³ of oxygen and gives out 18 cm³ of carbon dioxide.\nCalculate its respiratory quotient (RQ) and suggest what it is mainly respiring.", d:"RQ = CO₂ given out ÷ O₂ taken in\nTypical values: carbohydrate 1.0, protein 0.9, lipid 0.7", ms:[
     ["1", "RQ = CO₂ ÷ O₂ = 18 ÷ 25 = 0.72", /0\.72/],
-    ["1", "Lipids (RQ about 0.7)", /lipid|fat/]],
-   model:"RQ = volume of CO₂ given out ÷ volume of O₂ taken in = 18 ÷ 25 = 0.72. An RQ of about 0.7 suggests it's respiring lipids.",
-   tip:"Carbohydrate 1.0, protein 0.9, lipid 0.7."}],
+    ["1", "Lipids (RQ about 0.7)", /(so|it'?s|is|mainly|mostly|0?\.72)[^.]{0,30}(lipid|\bfats?\b)|close to 0?\.7/]],
+   model:"RQ = volume of CO₂ given out ÷ volume of O₂ taken in = 18 ÷ 25 = 0.72. That is close to 0.7, so it's mainly respiring lipids.",
+   tip:"Check which way up it goes: carbon dioxide out over oxygen in. 25 ÷ 18 would give 1.39, higher than any of the values."}],
 
  "bi-energy-and-ecosystems":[
   {m:2, q:"Grassland producers have a gross primary production of 20 000 kJ m⁻² year⁻¹ and lose 12 000 kJ m⁻² year⁻¹ in respiration. Calculate their net primary production.", ms:[
@@ -349,14 +349,14 @@ export default {
   {m:4, q:"Describe how a Pacinian corpuscle produces a generator potential when pressure is applied.", ms:[
     ["1", "Pressure deforms the lamellae", /lamella|deform/],
     ["1", "This stretches the membrane and opens stretch-mediated sodium channels", /stretch.?mediated|sodium channel/],
-    ["1", "Sodium ions diffuse in, depolarising the membrane (a generator potential)", /diffuse in|depolaris|generator potential/],
+    ["1", "Sodium ions diffuse in, depolarising the membrane (a generator potential)", /(diffuse|flow|move|rush)[^.]{0,20}\bin(to)?\b|depolari[sz]|\benter/],
     ["1", "If the threshold is reached, an action potential is produced", /threshold/]],
    model:"Pressure deforms the lamellae, which stretches the sensory neurone's membrane. This opens stretch-mediated sodium ion channels, and sodium ions diffuse in, depolarising the membrane: a generator potential. If the generator potential reaches the threshold, an action potential is sent along the neurone.",
    tip:"A bigger stimulus gives a bigger generator potential, but never a bigger action potential."},
   {m:3, q:"Explain why rod cells let us see in dim light, but with low visual acuity.", ms:[
     ["1", "Several rods synapse with one bipolar neurone (retinal convergence)", /several|many|convergence/],
     ["1", "Their generator potentials combine (summation) to reach the threshold in dim light", /summation|threshold/],
-    ["1", "The brain can't tell which rod was stimulated, so detail is lost", /can'?t (tell|distinguish)|cannot (tell|distinguish)|separate|acuity/]],
+    ["1", "The brain can't tell which rod was stimulated, so detail is lost", /(can'?t|cannot|can not|unable to|doesn'?t know)[^.]{0,20}(tell|distinguish|separate|know)|which rod|separate|detail/]],
    model:"Several rod cells connect to one bipolar neurone. In dim light, each rod produces only a small generator potential, but together they summate and reach the threshold, so the bipolar neurone fires. Because many rods share one neurone, the brain can't tell which rod was stimulated, so two close points of light can't be distinguished: low visual acuity.",
    tip:"Cones each have their own bipolar neurone: high acuity, but they need bright light."},
   {m:4, q:"Explain how heart rate increases during exercise.", ms:[
@@ -433,10 +433,10 @@ export default {
    tip:"Always start from q², the recessive phenotype: it's the only one you can see directly."},
   {m:4, q:"A dihybrid cross is expected to give a 9 : 3 : 3 : 1 ratio. Of 160 offspring, the numbers observed are 96, 26, 28 and 10.\nUse the chi-squared test to decide whether the results fit the expected ratio.", d:"Critical value of χ² at p = 0.05 with 3 degrees of freedom = 7.82", ms:[
     ["1", "Expected: 90, 30, 30, 10", /90.{0,4}30.{0,4}30.{0,4}10/],
-    ["1", "χ² = 0.40 + 0.53 + 0.13 + 0 = 1.07", /1\.07|1\.1\b/],
-    ["1", "3 degrees of freedom; 1.07 is less than the critical value of 7.82", /less than|smaller than|<|7\.82/],
+    ["1", "χ² = 0.400 + 0.533 + 0.133 + 0 = 1.07", /1\.07|1\.1\b/],
+    ["1", "3 degrees of freedom; 1.07 is less than the critical value of 7.82", /less than|smaller than|<|below|lower than|not significant/],
     ["1", "So accept the null hypothesis: any difference is due to chance", /chance|accept/]],
-   model:"Expected = 160 × 9/16, 3/16, 3/16, 1/16 = 90, 30, 30, 10\nχ² = Σ(O − E)² ÷ E = 6² ÷ 90 + 4² ÷ 30 + 2² ÷ 30 + 0² ÷ 10 = 0.40 + 0.53 + 0.13 + 0 = 1.07\nThere are 3 degrees of freedom. 1.07 is less than the critical value of 7.82, so the difference is not significant. Accept the null hypothesis: the difference between observed and expected is due to chance.",
+   model:"Expected = 160 × 9/16, 3/16, 3/16, 1/16 = 90, 30, 30, 10\nχ² = Σ(O − E)² ÷ E = 6² ÷ 90 + 4² ÷ 30 + 2² ÷ 30 + 0² ÷ 10 = 0.400 + 0.533 + 0.133 + 0 = 1.07\nThere are 3 degrees of freedom. 1.07 is less than the critical value of 7.82, so the difference is not significant. Accept the null hypothesis: the difference between observed and expected is due to chance.",
    tip:"Degrees of freedom = number of categories − 1."},
   {m:3, q:"Explain why sex-linked recessive conditions, such as haemophilia, are more common in males.", ms:[
     ["1", "The gene is on the X chromosome", /x chromosome/],
@@ -504,10 +504,10 @@ export default {
    model:"Oestrogen is a lipid-soluble steroid, so it diffuses through the cell surface membrane. In the cytoplasm it binds to a receptor site on a transcription factor, changing its shape and releasing it from an inhibitor. The transcription factor enters the nucleus and binds to the promoter region of the target gene, which allows RNA polymerase to bind and start transcription.",
    tip:"Oestrogen can get in because it's lipid-soluble: say why it can cross the membrane."},
   {m:4, q:"Explain how changes in tumour suppressor genes and in proto-oncogenes can lead to cancer.", ms:[
-    ["1", "Proto-oncogenes stimulate cell division; a mutation can make an oncogene that is permanently active", /oncogene|permanently/],
-    ["1", "Tumour suppressor genes slow cell division; a mutation can inactivate them", /tumour suppressor/],
-    ["1", "Hypermethylation of tumour suppressor genes (or hypomethylation of oncogenes) changes their expression", /methylat/],
-    ["1", "Cells divide uncontrollably by mitosis, forming a tumour", /uncontroll|tumour/]],
+    ["1", "Proto-oncogenes stimulate cell division; a mutation can make an oncogene that is permanently active", /permanently|always (on|active)|\b(into|becomes?|an|forms?) (an )?oncogene|overactive|stimulat\w*[^.]{0,30}divi|all the time/],
+    ["1", "Tumour suppressor genes slow cell division; a mutation can inactivate them", /suppressor[^.]{0,80}(slow|stop|prevent|control|inactivat|switch|turn|silenc|apoptosis|\boff\b)|(inactivat\w*|silenc\w*|switch\w* off|turn\w* off)[^.]{0,60}suppressor/],
+    ["1", "Hypermethylation of tumour suppressor genes (or hypomethylation of oncogenes) changes their expression", /(hyper|hypo)?methylat/],
+    ["1", "Cells divide uncontrollably by mitosis, forming a tumour", /uncontroll|out of control|(forms?|forming|makes?|grows?|creat\w*|produc\w*) (into )?(a )?tumour/]],
    model:"Proto-oncogenes code for proteins that stimulate cell division. A mutation can turn one into an oncogene that is permanently activated, so cells divide all the time. Tumour suppressor genes code for proteins that slow cell division or trigger apoptosis. A mutation, or increased methylation that switches the gene off, stops these proteins being made. In both cases cells divide by mitosis uncontrollably, forming a tumour.",
    tip:"Oncogenes are 'on' too much; tumour suppressors are 'off' too much."}],
 
@@ -537,11 +537,11 @@ export default {
 
  "bi-required-practicals-12":[
   {m:5, q:"Describe how to prepare a root tip squash to observe mitosis, and how to calculate the mitotic index.", ms:[
-    ["1", "Cut the tip (about 5 mm) from a growing root, where cells are dividing", /tip/],
+    ["1", "Cut the tip (about 5 mm) from a growing root, where cells are dividing", /(cut|remove|slice|take)[^.]{0,40}(tip|mm|end)|meristem|5 ?mm|dividing/],
     ["1", "Put it in warm hydrochloric acid to separate the cells", /hydrochloric|hcl|acid/],
     ["1", "Stain it (e.g. toluidine blue) to show the chromosomes", /stain|toluidine/],
-    ["1", "Squash it gently under a cover slip to spread the cells into one layer", /squash|cover ?slip/],
-    ["1", "Mitotic index = cells in mitosis ÷ total cells counted", /mitotic index|÷ total|\/ ?total|divided by/]],
+    ["1", "Squash it gently under a cover slip to spread the cells into one layer", /cover ?slip|squash[^.]{0,30}(gentl|slide|thin|cells|layer|under)|press/],
+    ["1", "Mitotic index = cells in mitosis ÷ total cells counted", /\/ ?\(?(the )?total|divided by|\/ ?number|out of (the )?total|divide[^.]{0,70}total/]],
    model:"Cut about 5 mm from the tip of a growing root, where cells are dividing. Put it in warm hydrochloric acid for a few minutes to break down the material holding the cells together. Rinse it, place it on a slide and add a stain such as toluidine blue to show the chromosomes. Put a cover slip on and squash it gently, so the cells spread into a single layer.\nMitotic index = number of cells in mitosis ÷ total number of cells counted.",
    tip:"Count at least 100 cells in a field of view to get a reliable index."},
   {m:3, q:"Potato cylinders are placed in sucrose solutions of different concentrations, and their change in mass is measured.\nExplain why percentage change in mass is used, and how the results show the water potential of the potato.", ms:[
@@ -606,7 +606,7 @@ export default {
    tip:"“Cheaper” on its own is too vague. Say what makes it cheaper: the enzyme can be used again, or there's no separation step."},
   {m:5, q:"(a) Describe how an adult mammal can be cloned by somatic cell nuclear transfer.\n(b) Give one argument against cloning farm animals in this way.", ms:[
     ["1", "(a) The nucleus is removed from an egg cell", /enucleat|(remov|tak).{0,40}nucle|nucle\w*.{0,40}remov|empty egg/],
-    ["1", "(a) A body (somatic) cell from the adult, or its nucleus, is put with or into the empty egg cell", /somatic|body cell|udder|skin cell/],
+    ["1", "(a) A body (somatic) cell from the adult, or its nucleus, is put with or into the empty egg cell", /body cell|udder|skin cell|somatic cell (is|from|taken|placed|and|next)|nucleus (from|of) (a|the) (somatic|adult|body)/],
     ["1", "(a) A small electric shock makes them fuse and start to divide", /electric|shock/],
     ["1", "(a) The embryo that forms is put into the uterus of a surrogate mother", /surrogate|uterus|womb|implant/],
     ["1", "(b) Very few attempts succeed, clones may be unhealthy or die young, or a herd of clones has no genetic variation, so one disease could kill them all", /success|fail|unhealthy|health|die|young|variation|gene pool|disease|cost|expensive/]],

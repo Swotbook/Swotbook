@@ -485,6 +485,11 @@ textarea.lines[readonly]{color:var(--mut)}
 .lvl span{grid-column:2;color:var(--mut)}
 .model summary{min-height:40px}
 .model p{margin:4px 0 0;line-height:1.6}
+.model p+p,.model ul+p{margin-top:12px}
+.model ul{list-style:none;margin:6px 0 0;padding:0}
+.model li{position:relative;padding-left:18px;line-height:1.6}
+.model li+li{margin-top:8px}
+.model li::before{content:'';position:absolute;left:3px;top:.68em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
 .tip{margin:14px 0 0;padding:12px 14px;background:var(--card2);border-radius:12px;font-size:15px}
 /* result */
 .xres{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
@@ -611,6 +616,7 @@ body:has(.fpill:not([hidden])) .toasts{bottom:calc(max(16px,env(safe-area-inset-
 .bdg .bnum{font-weight:600;margin-top:2px}
 @media(max-width:400px){.badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bdg{padding:14px 8px 12px}}
 .sl-note{margin:10px 0 0}
+.sl-note+.lchk{margin-top:10px}
 /* phones: today's XP and the streak share one row; the exam countdown is on Today, under Coming up */
 @media(max-width:600px){
   header.band .kpis{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;width:100%}
@@ -935,6 +941,8 @@ dialog.sheet.shd{width:min(460px,calc(100vw - 32px))}
 @media(prefers-reduced-motion:no-preference){.dk-cards>li.in{animation:dk-in .32s cubic-bezier(.2,.7,.3,1)}}
 @keyframes dk-in{from{opacity:0;transform:translateY(-10px);background:var(--mint2)}}
 .dk-foot{margin:20px 0 0}
+.dk-more{margin:16px 0 0}
+.dk-cards>li:focus{outline:none}
 /* its notes (js/notes.js) */
 .dk-notes{margin:16px 0 0}
 .dk-notes textarea{min-height:44svh;line-height:1.6}
@@ -2284,6 +2292,7 @@ body>.sr{top:0;margin:0}
 
 /* ===== Progress ===== */
 .pg-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:28px;align-items:start}
+.pg-2:not(:has(>.none)){align-items:stretch}
 @media(max-width:900px){.pg-2{grid-template-columns:minmax(0,1fr)}}
 .week{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:170px;align-items:end;border-bottom:1px solid var(--lines)}
 .day{position:relative;display:flex;flex-direction:column-reverse;align-items:center;height:100%}

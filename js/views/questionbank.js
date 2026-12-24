@@ -51,7 +51,7 @@ function whyNext(q) {
 }
 const mins = q => Math.max(1, Math.round(timeFor(q.k, q.m, S.prefs.timer === 'extra' ? 'extra' : 'on') / 60));
 const nextCard = q => `<section class="panel nq" aria-labelledby="nqT"><h3 id="nqT">Next question</h3>
-    <p class="note">${esc(placeOf(q))} · ${nb(plural(q.m, 'mark'))} · ${nb(`about ${mins(q)} min`)}</p>
+    <p class="note">${esc(placeOf(q))}\u00a0· ${nb(plural(q.m, 'mark'))}\u00a0· ${nb(`about ${mins(q)} min`)}</p>
     <p class="nq-q">${show(brief(q), q.k)}</p>
     <div class="row"><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button><button type="button" class="ghost" id="qbSkip">Another one</button><span class="note">${whyNext(q)}</span></div></section>`;
 

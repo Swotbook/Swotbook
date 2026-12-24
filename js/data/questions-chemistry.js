@@ -88,8 +88,8 @@ export default {
    model:"Bonds broken: 4 C–H + 2 O=O = 4 × 413 + 2 × 498 = 2648 kJ\nBonds made: 2 C=O + 4 O–H = 2 × 805 + 4 × 464 = 3466 kJ\nΔH = broken − made = 2648 − 3466 = −818 kJ mol⁻¹",
    tip:"Draw the molecules to count every bond. CO₂ has two C=O bonds and each water has two O–H."},
   {m:2, q:"Explain why an enthalpy change calculated from mean bond enthalpies differs from one found using enthalpies of formation.", ms:[
-    ["1", "Mean bond enthalpies are averages over many different compounds", /average|mean/],
-    ["1", "The actual bond enthalpy in a particular molecule differs from the mean (and they apply to gases only)", /particular|specific|differ|gases/]],
+    ["1", "Mean bond enthalpies are averages over many different compounds", /average|(many|different|range of|variety of)[^.]{0,20}(compounds|molecules)/],
+    ["1", "The actual bond enthalpy in a particular molecule differs from the mean (and they apply to gases only)", /particular|specific|\bgas(es|eous)?\b|exact|actual|\breal\b/]],
    model:"Mean bond enthalpies are averages taken over many different compounds, so the real strength of a bond in a particular molecule is a little different. They also apply only to gases.",
    tip:"Two-word answer worth knowing: 'they're averages'. Then say what they average over."}],
 
@@ -111,7 +111,7 @@ export default {
  "ch-chemical-equilibria-le-chatelier-and-kc":[
   {m:4, q:"Ethanol is made industrially by C₂H₄(g) + H₂O(g) ⇌ C₂H₅OH(g)    ΔH = −45 kJ mol⁻¹\nExplain the effect of increasing the pressure on the yield, and why a temperature of 300 °C is used rather than a lower one.", ms:[
     ["1", "Fewer moles of gas on the right (2 → 1)", /fewer|2 ?(mol|moles).{0,40}\b1\b|2 ?(→|->|to) ?1/],
-    ["1", "Higher pressure shifts the equilibrium to the right, increasing the yield", /right|increas/],
+    ["1", "Higher pressure shifts the equilibrium to the right, increasing the yield", /right|(yield|ethanol|product)[^.]{0,25}(increas|higher|more|goes up)|(increas|higher|more|bigger|greater)[^.]{0,12}(yield|ethanol|product)/],
     ["1", "The forward reaction is exothermic, so a lower temperature would give a higher yield", /exothermic|lower temperature/],
     ["1", "But the rate would be too slow; 300 °C is a compromise between yield and rate", /rate|slow|compromise/]],
    model:"There are 2 moles of gas on the left and 1 on the right. Increasing the pressure shifts the equilibrium to the side with fewer gas moles, to the right, so the yield increases.\nThe forward reaction is exothermic, so a lower temperature would increase the yield, but the rate would be too slow. 300 °C is a compromise between a reasonable yield and a reasonable rate.",
@@ -160,7 +160,7 @@ export default {
   {m:4, q:"For the reaction A + B → C, find the order with respect to each reactant, the rate constant and its units.", d:"Exp 1: [A] 0.10, [B] 0.10, rate 2.0 × 10⁻⁴\nExp 2: [A] 0.20, [B] 0.10, rate 8.0 × 10⁻⁴\nExp 3: [A] 0.10, [B] 0.20, rate 4.0 × 10⁻⁴\n(concentrations in mol dm⁻³, rates in mol dm⁻³ s⁻¹)", ms:[
     ["1", "Second order in A: doubling [A] multiplies the rate by 4", /second order (in|with respect to|wrt) a|a.{0,20}second order|\[a\]\^2/],
     ["1", "First order in B: doubling [B] doubles the rate", /first order (in|with respect to|wrt) b|b.{0,20}first order/],
-    ["1", "k = 2.0 × 10⁻⁴ ÷ (0.10² × 0.10) = 0.20", /0\.2\b|0\.20/],
+    ["1", "k = 2.0 × 10⁻⁴ ÷ (0.10² × 0.10) = 0.20", /(=|k is|constant is) ?0?\.2(0|\b)/],
     ["1", "mol⁻² dm⁶ s⁻¹", /mol\^-2dm\^6s\^-1|dm\^6mol\^-2s\^-1/]],
    model:"Exp 1 → 2: [A] doubles and the rate × 4, so second order in A.\nExp 1 → 3: [B] doubles and the rate × 2, so first order in B.\nrate = k[A]²[B]\nk = 2.0 × 10⁻⁴ ÷ (0.10² × 0.10) = 0.20 mol⁻² dm⁶ s⁻¹",
    tip:"Units: rearrange for k and cancel mol dm⁻³ from the top and bottom."},
@@ -175,7 +175,7 @@ export default {
     ["1", "p(NO₂) = 0.40 × 200 = 80 kPa and p(N₂O₄) = 0.60 × 200 = 120 kPa", /80/],
     ["1", "Kp = p(NO₂)² ÷ p(N₂O₄)", /no2\)?\^2\/p?\(?n2o4|p\(no2\)\^2/],
     ["1", "53.3", /53\.3/],
-    ["1", "kPa", /kpa/]],
+    ["1", "kPa", /53(\.\d+)? ?kpa|units?[^.]{0,20}kpa|kpa\^2\/kpa/]],
    model:"p(NO₂) = 0.40 × 200 = 80 kPa; p(N₂O₄) = 0.60 × 200 = 120 kPa\nKp = p(NO₂)² ÷ p(N₂O₄) = 80² ÷ 120 = 53.3 kPa",
    tip:"Mole fractions add up to 1, so the other gas's fraction is 1 − 0.40."}],
 
@@ -356,7 +356,7 @@ export default {
     ["1", "Electrophilic addition", /electrophilic addition/],
     ["1", "The C=C electrons attack the δ+ H of H–Br; H–Br breaks heterolytically", /δ\+|delta|heterolytic|attack/],
     ["1", "A carbocation forms", /carbocation/],
-    ["1", "Br⁻ attacks the carbocation", /br\^?-|bromide/],
+    ["1", "Br⁻ attacks the carbocation", /\bbr\^?-|bromide ion/],
     ["1", "The secondary carbocation is more stable than the primary, because more alkyl groups push electrons onto it", /secondary.{0,40}stable|more stable|alkyl groups/]],
    model:"Electrophilic addition. The electron-rich C=C attacks the δ+ hydrogen of H–Br, and the H–Br bond breaks heterolytically. A carbocation forms, and Br⁻ attacks it.\nIf H adds to the end carbon, a secondary carbocation forms; this is more stable than the primary one because two alkyl groups push electron density onto the positive carbon. So 2-bromopropane is the major product.",
    tip:"Major product → more stable carbocation → more alkyl groups. Keep that chain."},
@@ -395,7 +395,7 @@ export default {
    model:"Warm each with Tollens' reagent. Propanal gives a silver mirror; propanone shows no change.\n(Or warm with Fehling's solution: propanal gives a brick-red precipitate; propanone stays blue.)",
    tip:"Aldehydes are oxidised; ketones aren't. Both tests rely on that."},
   {m:3, q:"A compound C₃H₆O₂ has a very broad infrared absorption from 2500 to 3000 cm⁻¹ and a sharp one at 1710 cm⁻¹.\nIdentify the bonds and the compound.", ms:[
-    ["1", "Broad 2500–3000 cm⁻¹: O–H in a carboxylic acid", /o-h|oh/],
+    ["1", "Broad 2500–3000 cm⁻¹: O–H in a carboxylic acid", /o-h|(co)?oh/],
     ["1", "1710 cm⁻¹: C=O", /c=o/],
     ["1", "Propanoic acid", /propanoic acid/]],
    model:"The broad absorption at 2500–3000 cm⁻¹ is the O–H of a carboxylic acid, and the absorption at 1710 cm⁻¹ is C=O. The compound is propanoic acid, CH₃CH₂COOH.",
@@ -425,7 +425,7 @@ export default {
     ["1", "C=O reforms and Cl⁻ leaves; H⁺ is lost from N", /reform|cl\^?- (is )?(eliminated|leaves|lost)|chloride (ion )?(is )?(eliminated|leaves|lost)/],
     ["1", "N-methylethanamide", /n-?methylethanamide/]],
    model:"Nucleophilic addition–elimination. The lone pair on the nitrogen of methylamine attacks the δ+ carbonyl carbon, and the C=O π bond breaks. The C=O then reforms, and Cl⁻ is eliminated. An H⁺ is lost from the nitrogen. The product is N-methylethanamide, CH₃CONHCH₃, plus HCl, which reacts with more methylamine to form a salt.",
-   tip:"Four arrows: attack, C=O breaks, C=O reforms with Cl⁻ leaving, N–H breaks."},
+   tip:"Five arrows: the lone pair attacks, C=O breaks, C=O reforms, Cl⁻ leaves, N–H breaks."},
   {m:2, q:"Aspirin is made industrially using ethanoic anhydride rather than ethanoyl chloride. Give two reasons.", ms:[
     ["1", "Ethanoic anhydride is cheaper", /cheap/],
     ["1", "It's safer: less corrosive, reacts less violently, and doesn't produce corrosive HCl gas", /safe|corrosive|violent|hcl|controll/]],
@@ -451,14 +451,14 @@ export default {
 
  "ch-amines":[
   {m:3, q:"Put ethylamine, ammonia and phenylamine in order of base strength, strongest first, and explain the order.", ms:[
-    ["1", "Ethylamine > ammonia > phenylamine", /ethylamine.{0,20}ammonia.{0,20}phenylamine/],
+    ["1", "Ethylamine > ammonia > phenylamine", /ethylamine ?(>|then|,? ?followed by)[^.]{0,30}ammonia|ammonia ?(>|then)[^.]{0,20}phenylamine|ethylamine,? ?ammonia,? ?phenylamine|phenylamine[^.]{0,20}(weakest|least basic)|ethylamine[^.]{0,20}(strongest|most basic)/],
     ["1", "The ethyl group pushes electrons onto N, so its lone pair is more available to accept H⁺", /push|inductive|donat/],
     ["1", "In phenylamine the N lone pair is delocalised into the ring, so it's less available", /delocalised|delocalized|ring/]],
    model:"Ethylamine > ammonia > phenylamine.\nThe ethyl group pushes electron density onto the nitrogen, making its lone pair more available to accept a proton.\nIn phenylamine the lone pair is partly delocalised into the benzene ring, so it's less available.",
    tip:"Strength as a base = how available the N lone pair is. Explain everything through that."},
   {m:2, q:"Explain why excess ammonia is used to make a primary amine from a halogenoalkane.", ms:[
     ["1", "The primary amine made is itself a nucleophile, so it can react with more halogenoalkane", /nucleophile|further|secondary|tertiary/],
-    ["1", "Excess ammonia makes it more likely the halogenoalkane meets ammonia instead", /more likely|excess/]],
+    ["1", "Excess ammonia makes it more likely the halogenoalkane meets ammonia instead", /more likely|(more|lots of|plenty of)[^.]{0,20}ammonia|meets? ammonia|collid/]],
    model:"The primary amine has a lone pair, so it's a nucleophile too and can react with more halogenoalkane to give secondary and tertiary amines and a quaternary salt. With ammonia in excess, the halogenoalkane is more likely to react with ammonia.",
    tip:"Further substitution is the problem; excess is the fix."}],
 
@@ -479,7 +479,7 @@ export default {
  "ch-amino-acids-proteins-and-dna":[
   {m:3, q:"Explain how cisplatin stops cancer cells from dividing, and why it must be given carefully.", ms:[
     ["1", "A nitrogen atom on guanine in DNA replaces a chloride ligand (bonding to Pt)", /guanine|nitrogen/],
-    ["1", "This distorts the DNA and stops it replicating, so the cell can't divide", /replicat|distort|divid/],
+    ["1", "This distorts the DNA and stops it replicating, so the cell can't divide", /replicat|distort|copied|copying/],
     ["1", "It also harms healthy cells (e.g. hair loss, kidney damage), so it's given in small doses", /healthy|side effect|hair|kidney|small dose/]],
    model:"Cisplatin's chloride ligands are replaced by nitrogen atoms on guanine bases in DNA, so the platinum binds to the DNA. This distorts the DNA and stops it replicating, so cancer cells can't divide.\nIt also affects healthy cells that divide quickly, causing side effects such as hair loss and kidney damage, so it's given in small, controlled doses.",
    tip:"Name the base (guanine) and the atom that bonds (nitrogen)."},
@@ -525,13 +525,13 @@ export default {
   {m:3, q:"On a TLC plate a spot travels 3.6 cm while the solvent front travels 8.0 cm.\nCalculate the Rf value, and explain why different substances move different distances.", ms:[
     ["1", "Rf = 3.6 ÷ 8.0 = 0.45", /0\.45/],
     ["1", "Substances have different affinities for (adsorption to) the stationary phase", /stationary/],
-    ["1", "and different solubilities in the mobile phase", /mobile|solub/]],
+    ["1", "and different solubilities in the mobile phase", /mobile|(in)?solub/]],
    model:"Rf = 3.6 ÷ 8.0 = 0.45\nEach substance is adsorbed onto the stationary phase and dissolves in the mobile phase to a different extent. A substance that is more soluble in the solvent and less strongly adsorbed moves further.",
    tip:"Measure both distances from the baseline where the spots started."}],
 
  "ch-required-practicals-12":[
   {m:5, q:"Describe how to make 250 cm³ of a standard solution of sodium carbonate.", ms:[
-    ["1", "Weigh the solid in a weighing boat, then reweigh the boat after tipping it out (weigh by difference)", /weigh/],
+    ["1", "Weigh the solid in a weighing boat, then reweigh the boat after tipping it out (weigh by difference)", /(re)?weigh/],
     ["1", "Dissolve it in a beaker with some distilled water", /dissolve|beaker/],
     ["1", "Transfer to a 250 cm³ volumetric flask, rinsing the beaker and adding the rinsings", /volumetric flask/],
     ["1", "Make up to the mark with distilled water, bottom of the meniscus on the line", /mark|meniscus/],
@@ -598,7 +598,7 @@ export default {
    tip:"Go through it in order: the straight chain with the –OH in each different place, then the branched chain with the –OH in each different place."},
   {m:3, q:"(a) Explain the difference between homolytic fission and heterolytic fission of a covalent bond.\n(b) State what a curly arrow shows in a reaction mechanism.", ms:[
     ["1", "(a) Homolytic: each atom takes one electron from the shared pair, forming two radicals", /radical/],
-    ["1", "(a) Heterolytic: one atom takes both of the electrons, forming a positive ion and a negative ion", /both|\bions?\b|cation|anion/],
+    ["1", "(a) Heterolytic: one atom takes both of the electrons, forming a positive ion and a negative ion", /both|\bions?\b|(carbo)?cation|anion/],
     ["1", "(b) The movement of a pair of electrons", /pair/]],
    model:"(a) In homolytic fission each atom takes one electron from the shared pair, so two radicals form. In heterolytic fission one atom takes both electrons, so a positive ion and a negative ion form.\n(b) The movement of a pair of electrons",
    tip:"Curly arrows start at a bond or a lone pair, and the head points to where the pair of electrons goes."},

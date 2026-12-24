@@ -51,7 +51,7 @@ export default {
     ["What is binary fission?","Copy the circular DNA and plasmids, then split in two."],
     ["How do viruses replicate?","Inject their nucleic acid; the host cell makes new viruses."],
     ["TEM vs SEM?","TEM: inside, 2D. SEM: surfaces, 3D."],
-    ["What happens in anaphase?","Centromeres split; chromatids pulled to opposite poles."]]},
+    ["What happens in anaphase of mitosis?","Centromeres split; chromatids pulled to opposite poles."]]},
  "bi-transport-across-cell-membranes":{
   s:"The fluid-mosaic model, diffusion, facilitated diffusion, osmosis, active transport and co-transport.",c:[
     ["What is the fluid-mosaic model?","A phospholipid bilayer with proteins dotted through it, all moving."],
@@ -335,7 +335,7 @@ export default {
     ["Essay ideas for 'the importance of proteins'?","Enzymes, haemoglobin, antibodies, carriers, receptors, actin and myosin."],
     ["Essay ideas for 'diffusion in living things'?","Alveoli, gills, insects, ileum, synapses, osmosis."],
     ["Essay ideas for 'the importance of hydrogen bonds'?","DNA, protein structure, cellulose, water, cohesion–tension."],
-    ["Essay ideas for 'negative feedback'?","Blood glucose, water potential, heart rate, the cell cycle."],
+    ["Essay ideas for 'negative feedback'?","Blood glucose, water potential, blood pressure, core temperature."],
     ["Essay ideas for 'movement of ions across membranes'?","Nerve impulses, co-transport, chemiosmosis, loop of Henle, Ca²⁺."]]},
  "bi-cloning-and-biotechnology":{
   s:"Natural and artificial cloning of plants and animals, microorganisms in biotechnology, growing them in fermenters, and immobilised enzymes.",c:[

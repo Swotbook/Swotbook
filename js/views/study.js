@@ -5,7 +5,7 @@
 import { $, esc, T0, emit } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
-import { buildQueue, recap, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, BATCH } from '../srs.js';
+import { buildQueue, recap, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, batch } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti, reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
@@ -32,7 +32,7 @@ const typing = () => how.type ? how.type === 'on' : !touch();
 
 /* sc: what to study (see scIds in srs.js); from: the tab to return to; most: stop after this many cards */
 export function startSession(sc, from, most) {
-  let q = buildQueue(sc); if (!q.length) return;
+  let q = buildQueue(sc, most); if (!q.length) return;
   if (most) q = q.slice(0, most);
   begin(q, {from:from || 'today', sc, most});
 }
@@ -55,7 +55,7 @@ const left = () => ss.q.reduce((n, c) => n + ({see:ss.learn ? 3 : 2, pick:2, ask
 const backUp = () => !!ss && (ss.rev || stepOf(ss.q[0]) === 'see');
 /* what there is to do with one deck, the most useful first: [button, what it does] */
 export function deckSteps(id, from) {
-  const due = queueSize('r:' + id).due, nw = Math.min(BATCH, newCards('t:' + id).length), L = [];
+  const due = queueSize('r:' + id).due, nw = batch(newCards('t:' + id).length), L = [];
   if (due) L.push([`Review ${due} due`, () => startSession('r:' + id, from)]);
   if (nw) L.push([due ? `Learn ${nw} new` : `Learn ${nw} new card${nw === 1 ? '' : 's'}`, () => startLearn('d:' + id, from)]);
   if (!L.length && deck(id).cards.length) L.push(['Practise', () => startSession('d:' + id, from)]);
@@ -227,7 +227,7 @@ function endSession() {
   $('dWeak').innerHTML = greenAsk(one, k1?.n > 0 && k1.l / k1.n >= .8 && pct >= 80) + (miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '');
   /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
   const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
-  const nw = deckOnly ? Math.min(BATCH, newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10);
+  const nw = deckOnly ? batch(newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10, 20);
   again = deckOnly ? () => startLearn(ids, from) : () => startSession(sc, from, more);
   $('dMore').hidden = !more; $('dMore').textContent = deckOnly ? `Learn ${more} ${learn ? 'more' : `new card${more === 1 ? '' : 's'}`}` : `Keep going · ${more} more`; $('dMore').classList.toggle('ghost', from === 'today');
   $('dBack').classList.toggle('ghost', go1 || (from !== 'today' && !!more)); $('dBack').textContent = from === 'today' && !go1 ? 'Back to Today' : 'Done';

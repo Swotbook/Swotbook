@@ -4,10 +4,10 @@ import { S, putPrefs, refresh, restore, setStatus } from '../store.js';
 import { SUBJ, KEYS } from '../course.js';
 import { FEEDBACK_URL } from '../config.js';
 import { openPicker } from './welcome.js';
-import { optionTopics } from '../srs.js';
+import { optionTopics, newADay, dayCards, cardMins } from '../srs.js';
 import { optionMenu } from './options.js';
 import { yearMenu } from './years.js';
-import { weekTarget } from '../derive.js';
+import { weekTarget, pace } from '../derive.js';
 import { focusMins } from './focus.js';
 import { goal, notice } from '../xp.js';
 import { sfx } from '../sound.js';
@@ -18,7 +18,17 @@ const nearest = (v, L = NP) => L.reduce((b, x, i) => Math.abs(x - v) < Math.abs(
 const fill = el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
 
 function showTarget(h) { $('tgOut').textContent = h ? h + 'h' : 'No target'; $('setTarget').setAttribute('aria-valuetext', h ? h + ' hours a week' : 'no target'); fill($('setTarget')); }
+/* when you'd get to the last one, whether that's in time for your exams, and how long a day's flashcards take at that pace */
+const cost = n => cardMins(dayCards(n) - n, n);
+function paceNote(n) {
+  const p = pace(n); if (!p) return '';
+  if (p.left <= n) return p.left === 1 ? 'You have one card left to meet.' : `You have ${p.left} cards left to meet.`;
+  if (!p.late) return `At ${n} a day you’ll have met every card by ${p.day}${p.weeks && p.weeks < 30 ? `, ${p.weeks}\u00a0weeks before your first exam` : ''}. That’s up to ${cost(n)}\u00a0min of flashcards a day.`;
+  const more = NP.find(x => x > n && !pace(x).late);
+  return more ? `That’s not quite enough to meet every card in time for your first exam. ${more} a day would be, at up to ${cost(more)}\u00a0min a day.` : 'There isn’t time to meet every card before your first exam, so rate your topics: cards on red ones come first.';
+}
 function showNew(n) { $('npOut').textContent = n + ' a day'; $('newPer').setAttribute('aria-valuetext', n + ' new cards a day'); fill($('newPer'));
+  $('npNote').textContent = paceNote(n); $('npNote').hidden = !$('npNote').textContent;
   document.querySelectorAll('[data-np]').forEach(b => b.classList.toggle('on', NP[+b.dataset.np] === n)); }
 function showFocus(n) { $('fmOut').textContent = n + ' min'; $('focusLen').setAttribute('aria-valuetext', n + ' minutes'); fill($('focusLen'));
   document.querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', FM[+b.dataset.fm] === n)); }
@@ -33,7 +43,7 @@ export function renderPrefs() {
   const opts = optionTopics();
   $('mySubj').innerHTML = KEYS.map(k => `<li style="--c:var(--${k})"><span class="sw"></span><b>${esc(SUBJ[k].name)}</b> <span>${esc(SUBJ[k].board || 'Your own decks')}</span>${yearMenu(k)}${opts.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</li>`).join('') + `<li><span class="sw" style="--c:var(--mut)"></span><b>Exams</b> <span>summer ${+S.prefs.year || ''}</span></li>`;
   if (document.activeElement !== $('setTarget')) { const t = weekTarget(); $('setTarget').value = Math.min(30, t); showTarget(t); }
-  if (document.activeElement !== $('newPer')) { const n = +S.prefs.newPerDay || 15; $('newPer').value = nearest(n); showNew(n); }
+  if (document.activeElement !== $('newPer')) { const n = newADay(); $('newPer').value = nearest(n); showNew(n); }
   $('newMeet').checked = S.prefs.meet !== 'off';
   if (document.activeElement !== $('focusLen')) { const i = nearest(focusMins(), FM); $('focusLen').value = i; showFocus(FM[i]); }
   if (document.activeElement !== $('goalSet')) { const i = nearest(goal(), GL); $('goalSet').value = i; showGoal(GL[i]); }

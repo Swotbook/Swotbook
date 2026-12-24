@@ -31,11 +31,11 @@ export function stat(id) {
 }
 
 /* P: the deck shown. tab: 'cards' or 'notes' · cover: answers hidden · write: the form for new cards is open · just: cards you've
-   added since you opened it, newest first, kept at the top so you see each one land · ed: the card you're changing ·
+   added since you opened it, newest first, kept at the top so you see each one land · ed: the card you're changing · all: every card in a long ready-made deck is listed ·
    head: you're changing the deck's name or subject · share: how to send it is showing, and the link, once it's ready · nt: you're changing its notes · sure: Delete has been tapped once */
 let P = null, X = {}, sug = null;
 export function openPage(id, o = {}) {
-  P = {id, tab:'cards', cover:false, write:!deck(id).cards.length && !stat(id).choose, just:[], ed:'', head:false, share:null, nt:false, sure:false, ...o};
+  P = {id, tab:'cards', cover:false, write:!deck(id).cards.length && !stat(id).choose, just:[], ed:'', all:false, head:false, share:null, nt:false, sure:false, ...o};
   $('fcDeck').innerHTML = ''; renderPage();
 }
 
@@ -136,15 +136,19 @@ async function suggest() {
 /* ---------- the cards ---------- */
 const TAG = {new:'New', due:'Due now', learning:'Learning', learned:'Learned'};
 const state = c => { const x = S.srs[c.id]; return !x ? 'new' : learned(c) ? 'learned' : x.d <= T0() ? 'due' : 'learning'; };
+/* a ready-made deck can be long, so it starts with your own cards in it and the first dozen. The rest are a tap away */
+const FEW = 12;
 function list(s, own) {
   if (!s.n) return '';
-  const just = P.just.map(id => s.cs.find(c => c.mine === id)).filter(Boolean), L = [...just, ...s.cs.filter(c => !just.includes(c))];
-  return `<ol class="dk-cards">${L.map((c, i) => {
+  const just = P.just.map(id => s.cs.find(c => c.mine === id)).filter(Boolean), rest = s.cs.filter(c => !just.includes(c)), mine = own ? [] : rest.filter(c => c.mine), L = [...just, ...mine, ...rest.filter(c => !mine.includes(c))];
+  const cut = own || P.all || s.n < FEW * 1.5 ? L.length : Math.min(L.length, just.length + mine.length + FEW);
+  return `<ol class="dk-cards">${L.slice(0, cut).map((c, i) => {
     const st = state(c), mark = c.mine && !own ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${TAG[st]}"></i><b>${show(c.q, c.k)}<span class="sr"> (${TAG[st]})</span></b>`;
     if (c.mine && c.mine === P.ed) return `<li class="ed"><textarea id="edQ" rows="1" maxlength="${MAX_Q}" aria-label="Question">${esc(c.q)}</textarea><textarea id="edA" rows="1" maxlength="${MAX_A}" aria-label="Answer">${esc(c.a)}</textarea><div class="row"><button type="button" class="x" id="edOk">Done</button><button type="button" class="ghost x" id="edDel">Delete</button></div></li>`;
     if (P.cover) return `<li><details><summary>${q}</summary><span>${lines(short(c), c.k)}${mark}</span></details></li>`;
     return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${lines(short(c), c.k)}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
   }).join('')}</ol>
+  ${cut < L.length ? `<div class="row dk-more"><button type="button" class="ghost" id="dkMore" data-n="${cut}">Show all ${L.length} cards</button></div>` : ''}
   <p class="dk-key" aria-hidden="true">${['new', 'learning', 'due', 'learned'].filter(x => s.cs.some(c => state(c) === x)).map(x => `<span><i class="st-${x}"></i>${TAG[x]}</span>`).join('')}</p>`;
 }
 function edit(id) { if (P.ed) keepEdit(); P.ed = id; renderPage(true); const a = $('edA'); fit($('edQ')); fit(a); a.focus({preventScroll:true}); a.setSelectionRange(a.value.length, a.value.length); $('fcDeck').querySelector('li.ed')?.scrollIntoView({block:'nearest'}); }
@@ -190,6 +194,7 @@ export function initPage(o) {
     else if (b.id === 'dkMatch') X.match(id);
     else if (b.id === 'dkAll') X.all(id);
     else if (b.id === 'dkTopic') X.topic(id);
+    else if (b.id === 'dkMore') { const n = +b.dataset.n; P.all = true; renderPage(); const li = D.querySelectorAll('.dk-cards>li')[n]; if (li) { li.tabIndex = -1; li.focus({preventScroll:true}); } }
     else if (b.id === 'dkCover') { P.cover = !P.cover; P.ed = ''; renderPage(); }
     else if (b.id === 'dkAdd') { P.write = true; renderPage(); $('dkQ')?.focus(); $('dkForm').scrollIntoView({block:'nearest'}); }
     else if (b.id === 'dkShut') { P.write = false; P.just = []; sug?.abort(); renderPage(true); $('dkAdd')?.focus({preventScroll:true}); }

@@ -1,8 +1,9 @@
 /* Figures worked out from saved data, shared by several tabs. */
-import { iso, addDays, today } from './util.js';
+import { iso, parseISO, addDays, today, T0, dayDiff } from './util.js';
 import { KEYS, EXAMS } from './course.js';
 import { S } from './store.js';
 import { been } from './prep.js';
+import { allCards, isNew, joins, dayStat } from './srs.js';
 
 /* minutes on each subject, day by day, over seven days from `start` */
 function sums(start) {
@@ -22,5 +23,13 @@ export function examList() {
 }
 /* the next exam you haven't sat: the morning's paper is behind you by the afternoon */
 export const nextExam = () => examList().find(e => e.d && !been(e.d, e.s));
+/* how long the flashcards you haven't met yet will last at n new ones a day: {left: how many there are, by: the day you'd have met
+   them all, weeks: how long that is before your first exam, late: it's too close to it, or after}, or null when there are none.
+   weeks and late are left out if you haven't said when your exams are, or they've begun */
+export function pace(n) {
+  const left = allCards().filter(c => isNew(c) && joins(c)).length; if (!left) return null;
+  const by = iso(addDays(today(), Math.max(0, Math.ceil((left - Math.max(0, n - (+dayStat(T0()).nw || 0))) / n)))), first = examList()[0], spare = first?.d > T0() ? dayDiff(first.d) - dayDiff(by) : null;
+  return {left, by, day:parseISO(by).toLocaleDateString('en-GB', {day:'numeric', month:'long', ...(dayDiff(by) > 330 && {year:'numeric'})}), ...(spare !== null && {weeks:Math.floor(spare / 7), late:spare < 14})};
+}
 /* weekly target in hours; 0 means no target */
 export const weekTarget = () => { const t = S.prefs.target; return t === 0 || t === '0' ? 0 : (+t || 12); };

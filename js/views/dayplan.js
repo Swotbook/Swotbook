@@ -9,7 +9,8 @@
      because the rest is chosen from your ratings.
    - Recap today's lessons, on a school day once it's over (your lessons are in js/lessons.js): five cards on what you did in
      each. They count towards today's flashcards.
-   - Flashcards: what's due and new today, up to 30, so a few days off never leaves you with a mountain.
+   - Flashcards: all of today's new cards, and due ones up to dayCards() in all, so a few days off never leaves you with a
+     mountain.
    - A topic: today's sessions from your calendar's plan or, without one, the topic that needs you most (focus.js).
      A day your calendar leaves free stays free.
    - One exam question, on that topic when there is one. At a weekend there's time for something longer, so once a weekend it's
@@ -24,7 +25,7 @@ import { seriesOf, seriesName, papersOf, short, minsOf, goes, unmarked, pct, pap
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { ahead, known, weakest, minsToday, testedOn, toAsk, allOver, resultOf, CLOSE } from '../prep.js';
 import { evName } from '../events.js';
-import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew, recap, hasCards, overToday } from '../srs.js';
+import { queueSize, newADay, dayCards, dealt, dayStat, allCards, cardMins, deck, isDue, isNew, recap, hasCards, overToday } from '../srs.js';
 import { hasBank, bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
 import { confetti, reduced } from '../motion.js';
@@ -49,10 +50,10 @@ import { common } from '../local.js';
 import { sfx } from '../sound.js';
 import { lessonsOn, periodsOf } from '../lessons.js';
 
-const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
+const TK = 'swotbook-today', HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export const long = m => m < 90 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
-/* day: what was chosen for today. n: flashcards to do · own: how many cards you'd made by then · t: the topic · x: topics you added · q: the exam question ·
+/* day: what was chosen for today. n: flashcards to do · per: how many new ones a day that was for · own: how many cards you'd made by then · t: the topic · x: topics you added · q: the exam question ·
    not, nq: topics and questions you passed over · no: tests you've said you'll choose the topics of another day · rec: 0 when you don't want a recap of today's lessons · big: a mini mock {k} or a past paper {k, e, y} for the weekend, small: you'd rather have one question · open: you've seen it with something left to do · fin: you finished it.
    sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
 let day = null, sel = '', sg = null, waiting = false;
@@ -76,8 +77,10 @@ function choose(first) {
   if (day?.d !== T0()) { day = read(); sel = ''; } else if (K.get()?.d === T0()) day = K.get();   // another tab may have changed it
   const was = JSON.stringify(day);
   /* cards you make during the day join today's */
-  const own = S.my.length, more = own - (day.own ?? own); day.own = own; if (day.n && more > 0) day.n = Math.min(MOST, day.n + more);
-  if (!day.n) { const q = queueSize('mix'), n = q.due + q.nw; if (n) day.n = Math.min(MOST, n + reviewed()); }
+  const own = S.my.length, more = own - (day.own ?? own); day.own = own; if (day.n && more > 0) day.n = Math.min(dayCards(), day.n + more);
+  /* the day's flashcards, worked out again if you change how many new ones you want */
+  if (!day.n || (day.per && day.per !== newADay())) { const q = queueSize('mix'), n = q.due + q.nw; if (n) day.n = Math.min(dayCards(), n + reviewed()); }
+  day.per = newADay();
   if (day.t && (!topicRef(day.t) || nextYear(day.t))) day.t = '';      // gone with its subject or board, or put off until next year
   if (!day.t && !first && !hasPlan() && !close().some(p => p.set)) {
     /* something you've already worked on today (perhaps on another device), or what needs you most */
@@ -227,7 +230,7 @@ export function items() {
   const rec = !first && !big_ && !dayOff() && !P.some(p => p.set && dayDiff(p.d) <= 1) && recapItem(); if (rec) L.push(rec);
   const q = queueSize('mix'), r = reviewed(), n = Math.min(q.due + q.nw, Math.max(0, day.n - r));
   if (n || (day.n && r)) {
-    const due = Math.min(n, q.due), nw = n - due, b = [due && `${due} due`, nw && `${nw} new`].filter(Boolean).join(', ');
+    const {due, nw} = dealt(n, q.due, q.nw), b = [due && `${due} due`, nw && `${nw} new`].filter(Boolean).join(', ');
     L.push({id:'cards', t:n ? plural(n, 'flashcard') : 'Flashcards', b, s:b + (r ? ` · ${r} done already` : ''), m:cardMins(due, nw), done:!n, note:`${Math.min(r, day.n)} done`,
       go:['Start', () => startSession('mix', 'today', n)], more:quizCards('mix') >= 4 ? [['Quick quiz', () => startQuiz('mix', 'today')]] : []});
   }

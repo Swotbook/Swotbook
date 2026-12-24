@@ -59,7 +59,7 @@ const LIST = () => [
   ]],
   ['Learn it', [
     ['Flashcards', builtIn() ? `About ${builtIn().toLocaleString('en-GB')} built-in cards for your subjects, a deck for every topic, along with your own. Each card comes back just before you’d forget it.` : 'Your own decks, with cards that come back just before you’d forget them.', 'cards'],
-    ['Learn new cards', 'Meet up to eight new cards at a time: read each one, pick its answer, then recall it.', 'cards'],
+    ['Learn new cards', 'Meet about eight new cards at a time: read each one, pick its answer, then recall it.', 'cards'],
     ['Study the decks you pick', 'Open a deck to study just that, or tap Pick several to put a few together.', 'cards'],
     ['Match game', 'Pair five questions with their answers against the clock, and beat your best time. Open any deck and tap Match.', 'cards'],
     ['Quick 10', 'Ten cards, about two minutes, for the bus or a break.', 'ten', () => queueSize('mix').due + queueSize('mix').nw > 0],

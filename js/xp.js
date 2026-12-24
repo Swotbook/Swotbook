@@ -161,13 +161,17 @@ export function sticker(b) {
 let tbox = null, speaker = null;
 /* the study buddy, while it's on, says the celebrations instead of a toast: it returns true when it has */
 export const setSpeaker = f => { speaker = f; };
-export function toast(text, kind = 'goal') {
-  if (!tbox) return;
-  const t = document.createElement('div'); t.className = 'toast'; t.style.setProperty('--c', COL[kind] || 'var(--amb)');
+/* one at a time, so they don't pile up over the page. One with others waiting behind it goes sooner */
+const queue = []; let up = null;
+export function toast(text, kind = 'goal') { if (!tbox) return; queue.push([text, kind]); if (up) up.end(); else nextToast(); }
+function nextToast() {
+  if (!queue.length) return;
+  const [text, kind] = queue.shift(), t = document.createElement('div'), t0 = Date.now(); let tm = 0;
+  t.className = 'toast'; t.style.setProperty('--c', COL[kind] || 'var(--amb)');
   t.innerHTML = `<span class="ti">${icon(kind)}</span><span></span>`; t.lastChild.textContent = text;
   tbox.append(t);
-  while (tbox.children.length > 3) tbox.firstChild.remove();
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 4600);
+  const end = () => { if (t.classList.contains('out')) return; clearTimeout(tm); tm = setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.remove(); up = null; nextToast(); }, 320); }, Math.max(0, (queue.length ? 2600 : 4600) - (Date.now() - t0))); };
+  up = {end}; end();
 }
 /* a short message about a change you made, with Undo when it can be taken back (or another button) */
 export function notice(text, undo, label = 'Undo') {
@@ -196,7 +200,7 @@ export function celebrate(msgs) {
   if (!msgs.length) return;
   cheer(['level', 'badge', 'goal', 'streak'].find(s => msgs.some(([k, , b]) => (b || k) === s)) || 'goal');
   if (speaker?.(msgs)) return;
-  msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
+  msgs.forEach(([k, t]) => toast(t, k));
 }
 /* call after saving something that earned XP, with xpNow() from just before, and the button pressed. more: anything else to celebrate */
 export function gain(b, at, more = []) {

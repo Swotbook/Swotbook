@@ -100,7 +100,7 @@ const ma = {
     ['Mean', 'x̄ = Σx/n'],
     ['Mean from a frequency table', 'x̄ = Σfx/Σf'],
     ['Standard deviation', 'σ = √(Σ(x − x̄)²/n) = √(Σx²/n − x̄²)', 'eao', 'The variance is σ².'],
-    ['Standard deviation from a frequency table', 'σ = √(Σfx²/Σf − x̄²)'],
+    ['Standard deviation from a frequency table', 'σ = √(Σfx²/Σf − x̄²)', 'o'],
     ['Interquartile range', 'IQR = Q₃ − Q₁', 'e'],
     ['Mean and standard deviation of coded data, y = (x − a)/b', 'ȳ = (x̄ − a)/b and σ_y = σ_x/b', '', '', {b:'e'}],
   ]},

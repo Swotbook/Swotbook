@@ -7,7 +7,7 @@ import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { rate } from '../journey.js';
 import { greened } from './goals.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf, ago, WEAK } from '../questions.js';
+import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, suggest, scoreOf, levelAt, attemptsOf, ago, WEAK } from '../questions.js';
 import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
 import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
@@ -19,7 +19,7 @@ import { xpNow, gain, notice } from '../xp.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
-import { show, lines, typed } from '../maths.js';
+import { show, lines, passage, typed } from '../maths.js';
 import { common } from '../local.js';
 
 /* X: the open question. state: intro → write → mark → done, or look: an attempt you've marked before (X.look), and with list,
@@ -109,7 +109,7 @@ export const holdFocus = box => box.addEventListener('mousedown', e => { if (e.t
    answer on paper: [{f, url}]), read (the text is what Claude read in them), part (what you'd typed before you went to paper),
    whole (its number in a mini mock, where the photos are of the whole paper), wait (Claude is marking all of that paper)}
    p: what its ids start with */
-export function startSheet(o) { o.sugg = o.q.ms.map(p => spotted(p, o.text)); o.ticks = [...o.sugg]; o.level = null; o.lmark = null; return o; }
+export function startSheet(o) { o.sugg = suggest(o.q, o.text); o.ticks = [...o.sugg]; o.level = null; o.lmark = null; return o; }
 export const scoreNow = o => scoreOf(o.q, o.ticks, o.lmark);
 export const canSave = o => !o.q.lv || o.lmark != null;   // an extended answer needs its level first
 const aiRow = (o, p, more = '') => `<div class="xai ai-only"><button type="button" class="${o.pics?.length && !o.whole && !o.ai && !o.aiBusy ? '' : 'ghost'}" id="${p}AI">${o.aiBusy ? 'Stop' : o.ai ? 'Mark again with Claude' : 'Mark it with Claude'}</button>${more}<span class="note" role="status">${esc(o.aiMsg || '')}</span></div>`;
@@ -137,7 +137,7 @@ export function markSheet(o, p, note) {
           ${lv ? levels(o, p) : ''}
           ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}
           <div class="total"><span>Your mark</span><b id="${p}Score">${scoreNow(o)}</b><span>out of ${q.m}</span></div>
-          ${q.model ? `<details class="model"><summary>Model answer</summary><p>${lines(q.model, q.k)}</p></details>` : ''}
+          ${q.model ? `<details class="model"><summary>Model answer</summary>${passage(q.model, q.k)}</details>` : ''}
           ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k)}</p>` : ''}
         </section>
       </div>`;
@@ -180,7 +180,7 @@ export async function openAnswer(id, from, list = []) {
 function carryOn() {
   const d = started(X.q.id); if (!d) return render();
   Object.assign(X, {text:d.text, paper:d.paper, used:+d.used || 0, limit:d.limit, up:d.up, over:d.over, warned:!!d.limit && d.limit - d.used <= 60});
-  if (d.state === 'mark') { startSheet(X); if (d.ticks?.length === X.ticks.length) X.ticks = d.ticks; X.level = d.level ?? null; X.lmark = d.lmark ?? null; X.ai = d.ai; X.read = d.read; X.part = d.part; X.spent = Math.round(X.used); if (d.read) X.sugg = X.sugg.map(() => false); }
+  if (d.state === 'mark') { startSheet(X); if (d.ticks?.length === X.ticks.length) X.ticks = d.ticks; X.level = levelAt(X.q, d.lmark); X.lmark = X.level == null ? null : d.lmark; X.ai = d.ai; X.read = d.read; X.part = d.part; X.spent = Math.round(X.used); if (d.read) X.sugg = X.sugg.map(() => false); }
   X.state = d.state; render();
 }
 const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x => x.id === X.q.id); return {n:i + 1, of:list.length, next:list[i + 1] || null}; };
@@ -188,7 +188,7 @@ const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
-  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))} · question ${n} of ${of}${q.src ? ' · ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
+  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))}\u00a0· question ${n} of ${of}${q.src ? '\u00a0· ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
   awake(X.state === 'write' && X.paper);
 
@@ -249,7 +249,7 @@ function render() {
 const range = (a, b) => Array.from({length:b - a + 1}, (_, i) => a + i);
 function levels(o, p) {
   const q = o.q, L = o.level;
-  return `<fieldset class="levels"><legend>Level</legend>${q.lv.map(([name, lo, hi, d], i) => `<label class="lvl"><input type="radio" name="${p}lv" value="${i}" ${L === i ? 'checked' : ''}><b>${esc(name)}: ${lo}–${hi} marks</b><span>${esc(d)}</span></label>`).join('')}
+  return `<fieldset class="levels"><legend>Level</legend>${q.lv.map(([name, lo, hi, d], i) => `<label class="lvl"><input type="radio" name="${p}lv" value="${i}" ${L === i ? 'checked' : ''}><b>${esc(name)}: ${lo}–${hi} marks</b><span>${show(d)}</span></label>`).join('')}
     <label class="lvl"><input type="radio" name="${p}lv" value="-1" ${L === -1 ? 'checked' : ''}><b>0 marks</b><span>Nothing that answers the question.</span></label></fieldset>
     ${L != null && L >= 0 ? `<p class="note">Mark within ${esc(q.lv[L][0])}</p><div class="seg" role="group" aria-label="Mark within the level">${range(q.lv[L][1], q.lv[L][2]).map(v => `<button type="button" data-lm="${v}" aria-pressed="${o.lmark === v}">${v}</button>`).join('')}</div>` : ''}`;
 }

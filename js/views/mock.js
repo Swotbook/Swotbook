@@ -11,7 +11,7 @@ import { isTest, been } from '../prep.js';
 import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
-import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, timeFor, dur, clock } from '../questions.js';
+import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, levelAt, timeFor, dur, clock } from '../questions.js';
 import { marksKept } from './lookback.js';
 import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
 import { deckSteps } from './study.js';
@@ -137,6 +137,10 @@ export async function resumeMock(back) {
     qs = on.map(i => qs[i]); M.m = marks(qs); M.i = Math.min(M.i, Math.max(0, qs.length - 1));
     if (!qs.length) { M = null; keep(); return openMock('', back); }
   }
+  M.sh?.forEach((x, i) => {   // a mark scheme that has changed since
+    const q = qs[i]; if (x.ticks.length !== q.ms.length) { const {ticks, sugg} = startSheet({q, text:M.a[i]}); Object.assign(x, {ticks, sugg, ai:undefined}); }
+    x.level = levelAt(q, x.lmark); if (x.level == null) x.lmark = null;
+  });
   paper();
 }
 function paper() { view = 'paper'; go('mock'); render(); toTop(box()); }

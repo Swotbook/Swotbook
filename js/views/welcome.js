@@ -26,7 +26,7 @@ let step = 'intro', draft = {}, year = 0, editing = false, back = 'prefs', typed
 /* exams are in May and June: from September onwards the next sitting is next summer */
 const years = () => { const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); return [y, y + 1, y + 2]; };
 const short = l => l.replace(/ \(.*\)$/, '');
-const CARDS = '1,800', QS = '450';   // 1,814 cards and 467 questions when this was written
+const CARDS = '2,500', QS = '600';   // 2,531 cards and 601 questions when this was written
 const inClaude = () => !!window.claude;
 
 /* line icons, drawn like the ones in the app's menu */

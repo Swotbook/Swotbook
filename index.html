@@ -348,8 +348,9 @@
     </div>
     <div class="slide">
       <div class="sl-head"><label for="newPer">New flashcards per day</label><output id="npOut" for="newPer">15</output></div>
-      <input type="range" id="newPer" min="0" max="4" step="1" value="2">
+      <input type="range" id="newPer" min="0" max="4" step="1" value="2" aria-describedby="npNote">
       <div class="ticks snap" id="npTicks"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
+      <p class="note sl-note" id="npNote" hidden></p>
       <label class="lchk"><input type="checkbox" id="newMeet" checked> Show me a new card’s answer before asking it</label>
     </div>
     <div class="slide">

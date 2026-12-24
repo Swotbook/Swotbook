@@ -3,8 +3,8 @@
 import { $, esc, fmtDay, hrs, iso, parseISO, addDays, today, T0 } from '../util.js';
 import { SUBJ, KEYS, myTopics } from '../course.js';
 import { S, put, refresh, topicLabel } from '../store.js';
-import { allCards, learned, isDue, week7, queueSize, forNow } from '../srs.js';
-import { weekOf, weekTarget } from '../derive.js';
+import { allCards, learned, isDue, week7, forNow, newADay } from '../srs.js';
+import { weekOf, weekTarget, pace } from '../derive.js';
 import { go } from '../router.js';
 import { confCounts, confText, meter, openSubject } from './subjects.js';
 import { pastRow, openResult } from './mock.js';
@@ -90,7 +90,8 @@ function renderComing() {
   $('fcWeek').innerHTML = n.map(x => `<div class="day">${x ? `<i style="height:${Math.max(3, x / max * 86)}%"></i><b style="bottom:${Math.max(3, x / max * 86)}%">${x}</b>` : ''}</div>`).join('');
   $('fcWeek').setAttribute('role', 'img'); $('fcWeek').setAttribute('aria-label', `Flashcards due: ${days.map((d, i) => `${i ? fmtDay(d) : 'today'} ${n[i]}`).join(', ')}`);
   $('fcLab').innerHTML = days.map((d, i) => `<span class="${i ? '' : 'today'}">${i ? parseISO(d).toLocaleDateString('en-GB', {weekday:'short'}) : 'Today'}</span>`).join('');
-  $('fcNote').textContent = [wk.n ? `You remembered ${Math.round(wk.ok / wk.n * 100)}% in the last 7 days.` : '', queueSize('mix').nw ? `New cards come on top: up to ${+S.prefs.newPerDay || 15} a day.` : ''].filter(Boolean).join(' ');
+  const per = newADay(), p = pace(per);
+  $('fcNote').textContent = [wk.n ? `You remembered ${Math.round(wk.ok / wk.n * 100)}% in the last 7 days.` : '', !p ? '' : p.left <= per ? `You have ${p.left === 1 ? 'one new card' : `${p.left} new cards`} left to meet as well.` : `New cards come on top. ${p.late ? `${per} a day isn’t enough to meet them all before your first exam: you can change that in Settings.` : `At ${per} a day you’ll have met them all by ${p.day}.`}`].filter(Boolean).join(' ');
 }
 /* ---------- each subject on one line ---------- */
 function renderSubj() {

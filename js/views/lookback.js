@@ -7,9 +7,9 @@ import { esc, fmtDay, emit } from '../util.js';
 import { S, refresh } from '../store.js';
 import { addCards, deleteCard } from '../decks.js';
 import { norm, MAX_Q } from '../parsecards.js';
-import { marksOf, dur, attemptsOf } from '../questions.js';
+import { marksOf, levelAt, dur, attemptsOf } from '../questions.js';
 import { notice } from '../xp.js';
-import { show, lines, typed } from '../maths.js';
+import { show, lines, passage, typed } from '../maths.js';
 import { sfx } from '../sound.js';
 
 /* o: a mark sheet (see js/views/exam.js). What to keep of it with the attempt */
@@ -44,7 +44,7 @@ export function missedBlock(q, a) {
 /* ---------- the whole answer ----------
    o: {head, foot} the question above it and the buttons below */
 export function lookPage(q, a, {head, foot}) {
-  const goes = attemptsOf(q.id).sort((x, y) => y.at - x.at), T = ticked(q, a), text = String(a.a || '').trim(), L = q.lv && a.l >= 0 ? q.lv[a.l] : null;
+  const goes = attemptsOf(q.id).sort((x, y) => y.at - x.at), T = ticked(q, a), text = String(a.a || '').trim(), L = q.lv && a.l >= 0 ? q.lv[levelAt(q, a.s)] : null;
   return `<article class="paper xlook" id="xLook" tabindex="-1">${goes.length > 1 ? `<div class="xgoes" role="group" aria-label="Your attempts">${goes.map(x => `<button type="button" class="ghost x" data-look="${esc(x.id)}" aria-pressed="${x === a}">${fmtDay(x.d)} <b>${x.s}/${x.m}</b></button>`).join('')}</div>` : ''}
     ${head}
     <div class="mgrid">
@@ -54,10 +54,10 @@ export function lookPage(q, a, {head, foot}) {
       <section><h4>Mark scheme</h4>
         ${T ? '' : '<p class="note">Your ticks weren’t kept for this one.</p>'}
         ${points(q.ms, q, T)}
-        ${L ? `<p class="lk-lv"><b>${esc(L[0])}: ${L[1]}–${L[2]} marks</b><span>${esc(L[3])}</span></p>` : ''}
+        ${L ? `<p class="lk-lv"><b>${esc(L[0])}: ${L[1]}–${L[2]} marks</b><span>${show(L[3])}</span></p>` : ''}
         <div class="total"><span>Your mark</span><b>${a.s}</b><span>out of ${a.m}</span></div>
         ${missed(q, a).length ? cardButton(q, a) : ''}
-        ${q.model ? `<details class="model" open><summary>Model answer</summary><p>${lines(q.model, q.k)}</p></details>` : ''}
+        ${q.model ? `<details class="model" open><summary>Model answer</summary>${passage(q.model, q.k)}</details>` : ''}
         ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k)}</p>` : ''}</section>
     </div>
     <div class="row xfoot">${foot}</div></article>`;

@@ -366,7 +366,7 @@ export default {
     ["What are fats and oils?","Esters of glycerol and fatty acids."],
     ["How is soap made?","Fat + NaOH → soap + glycerol."],
     ["How is biodiesel made?","Vegetable oil + methanol (catalyst) → methyl esters."],
-    ["Acyl chloride with water, an alcohol, ammonia and a primary amine?","Acid, ester, amide, N-substituted amide (+ HCl each time)."],
+    ["Acyl chloride with water, an alcohol, ammonia and a primary amine?","Acid, ester, amide, N-substituted amide, each losing HCl."],
     ["Mechanism for acyl chlorides and anhydrides?","Nucleophilic addition–elimination."],
     ["Why is ethanoic anhydride used to make aspirin?","Cheaper, safer, gentler, no HCl."],
     ["Making aspirin?","Salicylic acid + ethanoic anhydride."]]},

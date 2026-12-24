@@ -49,7 +49,12 @@ export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
 export const learned = c => (S.srs[c.id]?.i || 0) >= 3;
 export const dayStat = d => S.stats.days?.[d] || {n:0, ok:0, nw:0};
-export const newLeft = () => Math.max(0, (+S.prefs.newPerDay || 15) - (+dayStat(T0()).nw || 0));
+export const newADay = () => +S.prefs.newPerDay || 15;
+export const newLeft = () => Math.max(0, newADay() - (+dayStat(T0()).nw || 0));
+/* how many flashcards a day's plan has room for at n new ones a day: all the new ones, with two that are due for each of them */
+export const dayCards = (n = newADay()) => Math.max(30, 3 * n);
+/* what the first n cards of a session are, with this many due and new: they're dealt two due, then one new, until either runs out (mixed) */
+export const dealt = (n, due, nw) => { const w = Math.min(nw, Math.max(n - due, Math.floor(n / 3))); return {due:Math.min(due, n - w), nw:w}; };
 const prio = id => ({1:0, 2:1, 0:2, 3:3})[S.conf[id] || 0];
 /* a last look: the cards you've met, the ones you forget most first. With only a few of those, the rest follow */
 const lookOver = C => {
@@ -79,15 +84,17 @@ const setFirst = id => write(FK, id);
    topics) still take turns.
    New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready) or
    if they're for next year (joins).
-   Decks you picked ('d:') always give you something: with nothing due or new, every card in them, shuffled. */
+   Decks you picked ('d:') always give you something: with nothing due or new, every card in them, shuffled.
+   most: how many of them you'll be given, if not all */
 export const joins = c => !!c.mine || (S.prefs.ready !== 'off' && !nextYear(c.topic));
 /* the cards that count towards a subject for now: next year's don't until you've started on them */
 export const forNow = c => !!c.mine || !isNew(c) || !nextYear(c.topic);
-export function buildQueue(sc) {
+export function buildQueue(sc, most = Infinity) {
   if (sc.startsWith('l:')) return lookOver(poolFor(sc));
   const out = sc === 'hard' ? shuffle(hardest().slice(0, 20)) : sc.startsWith('a:') ? shuffle(poolFor(sc)) : mixed(sc);
   if (!out.length && sc.startsWith('d:')) out.push(...shuffle(poolFor(sc)));
-  if (out.length > 1 && out[0].id === lastFirst()) { const j = 1 + Math.floor(Math.random() * (out.length - 1)); [out[0], out[j]] = [out[j], out[0]]; }
+  const n = Math.min(out.length, most);
+  if (n > 1 && out[0].id === lastFirst()) { const j = 1 + Math.floor(Math.random() * (n - 1)); [out[0], out[j]] = [out[j], out[0]]; }
   if (out[0]) setFirst(out[0].id);
   return out;
 }
@@ -121,10 +128,12 @@ export function recap(ids) {
 }
 /* have you gone over some of a topic's cards today? Three will do, or all of them if there are fewer */
 export function overToday(id) { const C = wanted(id); return C.length > 0 && C.filter(c => { const s = S.srs[c.id]; return !!s?.d && iso(addDays(parseISO(s.d), -(s.i || 0))) === T0(); }).length >= Math.min(3, C.length); }
-/* what Learn takes next from some decks: a handful of new cards that sit together in the deck, in a fresh order */
+/* what Learn takes next from some decks: a handful of new cards that sit together in the deck, in a fresh order. When there are
+   only one or two more than that they come too, so the next session isn't a single card */
 export const BATCH = 8;
+export const batch = n => n <= BATCH + 2 ? n : BATCH;
 export const newCards = sc => poolFor(sc).filter(isNew);
-export const learnNext = sc => shuffle(newCards(sc).slice(0, BATCH));
+export const learnNext = sc => { const L = newCards(sc); return shuffle(L.slice(0, batch(L.length))); };
 
 /* g: 1 forgot, 2 hard, 3 got it, 4 easy. i = days until next review, e = ease */
 export function schedule(c, g) {

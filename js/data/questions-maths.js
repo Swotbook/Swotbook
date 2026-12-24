@@ -16,7 +16,7 @@ export default {
     ["B1", "Assumes the opposite: n² is even and n is odd", /assum/],
     ["M1", "Writes the odd number as n = 2k + 1", /2k\+1/],
     ["M1", "Squares it: n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1", /4k\^?2\+4k\+1/],
-    ["A1", "States n² is odd, which contradicts n² being even, so n must be even", /contradict/]],
+    ["A1", "States n² is odd, which contradicts n² being even, so n must be even", /contradict(s|ed|ing|ory)|\b(a|our|the|is|gives) contradiction/]],
    model:"Assume that n² is even and n is odd.\nThen n = 2k + 1 for some integer k.\nn² = (2k + 1)² = 4k² + 4k + 1 = 2(2k² + 2k) + 1, which is odd.\nThis contradicts n² being even, so the assumption is wrong: if n² is even then n is even.",
    tip:"State the assumption clearly at the start and say “this is a contradiction” at the end. Both are needed for full marks."},
   {m:3, q:"Show by counter-example that the statement “n² + n + 41 is prime for every positive integer n” is false.", ms:[
@@ -29,7 +29,7 @@ export default {
     ["M1", "Factorises: n³ − n = n(n² − 1) = (n − 1)n(n + 1)", /\(n-1\)n\(n\+1\)|n\(n-1\)\(n\+1\)|n\(n\+1\)\(n-1\)|\(n-1\)\(n\+1\)n/],
     ["M1", "Recognises the product of three consecutive integers", /consecutive/],
     ["A1", "At least one of them is even and one of them is a multiple of 3", /^(?=.*(even|multiple of 2|divisible by 2))(?=.*(multiple of 3|divisible by 3))/],
-    ["A1", "Concludes the product is divisible by 2 × 3 = 6", /divisible by 6|multiple of 6|2\*3/]],
+    ["A1", "Concludes the product is divisible by 2 × 3 = 6", /2\*3|3\*2|multiple of 6|(so|therefore|hence|thus)[^.]{0,60}divisible by 6/]],
    model:"n³ − n = n(n² − 1) = (n − 1)n(n + 1), the product of three consecutive integers.\nAmong any three consecutive integers at least one is even and exactly one is a multiple of 3.\nSo the product is divisible by 2 × 3 = 6, and n³ − n is divisible by 6 for every integer n.",
    tip:"Factorise first: a product is much easier to reason about than a difference."}],
 
@@ -112,7 +112,7 @@ export default {
    tip:"Dividing by log 0.75 (a negative number) reverses the inequality. Check your answer: S₉ < 300 < S₁₀."},
   {m:4, q:"Find the first four terms, in ascending powers of x, of the binomial expansion of (2 − x)⁶. Give each term in its simplest form.", ms:[
     ["B1", "64", /\b64\b/],
-    ["M1", "Correct structure for at least one term, e.g. ⁶C₁ × 2⁵ × (−x)", /6c1|6c2|nCr|binom|6\*32|15\*16|20\*8/],
+    ["M1", "Correct structure for at least one term, e.g. ⁶C₁ × 2⁵ × (−x)", /6c1|6c2|ncr|6\*32|15\*16|20\*8|192|240/],
     ["A1", "−192x and 240x²", /^(?=.*-192x)(?=.*240x\^?2)/],
     ["A1", "−160x³", /-160x\^?3/]],
    model:"(2 − x)⁶ = 2⁶ + ⁶C₁2⁵(−x) + ⁶C₂2⁴(−x)² + ⁶C₃2³(−x)³ + …\n= 64 − 192x + 240x² − 160x³ + …",
@@ -138,7 +138,7 @@ export default {
     ["M1", "Writes tan θ as sin θ/cos θ", /sin(theta|x)?\/cos/],
     ["M1", "Combines into one fraction: (sin²θ + cos²θ)/(sin θ cos θ)", /sin\^?2.{0,8}\+cos\^?2/],
     ["M1", "Uses sin²θ + cos²θ = 1", /1\/\(?sin(theta|x)?cos|cos\^?2(theta|x)?\)?=1|=1\/\(?sin/],
-    ["A1", "Uses sin 2θ = 2sin θ cos θ to reach 2/sin 2θ, with no errors", /sin2|sin\(2|2sin(theta|x)?cos/]],
+    ["A1", "Uses sin 2θ = 2sin θ cos θ to reach 2/sin 2θ, with no errors", /2\*?sin(theta|x|a)?\*?cos|sin ?2(theta|x) ?= ?2 ?sin/]],
    model:"tan θ + 1/tan θ = sin θ/cos θ + cos θ/sin θ\n= (sin²θ + cos²θ)/(sin θ cos θ)\n= 1/(sin θ cos θ)\n= 2/(2 sin θ cos θ) = 2/sin 2θ",
    tip:"In a proof, start from one side and work to the other. Don't work on both sides at once."},
   {m:4, q:"A sector OAB of a circle with centre O has radius 8 cm and angle AOB = 1.2 radians.\nFind (a) the arc length AB, (b) the area of the sector, (c) the area of the segment between the chord AB and the arc AB, to 3 significant figures.", ms:[
@@ -173,7 +173,7 @@ export default {
    model:"log₂((x + 6)/(x − 1)) = 3\n(x + 6)/(x − 1) = 8\nx + 6 = 8x − 8\n7x = 14, so x = 2 (and x − 1 > 0, so it is valid).",
    tip:"Check your answer makes every log defined: here x − 1 must be positive."},
   {m:5, q:"The value £V of a car t years after it was bought is modelled by V = 18 000e^(−0.15t).\n(a) State the value of the car when it was bought.\n(b) Find its value after 4 years, to the nearest pound.\n(c) Find, to 1 decimal place, how many years it takes for the value to fall below £6000.", ms:[
-    ["B1", "(a) £18 000", /18,?000/],
+    ["B1", "(a) £18 000", /18[ ,]?000(?! ?e|\d)/],
     ["M1", "(b) Substitutes t = 4: 18 000e^(−0.6)", /e\^\(?-0\.6|0\.5488/],
     ["A1", "(b) £9879", /9,?879|9,?878\.6/],
     ["M1", "(c) Sets e^(−0.15t) = 1/3 and takes ln: t = ln 3 / 0.15", /ln\(?1\/3|ln\(?3|ln\(?0\.33/],
@@ -217,7 +217,7 @@ export default {
     ["A1", "ln x = −1, so x = e⁻¹", /x=e\^?-1|x=1\/e/],
     ["A1", "y = −e⁻¹", /y=-e\^?-1|y=-1\/e|=-e\^?-1|=-1\/e/],
     ["M1", "d²y/dx² = 1/x", /1\/x/],
-    ["A1", "d²y/dx² = e > 0 at x = 1/e, so it is a minimum", /min/]],
+    ["A1", "d²y/dx² = e > 0 at x = 1/e, so it is a minimum", />0[^.]{0,40}min|positive[^.]{0,40}min|min[^.]{0,60}(positive|>0)|1\/x=e/]],
    model:"dy/dx = 1 × ln x + x × 1/x = ln x + 1\nln x + 1 = 0 → x = e⁻¹, and y = e⁻¹ ln e⁻¹ = −e⁻¹. Stationary point (1/e, −1/e).\nd²y/dx² = 1/x = e > 0 at x = 1/e, so it is a minimum.",
    tip:"“Exact” means leave e in the answer: no decimals."},
   {m:7, q:"An open box, with no lid, has a square base of side x cm and a volume of 500 cm³.\n(a) Show that its surface area A cm² is given by A = x² + 2000/x.\n(b) Use calculus to find the value of x for which A is least.\n(c) Show that this gives a minimum, and find the least value of A.", ms:[
@@ -232,7 +232,7 @@ export default {
    tip:"There’s no lid, so there is only one x². Use the volume to get rid of h before you differentiate."}],
  "ma-integration":[
   {m:4, q:"Find ∫ (6x² − 4/x³ + 3) dx.", ms:[
-    ["M1", "Raises a power by one in at least one term", /x\^?3|x\^\(?-2/],
+    ["M1", "Raises a power by one in at least one term", /2x\^?3|6x\^3\/3|x\^\(?-2|2\/x\^2/],
     ["A1", "2x³", /2x\^?3/],
     ["A1", "+2x⁻² (or 2/x²)", /2x\^\(?-2|2\/x\^?2/],
     ["A1", "+3x + c, all correct with the constant", /\+c/]],
@@ -293,7 +293,7 @@ export default {
     ["B1", "(a) y-values 0, 0.4055, 0.6931, 0.9163, 1.0986", /0\.405|0\.693|0\.916/],
     ["M1", "(a) Uses ½ × 0.5 × [0 + 1.0986 + 2(0.4055 + 0.6931 + 0.9163)]", /0\.25|1\/2\*0\.5|h\/2/],
     ["A1", "(a) 1.282", /1\.282/],
-    ["B1", "(b) Underestimate", /under/],
+    ["B1", "(b) Underestimate", /under.?estimate/],
     ["B1", "(b) The curve is concave (bends downwards), so the trapezium tops lie below it", /concave|bends down|below the curve|chord.{0,30}below/]],
    model:"(a) h = 0.5. y-values: ln 1 = 0, ln 1.5 = 0.4055, ln 2 = 0.6931, ln 2.5 = 0.9163, ln 3 = 1.0986\n½ × 0.5 × [0 + 1.0986 + 2(0.4055 + 0.6931 + 0.9163)] = 0.25 × 5.1284 = 1.282\n(b) Underestimate: y = ln x is concave, so each trapezium lies below the curve.",
    tip:"Keep 4 or 5 decimal places in the y-values and only round at the end."}],
@@ -321,7 +321,7 @@ export default {
   {m:3, q:"The points A, B and C have position vectors 2i + 3j, 5i + 7j and 11i + 15j.\nShow that A, B and C lie on a straight line.", ms:[
     ["M1", "Finds AB = 3i + 4j", /3i\+4j/],
     ["A1", "Finds BC = 6i + 8j = 2AB (or AC = 9i + 12j = 3AB)", /6i\+8j|9i\+12j|2ab|3ab/],
-    ["A1", "Parallel with a common point, so A, B and C are collinear", /common|collinear|straight line/]],
+    ["A1", "Parallel with a common point, so A, B and C are collinear", /common|collinear|share|same point|both (pass|contain|include)/]],
    model:"AB = (5i + 7j) − (2i + 3j) = 3i + 4j\nBC = (11i + 15j) − (5i + 7j) = 6i + 8j = 2(3i + 4j) = 2AB\nAB and BC are parallel and share the point B, so A, B and C lie on a straight line.",
    tip:"Parallel isn't enough on its own: say the vectors share a point."},
   {m:5, q:"i is a unit vector due east and j is a unit vector due north. A boat sails in a straight line from A, with position vector (3i + 2j) km, to B, with position vector (9i − 6j) km.\n(a) Find the distance AB.\n(b) Find the bearing on which the boat sails, to the nearest degree.\n(c) The journey takes 2 hours 30 minutes. Find the boat’s average speed.", ms:[
@@ -385,7 +385,7 @@ export default {
     ["A1", "(a) 30 from Year 12 and 20 from Year 13", /^(?=.*\b30\b)(?=.*\b20\b)/],
     ["M1", "(b) Scales up, e.g. 18/30 × 480", /18\/30|18\*16|0\.6\*480/],
     ["A1", "(b) 288 in Year 12 and 192 in Year 13", /^(?=.*288)(?=.*192)/],
-    ["A1", "(b) 480 in total", /=480|total.{0,12}480|480 students/]],
+    ["A1", "(b) 480 in total", /=480|288\+192|480 (students )?(have|with|had)/]],
    model:"(a) Total 800. Year 12: 480/800 × 50 = 30. Year 13: 320/800 × 50 = 20.\n(b) Year 12: 18/30 × 480 = 288. Year 13: 12/20 × 320 = 192. Estimate: 288 + 192 = 480 students.",
    tip:"Scale each stratum up separately: the two years have different proportions with jobs."},
   {m:3, q:"In a town, 35% of adults are aged 18–34, 40% are aged 35–59 and the rest are 60 or over.\nA quota sample of 60 adults is to match these proportions. How many should be in each age group?", ms:[
@@ -399,7 +399,7 @@ export default {
   {m:4, q:"A data set has lower quartile 14, median 20 and upper quartile 26.\nAn outlier is a value more than 1.5 × IQR above the upper quartile or below the lower quartile.\n(a) Find the interquartile range.\n(b) Determine whether the values 2 and 45 are outliers.", ms:[
     ["B1", "(a) IQR = 12", /iqr=12|\b12\b/],
     ["M1", "(b) Finds the limits 26 + 18 = 44 and 14 − 18 = −4", /^(?=.*44)(?=.*-4)/],
-    ["A1", "(b) 45 > 44, so 45 is an outlier", /45.{0,20}outlier/],
+    ["A1", "(b) 45 > 44, so 45 is an outlier", /45>|45 (is|lies|=)[^.]{0,30}(outlier|above|more|greater|over|bigger)/],
     ["A1", "(b) 2 > −4, so 2 is not an outlier", /2.{0,20}not/]],
    model:"(a) IQR = 26 − 14 = 12\n(b) 1.5 × 12 = 18. Upper limit 26 + 18 = 44; lower limit 14 − 18 = −4.\n45 > 44, so 45 is an outlier. 2 > −4, so 2 is not an outlier.",
    tip:"Show both limits, then compare each value with the right one."},
@@ -430,7 +430,7 @@ export default {
     ["M1", "(a) Uses P(A ∪ B) = P(A) + P(B) − P(A ∩ B)", /0\.4\+0\.5-0\.7|0\.9-0\.7/],
     ["A1", "(a) 0.2", /=0\.2\b/],
     ["M1", "(b) Compares with P(A) × P(B) = 0.2", /0\.4\*0\.5|0\.4x0\.5/],
-    ["A1", "(b) They are equal, so A and B are independent", /independent/]],
+    ["A1", "(b) They are equal, so A and B are independent", /(so|therefore|hence|thus|yes|equal|same),? ?(they|a and b|the events|the two events)? ?(are|'re)? ?independent/]],
    model:"(a) P(A ∩ B) = 0.4 + 0.5 − 0.7 = 0.2\n(b) P(A) × P(B) = 0.4 × 0.5 = 0.2 = P(A ∩ B), so A and B are independent.",
    tip:"Show the multiplication and the comparison. Just writing “independent” gets no marks."},
   {m:4, q:"In a sixth form, 60% of students study Maths, 30% study Physics and 20% study both.\n(a) A student who studies Maths is chosen at random. Find the probability that they also study Physics.\n(b) Find the probability that a student chosen at random studies neither subject.", ms:[
@@ -464,7 +464,7 @@ export default {
   {m:4, q:"The random variable X ~ B(20, 0.3).\nFind (a) P(X = 5), (b) P(X ≤ 4).", ms:[
     ["M1", "(a) Uses ²⁰C₅ (0.3)⁵ (0.7)¹⁵", /20c5|0\.3\^5|15504/],
     ["A1", "(a) 0.179", /0\.178|0\.179/],
-    ["M1", "(b) Uses the cumulative binomial for P(X ≤ 4)", /cumulative|p\(x<=4\)|cdf/],
+    ["M1", "(b) Uses the cumulative binomial for P(X ≤ 4)", /cumulative|cdf|0\.2375|0\.238/],
     ["A1", "(b) 0.238", /0\.237|0\.238/]],
    model:"(a) P(X = 5) = ²⁰C₅ × 0.3⁵ × 0.7¹⁵ = 0.1789\n(b) P(X ≤ 4) = 0.2375 (cumulative binomial on a calculator)",
    tip:"Write the distribution and the probability you want before using the calculator: it earns the method mark."},
@@ -504,7 +504,7 @@ export default {
     ["M1", "Finds P(X ≥ 15) = 1 − P(X ≤ 14)", /p\(x>=15\)|1-p\(x<=14\)|p\(x≥15\)/],
     ["A1", "0.0207", /0\.0207|0\.021/],
     ["M1", "Compares with 0.05 (0.0207 < 0.05), so rejects H₀", /<0\.05|reject/],
-    ["A1", "Conclusion in context: there is evidence that the coin is biased towards heads", /evidence.{0,40}bias/]],
+    ["A1", "Conclusion in context: there is evidence that the coin is biased towards heads", /(reject|significant|so|therefore|hence|conclude)[^]{0,80}evidence[^.]{0,40}bias/]],
    model:"H₀: p = 0.5, H₁: p > 0.5, where p = P(head).\nUnder H₀, X ~ B(20, 0.5).\nP(X ≥ 15) = 1 − P(X ≤ 14) = 0.0207.\n0.0207 < 0.05, so reject H₀. There is evidence that the coin is biased towards heads.",
    tip:"Define p, use P(X ≥ 15) (not P(X = 15)), and give a non-definite conclusion in context: “there is evidence that…”."},
   {m:4, q:"X ~ B(25, 0.2). A test of H₀: p = 0.2 against H₁: p < 0.2 is carried out at the 5% level.\n(a) Find the critical region.\n(b) State the actual significance level of the test.", ms:[
@@ -517,9 +517,9 @@ export default {
   {m:5, q:"The times, in minutes, for a journey are modelled by N(μ, 4²). A random sample of 16 journeys has mean 21.9 minutes.\nTest, at the 5% level, whether there is evidence that μ is greater than 20.", ms:[
     ["B1", "H₀: μ = 20, H₁: μ > 20", /h0:?(μ|u)=20|h1:?(μ|u)>20/],
     ["M1", "Uses X̄ ~ N(20, 4²/16), standard deviation 1", /4\^?2\/16|4\/sqrt\(?16|sd=1|n\(20,1/],
-    ["M1", "Standardises: z = (21.9 − 20)/1 = 1.9 (or finds P(X̄ ≥ 21.9))", /1\.9\b|0\.0287/],
+    ["M1", "Standardises: z = (21.9 − 20)/1 = 1.9 (or finds P(X̄ ≥ 21.9))", /(^|[^\d.])1\.9\b|0\.0287/],
     ["A1", "1.9 > 1.6449 (or 0.0287 < 0.05), so reject H₀", /1\.64|0\.0287|reject/],
-    ["A1", "There is evidence that the mean journey time is more than 20 minutes", /evidence/]],
+    ["A1", "There is evidence that the mean journey time is more than 20 minutes", /(reject|significant|so|therefore|hence|conclude)[^]{0,80}evidence/]],
    model:"H₀: μ = 20, H₁: μ > 20.\nUnder H₀, X̄ ~ N(20, 4²/16) = N(20, 1²).\nP(X̄ ≥ 21.9) = P(Z ≥ 1.9) = 0.0287 < 0.05 (or z = 1.9 > 1.6449).\nReject H₀: there is evidence that the mean journey time is more than 20 minutes.",
    tip:"The sample mean has standard deviation σ/√n, not σ. Using 4 instead of 1 is the classic mistake."},
   {m:5, q:"A spinner should land on red with probability 0.25. In 40 spins it lands on red 4 times.\nTest, at the 5% level of significance, whether the probability of red is less than 0.25.", ms:[
@@ -527,7 +527,7 @@ export default {
     ["M1", "X ~ B(40, 0.25) under H₀", /b\(40,0\.25\)/],
     ["M1", "P(X ≤ 4) = 0.0160", /0\.016/],
     ["A1", "0.0160 < 0.05, so reject H₀", /reject/],
-    ["A1", "Conclusion in context: evidence that the probability of red is less than 0.25", /evidence|less than 0\.25/]],
+    ["A1", "Conclusion in context: evidence that the probability of red is less than 0.25", /(reject|significant|so|therefore|hence|conclude)[^]{0,80}(evidence|less than 0\.25)/]],
    model:"H₀: p = 0.25, H₁: p < 0.25. Under H₀, X ~ B(40, 0.25).\nP(X ≤ 4) = 0.0160 < 0.05, so the result is significant: reject H₀.\nThere is evidence that the probability of the spinner landing on red is less than 0.25.",
    tip:"Find P(X ≤ 4), not P(X = 4): the test uses the observed value or anything more extreme."}],
 
@@ -608,8 +608,8 @@ export default {
     ["M1", "Equation of motion for B: 5g − T = 5a", /5g-t=5a|49-t=5a/],
     ["M1", "Solves the equations together", /2g=8a|19\.6=8a/],
     ["A1", "(a) a = 2.45 m s⁻²", /2\.45/],
-    ["A1", "(b) T = 36.75 N (36.8 N)", /36\.75|36\.8/]],
-   model:"A: T − 3g = 3a\nB: 5g − T = 5a\nAdding: 2g = 8a, so a = 2.45 m s⁻²\nT = 3(g + a) = 3 × 12.25 = 36.75 N",
+    ["A1", "(b) T = 36.8 N (3 s.f.)", /36\.75|36\.8/]],
+   model:"A: T − 3g = 3a\nB: 5g − T = 5a\nAdding: 2g = 8a, so a = 2.45 m s⁻²\nT = 3(g + a) = 3 × 12.25 = 36.8 N (3 s.f.)",
    tip:"Write a separate F = ma equation for each particle in its own direction of motion."},
   {x:1, m:3, q:"In a model of two particles connected by a string over a pulley, the string is described as light and inextensible.\nExplain what each of these words means for the model.", ms:[
     ["B1", "Light: the string has no mass", /no mass|massless|weightless|mass is ignored|ignor.{0,12}mass|negligible mass|mass.{0,12}negligible/],
@@ -638,17 +638,17 @@ export default {
   {m:5, q:"A uniform rod AB has length 4 m and mass 12 kg. It rests horizontally on two supports, one at A and one at C, where AC = 3 m. A particle of mass 6 kg is attached to the rod at B. Take g = 9.8 m s⁻².\nFind the reaction at each support.", ms:[
     ["M1", "Takes moments about a point, e.g. A", /moments|about a/],
     ["A1", "R_C × 3 = 12g × 2 + 6g × 4", /3r|r.{0,4}\*3|12g\*2|24g\+24g|48g/],
-    ["A1", "R_C = 16g = 156.8 N", /156\.8|16g/],
+    ["A1", "R_C = 16g = 157 N (3 s.f.)", /156\.8|\b157\b|16g/],
     ["M1", "Resolves vertically: R_A + R_C = 18g", /18g|176\.4/],
     ["A1", "R_A = 2g = 19.6 N", /19\.6|=2g/]],
-   model:"Moments about A: R_C × 3 = 12g × 2 + 6g × 4 = 48g, so R_C = 16g = 156.8 N\nResolving vertically: R_A + R_C = 18g, so R_A = 2g = 19.6 N",
+   model:"Moments about A: R_C × 3 = 12g × 2 + 6g × 4 = 48g, so R_C = 16g = 157 N (3 s.f.)\nResolving vertically: R_A + R_C = 18g, so R_A = 2g = 19.6 N",
    tip:"Take moments about a point where an unknown force acts: that force then drops out."},
   {m:4, q:"A uniform plank 5 m long and of mass 30 kg rests horizontally on supports at its ends, A and B. A child of mass 40 kg stands on the plank 1 m from A. Take g = 9.8 m s⁻².\nFind the reactions at A and B.", ms:[
     ["M1", "Takes moments about A (or B)", /moments|about a|about b/],
     ["A1", "5R_B = 30g × 2.5 + 40g × 1", /75g\+40g|115g|30g\*2\.5/],
-    ["A1", "R_B = 23g = 225.4 N", /225\.4|23g/],
-    ["A1", "R_A = 47g = 460.6 N", /460\.6|47g/]],
-   model:"Moments about A: 5R_B = 30g × 2.5 + 40g × 1 = 115g, so R_B = 23g = 225.4 N\nVertically: R_A + R_B = 70g, so R_A = 47g = 460.6 N",
+    ["A1", "R_B = 23g = 225 N (3 s.f.)", /225\.4|\b225\b|23g/],
+    ["A1", "R_A = 47g = 461 N (3 s.f.)", /460\.6|\b461\b|47g/]],
+   model:"Moments about A: 5R_B = 30g × 2.5 + 40g × 1 = 115g, so R_B = 23g = 225 N (3 s.f.)\nVertically: R_A + R_B = 70g, so R_A = 47g = 461 N (3 s.f.)",
    tip:"The weight of a uniform plank acts at its midpoint."},
   {x:1, m:2, q:"A rod is modelled as uniform and rigid. Explain what each of these words means.", ms:[
     ["B1", "Uniform: the mass is evenly spread, so the weight acts at the midpoint", /midpoint|middle|evenly|centre/],
@@ -789,7 +789,7 @@ export default {
  "ma-trig-identities-and-equations":[
   {m:5, q:"(a) Show that 4sin²x − 4cos x − 1 = 0 can be written as 4cos²x + 4cos x − 3 = 0.\n(b) Hence solve 4sin²x − 4cos x − 1 = 0 for 0 ≤ x < 360°.", ms:[
     ["M1", "Replaces sin²x with 1 − cos²x", /4\(1-cos\^?2?\(?x|1-cos\^2/],
-    ["A1", "4 − 4cos²x − 4cos x − 1 = 0, so 4cos²x + 4cos x − 3 = 0", /4cos\^2x\+4cosx-3=0/],
+    ["A1", "4 − 4cos²x − 4cos x − 1 = 0, so 4cos²x + 4cos x − 3 = 0", /4-4cos\^2x|3-4cos\^2x/],
     ["M1", "Factorises: (2cos x − 1)(2cos x + 3) = 0", /\(2cosx-1\)\(2cosx\+3\)|\(2cosx\+3\)\(2cosx-1\)/],
     ["A1", "cos x = ½, and rejects cos x = −3/2", /cosx=1\/2|cosx=0\.5/],
     ["A1", "x = 60° and 300°", /60.*300/]],
@@ -818,7 +818,7 @@ export default {
     ["B1", "For each £1 on the price, about 18.5 fewer toys are sold", /(18\.5|18 or 19|19)(fewer|less)|falls?by(about)?18\.5|(fewer|less).*each(extra)?£1|each(extra)?£1.*(fewer|less)/],
     ["B1", "125", /125/],
     ["B1", "£12 is outside £4 to £9, so it’s extrapolation and may not be reliable", /extrapolat|outside|beyond/],
-    ["B1", "Correlation doesn’t prove cause: something else, such as the time of year, could explain it", /\bcaus(e|es|ed|ation)\b|other factor|something else/]],
+    ["B1", "Correlation doesn’t prove cause: something else, such as the time of year, could explain it", /(doesn't|does not|not|isn't)[^.]{0,40}caus|other factor|something else|coincidence|third variable|another (factor|variable|reason)/]],
    model:"(a) For each extra £1 on the price, about 18.5 fewer toys are sold in a week.\n(b) n = 236 − 18.5 × 6 = 125.\n(c) £12 is outside the range of the data, £4 to £9, so this is extrapolation. The pattern may not carry on.\n(d) Correlation doesn’t prove that one thing causes the other. Something else, such as the time of year, could have changed too.",
    tip:"“In context” means using the words of the question: toys, price and pounds, not just x and y."}],
 
@@ -846,9 +846,9 @@ export default {
   {m:5, q:"Prove by contradiction that √3 is irrational.\nYou may use the fact that if n² is a multiple of 3, then n is a multiple of 3.", ms:[
     ["M1", "Assumes √3 = a/b, where a and b are integers with no common factor", /sqrt\(?3\)?=a\/b|sqrt\(?3\)?=p\/q/],
     ["M1", "Squares: a² = 3b²", /a\^2=3b\^2|p\^2=3q\^2/],
-    ["A1", "So a is a multiple of 3: a = 3k", /a=3k|p=3k|multipleof3/],
+    ["A1", "So a is a multiple of 3: a = 3k", /[apmx]=3[a-z]\b|=3k/],
     ["M1", "Substitutes to get b² = 3k², so b is a multiple of 3 too", /b\^2=3k\^2|q\^2=3k\^2/],
-    ["A1", "3 divides both, which contradicts “no common factor”, so √3 is irrational", /contradict/]],
+    ["A1", "3 divides both, which contradicts “no common factor”, so √3 is irrational", /contradict(s|ed|ing|ory)|\b(a|our|the|is|gives) contradiction/]],
    model:"Assume that √3 is rational: √3 = a/b, where a and b are integers with no common factor.\nThen a² = 3b², so a² is a multiple of 3, and so a is a multiple of 3. Write a = 3k.\n9k² = 3b², so b² = 3k², and b is a multiple of 3 too.\nThat means a and b have a common factor of 3, which contradicts the assumption.\nSo √3 is irrational.",
    tip:"Say at the start that a/b has no common factors. Without it there is nothing to contradict at the end."}],
 
@@ -857,7 +857,7 @@ export default {
     ["M1", "Writes 11 − x = A(2 − x) + B(1 + x) and puts in a value of x", /a\(2-x\)\+b\(1\+x\)/],
     ["A1", "A = 4", /a=4|4\/\(1\+x\)/],
     ["A1", "B = 3", /b=3|3\/\(2-x\)/],
-    ["M1", "Integrates to get logs", /ln/],
+    ["M1", "Integrates to get logs", /\dln|ln\(|ln ?\|/],
     ["A1", "4 ln(1 + x) − 3 ln(2 − x)", /4ln\|?\(?1\+x\|?\)?-3ln/],
     ["A1", "7 ln 2, so a = 7", /7ln\(?2/]],
    model:"(a) 11 − x = A(2 − x) + B(1 + x).\nx = −1: 12 = 3A, so A = 4. x = 2: 9 = 3B, so B = 3.\nf(x) = 4/(1 + x) + 3/(2 − x).\n(b) ∫₀¹ f(x) dx = [4 ln(1 + x) − 3 ln(2 − x)]₀¹\n= (4 ln 2 − 3 ln 1) − (4 ln 1 − 3 ln 2) = 4 ln 2 + 3 ln 2 = 7 ln 2.",
@@ -875,7 +875,7 @@ export default {
    tip:"Sketch the V and the line on the same axes. It shows how many solutions to expect and which way round the inequality goes."},
   {m:6, q:"f(x) = (3x + 4)/(x − 2), x > 2.\n(a) Show that f(x) can be written as 3 + 10/(x − 2).\n(b) State the range of f.\n(c) Find f⁻¹(x) and state its domain.", ms:[
     ["M1", "Writes 3x + 4 as 3(x − 2) + 10", /3\(x-2\)\+10/],
-    ["A1", "Divides by x − 2 to get 3 + 10/(x − 2)", /3\+10\/\(x-2\)/],
+    ["A1", "Divides by x − 2 to get 3 + 10/(x − 2)", /3\(x-2\)\+10|3x-6\+10|remainder/],
     ["B1", "f(x) > 3", /f\(x\)>3|y>3/],
     ["M1", "Swaps or rearranges to make x the subject: x − 2 = 10/(y − 3)", /10\/\(y-3\)|10\/\(x-3\)|x\(y-3\)|y\(x-3\)/],
     ["A1", "f⁻¹(x) = (2x + 4)/(x − 3), or 2 + 10/(x − 3)", /\(2x\+4\)\/\(x-3\)|2\+10\/\(x-3\)/],
@@ -916,7 +916,7 @@ export default {
  "ma-sec-cosec-and-cot":[
   {m:6, q:"(a) Show that 2tan²x + sec x = 1 can be written as 2sec²x + sec x − 3 = 0.\n(b) Hence solve 2tan²x + sec x = 1 for 0 ≤ x < 360°, giving your answers to 1 decimal place where necessary.", ms:[
     ["M1", "Uses tan²x = sec²x − 1", /sec\^2x-1/],
-    ["A1", "2sec²x − 2 + sec x = 1, so 2sec²x + sec x − 3 = 0", /2sec\^2x\+secx-3=0/],
+    ["A1", "2sec²x − 2 + sec x = 1, so 2sec²x + sec x − 3 = 0", /2sec\^2x-2|2\(sec\^2x-1\)\+secx/],
     ["M1", "Factorises: (2sec x + 3)(sec x − 1) = 0", /\(2secx\+3\)\(secx-1\)|\(secx-1\)\(2secx\+3\)/],
     ["A1", "cos x = 1 or cos x = −2/3", /cosx=-2\/3|cosx=-0?\.66/],
     ["A1", "x = 0°", /x=0/],
@@ -975,7 +975,7 @@ export default {
     ["A1", "(x³/3) ln x − ∫ (x²/3) dx", /lnx-∫\(?x\^2\/3|lnx-int\w*\(?x\^2\/3/],
     ["A1", "(x³/3) ln x − x³/9", /lnx-x\^3\/9/],
     ["M1", "Puts in both limits: (e³/3 − e³/9) − (0 − 1/9)", /e\^3\/3-e\^3\/9/],
-    ["A1", "(2e³ + 1)/9", /\(2e\^3\+1\)\/9/]],
+    ["A1", "(2e³ + 1)/9", /2e\^3\/9\+1\/9|e\^3\/3-e\^3\/9|\(?2\/9\)?e\^3\+1\/9/]],
    model:"Let u = ln x and dv/dx = x². Then du/dx = 1/x and v = x³/3.\n∫ x² ln x dx = (x³/3) ln x − ∫ (x³/3)(1/x) dx = (x³/3) ln x − ∫ (x²/3) dx\n= (x³/3) ln x − x³/9 + c.\n∫₁ᵉ x² ln x dx = [(x³/3) ln x − x³/9]₁ᵉ = (e³/3 − e³/9) − (0 − 1/9) = 2e³/9 + 1/9 = (2e³ + 1)/9.",
    tip:"With ln x in a product, make u = ln x. You can’t easily integrate it, but it differentiates to 1/x and cancels a power."}],
 
@@ -1032,9 +1032,9 @@ export default {
  "ma-further-hypothesis-testing":[
   {m:4, q:"For 10 runners, the product moment correlation coefficient between weekly training time and 5 km race time is r = −0.684.\nThe critical value for a one-tailed test at the 5% level with n = 10 is 0.5494.\nTest, at the 5% level of significance, whether there is evidence of a negative correlation.", ms:[
     ["B1", "H₀: ρ = 0, H₁: ρ < 0", /(ρ|rho|p)=0.*(ρ|rho|p)<0/],
-    ["M1", "Compares −0.684 with −0.5494", /0?\.5494/],
+    ["M1", "Compares −0.684 with −0.5494", /-0?\.684<|0?\.684>|<-0?\.5494|critical region|(more|greater|bigger|larger|further) than -?0?\.5494/],
     ["A1", "−0.684 < −0.5494, so reject H₀", /reject/],
-    ["A1", "There is evidence that runners who train for longer have lower 5 km times", /evidence/]],
+    ["A1", "There is evidence that runners who train for longer have lower 5 km times", /(reject|significant|so|therefore|hence|conclude)[^]{0,80}evidence/]],
    model:"H₀: ρ = 0, H₁: ρ < 0.\n−0.684 < −0.5494, so r is in the critical region and we reject H₀.\nThere is evidence, at the 5% level, of a negative correlation: runners who train for longer tend to have lower 5 km times.",
    tip:"Write the hypotheses with ρ, not r, and finish in context. r is for the sample; ρ is for the whole population."}],
 

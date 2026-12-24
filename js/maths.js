@@ -416,6 +416,16 @@ function typeset(s, m, V) {
 }
 /* the same, over more than one line */
 export const lines = (s, k) => show(s, k).replace(/\n/g, '<br>');
+/* a model answer: its bullet points as a list, an essay's paragraphs with space between them, and lines of working kept together */
+export function passage(s, k) {
+  const T = String(s ?? '').split('\n'), H = show(s, k).split('\n'), dot = /^•\s*/, long = t => t.length > 140, plain = T.filter(t => !dot.test(t)), apart = plain.filter(long).length * 2 >= plain.length, out = [];
+  T.forEach((t, i) => {
+    const is = dot.test(t) ? 'ul' : 'p', last = out.at(-1), h = is === 'ul' ? `<li>${H[i].replace(dot, '')}</li>` : H[i];
+    if (last?.is === is && (is === 'ul' || !apart && !long(t) && !last.long)) last.h += (is === 'ul' ? '' : '<br>') + h;
+    else out.push({is, h, long:long(t)});
+  });
+  return out.map(x => `<${x.is}>${x.h}</${x.is}>`).join('');
+}
 /* what you typed, with the signs a keyboard hasn't got: sqrt(2), <=, +-, pi, * */
 const KEYED = [[/\bsqrt\s*(?=\()/gi, '√'], [/\bsqrt\s*(?=\w)/gi, '√'], [/<=/g, '≤'], [/>=/g, '≥'], [/!=/g, '≠'], [/\+\/?-/g, '±'], [/->/g, '→'], [/([\w)²³πθ] ?)\*(?= ?[\w(√π])/g, '$1×'], [/\bint(?:egral)? ?(?=[\w(√])/g, '∫ '], [/=>/g, '⇒'], [/\bpi\b/gi, 'π'], [/\btheta\b/g, 'θ'], [/\blambda\b/g, 'λ'], [/\bmu\b/g, 'μ'], [/\bomega\b/g, 'ω']];
 export const typed = (s, k) => { let t = String(s ?? ''); if (kind(k)) for (const [a, b] of KEYED) t = t.replace(a, b); return show(t, k); };

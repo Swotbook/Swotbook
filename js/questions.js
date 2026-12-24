@@ -48,6 +48,8 @@ export function questionsFor(id) {
   const from = t => (banks[r.k]?.[t] || []).map((x, i) => ({...x, id:'q:' + t + ':' + i, i})).filter(x => !x.x);   // x: retired
   const built = lent ? lent.flatMap(([t, n]) => from(t).filter(x => !n || n.includes(x.i)).map(x => ({...x, v:''})))
     : from(id).filter(x => !x.v || (HOME[r.k] && (!variant || x.v === variant)));
+  /* Geography's go from short to long, as they do on the paper (an option at a time, until you've chosen yours) */
+  if (r.k === 'ge') { const V = built.map(x => x.v); built.sort((a, b) => V.indexOf(a.v) - V.indexOf(b.v) || a.m - b.m); }
   const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
 }
@@ -100,16 +102,41 @@ export const norm = s => String(s || '')
   .replace(/[½¼¾−–×÷√πθλΩμ°≤≥′’]/g, c => SYM[c])
   .toLowerCase().replace(/(\d)\s+x\s+(?=\d)/g, '$1*').replace(/\s+/g, ' ');
 const STOP = new Set('that this with from have which their there when where will into than then them they what your also more most each such only some very been being because about other these those both does used using uses gives give correct answer mark marks award allow accept ignore state states stated explain explains idea show shown shows must correctly reference named name example e.g. any one two three relevant valid point points level'.split(' '));
+/* Patterns are tried on the answer as typed, and again with its spaces taken out, so that "x = 3", "3 m s^-1" and "run off" match "x=3", "3ms^-1" and "runoff".
+   A word has to match from its beginning: "different" isn't "rent", "unsaturated" isn't "saturated", and letters can't be borrowed from the word next door
+   ("earthquakeS OF The" isn't "soft", "AN ION" isn't "anion"). Formulas run together, so anything with a number or a sign in it, and names like sin and sqrt, can start anywhere.
+   To accept a longer word too, a pattern says so: /(land)?slide/ */
+const LINK = new Set('an the of to is as it or and by at be he we if so'.split(' ')), abc = c => c >= 'a' && c <= 'z';
+const SUMS = /[^a-z\s'’,.-]|^(sqrt|a?sin|a?cos|a?tan|sec|cosec|cot|ln|log|exp|pi|theta|lambda|omega|delta|d[a-z]$)/;
+function finds(re, A) {
+  const starts = (T, i) => !(i && abc(T[i]) && abc(T[i - 1]));
+  let m; re.lastIndex = 0;
+  while ((m = re.exec(A))) { if (starts(A, m.index) || SUMS.test(m[0])) return true; re.lastIndex = m.index + 1; }
+  let C = ''; const at = [];
+  for (let i = 0; i < A.length; i++) if (!/\s/.test(A[i])) { C += A[i]; at.push(i); }
+  const gap = i => i > 0 && at[i] !== at[i - 1] + 1 && abc(C[i]) && abc(C[i - 1]);      // a space between two letters came out just before this one
+  re.lastIndex = 0;
+  while ((m = re.exec(C))) {
+    const from = m.index, to = from + m[0].length; let i = from + 1; while (i < to && !gap(i)) i++;
+    const fresh = starts(C, from) || gap(from);
+    if (i >= to ? fresh || SUMS.test(m[0]) : fresh && !LINK.has(C.slice(from, i)) && (C.slice(from, i) !== 'a' || to >= C.length || !abc(C[to]) || gap(to))) return true;
+    re.lastIndex = from + 1;
+  }
+  return false;
+}
 /* does the answer seem to make this point? A hint for you to check, never the final word */
 export function spotted(point, answer) {
-  const [label, text, match] = point, A = norm(answer), C = A.replace(/\s/g, '');
+  const [label, text, match] = point, A = norm(answer);
   if (!A.trim()) return false;
-  if (match) return [].concat(match).some(r => { try { const re = new RegExp(r, 'i'); return re.test(A) || re.test(C); } catch (e) { return false; } });
+  if (match) return [].concat(match).some(r => { try { return finds(new RegExp(r, 'gi'), A); } catch (e) { return false; } });
   if (/^[MA]\d/.test(label)) return false;      // method and accuracy marks need checking by eye
   const words = [...new Set(norm(text).replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) || [])].filter(w => !STOP.has(w)).map(w => w.slice(0, 5));
-  if (words.length < 2) return words.length === 1 && A.includes(words[0]);
-  return words.filter(w => A.includes(w)).length / words.length >= 0.6;
+  const said = A.match(/[a-z]+/g) || [], has = w => said.some(x => x.startsWith(w));
+  if (words.length < 2) return words.length === 1 && has(words[0]);
+  return words.filter(has).length / words.length >= 0.6;
 }
+/* the points to tick for you to check. A mark for extending a point needs the point as well, so it isn't ticked on its own */
+export const suggest = (q, answer) => q.ms.reduce((L, p) => L.concat(spotted(p, answer) && (!/^Extension\b(?!, or)/.test(p[1]) || !!L[L.length - 1])), []);
 /* a mark scheme pasted from a real paper: one point per line, e.g. "M1 uses the chain rule" or "energy is conserved (1)" */
 export function parseScheme(text) {
   return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
@@ -120,6 +147,9 @@ export function parseScheme(text) {
     return [label, t.trim().slice(0, 400)];
   }).filter(p => p[1]).slice(0, 30);
 }
+/* the level a mark is in: -1 for no marks, null when there's no mark or none of the levels has it. What you saved goes by
+   its mark, not by the level's place in the list, as a question's levels can change */
+export const levelAt = (q, m) => { if (!q.lv || m == null) return null; const i = m <= 0 ? -1 : q.lv.findIndex(([, lo, hi]) => m >= lo && m <= hi); return i < 0 && m > 0 ? null : i; };
 /* the mark: ticked points (capped at the question's total), or the chosen mark for a levels-marked answer */
 export function scoreOf(q, ticks, lmark) {
   if (q.lv) return lmark ?? 0;
