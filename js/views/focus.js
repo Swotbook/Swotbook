@@ -1,12 +1,13 @@
 /* What to revise next, and the focus timer.
    suggestions() puts your topics in order of need. It weighs how you rated each topic, whether it's on a class test this
-   week, how soon it could next come up in an exam (or mock), which subject has had least time this week, flashcards due,
-   and how long it is since you last touched it. A topic no paper still to come can ask about is left out (js/prep.js).
+   week, how soon it could next come up in an exam (or mock), whether it's one of this week's topics and how far its subject is
+   from the grade you're aiming for (js/journey.js), which subject has had least time this week, flashcards due, and how long it
+   is since you last touched it. A topic no paper still to come can ask about is left out (js/prep.js).
    Today's plan (dayplan.js), the calendar's plan, search and your buddy use it.
    The focus timer sits at the top of Today. It counts down, keeps going when you switch tabs or reload (it is
    kept in this browser), and adds itself to your week when it ends. After a full one it offers a 5-minute break,
    which isn't logged. A past paper (js/views/papers.js) is timed the same way, and what it logs is waiting for its mark. */
-import { $, esc, iso, parseISO, addDays, T0, dayDiff, topOffset, emit } from '../util.js';
+import { $, esc, iso, parseISO, addDays, today, T0, dayDiff, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, planTopics, topicRef } from '../course.js';
 import { S, refresh, setStatus, topicLabel, putPrefs, put } from '../store.js';
 import { deck, isDue } from '../srs.js';
@@ -19,6 +20,7 @@ import { openPapers } from './questionbank.js';
 import { logSession } from './today.js';
 import { paperName, paperOf, short, lostOn } from '../papers.js';
 import { testedOn, askedOn, gone } from '../prep.js';
+import { mondayOf, toGo, isGreen } from '../journey.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx, ambient, AMBIENT } from '../sound.js';
 import { common } from '../local.js';
@@ -43,7 +45,7 @@ const CW = {1:[6, 'rated red'], 2:[4, 'rated amber'], 0:[3, 'not started yet'], 
 /* off: days from now, for the calendar's plan, which weighs each day as it will look then */
 export function suggestions(off = 0) {
   if (!KEYS.length) return [];
-  const t = touched(), w = weekSums(), lost = lostOn(), tests = testedOn(off), next = askedOn(off), over = gone(off), near = {};
+  const t = touched(), w = weekSums(), lost = lostOn(), tests = testedOn(off), next = askedOn(off), over = gone(off), near = {}, W = S.prefs.week, week = W?.d === mondayOf(addDays(today(), off)) ? new Set(W.t) : null, far = Object.fromEntries(KEYS.map(k => [k, toGo(k)]));
   for (const [id, x] of Object.entries(next)) { const k = topicRef(id)?.k; if (k && !(near[k] <= x.n)) near[k] = x.n; }
   const first = Object.keys(near).sort((a, b) => near[a] - near[b])[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
@@ -55,6 +57,8 @@ export function suggestions(off = 0) {
     if (y) add(9 - y.n, `${y.t} ${inDays(y.n)}`);
     if (x && x.n <= 60) add(3 - x.n / 20 + (k === first ? 1 : 0), y?.n === x.n ? '' : `${x.p} ${inDays(x.n)}`);
     else if (k === first) add(1, 'your first exam');
+    if (week?.has(id) && !isGreen(id)) add(2.5, 'one of this week’s topics');
+    if (far[k]) add(Math.min(2, far[k]) * .6, far[k] > 1 ? `${far[k]} grades to go` : '');
     if (k === low) add(1.5, 'least revised this week');
     if (due) add(Math.min(2, due / 4), `${plural(due, 'flashcard')} due`);
     /* raw: it cost you marks, and you haven't been back to it since */

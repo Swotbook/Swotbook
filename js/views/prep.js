@@ -10,7 +10,9 @@ import { hasBank, bankReady, loadBank, pickQuestion, questionsFor, yours } from 
 import { prepOf, been, known, weakest, resultOf, isMarked } from '../prep.js';
 import { papersOf, pct } from '../papers.js';
 import { go, setGuard, setNavFor, onEnter } from '../router.js';
-import { notice } from '../xp.js';
+import { celebrate, notice } from '../xp.js';
+import { nowOf } from '../journey.js';
+import { graded } from './goals.js';
 import { confetti } from '../motion.js';
 import { sfx } from '../sound.js';
 import { startSession, startLearn } from './study.js';
@@ -27,7 +29,7 @@ import { logSession } from './today.js';
 import { GRADES } from './papers.js';
 import { load, keep } from '../local.js';
 
-const PK = 'swotbook-prep', SOME = 8, HOME = {today:'Today', plan:'Calendar', exams:'Exams', progress:'Progress'};
+const PK = 'swotbook-prep', SOME = 8, HOME = {today:'Today', plan:'Calendar', exams:'Goals and exams', progress:'Progress'};
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const long = d => parseISO(d).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
@@ -139,9 +141,10 @@ function save(btn) {
   if (none && F.lost.size && !isMarked(resultOf(p.id))) return wait();
   const bad = none || !(s >= 0) ? [none ? 'Add your mark, or tap No mark yet.' : 'Add your mark.', 'prS'] : !(m > 0) ? ['Add how many marks it was out of.', 'prM'] : s > m ? [`Your mark is more than ${m}. Check them both.`, 'prS'] : null;
   if (bad) { $('prE').textContent = bad[0]; $(bad[1]).focus(); return; }
-  const first = !isMarked(resultOf(p.id)), r = record(p, F, s, m); change(p.id, {ask:undefined}); P.f = null; document.activeElement?.blur(); refresh(); sfx('tick');
+  const had = nowOf(p.k)?.g, first = !isMarked(resultOf(p.id)), r = record(p, F, s, m); change(p.id, {ask:undefined}); P.f = null; document.activeElement?.blur(); refresh(); sfx('tick');
   scrollTo({top:0, behavior:'instant'}); $('prT')?.focus({preventScroll:true});
-  if (first) { emit('mock-done', {pct:pct(r), paper:true, test:p.c === 'test'}); const at = $('prBox').querySelector('.pp-r .big'); if (pct(r) >= 70 && at) confetti(at, 24); }
+  const at = $('prBox').querySelector('.pp-r .big'), up = graded(p.k, had, at); celebrate(up);   // has your grade gone up?
+  if (first) { emit('mock-done', {pct:pct(r), paper:true, test:p.c === 'test'}); if (pct(r) >= 70 && at && !up.length) confetti(at, 24); }
 }
 /* no mark yet: keep the topics, and ask again in a few days */
 function wait() {

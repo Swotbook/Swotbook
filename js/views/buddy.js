@@ -32,6 +32,7 @@ import { items, upLabel, long } from './dayplan.js';
 import { openCalendar } from './calendar.js';
 import { openPrep } from './prep.js';
 import { ahead, known } from '../prep.js';
+import { hasAim, thisWeek, toGo, mondayOf } from '../journey.js';
 import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '../pip.js';
 import { askPip, aiMsg } from '../ai.js';
@@ -473,6 +474,10 @@ function insights() {
     const where = R === 1 ? ` (${esc(topicLabel(w.red[0]))})` : w.red.length === R ? `, all in ${name(w.k)}` : w.red.length > R / 2 ? `, most of them in ${name(w.k)}` : '';
     out.push({score:R ? 57 : 45, mood:G > R * 2 ? 'proud' : undefined, html:`<b>${G} of your ${A} topics</b> ${G === 1 ? 'is' : 'are'} green${R ? `, and <b>${R}</b> ${R === 1 ? 'is' : 'are'} still red${where}` : ''}.`, act:R ? reviseTopic(w.red[0]) : null});
   }
+  /* the grades you're aiming for, and this week's topics on the way to them */
+  const wk = hasAim() && thisWeek(), one = KEYS.filter(k => toGo(k) === 1);
+  if (wk?.n && wk.kind === 'topics') out.push(wk.got >= wk.n ? {score:66, mood:'proud', html:`You’ve turned <b>${wk.n === 1 ? 'this week’s topic' : `all ${wk.n} of this week’s topics`}</b> green.`} : {score:58, html:`<b>${wk.got} of this week’s ${plural(wk.n, 'topic')}</b> ${wk.got === 1 ? 'is' : 'are'} green so far.`, act:['See them', () => go('exams')]});
+  if (one.length) out.push({score:53, html:`You’re <b>one grade</b> from your goal in ${one.map(name).join(one.length > 2 ? ', ' : ' and ')}.`});
   /* the next exam, and what's still red on it */
   const nx = nextExam();
   if (nx) {
@@ -755,8 +760,12 @@ function greet() {
   const h = new Date().getHours();
   if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s late.', d:'Sleep is when today’s revision sticks. A good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
   if (!onceToday('greet')) return;
-  const s = summary();
+  const s = summary(), w = hasAim() && mem.week !== mondayOf() && thisWeek();
   if (s.st.n >= 2 && !s.st.on && h >= 18) return say({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', act:'wave', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
+  if (w?.n) {
+    mem.week = mondayOf(); keep();
+    if (w.got < w.n && (new Date().getDay() + 6) % 7 < 3) return say({t:`New week: ${w.kind === 'papers' ? plural(w.n, 'past paper') + ' to do' : plural(w.n, 'topic') + ' to turn green'}.`, d:'They’re on the way to the grades you want.', mood:'happy', act:'wave', ttl:12000, acts:[['Show me', () => go('exams'), 1], ['Later', () => {}]]});
+  }
   say({t:pick(['Hello again!', 'Ready when you are.', 'Good to see you!']), mood:'hi', act:'wave', ttl:2600});
 }
 
@@ -844,6 +853,9 @@ function react(e) {
     lookUnder(m.brk ? 1500 : 250); if (m.brk && !cur && pos !== 'hide') rig.do('stretch');
   } else if (m.kind === 'focus-done') {
     if (m.full) say({t:'Nice work. Have five minutes away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:5000});
+  } else if (m.kind === 'goals-set') {
+    mem.week = mondayOf(); keep();
+    say({t:'Now I know where we’re going.', d:'Each week has a few topics to get you there, and they come up first in your plan.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:7000});
   } else if (m.kind === 'day-done') {
     say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:['flip', 'sparkle'], prio:2});
   } else if (m.kind === 'ev-add' && m.t === 'test') {

@@ -1,4 +1,4 @@
-/* Filling in exam and mock dates from a timetable, on the Exams tab: choose a PDF or a photo of it, or paste it, check what
+/* Filling in exam and mock dates from a timetable, on Goals and exams: choose a PDF or a photo of it, or paste it, check what
    Swotbook found, then save. Exam dates go in S.prefs.exams and mocks go in the calendar (js/events.js). Nothing is saved until
    you've seen it, and saving can be undone.
    PDFs are read on this device (js/readpdf.js), and so are photos (js/ocr.js). The copy inside Claude can't load the photo
@@ -140,7 +140,7 @@ function start() {
   </div>`;
 }
 function draw() { if (I) $('exImp').innerHTML = I.step === 'check' ? check() : start(); }
-/* drawn with the Exams tab. What you're part way through stays as it is, unless you've changed subjects since */
+/* drawn with Goals and exams. What you're part way through stays as it is, unless you've changed subjects since */
 export function renderDates() {
   $('exImp').hidden = !I; if (!I) { $('exImp').innerHTML = ''; return; }
   if (I.r && I.course !== JSON.stringify(course()) && I.read) show(I.read());
@@ -166,7 +166,7 @@ function save() {
   emit('dates-in', {mock, n, plan, all:!mock && EXAMS.every(e => S.prefs.exams[e.id]?.d), days:dayDiff(first)});
 }
 
-/* wired once by the Exams tab: changed(saved) draws it again */
+/* wired once by Goals and exams: changed(saved) draws it again */
 export function initDates(changed) {
   after = changed; const el = $('exImp');
   const tidy = () => { const b = $('xiSave'); b.disabled = !count(); b.textContent = saveText(); };

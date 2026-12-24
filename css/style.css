@@ -131,12 +131,6 @@ details[open]>summary::before{content:'−'}
 .exl .d small,.exl .p small,.exedit small{display:block;font:500 13px/1.35 Inter,sans-serif;color:var(--mut);margin-top:3px}
 .exl .p{font-weight:600}
 .exl .left{font-size:14px;font-weight:600;white-space:nowrap}
-.exl li.next{background:var(--mint2);border-radius:14px;border-bottom-color:transparent;margin:0 -14px;padding-left:14px;padding-right:14px}
-.exl li.next .left{color:var(--ink)}
-.exl li.past{opacity:.5}
-.missing{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px}
-.missing p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
-.missing p>span{display:inline-flex;align-items:center}
 /* exams: date editor */
 .exedit{list-style:none;margin:0;padding:0;display:grid;gap:22px}
 .exg h4{display:flex;align-items:center;margin:0 0 4px}
@@ -2128,7 +2122,6 @@ body.padded #ptCheck{display:none}
 }
 @media(max-width:600px){.qzfoot button{flex:1 1 100%;min-height:52px}}
 @media(max-width:600px){
-  .exl li.next{margin:0 -10px;padding-left:10px;padding-right:10px}
   /* smaller than 16px and an iPhone zooms the page in */
   #impText,#bkText,textarea.code{font-size:16px}
 }
@@ -2352,18 +2345,113 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .ex-tip{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin:0 0 22px}
 .ex-tip>div{flex:1 1 300px}
 .ex-tip p{margin:4px 0 0;font-size:15px;color:var(--mut)}
-.ex-h{margin:22px 0 4px;font-size:18px}
-#exMocks .ex-h:first-child{margin-top:0}
-#exTip[hidden]+#exMocks .ex-h:first-child{margin-top:22px}
+.ex-h{margin:0;font-size:20px}
 .ex-m{min-height:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;white-space:normal}
 .ex-m:hover,li.go:hover .ex-m{background:none;text-decoration:underline;text-underline-offset:3px;filter:none}
 .exl li.go{cursor:pointer}
-.ex-hd{min-height:36px;margin:0 0 4px}
-.ex-hd .ex-h{margin:0!important}
-.ex-hd+.note{margin:0 0 4px;font-size:15px;font-weight:400}
+.ex-hd{min-height:36px;margin:30px 0 10px}
 .exedit{margin-top:14px}
 .xi-l{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
-.ex-more{margin:18px 0 0}
+/* your goals: a row for each subject, with the grades from E to A* as a line */
+.gl ul{display:grid;gap:4px;margin:0 -10px;padding:0;list-style:none}
+.gl .td-h{margin-bottom:8px}
+.gl-r,.gl-r:hover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;min-height:0;padding:8px 10px 10px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left;filter:none}
+.gl-r:hover{background:var(--card2)}
+.gl-n{display:flex;align-items:center;font-weight:600}
+.gl-m{color:var(--mut);font-size:14px}
+.gl-m .lk{color:var(--ink);font-size:14px}
+.gl-s{position:relative;grid-column:1/-1;display:block;height:32px;margin:0 16px}
+.gl-s::before,.gl-s>i{content:"";position:absolute;top:50%;height:3px;border-radius:2px;transform:translateY(-50%)}
+.gl-s::before{left:0;right:0;background:var(--line)}
+.gl-s>.gl-t{width:24px;height:20px;margin-left:-12px;border-radius:0;background:var(--card);color:var(--mut);font:500 13px/20px Inter,system-ui,sans-serif;text-align:center}
+.gl-r:hover .gl-t{background:var(--card2)}
+.gl-s>.gl-w{background:var(--c)}
+.gl-s>.gl-g{background:color-mix(in srgb,var(--c) 40%,var(--card))}
+.gl-s b{position:absolute;top:0;display:grid;place-items:center;width:32px;height:32px;margin-left:-16px;border-radius:50%;font-size:15px;font-weight:700;line-height:1}
+.gl-o{background:var(--c);color:var(--on-c)}
+.gl-a{border:2px solid var(--c);background:var(--card)}
+.gl-r:hover .gl-a{background:var(--card2)}
+@media(min-width:760px){.gl-r,.gl-r:hover{grid-template-columns:9em minmax(0,1fr) 7.5em;align-items:center;gap:20px;padding:7px 10px}.gl-s{grid-area:1/2;margin:0 16px}.gl-m{text-align:right}}
+/* setting them: a row of grades for each subject */
+.gls .ad-body{gap:22px}
+.gl-q{display:grid;gap:9px}
+.gl-q .ad-l{display:flex;align-items:center;gap:0}
+.gl-q .ad-l em{margin-left:auto;padding-left:12px;font-style:normal;font-weight:400;color:var(--mut);text-align:right}
+.gl-p{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.gl-p button,.gl-p button:hover{min-height:44px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font-size:16px;font-weight:600;filter:none}
+.gl-p button:hover{background:var(--card2)}
+.gl-p button[aria-pressed=true]{border-color:var(--c);background:var(--c);color:var(--on-c)}
+.gl-h .dkrow{padding-left:0;padding-right:0}
+.gl-b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,var(--card));font-size:15px;font-weight:700}
+.gl-off .lk{margin-left:4px}
+/* one line about them in This week, on Today */
+.td-gl{display:flex;align-items:center;gap:0;margin:14px -20px -10px;padding:6px 10px 0;border-top:1px solid var(--line)}
+.td-gl .hicon,.td-gl .hicon:hover{width:40px;height:40px;background:none}
+.td-gl .hicon svg{width:16px;height:16px;stroke:var(--mut)}
+.td-gl .dkrow,.td-gl .dkrow:hover{flex:1;width:auto;min-height:44px;font-size:15px}
+.td-gl .dkrow>svg:first-child{flex:none;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gr-ask{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 0;font-size:15px}
+.gr-ask .dot{margin-right:8px}
+/* the journey: a line down the page with a stop for each thing on it */
+.jn-sum{display:flex;align-items:center;gap:16px;margin:0 0 14px}
+.jn-sum p{flex:none;margin:0;font-size:15px;color:var(--mut)}
+.jn-sum b{font-weight:600;color:var(--ink)}
+.jn-sum .fc-bar{--c:var(--tint);flex:1}
+.jn{position:relative}
+.jn li{grid-template-columns:2.4em 12px minmax(0,1fr) auto;gap:14px;padding:9px 0;border:0}
+.jn .jn-n{position:relative;align-self:stretch}
+.jn .jn-n::before{content:"";position:absolute;left:5px;top:-9px;bottom:-9px;width:2px;background:var(--line)}
+.jn .jn-n::after{content:"";position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--bg)}
+.jn li.past .jn-n::before{background:var(--tint)}
+.jn li.sat{opacity:.55}
+.jn li.cp .jn-n::after{width:8px;height:8px;left:2px;margin-top:-4px;background:var(--bg);border:2px solid var(--tint);box-sizing:content-box;margin-left:-2px;margin-top:-6px}
+.jn li.cp .p,.jn li.cp .d{font-weight:500}
+.jn .d b{display:block;font-size:18px;line-height:1.3}
+.jn-got{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-size:16px}
+.jn-got>span{display:inline-flex;align-items:center;gap:0 .35em}
+.jn-got .sw{margin-right:4px}
+.jn li.jn-y{padding:4px 0}
+.jn-y>span:first-child{text-align:center;font-size:14px;font-weight:600;color:var(--mut)}
+.jn .jn-y .jn-n{min-height:20px}
+.jn .jn-y .jn-n::after{display:none}
+.jn li.end{align-items:start}
+.jn li.end .jn-n::before{bottom:auto;height:24px}
+.jn li.end .jn-n::after{top:16px}
+.jn li.end .jn-n::after{width:16px;height:16px;left:-2px;margin-top:-8px;background:var(--tint)}
+.jn-aim{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:15px;font-weight:500}
+.jn-aim>span{display:flex;align-items:center;gap:8px}
+.jn-aim .gl-a{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:700;line-height:1}
+.jn-aim .gl-a.ok{background:var(--c);color:var(--on-c)}
+.jn-g{display:inline-block;min-width:1.7em;margin-left:8px;padding:2px 6px;border-radius:6px;background:var(--card2);text-align:center;font-weight:600}
+.jn .jn-now,.jn .jn-miss{display:block;padding:10px 0;position:relative}
+.jn .jn-more{display:block;padding:0 0 4px calc(2.4em + 40px)}
+.jn-more .lk{min-height:36px;color:var(--mut);font-size:14px;font-weight:500}
+.jn-now .panel,.jn-miss .panel{position:relative}
+.jn-now .panel{border-color:color-mix(in srgb,var(--tint) 45%,var(--line));background:color-mix(in srgb,var(--tint) 6%,var(--card))}
+.jn-now .td-h{align-items:baseline;margin-bottom:6px}
+.jn-now .td-h h3{font-size:19px}
+.jn-of{margin:0;font-size:15px;color:var(--mut)}
+.jn-of b{color:var(--ink);font-weight:600}
+.jn-now .note{font-size:14.5px;font-weight:400;line-height:1.45}
+.jn-now .row{margin-top:14px}
+.jw-l{margin:0 -8px;padding:0;list-style:none}
+.jn .jw-l li{display:flex;align-items:center;gap:0;padding:0}
+.jw-s,.jw-s:hover{flex:none;width:40px;height:44px;border-radius:var(--r-sm);background:transparent;color:var(--mut)}
+.jw-s:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.jw-s svg{width:18px;height:18px}
+.jw,.jw:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink);font-size:16px;font-weight:500;text-align:left;white-space:normal;filter:none}
+.jw:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.jw-c{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--c);border-radius:50%}
+.jw-c svg{width:16px;height:16px;fill:none;stroke:var(--on-c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.jw.on .jw-c{background:var(--c)}
+.jw.on .jw-t{color:var(--mut)}
+.jw-t{flex:1;min-width:0;line-height:1.3}
+.jw-r{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mut)}
+.jw-r .dot{width:8px;height:8px;border-width:0}
+.jn-miss .panel{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.jn-miss .panel>div:first-child{flex:1 1 300px}
+.jn-miss p{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;font-size:14.5px;color:var(--mut)}
+.jn-miss p>span{display:inline-flex;align-items:center}
 .xi-l li{display:grid;grid-template-columns:auto minmax(0,1fr) 10.5em 7.5em;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .xi-l li>input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;cursor:pointer}
 .xi-n b{display:block;font-weight:600}

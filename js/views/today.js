@@ -11,6 +11,7 @@ import { openAdd } from './add.js';
 import { openItem } from './prep.js';
 import { ticking } from './focus.js';
 import { openPapers } from './questionbank.js';
+import { goalRow } from './goals.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${esc(SUBJ[k].name)}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -32,7 +33,7 @@ export function renderHeader() {
   const nx = nextExam(), set = examList().filter(e => e.d).length;
   if (nx) { const n = dayDiff(nx.d), t = `${SUBJ[nx.k].name} ${nx.p.split(':')[0]}`; $('kExam').textContent = n > 1 ? n + ' days' : n ? 'Tomorrow' : 'Today'; $('kExamSub').textContent = n > 1 ? 'to ' + t : t; }
   else if (set) { $('kExam').textContent = 'Done'; $('kExamSub').textContent = 'all exams finished'; }
-  else { $('kExam').textContent = '–'; $('kExamSub').textContent = 'add dates in Exams'; }
+  else { $('kExam').textContent = '–'; $('kExamSub').textContent = 'add your dates'; }
 }
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -46,7 +47,7 @@ export function renderToday() {
   const w = weekOf(), t = weekTarget(), day = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...day), low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : '';
   $('tWeek').innerHTML = `<p class="td-big"><b>${hrs(w.all)}</b>${t ? ` of ${t}h` : ' revised'}${t && w.all / 60 >= t ? ', target met' : ''}</p>
     <div class="td-days${w.all ? '' : ' nil'}" role="img" aria-label="Revision each day: ${DAYS.map((d, i) => `${d} ${hrs(day[i])}`).join(', ')}">${DAYS.map((d, i) => `<span class="${w.days[i] === T0() ? 'now' : w.days[i] > T0() ? 'fut' : ''}" title="${d}: ${hrs(day[i])}"><i style="height:${day[i] ? Math.max(8, day[i] / max * 100) : 0}%"></i><small>${d[0]}</small></span>`).join('')}</div>
-    <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>`;
+    <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>${goalRow()}`;
 }
 
 /* homework ticked off: a check and a little burst, then the row leaves */

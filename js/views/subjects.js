@@ -3,7 +3,10 @@
    changed on the Flashcards tab (js/views/deckpage.js). */
 import { $, esc, T0, centre } from '../util.js';
 import { SUBJ, KEYS, SPECS, PMT, CONF, HOME, BASE, topicRef, topicGroups, myTopics } from '../course.js';
-import { S, putConf, putSrs, putPrefs, refresh, topicLabel } from '../store.js';
+import { S, putSrs, putPrefs, refresh, topicLabel } from '../store.js';
+import { rate } from '../journey.js';
+import { greened } from './goals.js';
+import { sfx } from '../sound.js';
 import { deck, allCards, learned, isDue, isNew, queueSize, short } from '../srs.js';
 import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards, startCheck, checkTopics } from './quiz.js';
@@ -120,7 +123,7 @@ export function initSubjects() {
   D.addEventListener('input', e => { if (e.target.id === 'bText' && blurt) blurt.text = e.target.value; });
   D.addEventListener('click', e => {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
-    if (cf) { const v = +cf.dataset.cf; S.conf = {...S.conf, [lTopic]:v}; if (!v) delete S.conf[lTopic]; putConf(); redraw(); }
+    if (cf) { const v = +cf.dataset.cf, was = S.conf[lTopic]; rate({[lTopic]:v}); redraw(); if (v === 3 && was !== 3) greened(lTopic, D.querySelector('[data-cf="3"]')); else sfx('tap'); }
     else if (t.dataset.step) deckSteps(lTopic, 'subjects')[+t.dataset.step]?.[1]();
     else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);

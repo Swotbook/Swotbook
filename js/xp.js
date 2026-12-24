@@ -10,6 +10,7 @@ import { allCards, learned } from './srs.js';
 import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
 import { sfx } from './sound.js';
 import { load, keep } from './local.js';
+import { reached } from './journey.js';
 
 export const fmt = n => Math.round(n).toLocaleString('en-GB');
 
@@ -121,6 +122,7 @@ const BADGES = [
   ['green1', 'Going green', 'Rate a topic green', 'topics', 1, c => c.green],
   ['mapped', 'Mapped out', 'Rate every topic in one subject', 'topics', 1, c => c.mapped],
   ['allGreen', 'Nailed it', 'Every topic in a subject rated green', 'topics', 1, c => c.allGreen],
+  ['grade1', 'Made the grade', 'Reach a grade you’re aiming for', 'goal', 1, c => c.grade],
   ['hw10', 'On it', 'Tick off 10 homework tasks', 'hw', 10, c => c.hw],
 ];
 function counts(s) {
@@ -133,7 +135,7 @@ function counts(s) {
     focusN:focus.length, focusMins:focus.reduce((a, x) => a + (+x.mins || 0), 0),
     green:Object.values(S.conf).filter(v => v === 3).length,
     mapped:lists.filter(L => L.every(id => S.conf[id])).length, allGreen:lists.filter(L => L.every(id => S.conf[id] === 3)).length,
-    hw:S.hw.filter(h => h.done).length,
+    grade:KEYS.filter(reached).length, hw:S.hw.filter(h => h.done).length,
   };
 }
 /* once earned, a badge stays, even if (say) a topic is later rated amber again */
@@ -189,13 +191,20 @@ function floatXP(n, at) {
 }
 const onScreen = el => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
 
-/* call after saving something that earned XP, with xpNow() from just before, and the button pressed */
-export function gain(b, at) {
+/* says what's worth celebrating, [[kind, words], …]: your study buddy does, or toasts while it's off or you're part way through something */
+export function celebrate(msgs) {
+  if (!msgs.length) return;
+  setTimeout(() => sfx(msgs.some(([k]) => k === 'level') ? 'level' : 'goal'), 250);
+  if (speaker?.(msgs)) return;
+  msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
+}
+/* call after saving something that earned XP, with xpNow() from just before, and the button pressed. more: anything else to celebrate */
+export function gain(b, at, more = []) {
   const s = summary(), n = s.total - b.total;
   renderXPHeader(s); animateCounts(document.querySelector('.side .kpis'));
-  if (n <= 0) return;
+  if (n <= 0) return celebrate(more);
   floatXP(n, at);
-  const g = goal(), msgs = [];
+  const g = goal(), msgs = [...more];
   if (b.today < g && s.today >= g) { msgs.push(['goal', `Daily goal done: ${fmt(s.today)} XP today.`]); confetti(onScreen($('kRingSvg')) ? $('kRingSvg') : at, 24); }
   if (s.lv > b.lv) msgs.push(['level', `Level ${s.lv}! ${fmt(s.total)} XP so far.`]);
   if (!b.on && s.st.on) {
@@ -210,9 +219,7 @@ export function gain(b, at) {
     if (fresh.length === 1) msgs.push([fresh[0].kind, `New badge: ${fresh[0].name}. ${fresh[0].what}.`]);
     else if (fresh.length) { const n = fresh.map(x => x.name), more = n.length > 3 ? [n.length - 2 + ' more'] : n.splice(-1); msgs.push([fresh[0].kind, `${fresh.length} new badges: ${n.slice(0, 2).join(', ')} and ${more[0]}.`]); }
   }
-  if (msgs.length) setTimeout(() => sfx(msgs.some(([k]) => k === 'level') ? 'level' : 'goal'), 250);
-  if (msgs.length && speaker?.(msgs)) return;
-  msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
+  celebrate(msgs);
 }
 
 /* ---------- the header: today's XP against your goal, and your streak ---------- */

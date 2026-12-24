@@ -3,7 +3,9 @@
    The question, the answer lines and the mark sheet are shared with mini mocks (js/views/mock.js). */
 import { $, esc, T0, uid, topOffset, emit } from '../util.js';
 import { SUBJ, topicRef } from '../course.js';
-import { S, put, putConf, putPrefs, refresh, topicLabel } from '../store.js';
+import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
+import { rate } from '../journey.js';
+import { greened } from './goals.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, spotted, scoreOf, attemptsOf, ago, WEAK } from '../questions.js';
 import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
@@ -360,7 +362,7 @@ export function initExam() {
     else if (b.dataset.mkcard != null) makeCard(X.q, X.look && X.state === 'look' ? X.look : X.saved, () => { if (X?.state === 'done' || X?.state === 'look') { const y = scrollY; render(); window.scrollTo(0, y); } });
     else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
-    else if (b.dataset.xcf) { S.conf = {...S.conf, [X.q.topic]:+b.dataset.xcf}; putConf(); refresh(); render(); }
+    else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id, box.querySelector('[data-xcf="3"]')); else sfx('tap'); }
     else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor(X.q.k, X.q.m, mode()); X.used = 0; render(); toTop(); }
     else if (b.id === 'xOn') carryOn();
     else if (b.id === 'xBack' || b.id === 'xQuit' || b.id === 'xExit') leave();

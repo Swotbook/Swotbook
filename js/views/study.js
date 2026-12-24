@@ -10,6 +10,8 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { confetti, reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
 import { nextButton } from './dayplan.js';
+import { greenAsk } from './goals.js';
+import { known } from '../prep.js';
 import { withWrong, optionsFor, choices } from './quiz.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
@@ -219,7 +221,8 @@ function endSession() {
   $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
   $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` · ${mins} min` : ''} · +${xp} XP`;
   const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
-  $('dWeak').innerHTML = miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '';
+  const one = /^\w:([^,]+)$/.exec(sc)?.[1], k1 = one && known([one]);
+  $('dWeak').innerHTML = greenAsk(one, k1?.n > 0 && k1.l / k1.n >= .8 && pct >= 80) + (miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '');
   /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
   const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
   const nw = deckOnly ? Math.min(BATCH, newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10);

@@ -11,7 +11,9 @@ import { seriesOf, seriesName, papersOf, paperOf, short, about, minsOf, long, pa
 import { logSession } from './today.js';
 import { startFocus, carryOn, timing, timerRun } from './focus.js';
 import { plural } from './deckpage.js';
-import { xpNow, gain, notice } from '../xp.js';
+import { xpNow, gain, celebrate, notice } from '../xp.js';
+import { nowOf } from '../journey.js';
+import { graded, boundsLink } from './goals.js';
 import { confetti } from '../motion.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -82,6 +84,7 @@ function form(p) {
     <label>Grade (optional)<select id="pfG" data-f="g"><option value="">Not sure</option>${GRADES.map(g => `<option${F.g === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
     <label>Date<input id="pfD" data-f="d" type="date" max="${T0()}" value="${esc(F.d)}"></label>
     ${timed ? '' : len ? `<label class="lchk full"><input type="checkbox" id="pfC" ${F.c ? 'checked' : ''}><span>Add its ${long(len)} to my revision time</span></label>` : `<label>Minutes (optional)<input id="pfW" data-f="w" type="number" inputmode="numeric" min="0" max="600" value="${esc(F.w)}"></label>`}
+    ${e && !e.old && boundsLink(e.k) ? `<p class="note full">Not sure of the grade? Look up ${boundsLink(e.k)}</p>` : ''}
     <p class="note full pp-err" id="pfE" role="alert">${esc(p.err || '')}</p>
     <div class="row full"><button type="submit">Save</button>${timed && !edit && len > +was.mins && was.date === T0() ? '<button type="button" class="ghost" data-pc="carry">Carry on timing</button>' : ''}${p.f.shown ? '<button type="button" class="ghost" data-pc="stop">Cancel</button>' : ''}${edit ? '<button type="button" class="ghost dk-del" data-pc="del">Delete</button>' : ''}</div></form>`;
 }
@@ -116,7 +119,7 @@ function save(p, btn) {
   const F = p.f, e = p.e && paperOf(p.e), was = F.id && S.sess.find(s => s.id === F.id), s = parseFloat(F.s), m = parseFloat(F.m), k = was?.subj || subjOf(p) || p.k;
   const bad = !p.e && (!was || was.pp?.n) && !String(F.n).trim() ? ['Give it a name, like November mock.', 'pfN'] : !(s >= 0) ? ['Add your mark.', 'pfS'] : !(m > 0) ? ['Add how many marks it’s out of.', 'pfM'] : s > m ? [`Your mark is more than ${m}. Check them both.`, 'pfS'] : !/^\d{4}-\d\d-\d\d$/.test(F.d) || F.d > T0() ? ['Choose the day you did it.', 'pfD'] : null;
   if (bad) { p.err = bad[0]; $('pfE').textContent = bad[0]; const el = $(bad[1]); el?.focus(); return; }
-  const b = xpNow(), len = e ? minsOf(e, p.y, extra()) : 0, timed = was?.kind === 'Focus timer', mins = timed ? +was.mins : len ? (F.c ? (+was?.mins || len) : 0) : Math.max(0, Math.round(+F.w || 0));
+  const had = nowOf(k)?.g, b = xpNow(), len = e ? minsOf(e, p.y, extra()) : 0, timed = was?.kind === 'Focus timer', mins = timed ? +was.mins : len ? (F.c ? (+was?.mins || len) : 0) : Math.max(0, Math.round(+F.w || 0));
   const o = {score:s, outOf:m, date:F.d, mins, g:F.g || undefined, pp:p.e ? {e:p.e, y:p.y} : String(F.n).trim() ? {n:String(F.n).trim().slice(0, 60)} : was?.pp};
   let r;
   if (was) { r = {...was, ...o}; S.sess = S.sess.map(x => x === was ? r : x); put('s-' + r.id, r); }
@@ -124,7 +127,8 @@ function save(p, btn) {
   const first = !was || !(was.outOf > 0);
   p.f = null; p.err = ''; p.pick = undefined; if (!p.e) { p.id = r.id; p.fresh = false; }
   refresh(); X.redraw(); scrollTo({top:0, behavior:'instant'}); $('qgTitle')?.focus({preventScroll:true});
-  if (first) { const at = $('p-questions').querySelector('.pp-r .big'); gain(b, at || btn); emit('mock-done', {pct:pct(r), paper:true}); if (pct(r) >= 70 && at) confetti(at, 24); }
+  const at = $('p-questions').querySelector('.pp-r .big'), up = graded(k, had, at);   // has your grade gone up?
+  if (!first) celebrate(up); else { gain(b, at || btn, up); emit('mock-done', {pct:pct(r), paper:true}); if (pct(r) >= 70 && at && !up.length) confetti(at, 24); }
 }
 const change = (r, o) => { const n = {...r, ...o}; S.sess = S.sess.map(x => x === r ? n : x); put('s-' + n.id, n); return n; };
 

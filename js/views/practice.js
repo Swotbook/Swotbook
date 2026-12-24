@@ -14,6 +14,7 @@ import { questionsFor, nextIn, loadBank, bankReady } from '../questions.js';
 import { canPractise, hasPractice, practiceReady, loadPractice, kindsFor, kindBy, make, mark, reading, answerOf, past, stateOf, pickKind, pickTopic, taught } from '../practice.js';
 import { show, lines } from '../maths.js';
 import { nextButton } from './dayplan.js';
+import { greenAsk } from './goals.js';
 import { logTime } from './today.js';
 import { openQuestion } from './exam.js';
 import { ofYear } from './years.js';
@@ -173,7 +174,7 @@ function result() {
   return `<div class="qcard qz qzend" tabindex="-1"><p class="qzeye">${A.only ? esc(A.L[0].name) : t ? esc(topicLabel(t)) : 'Set done'}</p><h2 id="qzScore">${ok} out of ${n}</h2>
       ${A.z.x ? `<p class="meta">+${fmt(A.z.x)} XP${A.best > 1 ? ` · ${A.best} in a row right first time` : ''}</p>` : ''}
       ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="ptMore">${SET} more</button>${xq ? '<button type="button" class="ghost" id="ptExam">Exam question</button>' : ''}<button type="button" class="ghost" id="ptDone">Done</button></div>
-      <div class="block"><h4>What you practised</h4><ul class="dk-list pt-list">${rows.map(({x, i, vs}) => `<li><button type="button" class="dkrow" data-one="${i}">${face(['weak', 'mid', 'ok'][x.v])}<span class="dk-t">${esc(x.name)}${t ? '' : `<em>${esc(topicLabel(x.topic))}</em>`}</span><span class="dk-m">${vs.length > 1 ? `${vs.filter(Boolean).length} of ${vs.length}` : ['Not yet', 'With help', 'First time'][x.v]}</span>${CHEV}</button></li>`).join('')}</ul></div></div>`;
+      ${greenAsk(t, !A.only && n >= SET && A.L.filter(x => x.v > 1).length / n >= .8)}<div class="block"><h4>What you practised</h4><ul class="dk-list pt-list">${rows.map(({x, i, vs}) => `<li><button type="button" class="dkrow" data-one="${i}">${face(['weak', 'mid', 'ok'][x.v])}<span class="dk-t">${esc(x.name)}${t ? '' : `<em>${esc(topicLabel(x.topic))}</em>`}</span><span class="dk-m">${vs.length > 1 ? `${vs.filter(Boolean).length} of ${vs.length}` : ['Not yet', 'With help', 'First time'][x.v]}</span>${CHEV}</button></li>`).join('')}</ul></div></div>`;
 }
 /* how a skill is going: not tried, not yet, getting there, secure */
 const face = st => `<span class="pt-f ${st}" aria-hidden="true">${st === 'ok' ? TICK : ''}</span>`;

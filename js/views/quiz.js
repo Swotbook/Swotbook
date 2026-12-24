@@ -12,7 +12,9 @@
    you've set yourself is never changed, and the check doesn't touch flashcard scheduling. */
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef, nextYear, notYet } from '../course.js';
-import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
+import { S, put, putSrs, putPrefs, refresh, topicLabel } from '../store.js';
+import { rate } from '../journey.js';
+import { greenAsk } from './goals.js';
 import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, brief as ans, joins, forNow } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
@@ -111,7 +113,7 @@ function newCheck(sc, from) {
 function rateTopic(id, v) {
   if (S.conf[id]) return;
   Q.rated[id] = v;
-  if (v) { S.conf = {...S.conf, [id]:v}; putConf(); }
+  if (v) rate({[id]:v});
   else { S.prefs.later = {...S.prefs.later, [id]:T0()}; putPrefs(); }
 }
 
@@ -177,12 +179,12 @@ function render() {
     return;
   }
   if (Q.end) {
-    const n = Q.list.length, z = Q.z, on = Q.from === 'today' ? nextButton() : '', go1 = on.startsWith('<button');
+    const n = Q.list.length, z = Q.z, on = Q.from === 'today' ? nextButton() : '', go1 = on.startsWith('<button'), one = /^[td]:([^,]+)$/.exec(Q.sc)?.[1];
     box.style.setProperty('--c', 'var(--amb)');
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
       ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button></div>
-      ${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${lines(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+      ${greenAsk(one, n >= 5 && Q.ok / n >= .8)}${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${lines(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
     (box.querySelector('.dp-next') || $('qzAgain')).focus({preventScroll:true});
     return;
   }

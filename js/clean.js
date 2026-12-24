@@ -14,6 +14,7 @@ const clock = v => typeof v === 'string' && /^(?:\d\d?:\d\d|AM|PM)?$/.test(v) ? 
 const num = v => v !== null && v !== '' && typeof v !== 'object' && typeof v !== 'boolean' && isFinite(v) ? +v : undefined;
 const yes = v => !!v;
 const text = max => v => typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : undefined;
+const GRADES = ['A*', 'A', 'B', 'C', 'D', 'E', 'U'], grade = v => GRADES.includes(v) ? v : undefined;
 const list = f => v => Array.isArray(v) ? v.map(f).filter(x => x !== undefined) : undefined;
 const either = (...F) => v => { for (const f of F) { const x = f(v); if (x !== undefined) return x; } };
 /* an object with these fields. need: the ones it can't do without */
@@ -55,6 +56,8 @@ const PREFS = {
   choice:v => { const o = {}; if (plain(v)) for (const [k, x] of Object.entries(v)) if (typeof x === 'string' && !(k in {})) o[k] = x.slice(0, 200); return o; },
   exams:map(exam), later:map(day), paper:map(yes), look:map(either(num, code)),
   course:v => { if (!plain(v)) return undefined; const o = {}; for (const [k, x] of Object.entries(v)) if (/^[a-z][\w-]*$/i.test(k) && !(k in {})) { const y = plain(x) ? obj({n:text(80), c:num, ex:num}, ['n'])(x) : id(x); if (y) o[k] = y; } return o; },
+  aim:map(grade), aims:code, why:text(80), went:map(day), week:obj({d:day, t:list(id), x:list(id)}, ['d', 't']),
+  grades:map(v => list(x => Array.isArray(x) && day(x[0]) && grade(x[1]) ? [x[0], x[1]] : undefined)(v)),
   plan:obj({wk:num, we:num, wkAt:clock, weAt:clock, len:num, off:list(num), wks:num, made:day, days:list(obj({d:day, b:list(session), ex:list(text(200)), o:code}, ['d']))}),
 };
 /* one setting, by name */

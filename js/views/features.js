@@ -22,6 +22,8 @@ import { buddyOn, summonBuddy } from './buddy.js';
 import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 import { openAdd } from './add.js';
+import { openGoals } from './goals.js';
+import { hasAim } from '../journey.js';
 import { openItem } from './prep.js';
 import { openDates } from './filldates.js';
 import { openOptions } from './welcome.js';
@@ -32,6 +34,7 @@ const web = () => !window.claude;
 /* [title, what it does, where it goes, when it shows] */
 const LIST = () => [
   ['Plan your revision', [
+    ['Goal grades', 'Set a target grade for each subject and add the ones you’re getting now, from a mock, a test or your predicted grades. See how far there is to go.', 'aims'],
     ['Today’s plan', 'A short list for the day: flashcards, a topic, an exam question and any homework due, with a mini mock or a past paper at the weekend. It ticks itself off as you go.', 'today'],
     ['Revision calendar', 'Your month at a glance: exams, mocks, deadlines, homework, and the revision planned and done each day.', 'plan'],
     ['Revision plan', 'One, two or four weeks of sessions made from your free time, weakest topics and exam dates. It works around busy days and holidays.', 'plan'],
@@ -42,6 +45,7 @@ const LIST = () => [
     ['Focus timer', '15 to 60 minutes on one topic, then a five-minute break. It keeps going if you switch tabs and logs itself when it ends.', 'today'],
     ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
     ['Homework list', 'Everything you’ve got to hand in. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
+    ['Your journey', 'A timeline from now to results day: this week’s topics, your tests and mocks, how far to have got by the end of each month, and every exam.', 'exams'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
     ['Fill in dates from a timetable', 'Choose the PDF or a photo of your exam or mock timetable, or paste it. Your dates fill themselves in for you to check.', 'dates'],
   ]],
@@ -85,7 +89,7 @@ const LIST = () => [
   ['See your progress', [
     ['Confidence ratings', 'Red, amber or green for every topic on your specification.', 'subjects'],
     ['XP, levels and streaks', 'XP for every kind of revision, a daily goal, and a streak with rest days you earn.', 'progress'],
-    ['Badges', '23 badges to earn.', 'progress'],
+    ['Badges', '24 badges to earn.', 'progress'],
     ['Revision history', 'Your last 15 weeks of revision, day by day.', 'progress'],
     ['Weekly hours', 'Hours on each subject, week by week, against your target.', 'progress'],
     ['Flashcards coming back', 'How many cards are due each day for the next week.', 'progress'],
@@ -97,7 +101,7 @@ const LIST = () => [
     ['Buddy outfits', 'Level up to unlock a graduation cap, glasses, headphones and more for your buddy.', 'wear'],
     ['Sounds', 'Little sounds for right and wrong answers, card flips, levels and Pip. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
-    ['Goals', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
+    ['Targets and timers', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],
     ['Subjects and exam boards', 'Maths, Physics, Chemistry, Biology, Geography and Psychology, for AQA, Edexcel and OCR, or add your own: History, Economics, anything.', 'mysubj'],
     ['Your options', 'Coasts or glaciers, Astrophysics or Electronics: say which ones your school teaches, and your cards and questions match.', 'opts', () => optionTopics().length > 0],
   ]],
@@ -120,6 +124,7 @@ const AT = {
   addtest: () => openAdd({t:'test', kinds:'some'}),
   addev: () => openAdd({t:'mock', kinds:'all'}),
   dates: () => openDates(),
+  aims: () => { go('exams'); if (!hasAim()) openGoals(); },
   opts: () => openOptions(document.body.dataset.tab),
   check: () => startCheck('mix', 'today'),
   newdeck: () => openCards('new'),
@@ -191,7 +196,7 @@ function results(words, raw) {
   const qs = [];
   for (const k of KEYS) if (!hasBank(k) || bankReady(k)) for (const id of topicGroups(k).flatMap(p => p.ids)) for (const x of questionsFor(id)) if (has(x.q, words)) qs.push(x);
   const qRows = qs.slice(0, 5).map(x => row('q', act(() => openQuestion(x.id, 'questions')), mark(x.q, words, 110, x.k), `${esc(SUBJ[x.k].name)} · ${esc(placeOf(x))} · ${x.m} mark${x.m === 1 ? '' : 's'}`, ` style="--c:var(--${x.k})"`));
-  const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).slice(0, 6)
+  const tools = LIST().flatMap(([, items]) => items).filter(([a, b, to, when]) => to && (!when || when()) && has(a + ' ' + b, words)).sort((x, y) => has(y[0], words) - has(x[0], words)).slice(0, 6)   // what it's called counts for more than what it does
     .map(([a, b, to]) => row('tool', act(AT[to] || (() => go(to))), mark(a, words), mark(b, words, 90)));
   const hws = S.hw.filter(h => !h.done && has(h.title + ' homework ' + (SUBJ[h.subj]?.name || ''), words)).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4)
     .map(h => row('tool', act(() => openAdd({id:h.id})), mark(h.title, words), esc(['Homework', 'due ' + parseISO(h.due).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})].join(' · ')), SUBJ[h.subj] ? ` style="--c:var(--${h.subj})"` : ''));
