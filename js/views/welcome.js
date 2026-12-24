@@ -65,12 +65,12 @@ const SHOT = () => `<div class="lp-shot" aria-hidden="true">
   <div class="lpa-pip"><span class="lpa-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
 </div>`;
 
-const FEATS = [
+const FEATS = () => [
   ['cards', 'Flashcards that time themselves', `A deck for every topic, each card coming back just before you’d forget it. Make your own decks, or start from over ${CARDS} cards already written for your specs.`],
-  ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes, so you learn where the marks go. For all six subjects.`],
-  ['spec', 'Every topic on your spec', 'Rate each topic red, amber or green. Swotbook suggests what to revise next, starting with your weakest.'],
-  ['plan', 'A calendar that plans itself', 'Say when you’re free and it plans your revision around your exams, mocks and busy days, weakest topics first.'],
-  ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal make a little revision every day easy to keep up.'],
+  ['exam', 'Exam-style questions', `Over ${QS} timed questions in the style of the papers, with mark schemes. Maths and the sciences have endless quick practice too, with every step worked out.`],
+  ['spec', 'A route to your grades', 'Say what you’re aiming for. See where you are now, topic by topic, and what to work on each week to get there.'],
+  ['plan', 'A plan that fits around school', 'It works around your exams, mocks and busy days. Add your timetable, and each day’s lessons get a quick recap that evening.'],
+  ['quiz', 'Quick quizzes and streaks', 'Ten-question rounds, XP, levels and a daily goal' + (inClaude() ? ' make a little revision every day easy to keep up.' : '. Then send a friend the same questions and see if they can beat you.')],
   ['scan', 'Your own decks in seconds', 'Type cards, paste them in, photograph your notes, or start from a YouTube video. They work for any subject, even one that isn’t listed.'],
 ];
 const FAQ = () => {
@@ -121,7 +121,7 @@ function intro() {
   <section class="lp-sec" id="lp-features"><div class="lp-in">
     <p class="lp-eye">Features</p>
     <h2>Everything you need to revise, in one place</h2>
-    <div class="lp-grid">${FEATS.map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi">${ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+    <div class="lp-grid">${FEATS().map(([k, t, d]) => `<div class="lp-feat"><span class="lp-fi">${ico(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
   </div></section>
 
   <section class="lp-sec lp-bud" id="lp-buddy"><div class="lp-in"><div class="lp-pets">

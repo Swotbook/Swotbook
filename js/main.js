@@ -38,6 +38,7 @@ import { renderQs, initQs } from './views/questionbank.js';
 import { renderPlan, initPlan } from './views/timetable.js';
 import { renderCal, initCal } from './views/calendar.js';
 import { initAdd } from './views/add.js';
+import { initLessons } from './views/lessons.js';
 import { renderPrep, initPrep } from './views/prep.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
@@ -55,7 +56,7 @@ setGate(t => S.prefs.course || t === 'quiz' ? t : 'welcome');   // a friend's ch
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden && !changing()) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initPractice(); initFormulae(); initMatch(); initMock(); initHomework(); initExams(); initGoals(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initAdd(); initCal(); initPrep(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initPractice(); initFormulae(); initMatch(); initMock(); initHomework(); initExams(); initGoals(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initAdd(); initLessons(); initCal(); initPrep(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
@@ -78,10 +79,16 @@ initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.len
 startCloud().catch(() => {});
 /* ask the browser not to clear what's saved here when the device runs short of room. Firefox stops to ask you, so it's left out */
 if (S.prefs.course && !window.claude && !navigator.userAgent.includes('Firefox/')) navigator.storage?.persist?.().catch(() => {});
-/* left open overnight: the page moves on to the new day when you come back to it */
-let shown = T0();
-const newDay = () => { if (document.hidden || shown === T0()) return; shown = T0(); $('sDate').value = shown; refresh(); };
-document.addEventListener('visibilitychange', newDay); addEventListener('focus', newDay); setInterval(newDay, 60000);
+/* left open: the page moves on with the time. A new day redraws everything. Later the same day it's only Today, as its
+   greeting, lessons and recap go by the clock (every half hour, and never while you've got a list open in it) */
+const half = () => Math.floor(Date.now() / 18e5);
+let shown = T0(), part = half();
+const moveOn = () => {
+  if (document.hidden || shown === T0() && (part === half() || !KEYS.length || document.activeElement?.matches('#dayPlan select'))) return;
+  part = half();
+  if (shown === T0()) { renderDay(); renderToday(); } else { shown = T0(); $('sDate').value = shown; refresh(); }
+};
+document.addEventListener('visibilitychange', moveOn); addEventListener('focus', moveOn); setInterval(moveOn, 60000);
 /* a sign-in link opened in a tab that was already showing the site: reload so it can be read */
 window.addEventListener('hashchange', () => { if (/access_token=|error_description=/.test(location.hash)) location.reload(); });
 

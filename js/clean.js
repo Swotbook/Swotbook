@@ -50,6 +50,7 @@ export const MAPS = {conf:map(rating), known:map(num), srs:map(srs)};
 const count = obj({n:nought, ok:nought, nw:nought}, ['n', 'ok', 'nw']);
 const session = obj({k:code, t:code, how:text(200), at:clock, m:num}, ['t', 'm']);
 const exam = obj({d:v => v === '' ? '' : day(v), s:clock});
+const week = v => Array.isArray(v) ? v.slice(0, 5).map(d => Array.isArray(d) ? d.slice(0, 10).map(k => id(k) ?? '') : []) : undefined;   // Monday to Friday, a subject for each period
 const PREFS = {
   target:num, newPerDay:num, year:num, goal:num, focusMins:num, exam:text(20),
   timer:code, sound:code, opts:code, fsnd:code, diag:code, split:code, pip:code, pet:code, meet:code, buddy:code, ready:code, y2:code,
@@ -57,6 +58,7 @@ const PREFS = {
   exams:map(exam), later:map(day), paper:map(yes), look:map(either(num, code)),
   course:v => { if (!plain(v)) return undefined; const o = {}; for (const [k, x] of Object.entries(v)) if (/^[a-z][\w-]*$/i.test(k) && !(k in {})) { const y = plain(x) ? obj({n:text(80), c:num, ex:num}, ['n'])(x) : id(x); if (y) o[k] = y; } return o; },
   aim:map(grade), aims:code, why:text(80), went:map(day), week:obj({d:day, t:list(id), x:list(id)}, ['d', 't']),
+  les:obj({n:num, a:week, b:week, w:day, wk:code, made:day}, ['a']), now:map(id),
   grades:map(v => list(x => Array.isArray(x) && day(x[0]) && grade(x[1]) ? [x[0], x[1]] : undefined)(v)),
   plan:obj({wk:num, we:num, wkAt:clock, weAt:clock, len:num, off:list(num), wks:num, made:day, days:list(obj({d:day, b:list(session), ex:list(text(200)), o:code}, ['d']))}),
 };

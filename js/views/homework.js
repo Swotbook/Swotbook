@@ -1,10 +1,11 @@
 /* Homework tab: what's due, in order, to tick off. Tap one to change or delete it (js/views/add.js). */
 import { $, esc, fmtDay, dayDiff, T0 } from '../util.js';
-import { SUBJ } from '../course.js';
+import { SUBJ, KEYS } from '../course.js';
 import { S, put, refresh } from '../store.js';
 import { tickDone } from './today.js';
 import { openAdd } from './add.js';
 import { initImporter } from './importer.js';
+import { lessons, periodsOf } from '../lessons.js';
 import { xpNow, gain } from '../xp.js';
 import { sfx } from '../sound.js';
 
@@ -17,7 +18,10 @@ function row(h, when, cls) {
 }
 const group = (title, items, cls = '') => items.length ? `<h4 class="grp ${cls}">${title} <span>${items.length}</span></h4><ul class="hwl">${items.join('')}</ul>` : '';
 
+/* ", P3": the lesson it's for, once you've put your lessons in */
+const when = h => { const p = periodsOf(h.due, h.subj); return p ? ', ' + p.split(' and ')[0] : ''; };
 export function renderHw() {
+  $('hwLes').innerHTML = KEYS.length ? lessons() ? '<button type="button" class="lk" data-lessons>Your lessons</button>' : '<b>When’s your next lesson?</b> Put your school timetable in once, and homework fills in the day itself. <button type="button" class="lk" data-lessons>Add your lessons</button>' : '';
   if (filter === 'done') {
     const L = S.hw.filter(h => h.done).sort((a, b) => b.due.localeCompare(a.due));
     $('hwList').innerHTML = L.length ? group('Done', L.map(h => row(h, fmtDay(h.due), ''))) : '<p class="empty">Nothing completed yet.</p>';
@@ -27,7 +31,7 @@ export function renderHw() {
   for (const h of L) {
     const n = dayDiff(h.due);
     if (n < 0) late.push(row(h, `${-n} day${n === -1 ? '' : 's'} late`, 'late'));
-    else if (n <= 6) week.push(row(h, n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + fmtDay(h.due).split(' ')[0], n <= 2 ? 'soon' : ''));
+    else if (n <= 6) week.push(row(h, (n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + fmtDay(h.due).split(' ')[0]) + when(h), n <= 2 ? 'soon' : ''));
     else later.push(row(h, fmtDay(h.due), ''));
   }
   $('hwList').innerHTML = L.length ? group('Overdue', late, 'late') + group('This week', week) + group('Later', later)

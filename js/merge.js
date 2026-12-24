@@ -6,7 +6,7 @@
      - the number of cards done each day is added up
    Where both changed the same thing, this tab's wins: it's the one being used. */
 export const LISTS = ['hw', 'ev', 'sess', 'my', 'decks', 'exq', 'myq', 'qz'];
-const MAPS = ['conf', 'known', 'srs'], WHOLE = ['plan', 'week'];   // a plan is taken whole: half of one and half of another makes no sense
+const MAPS = ['conf', 'known', 'srs'], WHOLE = ['plan', 'week', 'les'];   // a plan or a timetable is taken whole: half of one and half of another makes no sense
 const J = JSON.stringify, plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const same = (a, b) => a === b || J(a) === J(b);
 

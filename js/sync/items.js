@@ -48,9 +48,9 @@ export const pendingCount = () => Object.keys(st.dirty).length;
    newer topics (split), which subjects you answer on paper (paper), and your journey (js/journey.js): the grades you're
    aiming for (or that you'd rather not be asked: aims), the ones you've had, what they're for, when each topic turned green and
    this week's topics */
-const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'split', 'paper', 'aim', 'aims', 'grades', 'why', 'went', 'week'];
+const LATER = ['plan', 'diag', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'split', 'paper', 'aim', 'aims', 'grades', 'why', 'went', 'week', 'les', 'now'];
 /* the ones that are cleared when you turn something back on, which your other devices have to hear about too */
-const OFF = ['plan', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'paper', 'aim', 'aims', 'grades', 'why', 'went', 'week'];
+const OFF = ['plan', 'later', 'pet', 'pip', 'meet', 'ready', 'y2', 'paper', 'aim', 'aims', 'grades', 'why', 'went', 'week', 'les', 'now'];
 
 const othersSum = d => Object.values(st.others[d] || {}).reduce((a, b) => add(a, b), ZERO);
 

@@ -17,6 +17,7 @@ import { block, done, planDays, hasPlan, renderPlan } from './timetable.js';
 import { startSession } from './study.js';
 import { openAdd, onAdd } from './add.js';
 import { openItem } from './prep.js';
+import { lessonRow, weekName } from './lessons.js';
 import { xpNow, gain } from '../xp.js';
 import { sfx } from '../sound.js';
 import { paperName, kindOf, pct } from '../papers.js';
@@ -102,8 +103,8 @@ function agenda(I) {
     if (q.due + q.nw) cards = `<p class="cal-cards">${t}<button type="button" class="ghost x" data-cst>Review now</button></p>`;
   }
   else if (n > 0) { const c = allCards().filter(x => S.srs[x.id]?.d === ds).length; if (c) cards = `<p class="cal-cards">${plural(c, 'flashcard')} come${c === 1 ? 's' : ''} back for review.</p>`; }
-  const any = items.length || plan || done_ || cards;
-  $('calDay').innerHTML = `<div class="cal-agh"><h3 id="calDayT">${esc(long(ds))}</h3><span>${rel}</span></div>
+  const les = lessonRow(ds), wk = les && weekName(ds), any = items.length || plan || done_ || cards || les;
+  $('calDay').innerHTML = `<div class="cal-agh"><h3 id="calDayT">${esc(long(ds))}</h3><span>${rel}${wk ? ` · ${wk}` : ''}</span></div>${les}
     ${items.length ? `<ul class="cal-list">${items.join('')}</ul>` : ''}${plan}${done_}${cards}${any ? '' : '<p class="cal-none">Nothing on this day.</p>'}`;
 }
 

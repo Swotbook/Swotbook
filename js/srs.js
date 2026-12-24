@@ -1,5 +1,5 @@
 /* Flashcard decks and spaced repetition. */
-import { slug, iso, addDays, today, T0 } from './util.js';
+import { slug, iso, parseISO, addDays, today, T0 } from './util.js';
 import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks, nextYear } from './course.js';
 import { S } from './store.js';
 import { testedOn } from './prep.js';
@@ -110,6 +110,17 @@ export const queueSize = sc => {
   const pool = poolFor(sc), ids = scIds(sc), nw = sc.startsWith('r:') ? 0 : pool.filter(c => isNew(c) && (ids || joins(c))).length;
   return {due:pool.filter(isDue).length, nw:ids ? nw : Math.min(nw, newLeft())};
 };
+/* the cards a topic brings: all of them or, if you'd rather leave the ready-made ones out, your own */
+const wanted = id => deck(id).cards.filter(c => c.mine || S.prefs.ready !== 'off');
+export const hasCards = id => !!topicRef(id) && wanted(id).length > 0;
+/* a few cards on each of some topics, for what you did in class today: any that are due, then the next new ones in the deck's
+   order (about the order they're taught in, your own first), then others. The topics take turns */
+export function recap(ids) {
+  const n = Math.max(3, Math.min(5, Math.floor(15 / ids.length)));
+  return rr(ids.flatMap(id => { const C = wanted(id); return [...shuffle(C.filter(isDue)), ...C.filter(isNew).sort((a, b) => !!b.mine - !!a.mine), ...shuffle(C.filter(c => !isNew(c) && !isDue(c)))].slice(0, n); }), c => c.topic);
+}
+/* have you gone over some of a topic's cards today? Three will do, or all of them if there are fewer */
+export function overToday(id) { const C = wanted(id); return C.length > 0 && C.filter(c => { const s = S.srs[c.id]; return !!s?.d && iso(addDays(parseISO(s.d), -(s.i || 0))) === T0(); }).length >= Math.min(3, C.length); }
 /* what Learn takes next from some decks: a handful of new cards that sit together in the deck, in a fresh order */
 export const BATCH = 8;
 export const newCards = sc => poolFor(sc).filter(isNew);

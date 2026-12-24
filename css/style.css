@@ -2181,6 +2181,13 @@ body>.sr{top:0;margin:0}
 .dp-i.on .dp-t{gap:6px}
 .dp-i.on h3{font-size:clamp(20px,2.2vw,23px);line-height:1.25;overflow-wrap:anywhere}
 .dp-i.on p{margin:0;font-size:14.5px;color:var(--mut)}
+/* today's lessons, and what you did in each: the lists line up, as wide as there's room for */
+.dp-rec{display:grid;grid-template-columns:auto minmax(0,340px);justify-content:start;align-items:center;gap:8px 14px;margin-top:8px}
+.dp-rec label{display:contents;font-size:15px;font-weight:600;color:var(--ink)}
+.dp-rec label>span{display:flex;align-items:center;gap:8px}
+.dp-rec select{width:100%;min-width:0;margin:0;text-overflow:ellipsis}
+@media (max-width:600px){.dp-rec{grid-template-columns:auto minmax(0,1fr);margin-left:-44px}}
+@media (max-width:350px){.dp-rec{grid-template-columns:minmax(0,1fr)}}
 .dp-i.on .row{gap:8px;margin-top:10px;align-items:center}
 .dp-i.on .row .ghost,.dp-i.on .row .ghost:hover{border-color:transparent;background:none;color:var(--ink);padding:0 12px}
 .dp-i.on .row .ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -2610,7 +2617,15 @@ dialog.sheet.add{--pad:24px;width:min(500px,calc(100vw - 32px));padding:0}
 .ad-body .lk{min-height:32px;font-size:15px;font-weight:500}
 .ad-body>.note .lk{min-height:0;font-size:inherit}
 .ad-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-#adW .ad-two{margin-top:4px}
+#adW{display:flex;flex-wrap:wrap;gap:0 20px}
+#adW .ad-two{flex:1 1 100%;margin-top:4px}
+/* the days you have the subject at school have a dot in its colour */
+.ad-w .ad-l{display:flex}
+.ad-w .ad-l em{margin-left:auto;font-style:normal;font-weight:400;color:var(--mut)}
+.ad-w .ad-l .sw{width:6px;height:6px;border-radius:50%}
+.ad-days button.in{position:relative}
+.ad-days button.in::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c)}
+.ad-days button.in[aria-pressed=true]::after{background:var(--on-tint)}
 .ad-at input{width:auto;align-self:start;min-width:9em}
 .ad-rep .note{margin:0;font-weight:400}
 /* a subject's topics, in their groups: also used when a test went badly */
@@ -2630,6 +2645,37 @@ dialog.sheet.add{--pad:24px;width:min(500px,calc(100vw - 32px));padding:0}
 .ad-err{margin:0 0 10px;font-size:14px;font-weight:500;color:var(--red-t)}
 .ad-err:empty{display:none}
 @media(max-width:600px){dialog.sheet.add{--pad:16px;width:100vw;max-width:100vw;padding:0}.ad-go{padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+
+/* ===== your lessons (js/views/lessons.js): the timetable you fill in, and a day's lessons in a line on Today and in the calendar ===== */
+dialog.sheet.ls{width:min(560px,calc(100vw - 32px))}
+.ls-g{table-layout:fixed;border-collapse:separate;border-spacing:4px;width:calc(100% + 8px);margin:0 -4px}
+.ls-g td,.ls-g th{padding:0;border:0;text-align:center}
+.ls-g th,.ls-g thead td{font-size:12.5px;font-weight:500;color:var(--mut)}
+.ls-g thead td{width:20px}
+.ls-g abbr{text-decoration:none}
+.ls-g button,.ls-g button:hover{display:block;width:100%;min-height:42px;padding:0 2px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;letter-spacing:-.01em;filter:none}
+.ls-g button:hover{background:var(--card2)}
+.ls-g button[aria-pressed=true],.ls-g button[aria-pressed=true]:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--card));background:color-mix(in srgb,var(--c) 17%,var(--card))}
+.ls-g button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-o{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:15px;font-weight:500}
+.ls-n{display:flex;align-items:center;gap:4px}
+.ls-n b{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.ls-n button{width:42px;min-height:42px;padding:0;font-size:20px;font-weight:500;line-height:1}
+.ls .ad-body>.lchk{margin:-10px 0}
+.ls-r{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ls-r li{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-weight:500}
+.ls-r b{margin-right:8px;font-size:13px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.ls-r .free{border-style:dashed;color:var(--mut)}
+.ls-r em{margin-left:8px;font-style:normal;font-size:13px;font-weight:600;color:var(--amb-t)}
+.ls-day{margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ls-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 6px}
+.ls-h h4{margin:0;font-size:15px;font-weight:600}
+.ls-h h4 span{margin-left:8px;font-size:13.5px;font-weight:400;color:var(--mut)}
+.ls-h .lk{min-height:32px;font-size:14px}
+.cal-agh+.ls-r{margin-top:12px}
+@media(max-width:600px){dialog.sheet.ls{width:100vw}}
+.hw-les{margin-top:26px;font-size:14.5px}
+.hw-les b{font-weight:600;color:var(--ink)}
 
 /* ===== getting ready for a test, a mock or an exam (js/views/prep.js) ===== */
 .pr-h .dk-sub{flex-wrap:wrap}

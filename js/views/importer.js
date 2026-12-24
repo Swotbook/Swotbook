@@ -4,6 +4,9 @@
 import { $, esc, iso, addDays, today, uid } from '../util.js';
 import { SUBJ, KEYS } from '../course.js';
 import { S, put, refresh } from '../store.js';
+import { nextLesson } from '../lessons.js';
+import { notice } from '../xp.js';
+import { sfx } from '../sound.js';
 
 const MON = {jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11};
 const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -26,11 +29,13 @@ const NOISE = /^(assigned|posted|turned in|handed in|done|completed|marked|grade
 const SUBJWORDS = /\b(a[\s-]?level\s+)?(further\s+)?(mathematics|maths|math|physics|chemistry|biology|geography|psychology|statistics|mechanics)\b/gi;
 function clean(line, g) {
   let t = line; if (g) t = t.replace(g.r, '');
-  return t.replace(/\b(at\s+)?\d{1,2}[:.]\d{2}\s*(am|pm)?\b/gi, '').replace(/\b\d{1,2}\s*(am|pm)\b/gi, '')
+  return t.replace(/\b((due|for)\s+)?(the\s+)?next\s+(lesson|class)\b/gi, '').replace(/\b(at\s+)?\d{1,2}[:.]\d{2}\s*(am|pm)?\b/gi, '').replace(/\b\d{1,2}\s*(am|pm)\b/gi, '')
     .replace(/\b(due|set|deadline|by)\b:?/gi, '').replace(/\b(mon|tues?|wed|thu|thurs|fri|sat|sun)(day|nesday|rsday|urday)?\b\.?/gi, '')
     .replace(SUBJWORDS, '').replace(/\b(y(ear)?\s*)?1[23]\s*[a-z]{0,3}\b/gi, '').replace(/\b(class|group|set)\s*\w{0,3}\b/gi, '')
     .replace(/^[\s\-–—:|•·,()\/]+|[\s\-–—:|•·,()\/]+$/g, '').replace(/\s{2,}/g, ' ');
 }
+/* with no date given: your next lesson in it, if your lessons are in, or in a week */
+const soon = k => nextLesson(k) || iso(addDays(today(), 7));
 /* one task per line, or a title followed (or preceded) by its own date and class lines */
 export function parseText(text) {
   const out = []; let held = {};
@@ -47,8 +52,7 @@ export function parseText(text) {
     }
     out.push({title, subj:subj || held.subj || '', due:g ? g.d : held.due || ''}); held = {};
   }
-  const week = iso(addDays(today(), 7));
-  return out.map(x => ({...x, subj:x.subj || KEYS[0], due:x.due || week}));
+  return out.map(x => { const subj = x.subj || KEYS[0]; return {...x, subj, due:x.due || soon(subj), auto:!x.due}; });
 }
 let pending = [];
 function previewLines(items) {
@@ -57,6 +61,9 @@ function previewLines(items) {
   $('impPrev').innerHTML = `<div class="scroll" style="margin-top:14px"><table class="stack imp"><thead><tr><th>Task</th><th>Subject</th><th>Due</th></tr></thead><tbody>${pending.map((p, i) => `<tr data-i="${i}"><td data-l="Task"><input data-k="title" value="${esc(p.title)}"></td><td data-l="Subject"><select data-k="subj">${KEYS.map(k => `<option value="${k}" ${p.subj === k ? 'selected' : ''}>${esc(SUBJ[k].name)}</option>`).join('')}</select></td><td data-l="Due"><input type="date" data-k="due" value="${esc(p.due)}"></td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:10px"><button type="button" id="impAdd">Add ${pending.length} task${pending.length > 1 ? 's' : ''}</button><span class="note" style="margin:0">Check subjects and dates first.</span></div>`;
 }
 export function initImporter() {
+  /* an example with dates that haven't gone */
+  const f = addDays(today(), (5 - today().getDay() + 7) % 7 || 7), n = addDays(today(), 5), two = v => String(v).padStart(2, '0');
+  $('impText').placeholder = `Maths – Integration worksheet – Due Fri ${f.getDate()} ${f.toLocaleDateString('en-GB', {month:'short'})}\nPhysics: SHM exam questions ${two(n.getDate())}/${two(n.getMonth() + 1)}/${n.getFullYear()}\n\nCoastal case study notes\nDue tomorrow, 23:59\n13B Geography`;
   $('impParse').addEventListener('click', () => previewLines(parseText($('impText').value)));
   $('impFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return; const txt = (await f.text()).replace(/\r?\n[ \t]/g, '');
@@ -69,14 +76,16 @@ export function initImporter() {
     }).filter(x => x.due >= iso(addDays(today(), -30))));
     e.target.value = '';
   });
-  $('impPrev').addEventListener('input', e => { const tr = e.target.closest('tr[data-i]'); if (tr) pending[+tr.dataset.i][e.target.dataset.k] = e.target.value; });
+  $('impPrev').addEventListener('input', e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; const p = pending[+tr.dataset.i], k = e.target.dataset.k; p[k] = e.target.value;
+    if (k === 'due') p.auto = false; else if (k === 'subj' && p.auto) tr.querySelector('[data-k=due]').value = p.due = soon(p.subj); });
   $('impPrev').addEventListener('click', e => {
-    if (e.target.id !== 'impAdd') return; let n = 0;
+    if (e.target.id !== 'impAdd') return; const L = [];
     for (const p of pending) {
       if (!p.title || !p.due) continue;
       if (S.hw.some(h => h.title.toLowerCase() === p.title.toLowerCase() && h.due === p.due)) continue;
-      const h = {id:uid(), subj:p.subj, title:p.title.slice(0, 200), due:p.due, done:false, src:'Import'}; S.hw.push(h); put('h-' + h.id, h); n++;
+      const h = {id:uid(), subj:p.subj, title:p.title.slice(0, 200), due:p.due, done:false, src:'Import'}; S.hw.push(h); put('h-' + h.id, h); L.push(h);
     }
-    pending = []; $('impPrev').innerHTML = `<p class="note">Added ${n} task${n === 1 ? '' : 's'}.</p>`; $('impText').value = ''; refresh();
+    pending = []; $('impPrev').innerHTML = L.length ? '' : '<p class="note">Those are all in your homework already.</p>'; refresh(); if (!L.length) return;
+    $('impText').value = ''; $('impClose').click(); sfx('tick'); notice(`Added ${L.length} task${L.length === 1 ? '' : 's'}.`, () => { S.hw = S.hw.filter(h => !L.includes(h)); L.forEach(h => put('h-' + h.id, null)); refresh(); });
   });
 }

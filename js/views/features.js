@@ -23,6 +23,7 @@ import { configured, cloud } from '../sync/cloud.js';
 import { openAccount } from './account.js';
 import { openAdd } from './add.js';
 import { openGoals } from './goals.js';
+import { openLessons } from './lessons.js';
 import { hasAim } from '../journey.js';
 import { openItem } from './prep.js';
 import { openDates } from './filldates.js';
@@ -44,6 +45,7 @@ const LIST = () => [
     ['Add to your phone’s calendar', 'Save your plan, exams, mocks and homework as a calendar file for Google, Apple or Outlook calendars.', 'plan', web],
     ['Focus timer', '15 to 60 minutes on one topic, then a five-minute break. It keeps going if you switch tabs and logs itself when it ends.', 'today'],
     ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
+    ['Your lessons', 'Tap in your school timetable once. Homework is then due at your next lesson, and Today shows tomorrow’s lessons and has a quick recap of today’s.', 'lessons'],
     ['Homework list', 'Everything you’ve got to hand in. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
     ['Your journey', 'A timeline from now to results day: this week’s topics, your tests and mocks, how far to have got by the end of each month, and every exam.', 'exams'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
@@ -122,6 +124,7 @@ const AT = {
   find: () => { go('cards'); reveal($('fcFind'), $('fcFind')); },
   ten: () => startSession('mix', 'cards', 10),
   addhw: () => openAdd({t:'hw', kinds:'some'}),
+  lessons: () => openLessons(),
   addtest: () => openAdd({t:'test', kinds:'some'}),
   addev: () => openAdd({t:'mock', kinds:'all'}),
   dates: () => openDates(),

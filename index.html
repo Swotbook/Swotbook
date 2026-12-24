@@ -264,7 +264,7 @@
   </div>
   <div id="impBox" class="panel drawer" hidden>
     <p class="note" style="margin:0 0 10px">Works with Satchel One, Google Classroom, Microsoft Teams, Class Charts or any list. Copy your homework from there and paste it below, or choose a calendar (.ics) file. Each task can be on one line, or have its date and class on the lines under it.</p>
-    <textarea id="impText" class="code" aria-label="Your homework list" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;&#10;Coastal case study notes&#10;Due tomorrow, 23:59&#10;13B Geography"></textarea>
+    <textarea id="impText" class="code" aria-label="Your homework list" placeholder=""></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
@@ -273,6 +273,7 @@
     <div id="impPrev"></div>
   </div>
   <div id="hwList"></div>
+  <p class="note hw-les" id="hwLes"></p>
 </div></section>
 
 <!-- GOALS AND EXAMS (js/views/exams.js) -->

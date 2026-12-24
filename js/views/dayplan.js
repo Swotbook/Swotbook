@@ -7,6 +7,8 @@
    - Make your first deck: only if you've said you'd rather use your own (or there are no ready-made ones for your subjects).
    - Find your weak spots: the first time only. Until it's done (or put off) the plan is just that and your flashcards,
      because the rest is chosen from your ratings.
+   - Recap today's lessons, on a school day once it's over (your lessons are in js/lessons.js): five cards on what you did in
+     each. They count towards today's flashcards.
    - Flashcards: what's due and new today, up to 30, so a few days off never leaves you with a mountain.
    - A topic: today's sessions from your calendar's plan or, without one, the topic that needs you most (focus.js).
      A day your calendar leaves free stays free.
@@ -16,19 +18,19 @@
    What was chosen for today is kept on this device (localStorage 'swotbook-today') so it doesn't change under you.
    Whether each thing is done is worked out from your saved data, so it's right on every device you use. */
 import { $, esc, nb, T0, dayDiff, iso, addDays, today, emit } from '../util.js';
-import { SUBJ, KEYS, topicRef, topicIds, nextYear, splitByYear, yearNow } from '../course.js';
+import { SUBJ, KEYS, topicRef, topicIds, topicGroups, nextYear, splitByYear, yearNow } from '../course.js';
 import { examList } from '../derive.js';
 import { seriesOf, seriesName, papersOf, short, minsOf, goes, unmarked, pct, paperName } from '../papers.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { ahead, known, weakest, minsToday, testedOn, toAsk, allOver, resultOf, CLOSE } from '../prep.js';
 import { evName } from '../events.js';
-import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew } from '../srs.js';
+import { queueSize, dayStat, allCards, cardMins, deck, isDue, isNew, recap, hasCards, overToday } from '../srs.js';
 import { hasBank, bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
 import { confetti, reduced } from '../motion.js';
 import { summary, xpNow, gain, notice } from '../xp.js';
 import { suggestions, startFocus, focusOn, focusMins, timing } from './focus.js';
-import { startSession, deckSteps } from './study.js';
+import { startSession, startRecap, deckSteps } from './study.js';
 import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
 import { startPractice } from './practice.js';
 import { canPractise } from '../practice.js';
@@ -45,12 +47,13 @@ import { unset } from './options.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
 import { common } from '../local.js';
 import { sfx } from '../sound.js';
+import { lessonsOn, periodsOf } from '../lessons.js';
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export const long = m => m < 90 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 /* day: what was chosen for today. n: flashcards to do · own: how many cards you'd made by then · t: the topic · x: topics you added · q: the exam question ·
-   not, nq: topics and questions you passed over · no: tests you've said you'll choose the topics of another day · big: a mini mock {k} or a past paper {k, e, y} for the weekend, small: you'd rather have one question · open: you've seen it with something left to do · fin: you finished it.
+   not, nq: topics and questions you passed over · no: tests you've said you'll choose the topics of another day · rec: 0 when you don't want a recap of today's lessons · big: a mini mock {k} or a past paper {k, e, y} for the weekend, small: you'd rather have one question · open: you've seen it with something left to do · fin: you finished it.
    sel: the row you opened · sg: your topics in order of need, worked out once each time the plan is */
 let day = null, sel = '', sg = null, waiting = false;
 const failed = new Set();   // subjects whose questions couldn't load (offline)
@@ -173,8 +176,30 @@ function askItem(v) {
     go:['Add your mark', () => openPrep(v.id, 'today')], more:[['Not back yet', () => { const d = askLater(v.id); refresh(); notice(`OK. Swotbook will ask again on ${d}.`); }], ['Skip', () => dontAsk(v.id)]]};
 }
 
+/* ---------- today's lessons ---------- */
+const AFTER = 15;   // school's over by then
+/* the topic a class is on: what you said last time (S.prefs.now), so you only say when it changes */
+const nowOn = k => { const id = S.prefs.now?.[k]; return id && topicRef(id)?.k === k && hasCards(id) ? id : ''; };
+function recapItem() {
+  if (day.rec === 0 || new Date().getHours() < AFTER) return null;
+  const ks = [...new Set((lessonsOn(T0()) || []).map(x => x.k))].filter(k => k && topicIds(k).some(hasCards)); if (!ks.length) return null;
+  const T = ks.map(nowOn).filter(Boolean), q = T.length ? recap(T) : [], nw = q.filter(isNew).length, D = T.filter(canPractise), did = id => overToday(id) || S.qz.some(z => z.g === 'drill' && z.d === T0() && z.n > 2 && String(z.sc).split(',').includes(id));
+  return {id:'rec', t:'Recap today’s lessons', b:ks.map(k => SUBJ[k].name).join(', '), s:T.length < ks.length ? 'Choose what you did in each one, then do a few quick cards on it' : 'A few cards on each, while it’s fresh', m:q.length ? cardMins(q.length - nw, nw) : 5, done:T.length > 0 && T.every(did), note:'Done', body:() => recapBody(ks),
+    go:['Start', () => {
+      if (T.length) return startRecap(T, 'today');
+      sel = 'rec'; go('today'); renderDay(); $('dayPlan').querySelector('[data-dpr]')?.focus(); notice('Choose what you did in one of them first.');
+    }], more:[...(D.length ? [['Quick practice', () => startPractice({ids:D, from:'today'})]] : []), ['Not today', () => { day.rec = 0; save(); renderDay(); }]]};
+}
+const recapBody = ks => `<div class="dp-rec">${ks.map(k => { const id = nowOn(k); return `<label style="--c:var(--${k})"><span><i class="sw"></i>${esc(SUBJ[k].name)}</span><select data-dpr="${esc(k)}"><option value="">${id ? 'Skip this one' : 'What did you do?'}</option>${topicGroups(k).map(g => [g, g.ids.filter(hasCards)]).filter(([, L]) => L.length).map(([g, L]) => `<optgroup label="${esc(g.p)}">${L.map(x => `<option value="${esc(x)}"${x === id ? ' selected' : ''}>${esc(topicLabel(x))}</option>`).join('')}</optgroup>`).join('')}</select></label>`; }).join('')}</div>`;
+function setNow(k, id) {
+  const N = {...S.prefs.now}; if (id) N[k] = id; else delete N[k];
+  if (Object.keys(N).length) S.prefs.now = N; else delete S.prefs.now;
+  if (id && S.prefs.later?.[id]) { S.prefs.later = {...S.prefs.later}; delete S.prefs.later[id]; }   // you've been taught it now
+  sel = 'rec'; putPrefs(); refresh();
+}
+
 /* ---------- the plan ---------- */
-/* each thing to do: {id, t title, b a few words about it, s more (html), m minutes, k subject, done, note (once done),
+/* each thing to do: {id, t title, b a few words about it, s more (html), body what goes under that (html, made when it's open), m minutes, k subject, done, note (once done),
    go [button, what it does], more [[button, what it does]], tick (one you can tick yourself), ic its icon, topic, hw, run,
    prep (what it gets you ready for), ask (a question for you, not something to do)} */
 export function items() {
@@ -198,6 +223,8 @@ export function items() {
     go:['Start the check', () => startCheck('mix', 'today')], more:[['Not now', () => { S.prefs.diag = 'skip'; putPrefs(); refresh(); }]]});
   const mine = S.prefs.ready === 'off';   // you'd rather use your own decks: they come before a check on the ready-made topics
   if ((first && !big_ || ck) && !mine) check();
+  /* not the night before a test, which has enough to do */
+  const rec = !first && !big_ && !dayOff() && !P.some(p => p.set && dayDiff(p.d) <= 1) && recapItem(); if (rec) L.push(rec);
   const q = queueSize('mix'), r = reviewed(), n = Math.min(q.due + q.nw, Math.max(0, day.n - r));
   if (n || (day.n && r)) {
     const due = Math.min(n, q.due), nw = n - due, b = [due && `${due} due`, nw && `${nw} new`].filter(Boolean).join(', ');
@@ -235,7 +262,7 @@ export function items() {
 function hwItem(h) {
   const n = dayDiff(h.due), k = SUBJ[h.subj] ? h.subj : '', what = k ? SUBJ[k].name + ' homework' : 'Homework';
   return {id:'h-' + h.id, hw:h, k, t:h.title, b:what, s:esc(what), m:0, done:!!h.done, note:'Done', late:n < 0,
-    due:n < 0 ? `${plural(-n, 'day')} late` : n === 0 ? 'Due today' : 'Due tomorrow', tick:(on, el) => tickHw(h, on, el), go:['Mark as done', el => tickHw(h, true, el)],
+    due:n < 0 ? `${plural(-n, 'day')} late` : (n === 0 ? 'Due today' : 'Due tomorrow') + (k && periodsOf(h.due, k) ? `, ${periodsOf(h.due, k).split(' and ')[0]}` : ''), tick:(on, el) => tickHw(h, on, el), go:['Mark as done', el => tickHw(h, true, el)],
     more:[...(k && !focusOn() ? [[`Focus for ${focusMins()} min`, () => { startFocus(k, '', focusMins()); scrollTo({top:0}); }]] : []), ['Change it', () => openAdd({id:h.id})], ['All homework', () => go('homework')]]};
 }
 /* what's in the plan from your homework list, including what you've ticked off today */
@@ -277,6 +304,7 @@ const TICK = svg('<path d="m6.5 12.5 3.8 3.8 7.2-8"/>'), CHEV = `<svg class="che
 const IC = {make:svg('<path d="M12 6v12M6 12h12"/>'), opts:svg('<path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/>'), check:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>'), cards:svg('<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>'),
   exam:svg('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'), mock:svg('<path d="M15 3.5H9.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V7z"/><path d="M15 3.5V7h3.5M11 11h4M11 14h3M5 8v10.5a2 2 0 0 0 2 2h8"/>'), run:svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/>')};
 IC.mm = IC.pp = IC.pm = IC.mock;
+IC.rec = svg('<rect x="4" y="4.5" width="16" height="11" rx="1.8"/><path d="M8 8.5h8M8 11.5h5M12 15.5V18M8.5 20.5l3.5-3 3.5 3"/>');
 IC.prep = svg('<path d="M6 20.5V4M6 5h11.5l-2.2 3.8 2.2 3.7H6"/>'); IC.ask = svg('<circle cx="12" cy="12" r="8.2"/><path d="M9.8 9.8a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.7M12 16.4v.1"/>');
 /* the things you tick have an empty circle; the ones that tick themselves show what they are until they're done */
 const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox" data-dpt="${esc(x.id)}"${x.done ? ' checked' : ''}><i>${TICK}</i><span class="sr">${x.done ? 'Done' : 'Mark as done'}: ${esc(x.t)}</span></label>`
@@ -286,7 +314,7 @@ function row(x, open, fresh) {
   if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || /^(?:mock|pp)-/.test(x.id) || x.prep && !dayDiff(x.prep.d) ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
   if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? long(x.m) : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
-    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? `\u00a0· about ${long(x.m)}` : ''}</p>
+    <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? `\u00a0· about ${long(x.m)}` : ''}</p>${x.body ? x.body() : ''}
     <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;
 }
 
@@ -307,9 +335,9 @@ export function renderDay() {
   const now = html(false);
   if (now !== shown || !box.firstChild) {
     /* the keyboard stays where it was: on the same button, or the open row's main one */
-    const f = box.contains(document.activeElement) ? document.activeElement.dataset : null, k = f && ['dpt', 'dps', 'dpm', 'dpo', 'dpl', 'dpx'].find(a => f[a] != null);
+    const f = box.contains(document.activeElement) ? document.activeElement.dataset : null, k = f && ['dpt', 'dps', 'dpm', 'dpo', 'dpl', 'dpx', 'dpr'].find(a => f[a] != null);
     box.innerHTML = was && cur && cur !== was ? html(true) : now; shown = now;
-    if (f) (k && box.querySelector(`[data-${k}="${CSS.escape(f[k])}"]${f.i ? `[data-i="${f.i}"]` : ''}`) || box.querySelector('[data-dps]') || box.querySelector('button'))?.focus({preventScroll:true});
+    if (f && !(k === 'dpr' && matchMedia('(pointer: coarse)').matches)) (k && box.querySelector(`[data-${k}="${CSS.escape(f[k])}"]${f.i ? `[data-i="${f.i}"]` : ''}`) || box.querySelector('[data-dps]') || box.querySelector('button'))?.focus({preventScroll:true});
   }
   was = cur;
   if (n && !all && !day.open) { day.open = 1; save(); }
@@ -343,7 +371,7 @@ export function initDay() {
     else if (D.dpx === 'quiz') startQuiz('mix', 'today');
     else if (D.dpx === 'year') openPicker('today');
   });
-  box.addEventListener('change', e => { const x = find(e.target.dataset.dpt); if (x) x.tick(e.target.checked, e.target); });
+  box.addEventListener('change', e => { if (e.target.dataset.dpr) return setNow(e.target.dataset.dpr, e.target.value); const x = find(e.target.dataset.dpt); if (x) x.tick(e.target.checked, e.target); });
   /* the Next button, wherever it is */
   document.addEventListener('click', e => { const b = e.target.closest('[data-dpn]'); if (b) startNext(b.dataset.dpn); });
   onEnter('today', renderDay);

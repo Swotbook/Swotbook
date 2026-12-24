@@ -1,6 +1,6 @@
 /* The page header, and the lower half of Today: what's coming up, this week's hours and the form for logging revision.
    The plan at the top of Today is js/views/dayplan.js. */
-import { $, esc, dayDiff, hrs, uid, T0 } from '../util.js';
+import { $, esc, dayDiff, hrs, uid, T0, draw } from '../util.js';
 import { SUBJ, KEYS, topicRef, topicGroups } from '../course.js';
 import { S, put, refresh, label } from '../store.js';
 import { weekOf, nextExam, examList, weekTarget } from '../derive.js';
@@ -12,6 +12,7 @@ import { openItem } from './prep.js';
 import { ticking } from './focus.js';
 import { openPapers } from './questionbank.js';
 import { goalRow } from './goals.js';
+import { lessonDay } from './lessons.js';
 
 export function selOpts(el, val) { el.innerHTML = KEYS.map(k => `<option value="${k}">${esc(SUBJ[k].name)}</option>`).join(''); if (val) el.value = val; }
 /* refill a subject menu when your subjects change, keeping its choice if it still applies */
@@ -41,13 +42,13 @@ export function renderToday() {
   /* the next month, without the homework that's already in today's plan, and always the next exam */
   const L = coming().filter(x => x.c !== 'hol' && !(x.hw && dayDiff(x.d) <= 1)), ex = L.find(x => x.c === 'ex'), up = L.filter(x => dayDiff(x.d) <= 28).slice(0, 4);
   if (ex && !up.includes(ex)) { if (up.length > 3) up.pop(); up.push(ex); }
-  $('tUp').innerHTML = (up.length ? `<ul class="cal-ul">${up.map(x => upRow(x, true)).join('')}</ul>` : '')
-    + (examList().some(e => e.d) ? up.length ? '' : '<p class="note">Nothing coming up.</p>' : `<div class="td-add"><p class="note">Add your exam dates and the countdown starts here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`);
+  draw('tUp', lessonDay() + (up.length ? `<ul class="cal-ul">${up.map(x => upRow(x, true)).join('')}</ul>` : '')
+    + (examList().some(e => e.d) ? up.length ? '' : '<p class="note">Nothing coming up.</p>' : `<div class="td-add"><p class="note">Add your exam dates and the countdown starts here.</p><button type="button" class="ghost x" data-go="exams">Add exam dates</button></div>`));
   /* this week, Monday to Sunday: hours against your target, day by day */
   const w = weekOf(), t = weekTarget(), day = w.per.map(o => KEYS.reduce((n, k) => n + o[k], 0)), max = Math.max(60, ...day), low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : '';
-  $('tWeek').innerHTML = `<p class="td-big"><b>${hrs(w.all)}</b>${t ? ` of ${t}h` : ' revised'}${t && w.all / 60 >= t ? ', target met' : ''}</p>
+  draw('tWeek', `<p class="td-big"><b>${hrs(w.all)}</b>${t ? ` of ${t}h` : ' revised'}${t && w.all / 60 >= t ? ', target met' : ''}</p>
     <div class="td-days${w.all ? '' : ' nil'}" role="img" aria-label="Revision each day: ${DAYS.map((d, i) => `${d} ${hrs(day[i])}`).join(', ')}">${DAYS.map((d, i) => `<span class="${w.days[i] === T0() ? 'now' : w.days[i] > T0() ? 'fut' : ''}" title="${d}: ${hrs(day[i])}"><i style="height:${day[i] ? Math.max(8, day[i] / max * 100) : 0}%"></i><small>${d[0]}</small></span>`).join('')}</div>
-    <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>${goalRow()}`;
+    <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>${goalRow()}`);
 }
 
 /* homework ticked off: a check and a little burst, then the row leaves */

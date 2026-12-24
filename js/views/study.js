@@ -5,7 +5,7 @@
 import { $, esc, T0, emit } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
-import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, BATCH } from '../srs.js';
+import { buildQueue, recap, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, BATCH } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti, reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
@@ -36,6 +36,8 @@ export function startSession(sc, from, most) {
   if (most) q = q.slice(0, most);
   begin(q, {from:from || 'today', sc, most});
 }
+/* a few cards on what you did in class today */
+export function startRecap(ids, from) { const q = recap(ids); if (q.length) begin(q, {from, sc:'d:' + ids.join(','), most:q.length}); }
 /* the next few new cards of a deck, each one read, chosen, then recalled */
 export const startLearn = (sc, from) => withWrong(newCards(sc).map(c => c.k), () => { const q = learnNext(sc); if (q.length) begin(q, {from:from || 'cards', sc, learn:true}); });
 /* o: {from, sc, most, learn}, kept for the finish screen */

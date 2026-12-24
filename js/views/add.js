@@ -1,8 +1,9 @@
 /* The one form for adding something to do or a date, and for changing or deleting it later: homework, a class test, a mock, a
    deadline, a busy day, a holiday or anything else. It opens over whatever you're looking at: from Today, Homework, the Calendar,
    Exams, a test's own page or search. Homework is kept in S.hw and the rest in S.ev (js/events.js).
-   A date is a tap on one of the next 14 days, or any other day. A class test or a mock can say which topics it's on, and
-   js/views/prep.js gets you ready for them. */
+   A date is a tap on one of the next 14 days, or any other day. Once you've put your lessons in (js/views/lessons.js), the days you
+   have the subject are marked, and homework is due at the next one until you say otherwise.
+   A class test or a mock can say which topics it's on, and js/views/prep.js gets you ready for them. */
 import { $, esc, uid, iso, parseISO, addDays, today, T0, dayDiff, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef, topicIds, topicGroups, nextYear } from '../course.js';
 import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
@@ -14,6 +15,8 @@ import { popUp, popDown } from '../router.js';
 import { planDays, hasPlan, makePlan } from './timetable.js';
 import { openDates } from './filldates.js';
 import { openPrep } from './prep.js';
+import { openLessons } from './lessons.js';
+import { lessons, nextLesson, hasLesson, periodsOf } from '../lessons.js';
 import { read, write } from '../local.js';
 
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', LAST = 'swotbook-subj', LATELY = 5, AHEAD = 14;
@@ -44,7 +47,8 @@ export const onAdd = f => told.push(f);
 /* the subject you'd most likely mean: the last one you used here */
 const guess = () => { const k = read(LAST); return KEYS.includes(k) ? k : KEYS.length === 1 ? KEYS[0] : ''; };
 const strip = () => Array.from({length:AHEAD}, (_, i) => iso(addDays(today(), i + 1)));
-const inAWeek = () => iso(addDays(today(), 7));
+/* when homework is due if you don't say: your next lesson, or in a week */
+const soon = () => nextLesson(F.k) || iso(addDays(today(), 7));
 
 /* o: {t: the kind, kinds: 'some' or 'all' to be able to change it, k, d, tp, id: to change one you have, at: 'tp' to start at its topics} */
 export function openAdd(o = {}) {
@@ -53,7 +57,7 @@ export function openAdd(o = {}) {
   const t = h ? 'hw' : v ? v.t : KIND[o.t] ? o.t : 'hw', k = h ? h.subj : v ? v.k || '' : o.k || guess(), d = h ? h.due : v ? v.d : o.d || '';
   F = {id:was?.id || '', t, kinds:h ? [] : v ? isTest(v) ? ['test', 'mock'] : ['due', 'busy', 'hol', 'other'] : o.kinds === 'all' ? Object.keys(KIND) : o.kinds ? MAIN : [], some:!was && o.kinds === 'some', from:o.kinds || '',
     title:was?.title || '', k:SUBJ[k] ? k : '', d, e:v?.e || '', at:v?.at || '', rep:!!v?.rep, tp:new Set((v?.tp || o.tp || []).filter(topicRef)), auto:false, pick:false};
-  if (t === 'hw' && !d) { F.d = inAWeek(); F.auto = true; }
+  if (t === 'hw' && !d) { F.d = soon(); F.auto = true; }
   F.pick = !!F.e || !!F.d && !strip().includes(F.d);
   draw(); popUp(dlg); dlg.scrollTop = 0;
   if (o.at === 'tp') { const g = dlg.querySelector('.ad-tp'); g?.scrollIntoView({block:'start'}); g?.querySelector('summary,button')?.focus({preventScroll:true}); }
@@ -62,16 +66,22 @@ export function openAdd(o = {}) {
 
 /* ---------- drawing it ---------- */
 const pill = (name, v, on, label, k) => `<button type="button" data-${name}="${esc(v)}" aria-pressed="${on}"${k ? ` style="--c:var(--${esc(k)})"` : ''}>${k ? '<span class="sw"></span>' : ''}${esc(label)}</button>`;
-const field = (id, label, html, cls = '') => `<div class="ad-f ${cls}" role="group" aria-labelledby="${id}"><span class="ad-l" id="${id}">${label}</span>${html}</div>`;
+const field = (id, label, html, cls = '', k = '') => `<div class="ad-f ${cls}" role="group" aria-labelledby="${id}"${k ? ` style="--c:var(--${esc(k)})"` : ''}><span class="ad-l" id="${id}">${label}</span>${html}</div>`;
 const dateBoxes = () => `<div class="ad-two"><label>${F.t === 'mock' ? 'First day' : 'Date'}<input type="date" id="adD" value="${esc(F.d)}"></label>${F.t === 'mock' ? `<label>Last day (optional)<input type="date" id="adE" value="${esc(F.e)}"></label>` : ''}</div>`;
+const pickBtn = () => `<button type="button" class="lk" id="adPick">${F.t === 'mock' ? 'Another day, or more than one' : 'Another day'}</button>`;
+/* the days you have this subject at school, for homework and tests */
+const inClass = d => ['hw', 'test'].includes(F.t) && F.k && hasLesson(d, F.k);
+const dayLabel = d => parseISO(d).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}) + (inClass(d) ? `, ${SUBJ[F.k].name} ${periodsOf(d, F.k)}` : '');
+const dotKey = () => strip().some(inClass) ? `<span class="sw"></span>${esc(SUBJ[F.k].name)} lessons` : '';
+const askLessons = () => F.t === 'hw' && !lessons() ? '<button type="button" class="lk" id="adLes">Use my school timetable</button>' : '';
 const PART = {
   k:() => field('adKL', 'Subject' + (KIND[F.t].f.includes('k!') ? '' : ' (optional)'), `<div class="nw-pills">${KEYS.map(k => pill('adk', k, F.k === k, SUBJ[k].name, k)).join('')}</div>`),
   l:() => `<label class="ad-what">${KIND[F.t].l}<input id="adTitle" maxlength="${F.t === 'hw' ? 200 : 80}" autocomplete="off" enterkeyhint="done" placeholder="${esc(KIND[F.t].ph || EV[F.t].ph)}" value="${esc(F.title)}"></label>`,
   w:() => {
     const S14 = strip();
-    return field('adWL', KIND[F.t].when, `<div class="ad-days"><span class="ad-dow" aria-hidden="true">${S14.slice(0, 7).map(d => `<i>${parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</i>`).join('')}</span>
-      ${S14.map(d => { const x = parseISO(d); return `<button type="button" data-add="${d}" aria-pressed="${F.d === d && !F.e}" aria-label="${esc(x.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}))}">${x.getDate()}</button>`; }).join('')}</div>
-      <div id="adW">${F.pick ? dateBoxes() : `<button type="button" class="lk" id="adPick">${F.t === 'mock' ? 'Another day, or more than one' : 'Another day'}</button>`}</div>`);
+    return field('adWL', `${KIND[F.t].when}<em id="adDot">${dotKey()}</em>`, `<div class="ad-days"><span class="ad-dow" aria-hidden="true">${S14.slice(0, 7).map(d => `<i>${parseISO(d).toLocaleDateString('en-GB', {weekday:'short'})}</i>`).join('')}</span>
+      ${S14.map(d => { const x = parseISO(d); return `<button type="button" data-add="${d}" class="${inClass(d) ? 'in' : ''}" aria-pressed="${F.d === d && !F.e}" aria-label="${esc(dayLabel(d))}">${x.getDate()}</button>`; }).join('')}</div>
+      <div id="adW">${F.pick ? dateBoxes() : pickBtn()}${askLessons()}</div>`, 'ad-w', F.k);
   },
   s:() => `<div class="ad-two"><label>${F.t === 'other' ? 'Date' : 'From'}<input type="date" id="adD" value="${esc(F.d)}"></label><label>Until (optional)<input type="date" id="adE" value="${esc(F.e)}"></label></div>`,
   a:() => `<label class="ad-at">Time (optional)<input type="time" id="adAt" step="300" value="${esc(F.at)}"></label>`,
@@ -118,6 +128,14 @@ function repeat() {
 /* what's chosen, shown without drawing the form again, so what you're typing and where you've scrolled to stay put */
 const press = (el, sel, on) => el.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b.dataset)));
 const pressDay = () => press(dlg, '[data-add]', D => D.add === F.d && !F.e);
+/* a different subject, or new lessons: its days are marked, and a day filled in for you moves to its next lesson */
+function newDays() {
+  const el = dlg.querySelector('.ad-w'); if (!el) return;
+  if (F.t === 'hw' && F.auto) { F.d = soon(); F.pick = !strip().includes(F.d); }
+  el.style.setProperty('--c', F.k ? `var(--${F.k})` : ''); $('adDot').innerHTML = dotKey(); $('adW').innerHTML = (F.pick ? dateBoxes() : pickBtn()) + askLessons();
+  el.querySelectorAll('[data-add]').forEach(b => { b.classList.toggle('in', !!inClass(b.dataset.add)); b.setAttribute('aria-label', dayLabel(b.dataset.add)); });
+  pressDay();
+}
 
 /* ---------- saving ---------- */
 /* busy days, holidays, mocks and tests change the plan: make it again if they touch it. What's left of today changes too when a
@@ -182,13 +200,14 @@ export function initAdd() {
     const b = e.target.closest('button'), D = b?.dataset; if (!b) return; if (b.type !== 'submit') $('adErr').textContent = '';
     if (D.x != null) shut();
     else if (D.ad) {
-      F.t = D.ad; if (F.auto && F.t !== 'hw') { F.d = ''; F.auto = false; } if (F.t === 'hw' && !F.d) { F.d = inAWeek(); F.auto = true; }
+      F.t = D.ad; if (F.auto && F.t !== 'hw') { F.d = ''; F.auto = false; } if (F.t === 'hw' && !F.d) { F.d = soon(); F.auto = true; }
       F.pick = F.t === 'mock' && !!F.e || !!F.d && !strip().includes(F.d); draw(); dlg.querySelector(`[data-ad="${F.t}"]`)?.focus({preventScroll:true});
     }
     else if (D.admore != null) { F.kinds = Object.keys(KIND); F.some = false; draw(); dlg.querySelector('[data-ad="due"]')?.focus({preventScroll:true}); }
-    else if (D.adk != null) { F.k = F.k === D.adk && !KIND[F.t].f.includes('k!') ? '' : D.adk; press(dlg, '[data-adk]', x => x.adk === F.k); if (has('tp')) $('adTp').innerHTML = topics(); }
-    else if (D.add) { F.d = D.add; F.e = ''; F.auto = false; if (F.pick) { F.pick = false; $('adW').innerHTML = `<button type="button" class="lk" id="adPick">${F.t === 'mock' ? 'Another day, or more than one' : 'Another day'}</button>`; } pressDay(); }
-    else if (b.id === 'adPick') { F.pick = true; $('adW').innerHTML = dateBoxes(); const i = $('adD'); i.focus(); if (F.t !== 'mock') try { i.showPicker(); } catch (_) {} }
+    else if (D.adk != null) { F.k = F.k === D.adk && !KIND[F.t].f.includes('k!') ? '' : D.adk; press(dlg, '[data-adk]', x => x.adk === F.k); newDays(); if (has('tp')) $('adTp').innerHTML = topics(); }
+    else if (D.add) { F.d = D.add; F.e = ''; F.auto = false; if (F.pick) { F.pick = false; $('adW').innerHTML = pickBtn() + askLessons(); } pressDay(); }
+    else if (b.id === 'adLes') openLessons({k:F.k, then:() => { if (dlg.open) { newDays(); (dlg.querySelector('[data-add][aria-pressed=true]') || $('adT')).focus({preventScroll:true}); } }});
+    else if (b.id === 'adPick') { F.pick = true; $('adW').innerHTML = dateBoxes() + askLessons(); const i = $('adD'); i.focus(); if (F.t !== 'mock') try { i.showPicker(); } catch (_) {} }
     else if (D.adt) { if (F.tp.has(D.adt)) F.tp.delete(D.adt); else F.tp.add(D.adt); pressTopics(dlg, F.tp); }
     else if (b.id === 'adDel') { const id = F.id; shut(); remove(id); }
     else if (b.id === 'adImp') { shut(); openDates(); }
