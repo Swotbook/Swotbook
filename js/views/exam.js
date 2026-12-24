@@ -146,7 +146,7 @@ export function markSheet(o, p, note) {
 export function sheetClick(o, b, p, draw, on) {
   if (b.dataset.lm) { o.lmark = +b.dataset.lm; draw(); return true; }
   if (b.id === p + 'AI') { aiMark(o, draw, on); return true; }
-  if (b.dataset.phx != null && !o.whole) { dropPhotos(o.pics.splice(+b.dataset.phx, 1)); draw(); return true; }
+  if (b.dataset.phx != null && !o.whole) { dropPhotos(o.pics.splice(+b.dataset.phx, 1)); draw(); sfx('off'); return true; }
   return false;
 }
 export function sheetChange(o, t, p, draw) {
@@ -266,7 +266,7 @@ function tick() {
   $('xTrack').style.setProperty('--k', Math.min(1, used / lim));
   if (left > 0) {
     el.textContent = clock(Math.ceil(left)); el.dataset.st = left <= Math.min(60, lim * .2) ? 'low' : '';
-    if (!X.warned && left <= 60 && lim > 120) { X.warned = true; $('xLive').textContent = 'One minute left.'; }
+    if (!X.warned && left <= 60 && lim > 120) { X.warned = true; $('xLive').textContent = 'One minute left.'; sfx('soon'); }
   } else if (!X.up) timeUp();
   else { el.textContent = X.over ? '+' + clock(-left) : '0:00'; el.dataset.st = 'over'; }
 }
@@ -277,7 +277,7 @@ function pens() {
     : `<div class="pens" role="alert"><span>Time’s up. Pens down.</span><div class="row"><button type="button" id="xMark">Mark my answer</button><button type="button" class="ghost" id="xMore">Keep writing</button></div></div>`;
 }
 function timeUp() {
-  X.up = true; if ($('xIn')) X.text = $('xIn').value; pens(); if (X.paper) sfx('bell', true);   // your eyes are on the paper
+  X.up = true; if ($('xIn')) X.text = $('xIn').value; pens(); sfx('bell');
   $('xClock').textContent = '0:00'; $('xClock').dataset.st = 'over';
   $('xMark').focus({preventScroll:true});
   /* make sure pens down is seen, even when writing further down the page */
@@ -287,7 +287,7 @@ function timeUp() {
 function finish() {
   if (!X || X.state !== 'write') return;
   if ($('xIn')) X.text = $('xIn').value; count(); X.spent = Math.round(X.used); stop();
-  startSheet(X); X.state = 'mark'; keepAnswer(true); render(); toTop();
+  startSheet(X); X.state = 'mark'; keepAnswer(true); render(); toTop(); sfx('flip');
 }
 /* Mark it with Claude (Claude copy only): Claude ticks the points it would credit, with a reason for each, and picks a level
    for extended answers. From photos it copies out what you wrote first. You still decide: everything stays editable */
@@ -363,7 +363,7 @@ export function initExam() {
     else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
     else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id, box.querySelector('[data-xcf="3"]')); else sfx('tap'); }
-    else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor(X.q.k, X.q.m, mode()); X.used = 0; render(); toTop(); }
+    else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor(X.q.k, X.q.m, mode()); X.used = 0; render(); toTop(); sfx('start'); }
     else if (b.id === 'xOn') carryOn();
     else if (b.id === 'xBack' || b.id === 'xQuit' || b.id === 'xExit') leave();
     else if (b.id === 'xDone' || b.id === 'xMark') finish();

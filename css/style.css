@@ -889,6 +889,22 @@ dialog.sheet.shd{width:min(460px,calc(100vw - 32px))}
 .shd-to:not(:empty){margin:16px 0 0}
 .shd-to label{display:grid;gap:6px}
 .shd .row{margin-top:18px}
+/* a friend's challenge: how you both did, question by question */
+.bt-c{font-size:17px}
+.bt{width:100%;margin:20px 0 0;border-collapse:collapse;font-size:15px;line-height:1.45}
+.bt th{padding:0 0 8px;font-size:14px;font-weight:600;color:var(--mut);text-align:left}
+.bt td{padding:9px 0;border:solid var(--line);border-width:1px 0 0;vertical-align:top;font-weight:600;overflow-wrap:anywhere}
+.bt td:first-child{padding-right:10px}
+.bt-a{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.bt :is(th,td)+:is(th,td){width:52px;text-align:center}
+.bt svg{display:block;width:20px;height:20px;margin:1px auto 0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bt .y{color:var(--grn-t)}
+.bt .n{color:var(--mut)}
+.bt-new{margin-top:22px}
+.bt-new .note{margin:0 0 12px}
+.qzend h2:focus{outline:none}
+#qzSaid:empty{display:none}
+#qzSaid{margin:12px 0 0}
 .dk-sub{display:flex;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mut)}
 .dk-edit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .dk-edit .row{grid-column:1/-1;margin:2px 0 0}
@@ -2248,7 +2264,7 @@ body>.sr{top:0;margin:0}
 .nx-time .xtrack i{background:var(--tint)}
 .nx-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .nx-snd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;color:var(--mut)}
-.nx-snd .seg button{min-height:32px;font-size:13.5px}
+.nx-snd .seg button{min-height:32px;padding-inline:clamp(8px,2.4vw,14px);font-size:13.5px}
 .nx-x,.nx-x:hover{position:absolute;top:10px;right:10px;width:32px;height:32px;background:none;color:var(--mut)}
 .nx-x svg{width:16px;height:16px}
 .nextup[data-state=done]{padding-right:56px}

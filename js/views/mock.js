@@ -124,7 +124,7 @@ function start() {
   const sc = scopes(O.k).find(x => x.id === O.scope) || scopes(O.k)[0], L = build(sc, O.size); if (!L.length) return;
   const m = marks(L), was = M; qs = L;
   stopAll(); dropPhotos(pics); allSaid = ''; M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, paper:onPaper(O.k), seen:[], lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
-  keep(true); paper();
+  keep(true); paper(); sfx('begin');
   if (was) notice('Your other paper was thrown away.', () => { M = was; keep(); resumeMock(); });
 }
 /* back to a paper you'd left. A question that's gone (you changed exam board, say) is dropped */
@@ -154,8 +154,8 @@ function tick() {
   $('mmTrack').style.setProperty('--k', Math.min(1, M.used / M.lim));
   if (left > 0) {
     el.textContent = clock(Math.ceil(left)); el.dataset.st = left <= Math.min(300, M.lim * .15) ? 'low' : '';
-    if (!M.warned && left <= 300 && M.lim > 900) { M.warned = true; $('mmLive').textContent = 'Five minutes left.'; }
-  } else { if (!M.up) { M.up = true; keep(true); pens(true); if (M.paper) sfx('bell', true); } el.textContent = M.over ? '+' + clock(-left) : '0:00'; el.dataset.st = 'over'; }
+    if (!M.warned && left <= 300 && M.lim > 900) { M.warned = true; $('mmLive').textContent = 'Five minutes left.'; sfx('soon'); }
+  } else { if (!M.up) { M.up = true; keep(true); pens(true); sfx('bell'); } el.textContent = M.over ? '+' + clock(-left) : '0:00'; el.dataset.st = 'over'; }
 }
 /* time's up: pens down, until you choose to carry on */
 function pens(now) {
@@ -201,7 +201,7 @@ const drawSheet = () => { hold(); render(cur); };
 function move(i) {
   if (i < 0 || i >= qs.length || i === M.i) return;
   if (M.state === 'write') count(); else { stopAI(); hold(); }
-  M.i = i; keep(true); render(); toTop(box());
+  M.i = i; keep(true); render(); toTop(box()); sfx(M.state === 'write' ? 'flip' : 'next');
 }
 /* finishing early with blanks: say which, with a way to the first */
 function ask() {
@@ -214,7 +214,7 @@ function finish() {
   if (!M || M.state !== 'write') return;
   count(); stop(); if (!M.paper && qs.every((_, i) => !typed(i))) M.paper = true;   // nothing typed, and still they want to mark it: it's on paper
   M.sh = qs.map((q, i) => { const {q:_, text, ...x} = startSheet({q, text:M.a[i]}); if (q.lv && !text.trim() && blank(i)) { x.level = -1; x.lmark = 0; } return x; });
-  M.state = 'mark'; M.i = 0; keep(true); render(); toTop(box());
+  M.state = 'mark'; M.i = 0; keep(true); render(); toTop(box()); sfx('flip');
 }
 
 /* ---------- Claude marks the whole paper (Claude copy only) ----------
@@ -311,13 +311,13 @@ export function initMock() {
       else if (d.pap != null) { setPaper(O.k, d.pap); renderSet(); }
       else if (x.id === 'mmStart') start();
       else if (x.id === 'mmGo') resumeMock();
-      else if (x.id === 'mmBin') { const was = M; stopAll(); M = null; keep(); renderSet(); notice('Thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
+      else if (x.id === 'mmBin') { const was = M; stopAll(); M = null; keep(); renderSet(); sfx('off'); notice('Thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
     } else if (view === 'paper') {
       if (M.state === 'mark' && sheetClick(cur, x, 'mm', drawSheet, (me => () => view === 'paper' && M?.state === 'mark' && M.i === me)(M.i))) return;
       if (d.mi != null) move(+d.mi);
       else if (d.sym) symbolKey(d.sym, $('mmIn'));
       else if (d.swap != null) { count(); if ($('mmIn')) M.a[M.i] = $('mmIn').value; M.paper = !M.paper; keep(true); render(); }
-      else if (d.phx != null) { dropPhotos(pics.splice(+d.phx, 1)); render(cur); }
+      else if (d.phx != null) { dropPhotos(pics.splice(+d.phx, 1)); render(cur); sfx('off'); }
       else if (x.id === 'mmEvery') markAll();
       else if (x.id === 'mmStop') { stopAll(); drawAll(); }
       else if (x.id === 'mmRes') save();

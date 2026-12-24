@@ -53,12 +53,12 @@ function choose(b) {
   if (M.got.has(i)) return;
   if (!M.sel || M.sel[0] === s) {   // the first tile, or a change of mind
     if (M.sel) tileOf(...M.sel).classList.remove('on');
-    const same = M.sel && M.sel[1] === i; M.sel = same ? null : [s, i]; b.classList.toggle('on', !same); return;
+    const same = M.sel && M.sel[1] === i; M.sel = same ? null : [s, i]; b.classList.toggle('on', !same); sfx('tap'); return;
   }
   const o = tileOf(...M.sel), j = M.sel[1]; M.sel = null; o.classList.remove('on');
   if (i === j) {
     M.got.add(i); [b, o].forEach(t => { t.classList.add('ok'); t.disabled = true; });
-    if (M.got.size < N) { sfx('right'); say(`Right. ${N - M.got.size} to go.`); } else finish();
+    if (M.got.size < N) { sfx('right', M.got.size); say(`Right. ${N - M.got.size} to go.`); } else finish();
   } else {
     M.slips++; M.miss.add(i).add(j); sfx('wrong'); say('Not a pair. 2 seconds added.');
     [b, o].forEach(t => { t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); setTimeout(() => t.classList.remove('no'), 450); });
@@ -78,7 +78,7 @@ function finish() {
       <h2 id="mtDone" tabindex="-1">${secs(M.ms)}</h2><p class="note">${M.slips ? `${M.slips} ${M.slips === 1 ? 'slip' : 'slips'}, ${M.slips * 2} seconds added.` : 'No slips.'}${x ? ` +${x} XP` : ''}</p>
       ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
       <div class="row"><button type="button" id="mtAgain">Play again</button><button type="button" class="ghost" id="mtBack">Done</button></div></div>`;
-    $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('land');
+    $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('goal');
     gain(b, $('mtDone')); refresh(); emit('match-done', {best:best && !!old, slips:M.slips});
   }, reduced() ? 0 : 420);
 }

@@ -20,6 +20,7 @@ import { startMaker, renderMaker, initMaker } from './maker.js';
 import { startMatch } from './match.js';
 import { stat, plural, openPage, renderPage, leavePage, initPage } from './deckpage.js';
 import { load, keep } from '../local.js';
+import { sfx } from '../sound.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 const where = c => `<span class="sw" style="--c:var(--${esc(c.k)})"></span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}`;
@@ -205,7 +206,7 @@ async function subjectIn(name, board) {
 }
 async function create() {
   if (N.more && N.typed.trim()) { await subjectIn(N.typed.trim()); if (N.more) return; }
-  const id = newDeck({n:N.n, k:N.k}); N = null; $('fcNew').innerHTML = ''; remember([id]); refresh(); openDeck(id); $('dkQ')?.focus({preventScroll:true});
+  const id = newDeck({n:N.n, k:N.k}); N = null; $('fcNew').innerHTML = ''; remember([id]); refresh(); openDeck(id); sfx('made'); $('dkQ')?.focus({preventScroll:true});
 }
 /* the maker, over whatever you were on, with what the New deck screen has filled in */
 function openMaker(o) {

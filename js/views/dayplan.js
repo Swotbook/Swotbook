@@ -44,6 +44,7 @@ import { logSession } from './today.js';
 import { unset } from './options.js';
 import { todayPlan, hasPlan, done as worked, tickSession, moveBlock, swapBlock } from './timetable.js';
 import { common } from '../local.js';
+import { sfx } from '../sound.js';
 
 const TK = 'swotbook-today', MOST = 30, HW = 4, LATE = -7;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -245,11 +246,11 @@ function swapTopic(id) {
   day.not.push(was); const to = nextTopic(); if (!to) return;
   if (id === 't') day.t = to; else day.x[x] = to;
   if (day.q && topicOf(day.q) === was) day.q = '';   // the exam question follows the topic
-  sel = id; save(); renderDay();
+  sel = id; save(); renderDay(); sfx('next');
   /* a topic you haven't been taught yet can wait until you say so */
   if (!S.conf[was] && !S.prefs.later?.[was]) notice(`Swapped. Not learned ${topicLabel(was)} yet?`, () => { S.prefs.later = {...S.prefs.later, [was]:T0()}; putPrefs(); refresh(); notice('OK. It won’t be suggested for now.'); }, 'Not yet');
 }
-function swapQuestion() { day.nq.push(day.q); day.q = ''; sel = 'exam'; sg = null; save(); renderDay(); }
+function swapQuestion() { day.nq.push(day.q); day.q = ''; sel = 'exam'; sg = null; save(); renderDay(); sfx('next'); }
 /* everything's done and you want more: the next topic joins the plan */
 function addTopic() { sg = null; const id = nextTopic(); if (!id) return; day.x.push(id); sel = 'x' + (day.x.length - 1); save(); renderDay(); }
 function tickHw(h, on, el) {

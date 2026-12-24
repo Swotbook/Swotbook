@@ -57,7 +57,7 @@ export const stateOf = L => !L?.length ? 'new' : L.at(-1).v === 0 ? 'weak' : L.l
 export function pickKind(L, asked, H = past(), rnd = Math.random) {
   if (!L.length) return null;
   const last = asked.slice(-Math.min(3, L.length - 1) || asked.length), rest = L.filter(x => !last.includes(x.id)), any = X => X[Math.floor(rnd() * X.length)];
-  const of = s => rest.filter(x => stateOf(H[x.id]) === s), weak = of('weak'), nw = of('new'), mid = of('mid'), ok = of('ok'), r = rnd();
+  const of = s => rest.filter(x => stateOf(H[x.id]) === s), once = X => X.filter(x => !asked.includes(x.id)), weak = of('weak'), nw = of('new'), mid = once(of('mid')), ok = once(of('ok')), r = rnd();
   if (weak.length && (r < .5 || !nw.length && r < .75)) return any(weak);
   if (nw.length && (r < .85 || !mid.length && !ok.length)) return nw[0];
   if (mid.length && (r < .95 || !ok.length)) return any(mid);

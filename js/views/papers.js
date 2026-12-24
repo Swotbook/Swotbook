@@ -15,6 +15,7 @@ import { xpNow, gain, celebrate, notice } from '../xp.js';
 import { nowOf } from '../journey.js';
 import { graded, boundsLink } from './goals.js';
 import { confetti } from '../motion.js';
+import { sfx } from '../sound.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
@@ -153,7 +154,7 @@ export function initPapers(o) {
     else if (a === 'stop') { p.f = null; p.err = ''; o.redraw(); $('qgTitle')?.focus({preventScroll:true}); }
     else if (a === 'pick') { p.pick = true; o.redraw(); P.querySelector('[data-lost]')?.focus({preventScroll:true}); }
     else if (a === 'picked') { p.pick = false; o.redraw(); $('qgTitle')?.focus({preventScroll:true}); }
-    else if (a === 'del') { const id = p.f.id, n = nameOf(p), undo = drop(id); p.f = null; p.err = ''; if (!undo) return; if (!mine(p).length && !p.e) o.close(); refresh(); o.redraw(); notice(`${n} deleted.`, undo); }
+    else if (a === 'del') { const id = p.f.id, n = nameOf(p), undo = drop(id); p.f = null; p.err = ''; if (!undo) return; if (!mine(p).length && !p.e) o.close(); refresh(); o.redraw(); sfx('off'); notice(`${n} deleted.`, undo); }
   });
   const keep = ev => { const p = o.top(), f = ev.target.dataset?.f; if (p?.t !== 'paper' || !p.f) return; if (f) p.f[f] = ev.target.value; else if (ev.target.id === 'pfC') p.f.c = ev.target.checked; if (p.err) { p.err = ''; $('pfE').textContent = ''; } };
   P.addEventListener('input', keep); P.addEventListener('change', keep);

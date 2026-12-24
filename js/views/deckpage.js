@@ -12,7 +12,7 @@ import { quizCards } from './quiz.js';
 import { canMatch } from './match.js';
 import { saveDeck, deleteDeck, deckById, addCards, saveCard, deleteCard, MAX_NAME, MAX_NOTES } from '../decks.js';
 import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
-import { deckLink, deckText } from '../share.js';
+import { deckLink, deckText, phone, copy, send } from '../share.js';
 import { notesHtml, untimed } from '../notes.js';
 import { videoBox } from './video.js';
 import { suggestAnswer, aiMsg } from '../ai.js';
@@ -70,7 +70,6 @@ function head(s, k, own) {
     </div>`;
 }
 /* sending it to a friend: a link they open, or the cards as text. The copy inside Claude is private, so it has no link to give */
-const phone = () => !!navigator.share && matchMedia('(pointer:coarse)').matches;
 const shareBox = s => window.claude ? `<div class="dk-share"><p>Copy the cards and send them to a friend, who can paste them into a new deck in Swotbook or Quizlet. Your scores and notes aren’t included.</p>
         <div class="row"><button type="button" id="dkTxt">Copy the cards</button></div><p class="note" id="dkSaid" role="status"></p></div>`
   : `<div class="dk-share"><p>Send a friend this deck’s link and they get their own copy of ${s.n === 1 ? 'the card' : `all ${plural(s.n, 'card')}`}. Your scores and notes aren’t included.</p>
@@ -82,16 +81,8 @@ async function share() {
   if (window.claude) return;
   const link = await deckLink(id).catch(() => ''); if (P === me && P.share) { P.share.link = link; const b = $('dkLnk'); if (b) b.disabled = !link; }
 }
-/* copies it, or shows it in a box to copy by hand if the browser won't let us */
-async function copy(t, done) {
-  const said = $('dkSaid');
-  try { await navigator.clipboard.writeText(t); said.textContent = done; }
-  catch (_) { said.innerHTML = '<label>Copy it from here<textarea rows="3" readonly></textarea></label>'; const b = said.querySelector('textarea'); b.value = t; b.focus(); b.select(); }
-}
-async function send() {
-  const link = P.share?.link, t = topicLabel(P.id); if (!link) return;
-  if (phone()) { try { await navigator.share({title:t, text:`${t}: ${plural(deck(P.id).cards.length, 'flashcard')} on Swotbook`, url:link}); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-  copy(link, 'Copied. Paste it in a message to your friend.');
+function sendDeck() {
+  const link = P.share?.link, t = topicLabel(P.id); if (link) send({title:t, text:`${t}: ${plural(deck(P.id).cards.length, 'flashcard')} on Swotbook`, url:link}, $('dkSaid'), 'Copied. Paste it in a message to your friend.', link);
 }
 const subjOpts = k => (KEYS.includes(k) ? KEYS : [k, ...KEYS]).map(x => `<option value="${esc(x)}" ${x === k ? 'selected' : ''}>${esc(SUBJ[x]?.name || 'Other')}</option>`).join('');
 const editHead = (own, s) => `<button type="button" class="ghost x dk-back" id="dkBack"><span aria-hidden="true">←</span> Flashcards</button>
@@ -212,15 +203,15 @@ export function initPage(o) {
     else if (b.id === 'dkLook' && pasted) { const x = pasted; pasted = null; X.make(id, {text:x.t, ...(x.cards.length > 1 ? {cards:x.cards} : {})}); }
     else if (b.dataset.edit) edit(b.dataset.edit);
     else if (b.id === 'edOk') endEdit();
-    else if (b.id === 'edDel') { const c = P.ed; P.ed = ''; const undo = deleteCard(c); renderPage(true); refresh(); notice('Card deleted.', () => { undo(); refresh(); }); }
+    else if (b.id === 'edDel') { const c = P.ed; P.ed = ''; const undo = deleteCard(c); renderPage(true); refresh(); sfx('off'); notice('Card deleted.', () => { undo(); refresh(); }); }
     else if (b.id === 'dkShare') share();
-    else if (b.id === 'dkLnk') send();
-    else if (b.id === 'dkTxt') copy(deckText(id), 'Copied. It pastes into Swotbook or Quizlet as cards.');
+    else if (b.id === 'dkLnk') sendDeck();
+    else if (b.id === 'dkTxt') copy(deckText(id), $('dkSaid'), 'Copied. It pastes into Swotbook or Quizlet as cards.');
     else if (b.id === 'dkEdit') { P.head = true; P.share = null; P.sure = false; renderPage(true); const n = $('dkN'); n.focus(); n.select(); }
     else if (b.id === 'dkEdX') { P.head = false; renderPage(true); $('dkEdit')?.focus(); }
     else if (b.id === 'dkDel') {
       if (!P.sure && deck(id).cards.length) { P.sure = true; renderPage(true); $('dkDel').focus(); return; }
-      const n = topicLabel(id), undo = deleteDeck(id); leavePage(); X.gone(); refresh(); notice(`Deleted ${n}.`, () => { undo(); refresh(); });
+      const n = topicLabel(id), undo = deleteDeck(id); leavePage(); X.gone(); refresh(); sfx('off'); notice(`Deleted ${n}.`, () => { undo(); refresh(); });
     }
     else if (b.dataset.tab) { saveNotes(); keepEdit(); P.tab = b.dataset.tab; P.nt = false; renderPage(true); $('dkTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}); }
     else if (b.id === 'ntEdit') { P.nt = true; renderPage(true); const t = $('ntText'); t.focus(); t.setSelectionRange(0, 0); t.scrollTop = 0; }

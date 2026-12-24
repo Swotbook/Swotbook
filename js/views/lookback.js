@@ -10,6 +10,7 @@ import { norm, MAX_Q } from '../parsecards.js';
 import { marksOf, dur, attemptsOf } from '../questions.js';
 import { notice } from '../xp.js';
 import { show, lines, typed } from '../maths.js';
+import { sfx } from '../sound.js';
 
 /* o: a mark sheet (see js/views/exam.js). What to keep of it with the attempt */
 export const marksKept = o => ({p:o.ticks.map(t => t ? 1 : 0).join(''), ...(o.level != null ? {l:o.level} : {}), ...(o.ai?.feedback ? {f:o.ai.feedback} : {}), ...(o.paper ? {w:1} : {})});
@@ -28,7 +29,7 @@ const cardFor = (q, a) => ({q:front(q), a:missed(q, a).slice(0, 4).map(x => x[1]
 const madeOne = (q, a) => { const c = cardFor(q, a), n = [norm(c.q), norm(c.a)]; return S.my.some(x => x.topic === q.topic && norm(x.q) === n[0] && norm(x.a) === n[1]); };
 export function makeCard(q, a, draw) {
   const L = addCards(q.topic, [cardFor(q, a)]); if (!L.length) return;
-  emit('card-made', {add:1}); refresh(); draw();
+  emit('card-made', {add:1}); sfx('tick'); refresh(); draw();
   notice('Added to your flashcards.', () => { deleteCard(L[0].id); refresh(); draw(); });
 }
 const cardButton = (q, a) => madeOne(q, a) ? '<p class="note mk-in">It’s in your flashcards.</p>' : '<button type="button" class="ghost x" data-mkcard>Make a flashcard of this</button>';

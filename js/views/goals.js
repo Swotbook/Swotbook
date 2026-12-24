@@ -89,7 +89,7 @@ function subject() {
 }
 const draw = () => { dlg.innerHTML = F.all ? form() : subject(); };
 function open() {
-  dlg.setAttribute('aria-labelledby', 'glT'); draw(); popUp(dlg); dlg.scrollTop = 0; sfx('sheet');
+  dlg.setAttribute('aria-labelledby', 'glT'); draw(); popUp(dlg); dlg.scrollTop = 0;
   $('glT').focus({preventScroll:true});
 }
 export function openGoals(i = 0, got = false) {
@@ -117,7 +117,7 @@ function next() {
 /* ---------- saying so ---------- */
 /* a topic you've just rated green: how this week's going, if you've set your goals */
 export function greened(id, at) {
-  const w = hasAim() && thisWeek(); sfx('right'); if (!w || w.kind !== 'topics') return;
+  const w = hasAim() && thisWeek(); sfx('green'); if (!w || w.kind !== 'topics') return;
   if (w.got === w.n) { celebrate([['topics', `That’s this week’s goal: ${w.n === 1 ? 'one topic' : w.n + ' topics'} turned green.`]]); if (at) confetti(at, 24); }
   else if (w.got < w.n) notice(`${topicLabel(id)} is green. That’s ${w.got} of this week’s ${w.n}.`);
 }

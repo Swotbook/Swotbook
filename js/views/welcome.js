@@ -17,6 +17,7 @@ import { unset, optionMenu } from './options.js';
 import { knownSubject, ownSubject, absorb } from '../decks.js';
 import { openCards, OTHERS } from './flashcards.js';
 import { arrive, coming } from './shared.js';
+import { sfx } from '../sound.js';
 
 /* step: 'intro', 'pick', 'start' (ready-made decks or your own) or 'opts' · draft: the subjects you're picking · typed: what's in the
    box for another subject, and why it can't be added as it is */
@@ -274,7 +275,7 @@ export function initWelcome() {
 async function save(from) {
   const was = S.prefs.course || {};
   S.prefs.course = absorb({...draft}); S.prefs.year = year; if (from === 'own' && made().length) S.prefs.ready = 'off';
-  putPrefs(); await applyCourse();
+  putPrefs(); await applyCourse(); sfx(editing ? 'tick' : 'goal');
   if (from === 'own') { if (unset().length) { S.prefs.opts = 'later'; putPrefs(); refresh(); } return arrive() || openCards('new'); }
   /* options are asked for only after picking a new subject or exam board */
   if (unset().some(o => was[o.k] !== draft[o.k])) { step = 'opts'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }

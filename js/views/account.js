@@ -15,6 +15,7 @@ import { notice } from '../xp.js';
 import { bar, unbar } from '../bar.js';
 import { other, dropOther, unclaimed } from '../sync/items.js';
 import { cloud, onCloud, configured, signIn, signInPassword, signUp, setPassword, signOut, sync, flush, pendingCount } from '../sync/cloud.js';
+import { sfx } from '../sound.js';
 
 let dlg = null, mode = 'signin', email = '', msg = '', bad = false, sentTo = '', busy = false;
 let had = 'null';
@@ -135,11 +136,11 @@ async function submit(e) {
   busy = true; btn.disabled = true; btn.textContent = {signin:'Signing in…', signup:'Creating your account…', magic:'Sending…', pass:'Saving…'}[f];
   msg = ''; bad = false;
   try {
-    if (f === 'signin') { await signInPassword(em, pw); await settle(); mode = 'account'; msg = more ? 'You’re signed in. Your progress on this device is being added to your account.' : 'You’re signed in.'; }
+    if (f === 'signin') { await signInPassword(em, pw); await settle(); mode = 'account'; msg = more ? 'You’re signed in. Your progress on this device is being added to your account.' : 'You’re signed in.'; sfx('goal'); }
     else if (f === 'signup') {
       check(pw, em);
       const r = await signUp(em, pw);
-      if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Account created. Your progress is backing up now.' : 'Account created. Your progress backs up as you go.'; }
+      if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Account created. Your progress is backing up now.' : 'Account created. Your progress backs up as you go.'; sfx('goal'); }
     } else if (f === 'magic') { await signIn(em); sentTo = em; mode = 'sent'; }
     else if (f === 'pass') { const np = $('aNew').value; check(np, cloud.email); await setPassword(np); msg = 'Password changed. Any other device you’re signed in on will ask you to sign in again.'; }
   } catch (err) { msg = esc(why(err, f)); bad = true; }
@@ -156,7 +157,7 @@ async function leave(how, btn) {
     if (how === 'clear' && await flush()) mode = 'lose';
     else {
       await signOut({everywhere:how === 'all', clear:how === 'clear' || how === 'lose'});
-      mode = 'signin'; msg = how === 'all' ? 'Signed out. Your other devices will be signed out within the hour.' : 'Signed out. Your progress is still on this device.';
+      mode = 'signin'; msg = how === 'all' ? 'Signed out. Your other devices will be signed out within the hour.' : 'Signed out. Your progress is still on this device.'; sfx('pause');
     }
   } catch (err) { msg = esc(why(err)); bad = true; }
   busy = false; render(); focusFirst();

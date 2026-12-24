@@ -22,6 +22,7 @@ import { makeCards, videoNotes, canSearch, aiMsg, imgMax, NOTES_MAX, TRANSCRIPT_
 import { notesHtml, untimed, hms } from '../notes.js';
 import { videoIn, videoBox, videoInfo, videoTime, onVideo, plays, watch, transcript } from './video.js';
 import { notice } from '../xp.js';
+import { sfx } from '../sound.js';
 
 const MAX_PICS = 6, MAX_CARDS = 300;
 const claude = () => document.body.classList.contains('ai');
@@ -276,6 +277,7 @@ function save() {
   }
   const L = addCards(at, list), rest = M.by === 'claude' && M.rest, name = topicLabel(at); dropPics(); M = fresh({to:at});
   if (L.length) emit('card-made', {add:L.length});
+  sfx(made ? 'made' : 'tick');
   const undo = () => { if (made) deleteDeck(at); else { L.forEach(c => deleteCard(c.id)); if (had) saveDeck(at, had); } refresh(); };
   notice(!L.length ? `Notes saved in ${name}.` : made ? `${name} is ready, with ${plural(L.length, 'card')}.` : `Added ${plural(L.length, 'card')} to ${name}.`, undo);
   refresh();

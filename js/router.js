@@ -1,6 +1,7 @@
 /* Tabs. Each tab is a section with id p-<name>; the URL hash remembers the open tab. */
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
+import { sfx, soft } from './sound.js';
 
 export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'practice', 'match', 'mock', 'homework', 'exams', 'prep', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
@@ -43,13 +44,22 @@ const leaveFocus = () => { inFocus = false; go(at(), false); };
 const ups = [], heard = new WeakSet();
 export function popUp(d) {
   if (d.open) return;
-  d.showModal(); if (window.claude) return;
+  if (!heard.has(d)) { heard.add(d); d.addEventListener('close', () => { if (!d.open) { soft('shut'); stepOff(d); } }); }
+  d.showModal(); sfx('sheet'); if (window.claude) return;
   const under = now || history.state || {over:over.length, base:over.length};
   ups.push({d, under}); add({...under, up:ups.length});
-  if (!heard.has(d)) { heard.add(d); d.addEventListener('close', () => { if (!d.open) stepOff(d); }); }
 }
 export function popDown(d) { if (d.open) d.close(); stepOff(d); }
 function stepOff(d) { const i = ups.findIndex(x => x.d === d); if (i >= 0) back(1, ups.splice(i, 1)[0].under); }
+
+/* A friend's link, to a deck or a challenge, opens over the page you're on and leaves it as it was. Once it's been dealt
+   with it comes out of the address, so going back or reloading doesn't ask again. d: its pop-up, whose own step has the
+   same address, so that goes first */
+const link = () => /^#(deck|beat)=/.test(location.hash);
+export function dealtWith(d) {
+  if (!link()) return;
+  const t = document.body.dataset.tab; popDown(d); readdress('#' + (t === 'welcome' || FOCUS.includes(t) ? 'today' : t));
+}
 
 export const moved = () => !first;   // you've already picked a tab, before the page finished starting
 export function go(t, push) {
@@ -83,11 +93,12 @@ export function initRouter() {
   window.addEventListener('popstate', e => {
     if (going) return settled();   // our own step back, after something was closed with its button
     if (ups.length > (e.state?.up || 0)) { while (ups.length > (e.state?.up || 0)) ups.pop().d.close(); return; }
+    if (link()) return;
     if (e.state?.up > ups.length) history.replaceState({...e.state, up:ups.length}, '');   // Forward, to a pop-up that's gone
     for (let k = over.length - (e.state?.over || 0); k > 0; k--) { const f = over.pop(); f(); if (f === leaveFocus && inFocus) break; }   // stops if you choose to stay in a question
     const n = over.length; if (history.state?.over > n) history.replaceState({over:n, base:Math.min(n, history.state.base || 0)}, '');   // something this step remembers has been closed since
   });
-  window.addEventListener('hashchange', () => go(location.hash.slice(1), false));
+  window.addEventListener('hashchange', () => { if (!link()) go(location.hash.slice(1), false); });
   window.addEventListener('resize', () => moveTabIndicator(true));
   document.fonts?.ready.then(() => moveTabIndicator(true));
 }

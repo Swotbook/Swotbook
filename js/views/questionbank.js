@@ -20,6 +20,7 @@ import { startPractice, practiceTopics, skillsBlock } from './practice.js';
 import { papersFront, paperTop, paperBody, initPapers } from './papers.js';
 import { notice } from '../xp.js';
 import { show } from '../maths.js';
+import { sfx } from '../sound.js';
 
 const n0 = n => n.toLocaleString('en-GB'), PAGE = 20;
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -145,13 +146,13 @@ function saveQuestion(p) {
   const ms = parseScheme($('qMS').value), m = Math.round(+$('qM').value), o = {topic:$('qT').value, q:$('qQ').value.trim().slice(0, 3000), m, ms, src:$('qSrc').value.trim().slice(0, 80)};
   if (!o.q || !ms.length || !(m >= 1)) return;
   const was = p.ed && S.myq.find(x => x.id === p.ed), q = {...(was || {id:uid()}), ...o};
-  S.myq = was ? S.myq.map(x => x === was ? q : x) : [...S.myq, q]; put('q-' + q.id, q);
+  S.myq = was ? S.myq.map(x => x === was ? q : x) : [...S.myq, q]; put('q-' + q.id, q); sfx('tick');
   pages.pop(); if (top()?.t === 'topic' ? top().id !== q.topic : !was && top()?.t !== 'list') { pages = pages.filter(x => x.t !== 'topic'); pages.push({t:'topic', id:q.topic}); }   // to where it is now
   back = 'u:' + q.id; refresh(); land();
 }
 function deleteQuestion(qid) {
   const i = S.myq.findIndex(x => x.id === qid), q = S.myq[i], marks = S.exq.filter(a => a.q === 'u:' + qid); if (!q) return;
-  S.myq = S.myq.filter(x => x !== q); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); putMany([['q-' + qid, null], ...marks.map(a => ['x-' + a.id, null])]); refresh();
+  S.myq = S.myq.filter(x => x !== q); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); putMany([['q-' + qid, null], ...marks.map(a => ['x-' + a.id, null])]); refresh(); sfx('off');
   notice(marks.length ? 'Question and its marks deleted.' : 'Question deleted.', () => { S.myq.splice(i, 0, q); S.exq.push(...marks); putMany([['q-' + qid, q], ...marks.map(a => ['x-' + a.id, a])]); refresh(); });
 }
 

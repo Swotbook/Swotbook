@@ -9,9 +9,10 @@ import { newDeck, addCards, deleteDeck, addSubject } from '../decks.js';
 import { norm } from '../parsecards.js';
 import { notice } from '../xp.js';
 import { show, lines } from '../maths.js';
-import { popUp, popDown, readdress } from '../router.js';
+import { popUp, popDown, dealtWith } from '../router.js';
 import { openCards } from './flashcards.js';
 import { openPicker } from './welcome.js';
+import { sfx } from '../sound.js';
 
 /* D: the deck in the link · waiting: you've said yes, and are picking your subjects first */
 let dlg = null, D = null, waiting = false;
@@ -22,9 +23,7 @@ const subject = () => D.k ? CATALOGUE[D.k].name : D.s;
 const place = () => D.k && KEYS.includes(D.k) ? D.k : KEYS.find(k => norm(SUBJ[k].name) === norm(subject())) || '';
 /* you have it already: a deck with the same name and all the same questions */
 const have = () => { const qs = D.cards.map(c => norm(c.q)); return S.decks.find(d => { if (norm(d.n) !== norm(D.n)) return false; const mine = new Set(S.my.filter(c => c.topic === d.id).map(c => norm(c.q))); return qs.every(q => mine.has(q)); }); };
-/* takes the deck out of the page's address, so going back or reloading doesn't ask again. The pop-up's own step has the
-   same address, so that goes first */
-const clear = () => { if (deckIn(location.hash)) { popDown(dlg); readdress('#' + (document.body.dataset.tab === 'welcome' ? 'today' : document.body.dataset.tab)); } };
+const clear = () => { if (deckIn(location.hash)) dealtWith(dlg); };
 
 const top = t => `<div class="sh-top"><div class="sh-head"><h2 id="shTitle" tabindex="-1">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
 function body() {
@@ -43,7 +42,7 @@ function open() { dlg.innerHTML = body(); popUp(dlg); dlg.scrollTop = 0; $('shTi
 /* puts it in your decks and opens it. k: one of your subjects, or '+' for the one it came with */
 async function add(k) {
   const d = D, key = k === '+' ? await addSubject(subject(), true) : k, id = newDeck({n:d.n, k:key}); addCards(id, d.cards);
-  D = null; waiting = false; popDown(dlg); clear(); refresh(); openCards(id);
+  D = null; waiting = false; popDown(dlg); clear(); refresh(); openCards(id); sfx('made');
   notice(`${d.n} is in your decks.`, () => { deleteDeck(id); refresh(); openCards(); });
 }
 /* called when setup finishes: true if there was a deck to put in, so it's what you see first */

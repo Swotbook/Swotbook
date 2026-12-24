@@ -18,6 +18,7 @@ import { initMock, mockOn, resumeMock } from './views/mock.js';
 import { renderHw, initHomework } from './views/homework.js';
 import { renderExams, initExams } from './views/exams.js';
 import { initGoals } from './views/goals.js';
+import { initBeat } from './views/beat.js';
 import { renderProgress, initProgress } from './views/progress.js';
 import { renderPrefs, initSettings } from './views/settings.js';
 import { initOptions } from './views/options.js';
@@ -50,7 +51,7 @@ if (document.documentElement.hasAttribute('data-framed')) {
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderPrep(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
-setGate(t => S.prefs.course ? t : 'welcome');
+setGate(t => S.prefs.course || t === 'quiz' ? t : 'welcome');   // a friend's challenge needs nothing set up
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden && !changing()) go('today'); });
 
@@ -61,7 +62,7 @@ await applyCourse();
 initXP(); watchTabs();
 renderWelcome();
 go(moved() ? document.body.dataset.tab : h0, false);
-initBuddy(); initShared();
+initBuddy(); initShared(); initBeat();
 /* the page was closed, or a phone dropped the tab, part way through an answer: offer the way back to it */
 const at = [mockOn(), lastStarted()].filter(x => x?.open && Date.now() - x.at < 72e5).sort((a, b) => b.at - a.at)[0];
 if (at) notice(at.id ? 'You were part way through a question.' : 'You were part way through a mini mock.', () => at.id ? openQuestion(at.id, at.from, true) : resumeMock('questions'), 'Carry on');

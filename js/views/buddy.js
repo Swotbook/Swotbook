@@ -832,6 +832,7 @@ function react(e) {
   } else if (m.kind === 'quiz-end') {
     /* the score is on the page, so Pip only reacts to it */
     if (m.check) tell({t:'Thanks! Now I know where to start you.', mood:'happy', act:'hop', prio:2, ttl:4000});
+    else if (m.vs != null) tell(m.vs > 0 ? {t:'You beat them!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000} : m.vs ? {t:'They got this one. Rematch?', mood:'proud', act:'nod', prio:2, ttl:4000} : {t:'Dead level!', mood:'happy', act:'hop', prio:2, ttl:4000});
     else if (m.n >= 5 && m.ok === m.n) tell({t:'Every answer right!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
     else if (m.n >= 5) tell({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'cards-done') {

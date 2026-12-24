@@ -8,7 +8,7 @@ import { SUBJ, KEYS, nextYear } from './course.js';
 import { S } from './store.js';
 import { allCards, learned } from './srs.js';
 import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
-import { sfx } from './sound.js';
+import { sfx, cheer } from './sound.js';
 import { load, keep } from './local.js';
 import { reached } from './journey.js';
 
@@ -174,7 +174,7 @@ export function notice(text, undo, label = 'Undo') {
   if (!tbox) return;
   const t = document.createElement('div'); t.className = 'toast notice'; t.style.setProperty('--c', 'var(--mint)');
   t.innerHTML = `<span class="ti">${icon('ok')}</span><span></span>${undo ? `<button type="button" class="t-undo">${label}</button>` : ''}`; t.children[1].textContent = text;
-  if (undo) t.querySelector('.t-undo').addEventListener('click', () => { undo(); t.remove(); });
+  if (undo) t.querySelector('.t-undo').addEventListener('click', () => { if (label === 'Undo') sfx('back'); undo(); t.remove(); });
   [...tbox.querySelectorAll('.notice')].forEach(x => x.remove());   // one at a time
   tbox.append(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, undo ? (label === 'Undo' ? 7000 : 20000) : 4000);
@@ -191,10 +191,10 @@ function floatXP(n, at) {
 }
 const onScreen = el => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
 
-/* says what's worth celebrating, [[kind, words], …]: your study buddy does, or toasts while it's off or you're part way through something */
+/* says what's worth celebrating, [[kind, words, 'badge' if it's one], …]: your study buddy does, or toasts while it's off or you're part way through something */
 export function celebrate(msgs) {
   if (!msgs.length) return;
-  setTimeout(() => sfx(msgs.some(([k]) => k === 'level') ? 'level' : 'goal'), 250);
+  cheer(['level', 'badge', 'goal', 'streak'].find(s => msgs.some(([k, , b]) => (b || k) === s)) || 'goal');
   if (speaker?.(msgs)) return;
   msgs.forEach(([k, t], i) => setTimeout(() => toast(t, k), i * 450));
 }
@@ -216,8 +216,8 @@ export function gain(b, at, more = []) {
     for (const id of load(SEEN) || []) seen.add(id);   // another tab may have said so already
     const fresh = badges(s).filter(x => x.got && !seen.has(x.id));
     fresh.forEach(x => seen.add(x.id)); if (fresh.length) saveSeen();
-    if (fresh.length === 1) msgs.push([fresh[0].kind, `New badge: ${fresh[0].name}. ${fresh[0].what}.`]);
-    else if (fresh.length) { const n = fresh.map(x => x.name), more = n.length > 3 ? [n.length - 2 + ' more'] : n.splice(-1); msgs.push([fresh[0].kind, `${fresh.length} new badges: ${n.slice(0, 2).join(', ')} and ${more[0]}.`]); }
+    if (fresh.length === 1) msgs.push([fresh[0].kind, `New badge: ${fresh[0].name}. ${fresh[0].what}.`, 'badge']);
+    else if (fresh.length) { const n = fresh.map(x => x.name), more = n.length > 3 ? [n.length - 2 + ' more'] : n.splice(-1); msgs.push([fresh[0].kind, `${fresh.length} new badges: ${n.slice(0, 2).join(', ')} and ${more[0]}.`, 'badge']); }
   }
   celebrate(msgs);
 }

@@ -20,6 +20,7 @@ import { openQuestion } from './exam.js';
 import { ofYear } from './years.js';
 import { choices } from './quiz.js';
 import { formulaeLink } from './formulae.js';
+import { sfx } from '../sound.js';
 
 const SET = 5, TABS_BACK = ['today', 'questions', 'subjects', 'prep', 'plan', 'cards', 'progress', 'exams'];   // where it can go back to
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
@@ -89,7 +90,7 @@ function over(v, shown) {
 function next(like) {
   if (!A || A.v == null) return;
   if (like && A.L.length >= A.n) A.n = A.L.length + 1;
-  if (A.L.length < A.n) { ask(like); render(); toTop(); return; }
+  if (A.L.length < A.n) { ask(like); render(); toTop(); sfx('next'); return; }
   A.z.fin = true; put('z-' + A.z.id, A.z); A.end = true; spend(); refresh(); render(); toTop();
   const n = A.L.length, ok = A.L.filter(x => x.v).length; if (n >= SET && A.L.every(x => x.v === 2)) confetti($('qzScore'), 26);
   emit('drill-end', {ok, n});

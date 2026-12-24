@@ -132,7 +132,7 @@ function clock(c) { const s = Math.min(90, (Date.now() - ss.last) / 1000); ss.la
 /* the card at the top comes back n cards later, for its next step */
 function later(step, n) {
   const c = ss.q.shift(); clock(c); ss.step[c.id] = step; ss.q.splice(Math.min(n, ss.q.length), 0, c);
-  Object.assign(ss, {pick:null, undo:null, rev:false, typed:''}); renderCard(true);
+  Object.assign(ss, {pick:null, undo:null, rev:false, typed:''}); renderCard(true); sfx('next');
 }
 const seeing = () => !!ss && !ss.rev && stepOf(ss.q[0]) === 'see';
 function met() { if (!seeing()) return; keepHow({met:(how.met || 0) + 1}); later(ss.learn ? 'pick' : 'ask', 3); }

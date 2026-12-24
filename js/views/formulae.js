@@ -117,7 +117,7 @@ export async function openFormulae(o = {}) {
   const r = o.id && topicRef(o.id), s = r ? r.k : o.k || KEYS.find(has); if (!has(s) || dlg.open) return;
   await loadFormulae(); if (!F) { notice('The formulae didn’t load. Check your internet and try again.'); return; } if (dlg.open) return;
   k = s; only = !!o.only; all = !r && !only; top = o.g ? [o.g] : r ? k === 'ma' ? [o.id.slice(3)] : (map(k)[o.id.slice(3)] || '').split(' ') : [];
-  dlg.style.setProperty('--c', `var(--${k})`); draw(); popUp(dlg); dlg.scrollTop = 0; sfx('sheet');
+  dlg.style.setProperty('--c', `var(--${k})`); draw(); popUp(dlg); dlg.scrollTop = 0;
   (touch.matches ? $('fmTitle') : $('fmFind')).focus({preventScroll:true});
 }
 export function initFormulae() {
@@ -130,7 +130,7 @@ export function initFormulae() {
     else if (b.dataset.make != null) {
       const part = b.parentElement.dataset.part, L = toMake(part === 'top'), n = addCards(theDeck()?.id || newDeck({n:deckName(), k, f:true}), L.map(r => ({q:r[0], a:r[1] + (r[3] ? '\n' + r[3] : '')}))).length;
       refresh(); for (const p of dlg.querySelectorAll('.fm-c')) p.outerHTML = cardsLine(p.dataset.part, p.dataset.part === part && n);
-      dlg.querySelector(`[data-part=${part}] button`).focus({preventScroll:true}); sfx('goal');
+      dlg.querySelector(`[data-part=${part}] button`).focus({preventScroll:true}); sfx('made');
     }
     else if (b.dataset.deck) { popDown(dlg); openCards(b.dataset.deck); }
   });

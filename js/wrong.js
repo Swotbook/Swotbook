@@ -6,12 +6,10 @@
 const FILES = {ph:() => import('./data/wrong-physics.js'), ge:() => import('./data/wrong-geography.js'), ch:() => import('./data/wrong-chemistry.js'),
   bi:() => import('./data/wrong-biology.js'), ps:() => import('./data/wrong-psychology.js')};
 const W = {}, waiting = {};
-/* gets the files for these subjects ready. It never waits longer than a second and a half: a round can start without them */
-export function loadWrong(ks) {
-  const need = ks.filter(k => FILES[k] && !W[k]); if (!need.length) return Promise.resolve();
-  const all = need.map(k => waiting[k] ||= FILES[k]().then(m => { W[k] = m.default; }).catch(() => { delete waiting[k]; }));
-  return Promise.race([Promise.all(all), new Promise(r => setTimeout(r, 1500))]);
-}
+/* gets the files for these subjects, however long that takes */
+export const allWrong = ks => Promise.all(ks.filter(k => FILES[k] && !W[k]).map(k => waiting[k] ||= FILES[k]().then(m => { W[k] = m.default; }).catch(() => { delete waiting[k]; })));
+/* the same, but it never waits longer than a second and a half: a round can start without them */
+export const loadWrong = ks => ks.some(k => FILES[k] && !W[k]) ? Promise.race([allWrong(ks), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 /* a card's three wrong answers, or null. Its id says where they are: 'b:<topic>:<n>', or 'b:<topic>:<option>:<n>' */
 export function wrongFor(c) {
   if (c.w) return c.w;

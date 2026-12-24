@@ -55,7 +55,7 @@ export function openAdd(o = {}) {
     title:was?.title || '', k:SUBJ[k] ? k : '', d, e:v?.e || '', at:v?.at || '', rep:!!v?.rep, tp:new Set((v?.tp || o.tp || []).filter(topicRef)), auto:false, pick:false};
   if (t === 'hw' && !d) { F.d = inAWeek(); F.auto = true; }
   F.pick = !!F.e || !!F.d && !strip().includes(F.d);
-  draw(); popUp(dlg); dlg.scrollTop = 0; sfx('sheet');
+  draw(); popUp(dlg); dlg.scrollTop = 0;
   if (o.at === 'tp') { const g = dlg.querySelector('.ad-tp'); g?.scrollIntoView({block:'start'}); g?.querySelector('summary,button')?.focus({preventScroll:true}); }
   else (t === 'hw' && !F.id && !touch.matches ? $('adTitle') : $('adT')).focus({preventScroll:true});
 }

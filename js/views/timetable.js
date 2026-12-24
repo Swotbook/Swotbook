@@ -22,6 +22,7 @@ import { logSession } from './today.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { EV, evOn, evEnd, evFull, dayKind } from '../events.js';
 import { asks } from '../prep.js';
+import { sfx } from '../sound.js';
 
 const P0 = {wk:60, we:120, wkAt:'17:00', weAt:'10:00', len:45, off:[], wks:1};
 const P = () => ({...P0, ...(S.prefs.plan || {})});
@@ -126,7 +127,7 @@ const startOf = d => { const p = P(), dow = parseISO(d).getDay(); return toMin(d
 /* every change keeps a copy of the plan before it, for Undo */
 function change(fn) {
   const before = JSON.stringify(P().days || []), msg = fn(); if (!msg) return;
-  putPrefs(); refresh();
+  putPrefs(); refresh(); sfx('next');
   notice(msg, () => { S.prefs.plan = {...P(), days:JSON.parse(before)}; putPrefs(); refresh(); });
 }
 export function moveBlock(d, j) {
@@ -232,7 +233,7 @@ const blockAt = el => (P().days || []).find(x => x.d === (el.dataset.td || el.da
 export function initPlan() {
   const tap = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'ttMake') { const had = live().length; makePlan(); setOpen = false; wkOff = 0; refresh(); notice(had ? 'Your new plan is ready.' : 'Your plan is ready. Tick sessions off as you go.'); }
+    if (b.id === 'ttMake') { const had = live().length; makePlan(); setOpen = false; wkOff = 0; refresh(); sfx('made'); notice(had ? 'Your new plan is ready.' : 'Your plan is ready. Tick sessions off as you go.'); }
     else if ('tmore' in b.dataset) { const li = b.closest('li'), o = li.querySelector('.tt-opts'); o.hidden = !o.hidden; b.setAttribute('aria-expanded', !o.hidden); if (!o.hidden) o.querySelector('button').focus(); }
     else if ('tmv' in b.dataset) moveBlock(b.dataset.td, +b.dataset.tj);
     else if ('tsw' in b.dataset) swapBlock(b.dataset.td, +b.dataset.tj);

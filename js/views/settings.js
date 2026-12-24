@@ -10,6 +10,7 @@ import { yearMenu } from './years.js';
 import { weekTarget } from '../derive.js';
 import { focusMins } from './focus.js';
 import { goal, notice } from '../xp.js';
+import { sfx } from '../sound.js';
 
 const NP = [5, 10, 15, 20, 30], FM = [15, 20, 25, 30, 45, 60], GL = [50, 100, 150, 200, 300];
 const nearest = (v, L = NP) => L.reduce((b, x, i) => Math.abs(x - v) < Math.abs(L[b] - v) ? i : b, 0);
@@ -40,6 +41,7 @@ export function renderPrefs() {
 export function initSettings() {
   $('setTarget').addEventListener('input', e => showTarget(+e.target.value));
   $('setTarget').addEventListener('change', e => { S.prefs.target = Math.max(0, Math.min(30, +e.target.value)); putPrefs(); refresh(); });
+  if (apple() && navigator.maxTouchPoints) $('lSound').parentNode.append('. Can’t hear them? Turn silent mode off');
   $('newMeet').addEventListener('change', e => { S.prefs.meet = e.target.checked ? 'on' : 'off'; putPrefs(); });
   $('newPer').addEventListener('input', e => showNew(NP[+e.target.value]));
   $('newPer').addEventListener('change', e => { S.prefs.newPerDay = NP[+e.target.value]; putPrefs(); refresh(); });
@@ -88,9 +90,9 @@ addEventListener('appinstalled', () => { installEv = null; renderInstall(); setS
 const SHARE = {title:'Swotbook', text:'Swotbook, a free A level revision planner: flashcards, red/amber/green topic tracking and exam countdowns for AQA, Edexcel and OCR. No sign-up.'};
 async function share(btn) {
   const url = location.origin + location.pathname;
-  if (navigator.share) { try { await navigator.share({...SHARE, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (navigator.share) { try { await navigator.share({...SHARE, url}); sfx('sent'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const was = btn.textContent;
-  try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
+  try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; sfx('tick'); }
   catch (e) { window.prompt('Copy this link to share it:', url); return; }
   setTimeout(() => { btn.textContent = was; }, 2000);
 }

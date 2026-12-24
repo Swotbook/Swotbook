@@ -32,6 +32,15 @@ function lend(D, list) {
   });
 }
 
+/* one of the built-in cards by its id, whatever subjects you take: for a friend's challenge (js/share.js) */
+export async function cardById(id) {
+  const m = /^([bp]):([a-z]{2})-([\w-]+)(?::([\w-]+))?:(\d+)$/.exec(id), k = m?.[2]; if (!k || !Object.hasOwn(DECKS, k)) return null;
+  const F = loaded[k] ||= await DECKS[k](), get = (o, x) => o && Object.hasOwn(o, x) ? o[x] : null, i = +m[5];
+  if (m[1] === 'p') { const c = get(F.cards, m[3])?.[i]; return c ? {id, k, q:c[0], a:c[1], s:c[2], w:c[3]} : null; }
+  const D = get(F.default, `${k}-${m[3]}`), c = (m[4] ? Object.entries(D?.v || {}).find(([n]) => slug(n) === m[4])?.[1].c : D?.c)?.[i];
+  return c ? {id, k, q:c[0], a:c[1]} : null;
+}
+
 /* a subject of your own: its key comes from its name, so adding it again brings back what you did in it */
 export const ownKey = name => { const x = slug(name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')); return x ? 'x' + x : 'x' + [...name].map(ch => ch.codePointAt(0).toString(36)).join(''); };
 /* names are typed by you (or come from a backup), so they lose anything that could be taken for part of the page */

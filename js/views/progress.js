@@ -11,6 +11,7 @@ import { pastRow, openResult } from './mock.js';
 import { openPapers } from './questionbank.js';
 import { paperName, kindOf } from '../papers.js';
 import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
+import { sfx } from '../sound.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
 const W = 15;
@@ -154,7 +155,7 @@ export function initProgress() {
     const id = e.target.closest('li')?.dataset.id, s = S.sess.find(x => x.id === id); if (!s) return;
     if (e.target.closest('[data-paper]')) return openPapers({k:s.subj, ...(s.pp.e ? s.pp : {id:s.id})});
     if (!e.target.closest('[data-sdel]')) return;
-    S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh();
+    S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh(); sfx('off');
     notice(paperName(s) ? `Deleted ${paperName(s)}.` : `Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
   });
   $('pgGo').addEventListener('click', () => go('today'));

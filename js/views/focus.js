@@ -91,9 +91,9 @@ export const timing = pp => !!F?.pp && F.pp.e === pp.e && F.pp.y === pp.y;
 /* a bell at the end (it rings even if you're on another tab), and a buzz on a phone */
 function chime() {
   try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([120, 80, 120]); } catch (e) {}
-  sfx('bell', true);
+  sfx('bell');
 }
-/* focus sounds (S.prefs.fsnd): rain, brown noise or a fire, only while the timer is running */
+/* focus sounds (S.prefs.fsnd): rain, waves, a fire or brown noise, only while the timer is running */
 const fsnd = () => AMBIENT[S.prefs.fsnd] ? S.prefs.fsnd : '';
 const sndPick = () => `<div class="nx-snd"><span aria-hidden="true">Sounds</span><div class="seg" role="group" aria-label="Sounds">${[['', 'Off'], ...Object.entries(AMBIENT)].map(([k, l]) => `<button type="button" data-nx="snd" data-v="${k}" aria-pressed="${fsnd() === k}">${l}</button>`).join('')}</div></div>`;
 
@@ -107,7 +107,7 @@ const name = x => x.pp ? paperName(x) : (topicRef(x.topic) && topicLabel(x.topic
 export function startFocus(k, topic, mins, pp) {
   fresh(); if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
   F = {k, topic, mins:+mins || focusMins(), start:Date.now(), day:T0(), paused:null, away:0, ...(pp ? {pp} : {})}; done = null;
-  saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(F)}.`); emit('focus');
+  saveF(); run(); refresh(); setStatus(`Focus timer started: ${F.mins} min on ${name(F)}.`); emit('focus'); sfx('start');
 }
 /* named after when it started, so two tabs can't add the same one twice */
 function log(f, mins) { if (mins >= 1 && KEYS.includes(f.k)) return logSession({id:'f' + f.start.toString(36), subj:f.k, topic:topicRef(f.topic) ? f.topic : '', mins, date:f.day, kind:'Focus timer', ...(f.pp ? {pp:f.pp} : {})}); }
@@ -116,9 +116,9 @@ export function carryOn(s, len) {
   fresh(); if (F && !F.brk) log(F, Math.round(elapsed() / 60000));
   S.sess = S.sess.filter(x => x !== s); put('s-' + s.id, null);
   F = {k:s.subj, topic:s.topic || '', mins:len, start:Date.now() - s.mins * 60000, day:T0(), paused:null, away:0, ...(s.pp ? {pp:s.pp} : {})}; done = null;
-  saveF(); run(); refresh(); emit('focus');
+  saveF(); run(); refresh(); emit('focus'); sfx('start');
 }
-function startBreak() { F = {k:done?.k || KEYS[0], topic:'', mins:BREAK, start:Date.now(), day:T0(), paused:null, away:0, brk:1}; done = null; saveF(); run(); refresh(); emit('focus', {brk:true}); }
+function startBreak() { F = {k:done?.k || KEYS[0], topic:'', mins:BREAK, start:Date.now(), day:T0(), paused:null, away:0, brk:1}; done = null; saveF(); run(); refresh(); emit('focus', {brk:true}); sfx('start'); }
 function run() { clearInterval(iv); iv = F ? setInterval(tick, 500) : 0; tick(); }
 function finish(full) {
   if (fresh()) { run(); refresh(); } if (!F) return;
@@ -126,7 +126,7 @@ function finish(full) {
   F = null; saveF(); run(); emit('focus');
   if (f.brk) { refresh(); if (full) { chime(); emit('break-done'); if (!$('p-today').hidden) return; notice('Break’s over.', () => go('today'), 'Back to Today'); } return; }
   const b = xpNow(), ok = !!log(f, mins);
-  if (ok) { setStatus(`Logged ${mins} min of ${SUBJ[f.k].name}.`); if (full) chime(); }
+  if (ok) { setStatus(`Logged ${mins} min of ${SUBJ[f.k].name}.`); if (full) chime(); else sfx('done'); }
   done = {k:f.k, topic:f.topic, pp:f.pp, mins:ok ? mins : 0, len:f.mins, full, at:Date.now()};
   refresh();
   const h = $('nextBox')?.querySelector('h3');
@@ -137,11 +137,11 @@ function finish(full) {
   /* a paper's mark comes next: say so, unless its own page is open and asking already */
   if (f.pp && full && !$('fP')?.getClientRects().length && $('p-today').hidden) notice(`Time’s up on ${paperName(f)}.`, () => openPapers({k:f.k, ...f.pp}), 'Add your mark');
 }
-function cancel() { F = null; saveF(); run(); refresh(); emit('focus'); setStatus('Focus timer cancelled. Nothing was logged.'); }
+function cancel() { F = null; saveF(); run(); refresh(); emit('focus'); sfx('off'); setStatus('Focus timer cancelled. Nothing was logged.'); }
 function pause() {
   fresh(); if (!F) return refresh();
   if (F.paused) { F.away = (F.away || 0) + Date.now() - F.paused; F.paused = null; } else F.paused = Date.now();
-  saveF(); refresh(); tick(); emit('focus');
+  saveF(); refresh(); tick(); emit('focus'); sfx(F.paused ? 'pause' : 'start');
 }
 
 /* every half second: the clock, the bar, the tab title, and the floating timer on other tabs */
