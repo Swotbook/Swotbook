@@ -90,7 +90,7 @@ export function makePlan(keep) {
 export function done(d, b) {
   const L = S.sess.filter(s => s.date === d && s.topic === b.t);
   if (L.some(s => !s.src)) return true;
-  const mins = L.reduce((n, s) => n + (s.src === 'cards' || s.src === 'quiz' ? +s.mins || 0 : 0), 0) + S.exq.reduce((n, a) => n + (a.d === d && a.topic === b.t ? (+a.t || 0) / 60 : 0), 0);
+  const mins = L.reduce((n, s) => n + (['cards', 'quiz', 'drill'].includes(s.src) ? +s.mins || 0 : 0), 0) + S.exq.reduce((n, a) => n + (a.d === d && a.topic === b.t ? (+a.t || 0) / 60 : 0), 0);
   return mins > 0 && mins >= (+b.m || 25) / 3;
 }
 /* ticking a session logs it (and its XP); unticking takes back what the tick logged. el: the tick box */

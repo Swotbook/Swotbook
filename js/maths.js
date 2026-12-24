@@ -17,7 +17,7 @@ const NB = '\u00a0';
 const LATER = /^(?:m|s|g|kg|N|J|W|C|V|K|Pa|Hz|T|F|mol|rad|cm|mm|km|dm|nm)$/;   // units that can follow another one with no power
 const SPEED = /^(?:m|cm|km|mm)²?\/(?:s²?|h|min)$|^k?g\/c?m³$/;   // units written with a slash
 const STOP = /^(?:is|it|in|an|if|on|or|of|to|at|as|by|be|do|go|he|me|my|no|so|up|us|we|am|the|and|for|are|but|not|you|all|any|can|had|has|her|was|one|our|out|day|get|him|his|how|new|now|old|see|two|way|who|its|let|put|say|she|too|use|per|via|due|yes|nor|may|six|ten|odd|red|sum|top|end|off|low|big|hot|air|gas|oil|sea|sun|ice|net|pH|vs|st|nd|rd|th|ie|eg|ok|AND|OR|NOT)$/, stop = w => STOP.test(w === w.toUpperCase() ? w : w.toLowerCase());
-const BIN = /^[=+−×÷<>≤≥≈≠≡±∓·∝∩∪→⇒:*~-]$/, SIGN = /^[=+−×÷<>≤≥≈≠≡±∓∩∪~]$/, AS = {'-':'−', '*':'×', '~':'∼'};
+const BIN = /^[=+−×÷<>≤≥≈≠≡±∓·∝∩∪→⇒⇔:*~-]$/, SIGN = /^[=+−×÷<>≤≥≈≠≡±∓∩∪~]$/, AS = {'-':'−', '*':'×', '~':'∼'};
 const TOK = /(?<ws>\s+)|(?<lit>i\.e\.|e\.g\.|[sd]\.[fp]\.)|(?<num>£?(?:\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?!\d)|\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?)|(?<vul>[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])|(?<sup>[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱʲˣʸᵃᵇᶜᵈᵉᵏᵐᵖʳᵗʰᴬᴮᐟ]+)|(?<sub>[₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+)|(?<word>[A-Za-zȳūȲŪ]+)|(?<gr>[\u0391-\u03a9\u03b1-\u03c9ϕϵµ∞])|(?<mark>[\u0300-\u036f]+)|(?<ch>[^])/gu;
 
 /* straight quotes to the printed kind */
@@ -141,7 +141,7 @@ function reader(str, o) {
     if (t.k === 'num') { p++; if (o.k === 'ph' && at().v === 'g') maths++; if (o.k === 'ma' && at().k === 'word' && at().v.length < 3 && !stop(at().v) && /^[a-z]+$/.test(at().v) && !/£/.test(t.v)) maths++; return tail([{t:'num', v:t.v}]); }
     if (t.k === 'vul') { p++; maths++; return tail([{t:'frac', n:[{t:'num', v:VUL[t.v][0]}], d:[{t:'num', v:VUL[t.v].slice(2)}], v:t.v}]); }
     if (t.k === 'gr') { p++; maths++; return tail([{t:/[Α-ΩΔπ∞]/.test(t.v) ? 'up' : 'let', v:t.v}]); }
-    if (t.k === 'sup') { if (/^[⁺⁻⁰]+$/.test(t.v)) return null; const q = p; p++; if (at().k !== 'word' || at().v.length > 2) return back(q); const w = at().v; p++; maths++; return tail([small('sup', t.v), {t:'up', v:w}]); }
+    if (t.k === 'sup') { if (/^[⁺⁻⁰]+$/.test(t.v)) return null; const q = p; p++; if (is('√')) { const r = root(); if (r) { maths++; r.ix = small('sup', t.v).c; return tail([r]); } return back(q); } if (at().k !== 'word' || at().v.length > 2) return back(q); const w = at().v; p++; maths++; return tail([small('sup', t.v), {t:'up', v:w}]); }
     if (t.k === 'word') {
       if (!inFn) { const f = func(); if (f) return f; }
       const next = at(1), touch = tight || (next.k === 'sup' || next.k === 'sub' || (/^[_^(/]$/.test(next.v) && next.k === 'ch' && !ws(2)) || (ws(1) && at(2).k === 'word' && FN.test(at(2).v)) ? 'on' : '');
@@ -181,7 +181,8 @@ function reader(str, o) {
     for (;;) { if (is('(') || is('|') || is('/') || (at().k === 'word' && FN.test(at().v))) break; const x = factor('on'); if (!x) break; f.push(...x); if (x.call) break; }
     return f;
   }
-  const one = L => L.length === 1 && L[0].t === 'grp' && /^[([]$/.test(L[0].o) ? L[0].o : '';
+  const one = L => L.length === 1 && L[0].t === 'grp' && (o.k === 'ch' ? /^\($/ : /^[([]$/).test(L[0].o) ? L[0].o : '';   // [HA] is a concentration: the brackets stay
+  const ion = x => o.k === 'ch' && x?.t === 'sup' && x.c.at(-1)?.t === 'op';   // MnO₄⁻/Mn²⁺ is a pair of ions, not a fraction
   const frac = (n, d) => { maths++; return {t:'frac', n:one(n) ? n[0].c : n, d:one(d) ? d[0].c : d, np:one(n), dp:one(d)}; };
   /* a run of things multiplied or divided */
   function term(tight) {
@@ -189,7 +190,7 @@ function reader(str, o) {
     const out = []; let from = 0, first = true;   // from: where the part touching the next thing starts
     for (;;) {
       const f = factor(first ? tight : 'on'); if (!f) break; first = false; out.push(...f);
-      while (is('/') && !ws(1)) { const q = p, m = maths; p++; const n = out.slice(from), d = n.length && under(); if (!d || n.some(x => x.t === 'txt')) { back(q, m); break; } out.splice(from, out.length, frac(n, d)); if (at().k === 'sup') tail(out); }
+      while (is('/') && !ws(1)) { const q = p, m = maths; p++; const n = out.slice(from), d = n.length && under(); if (!d || ion(n.at(-1)) || n.some(x => x.t === 'txt')) { back(q, m); break; } out.splice(from, out.length, frac(n, d)); if (at().k === 'sup') tail(out); }
       /* past a space: a unit, a function, dx, eˣ, or a slash with space round it */
       if (ws()) {
         const l = out.at(-1), num = /^(?:num|frac|root|grp|sup)$/.test(l?.t) || l?.v === 'π', sure = at(1).k === 'word' && at(1).v.length > 1 && at(2).k === 'sup';
@@ -238,6 +239,7 @@ function reader(str, o) {
     if (t.v === '(' && (!before || before.k === 'ws') && at(1).k === 'word' && /^(?:[a-h]|i{1,3}|iv|v)$/.test(at(1).v) && is(')', 2) && (at(3).k === 'ws' || at(3).k === 'end') && !(at(4).k === 'ch' && SIGN.test(at(4).v))) { text(`(${at(1).v})`); p += 3; continue; }
     /* a unit with no number in front: "in m s⁻¹", "km/h", "μF means" */
     if (/^[μµ]$/.test(t.v) && o.k === 'ph' && at(1).k === 'word' && at(1).v.length < 3 && UNIT.test(at(1).v) && at(1).v !== 'mg' && (ws(2) || at(2).k === 'end')) { out.push({unit:unit(p + 2).v}); continue; }
+    if (T[p - 2]?.v === 'in' && before.k === 'ws') { const e = unitEnd(p), v = T.slice(p, e).map(x => x.v).join(''); if (/^(?:[cdk]m|mm)[²³]$|^[kM]Ω$/.test(v) || (o.k === 'ph' && /^m[²³]$/.test(v))) { out.push({unit:unit(e).v}); continue; } }   // "in cm²", "in kΩ"
     const u = unitEnd(p, true); if (u > p) { const v = unit(u).v; if (SPEED.test(v) || /[⁻]/.test(v)) { out.push({unit:v}); continue; } p = q; }
     maths = 0; const eq = is('=') && ws(1) && (!before || before.k === 'ws'); if (eq) p += 2;
     const x = expr();
@@ -284,7 +286,7 @@ function vectors(L, o, V, on) {
   }
 }
 const L_EQ = x => x?.t === 'op' && /=/.test(x.v);
-const named = (L, V) => L.forEach((x, i) => { if (x.c && x.t !== 'sub' && x.t !== 'sup') named(x.c, V); if (x.n) named(x.n, V); if (x.t !== 'let' || x.b) return; if (V.has(x.v) && !(L[i + 1]?.t === 'let' && L[i + 1].b === 1)) x.b = 1; else if (CAP(x) && CAP(L[i + 1]) && V.has(x.v + L[i + 1].v)) { x.a = L[i + 1].v; L[i + 1].b = -1; } });
+const named = (L, V) => L.forEach((x, i) => { if (x.c && x.t !== 'sub' && x.t !== 'sup') named(x.c, V); if (x.n) { named(x.n, V); named(x.d, V); } if (x.t !== 'let' || x.b) return; if (V.has(x.v) && !(L[i + 1]?.t === 'let' && L[i + 1].b === 1)) x.b = 1; else if (CAP(x) && CAP(L[i + 1]) && V.has(x.v + L[i + 1].v)) { x.a = L[i + 1].v; L[i + 1].b = -1; } });
 /* o: {it: letters in italics, vk: k is a unit vector too, flat: no stacking (inside a power), deep: inside a fraction} */
 function set(L, o) {
   let h = '';
@@ -308,7 +310,7 @@ function set(L, o) {
       else if (o.flat) h += side(x.n, x.np, {...o, flat:1}) + '/' + side(x.d, x.dp, {...o, flat:1});
       else h += `<m-f${num(x.n) && num(x.d) ? ' class="num"' : ''}><m-n>${side(x.n, x.np, {...o, deep:1})}</m-n>${hid('/')}<m-d>${side(x.d, x.dp, {...o, deep:1})}</m-d></m-f>`;
     }
-    else if (x.t === 'root') h += o.flat ? x.v + (x.par ? '(' : '') + set(x.c, o) + (x.par ? ')' : '') : `${x.v === '√' ? '' : `<m-u class="ix">${x.v === '∛' ? 3 : 4}</m-u>`}<m-r>${hid(x.v + (x.par ? '(' : ''))}${set(x.c, o)}${x.par ? hid(')') : ''}</m-r>`;
+    else if (x.t === 'root') h += o.flat ? x.v + (x.par ? '(' : '') + set(x.c, o) + (x.par ? ')' : '') : `${x.v === '√' && !x.ix ? '' : `<m-u class="ix">${x.ix ? set(x.ix, {...o, flat:1}) : x.v === '∛' ? 3 : 4}</m-u>`}<m-r>${hid(x.v + (x.par ? '(' : ''))}${set(x.c, o)}${x.par ? hid(')') : ''}</m-r>`;
     else if (x.t === 'grp') {
       /* (3/2)kT: the fraction's line does the brackets' job */
       const only = x.o === '(' && x.c.length === 1 && x.c[0].t === 'frac' ? x.c[0] : null, prev = L[i - 1];
@@ -323,7 +325,7 @@ function set(L, o) {
 }
 
 /* a whole sum. It breaks across lines before an equals sign if it can: each piece between them holds together unless it's long */
-const REL = /^ [=<>≤≥≈≠≡→⇒∼] $/;
+const REL = /^ [=<>≤≥≈≠≡→⇒⇔∼] $/;
 function run(L, o, pre = '', post = '') {
   const parts = [[]]; for (const x of L) { if (x.t === 'op' && REL.test(x.v)) parts.push([{t:'op', v:x.v.trim() + '\u00a0'}]); else parts.at(-1).push(x); }
   if (!parts[0].length) parts.shift();
@@ -338,7 +340,7 @@ function run(L, o, pre = '', post = '') {
 /* a letter on its own in a sentence is a variable: "find k", "supports at A and C". Not the word a, nor a part label like (a) */
 /* In physics m, s, V, T and the rest are units as often as they are letters, so those need a word beside them that says which */
 const UNITISH = /[msgACJKNTVW]/, LABEL = /\b(?:star|section|paper|type|class|planet|vitamin|option|part|group|grade|hepatitis) $/i;
-const PH1 = /(?:^|[.(] ?|\b(?:of|at|by|is|are|find|and|or|for|against|where|if|double|doubles|when|mass|charge|current|force|speed|velocity|radius|length|height|time|distance|area|volume|tension|period|angle|side|sides|each|constant|than|give|gives|value|between|from|record|plot|measure|calculate|use|how|do|show|larger|smaller|higher|lower|bigger|greater|same|graph|proportional to|in terms of|uncertainty in|% in) |[×÷=+−] )$/i;
+const PH1 = /(?:^|[.(] ?|\b(?:of|at|by|is|are|find|and|or|for|against|where|if|double|doubles|when|mass|charge|current|force|speed|velocity|radius|length|height|time|distance|area|volume|tension|period|angle|side|sides|each|constant|than|give|gives|value|between|from|record|plot|measure|calculate|use|how|do|show|larger|smaller|higher|lower|bigger|greater|same|graph|proportional to|in terms of|uncertainty in|% in|without) |[×÷=+−] )$/i;
 const PH2 = /^(?:[.,;:?)]| ?$| \(| (?:and|is|to|for|from|with|at|in|by|against|then|on|has|gives|when|→|or|are|go|goes|into) )/;
 const NOTPTS = /^(?:IQR|SI|ANS|SD|SE|KE|PE|LHS|RHS|HCF|LCM|OK|UK|US|USA|TV|OR|AND|NOT|IS|IT|IF|TO|OF|ON|NO|SO|DO|BE|AS|AT|BY|CDF|PDF|PMCC|AQA|OCR|PM|AM|XP)$/;
 function prose(t, o, end = true) {
@@ -385,14 +387,15 @@ function kind(k) {
 const seen = new Map();
 const hold = h => h.replace(/ · /g, NB + '· ');   // a dot between two things stays at the end of a line, never at the start of the next
 /* text for the page, as HTML. k: the subject key it belongs to */
-export function show(s, k) {
+/* V: the letters in it that are vectors, when it hasn't got i and j to show they are: 'a b AB' */
+export function show(s, k, V) {
   s = String(s ?? ''); if (!s) return '';
   const m = kind(k); if (!m && !/[\^√_]/.test(s)) return hold(esc(curly(s)));
-  const key = m + '\n' + s; let h = seen.get(key);
-  if (h == null) { h = hold(typeset(s, m)); if (seen.size > 600) seen.clear(); seen.set(key, h); }
+  const key = m + (V || '') + '\n' + s; let h = seen.get(key);
+  if (h == null) { h = hold(typeset(s, m, V)); if (seen.size > 600) seen.clear(); seen.set(key, h); }
   return h;
 }
-function typeset(s, m) {
+function typeset(s, m, V) {
   s = curly(s);
   const o = {k:m, it:m === 'ma' || m === 'ph', plain:!(m === 'ma' || m === 'ph')};
   if (m === 'ph' && /\bprefix/i.test(s)) o.it = false;   // the prefixes k, M and G are upright
@@ -403,6 +406,7 @@ function typeset(s, m) {
     o.V = new Set(); const R = L.filter(x => x.nodes).map(x => x.nodes); for (const x of R) vectors(x, o, o.V);
     for (const x of R) if (!x.some((y, i) => y.t === 'num' && L_EQ(x[i - 1]) && (!x[i + 1] || L_EQ(x[i + 1]) || x[i + 1].v === ' '))) { named(x, o.V); if (x.some(y => y.a)) vectors(x, o, o.V, true); }
   }
+  if (V) { o.V = new Set(V.split(' ')); for (const x of L) if (x.nodes) named(x.nodes, o.V); }
   L.forEach((x, i) => {
     if (!x.nodes) return; const a = L[i - 1], b = L[i + 1];
     const m = a && 'text' in a && /(?:^|\s)([(“‘]+)$/.exec(a.text); if (m) { x.pre = m[1]; a.text = a.text.slice(0, -m[1].length); }
@@ -423,9 +427,9 @@ const pow = v => v === '2' ? ' squared' : v === '3' ? ' cubed' : ' to the power 
 const SAY = [
   [/ (s|kg|m|cm|dm|mm|mol|K|C|A|T|N|J|W|F|Hz|Mpc|h)⁻([¹²³⁴])(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/g, (m, u, n) => ` per ${u}${n === '¹' ? '' : pow(SUP[n])}`], [/\b(c?m|km|mm)\/(s|h)\b/g, '$1 per $2'], [/\bd(²?)([a-zA-Zθ])\/d([a-zθ])(²?)/g, (m, a, y, x, b) => ` d ${a ? '2 ' : ''}${y} by d ${x}${b ? ' squared' : ''} `],
   [/Σ_\(([^()]*)\)\^\(?(\w+)\)?/g, ' the sum from $1 to $2 of '], [/([∫\]])([₀-₉₋ₐ-ₜ]+)(?:\^\(([^()]*)\)|([⁰¹²³⁴-⁹⁻ⁿᵉ]+))/g, (m, s, a, c, b) => `${s} from ${few(a)} to ${c || few(b)}${s === '∫' ? ' of' : ''} `], [/∫ from/g, ' the integral from'], [/∫/g, ' the integral of '], [/log([₀-₉]+)/g, (m, b) => `log base ${few(b)} of `], [/\|([^|]+)\|/g, ' the size of $1,'],
-  [/\^\(([^()]*)\)/g, (m, v) => ` to the power ${few(v)},`], [/\^(-?\w+)/g, (m, v) => pow(v)], [/[⁰¹²³⁴-⁹⁺⁻⁼⁽⁾ⁿⁱʲˣʸᵃᵇᶜᵈᵉᵏᵐᵖʳᵗʰᴬᴮᐟ]+/g, m => m === '⁺' || m === '⁻' ? m : pow(few(m))], [/[₀-₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+/g, m => ' ' + few(m) + ' '], [/_/g, ' '],
+  [/(^|[\s(=+−×÷/])([ⁿᵐ³⁴⁵])√/g, (m, a, v) => `${a} the ${v === '³' ? 'cube' : SUP[v] + 'th'} root of `], [/\^\(([^()]*)\)/g, (m, v) => ` to the power ${few(v)},`], [/\^(-?\w+)/g, (m, v) => pow(v)], [/[⁰¹²³⁴-⁹⁺⁻⁼⁽⁾ⁿⁱʲˣʸᵃᵇᶜᵈᵉᵏᵐᵖʳᵗʰᴬᴮᐟ]+/g, m => m === '⁺' || m === '⁻' ? m : pow(few(m))], [/[₀-₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+/g, m => ' ' + few(m) + ' '], [/_/g, ' '],
   [/([\w)π])\/([\w(π√])/g, '$1 over $2'], [/√\(/g, ' the square root of ('], [/√/g, ' root '], [/∛/g, ' the cube root of '], [/½/g, ' a half '], [/ \| /g, ' given '],
-  [/×/g, ' times '], [/÷/g, ' divided by '], [/±/g, ' plus or minus '], [/(^|[^\w)] ?)−/g, '$1 minus '], [/−/g, ' minus '], [/≠/g, ' is not equal to '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least '], [/</g, ' is less than '], [/>/g, ' is more than '], [/=/g, ' equals '], [/∝/g, ' is proportional to '], [/→/g, ' goes to '],
+  [/×/g, ' times '], [/÷/g, ' divided by '], [/±/g, ' plus or minus '], [/(^|[^\w)] ?)−/g, '$1 minus '], [/−/g, ' minus '], [/≠/g, ' is not equal to '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least '], [/</g, ' is less than '], [/>/g, ' is more than '], [/=/g, ' equals '], [/∝/g, ' is proportional to '], [/→/g, ' goes to '], [/⇔/g, ' means the same as '], [/⇒/g, ' so '], [/∓/g, ' minus or plus '],
   [/∩/g, ' and '], [/∪/g, ' or '], [/∞/g, ' infinity'], [/′/g, ' dash '], [/Δ/g, ' change in '], [/Σ/g, ' the sum of '], [/π/g, ' pi '], [/·/g, ','], [/ +/g, ' '],
 ];
 export const spoken = s => SAY.reduce((t, [a, b]) => t.replace(a, b), String(s ?? '')).trim().replace(/,$/, '').replace(/,(?=[.,;?])/g, '');

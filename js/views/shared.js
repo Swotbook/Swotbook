@@ -9,6 +9,7 @@ import { newDeck, addCards, deleteDeck, addSubject } from '../decks.js';
 import { norm } from '../parsecards.js';
 import { notice } from '../xp.js';
 import { show, lines } from '../maths.js';
+import { popUp, popDown, readdress } from '../router.js';
 import { openCards } from './flashcards.js';
 import { openPicker } from './welcome.js';
 
@@ -21,8 +22,9 @@ const subject = () => D.k ? CATALOGUE[D.k].name : D.s;
 const place = () => D.k && KEYS.includes(D.k) ? D.k : KEYS.find(k => norm(SUBJ[k].name) === norm(subject())) || '';
 /* you have it already: a deck with the same name and all the same questions */
 const have = () => { const qs = D.cards.map(c => norm(c.q)); return S.decks.find(d => { if (norm(d.n) !== norm(D.n)) return false; const mine = new Set(S.my.filter(c => c.topic === d.id).map(c => norm(c.q))); return qs.every(q => mine.has(q)); }); };
-/* takes the deck out of the page's address, so going back or reloading doesn't ask again */
-const clear = () => { if (deckIn(location.hash)) { try { history.replaceState(history.state, '', '#' + (document.body.dataset.tab === 'welcome' ? 'today' : document.body.dataset.tab)); } catch (_) {} } };
+/* takes the deck out of the page's address, so going back or reloading doesn't ask again. The pop-up's own step has the
+   same address, so that goes first */
+const clear = () => { if (deckIn(location.hash)) { popDown(dlg); readdress('#' + (document.body.dataset.tab === 'welcome' ? 'today' : document.body.dataset.tab)); } };
 
 const top = t => `<div class="sh-top"><div class="sh-head"><h2 id="shTitle" tabindex="-1">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
 function body() {
@@ -37,11 +39,11 @@ function body() {
     : `<div class="shd-to">${at && KEYS.length === 1 ? '' : `<label>Subject<select id="shK">${KEYS.map(k => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(SUBJ[k].name)}</option>`).join('')}${at || !s ? '' : `<option value="+" selected>${esc(s)} (a new subject)</option>`}</select></label>`}</div>
       <div class="row"><button type="button" id="shAdd">Add to my decks</button><button type="button" class="ghost" data-x>No thanks</button></div>`}`;
 }
-function open() { dlg.innerHTML = body(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $('shTitle').focus({preventScroll:true}); }
+function open() { dlg.innerHTML = body(); popUp(dlg); dlg.scrollTop = 0; $('shTitle').focus({preventScroll:true}); }
 /* puts it in your decks and opens it. k: one of your subjects, or '+' for the one it came with */
 async function add(k) {
   const d = D, key = k === '+' ? await addSubject(subject(), true) : k, id = newDeck({n:d.n, k:key}); addCards(id, d.cards);
-  D = null; waiting = false; if (dlg.open) dlg.close(); clear(); refresh(); openCards(id);
+  D = null; waiting = false; popDown(dlg); clear(); refresh(); openCards(id);
   notice(`${d.n} is in your decks.`, () => { deleteDeck(id); refresh(); openCards(); });
 }
 /* called when setup finishes: true if there was a deck to put in, so it's what you see first */
@@ -57,10 +59,10 @@ export function initShared() {
   dlg = document.createElement('dialog'); dlg.className = 'sheet shd'; dlg.setAttribute('aria-labelledby', 'shTitle'); document.body.append(dlg);
   dlg.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (e.target === dlg || b?.dataset.x != null) dlg.close();
+    if (e.target === dlg || b?.dataset.x != null) popDown(dlg);
     else if (b?.id === 'shAdd') { b.disabled = true; add($('shK')?.value || KEYS[0]); }
-    else if (b?.id === 'shOpen') { D = null; dlg.close(); clear(); openCards(b.dataset.id); }
-    else if (b?.id === 'shStart') { waiting = true; dlg.close(); openPicker(); }
+    else if (b?.id === 'shOpen') { D = null; popDown(dlg); clear(); openCards(b.dataset.id); }
+    else if (b?.id === 'shStart') { waiting = true; popDown(dlg); openPicker(); }
   });
   dlg.addEventListener('close', () => { if (!waiting) { D = null; clear(); } });
   addEventListener('hashchange', look); look();

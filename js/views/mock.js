@@ -17,6 +17,7 @@ import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, s
 import { deckSteps } from './study.js';
 import { openTopic } from './subjects.js';
 import { unset, optionMenu } from './options.js';
+import { formulaeLink } from './formulae.js';
 import { logTime } from './today.js';
 import { renderDay } from './dayplan.js';
 import { confetti, reduced } from '../motion.js';
@@ -178,7 +179,7 @@ function render(o) {
   const b = box(), i = M.i, q = qs[i], n = qs.length, end = i === n - 1, writing = M.state === 'write';
   b.style.setProperty('--c', `var(--${M.k})`); awake(writing && M.paper);
   const steps = `<div class="mm-steps" role="group" aria-label="Questions">${qs.map((x, j) => { const ok = writing ? did(j) : M.sh[j].ok; return `<button type="button" data-mi="${j}" class="${ok ? 'ok' : ''}"${j === i ? ' aria-current="step"' : ''} aria-label="Question ${j + 1}, ${plural(x.m, 'mark')}${ok ? writing ? ', answered' : ', marked' : ''}">${j + 1}</button>`; }).join('')}</div>`;
-  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(paperName(M))}${writing ? '' : ' · marking'}</span></p>`, back = i ? '<button type="button" class="ghost" id="mmPrev">Back</button>' : '';
+  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(paperName(M))}${writing ? '' : ' · marking'}</span>${writing ? formulaeLink(M.k, true) : ''}</p>`, back = i ? '<button type="button" class="ghost" id="mmPrev">Back</button>' : '';
   if (writing) {
     b.innerHTML = `${chip}<div class="xbar"><div class="xtrack" aria-hidden="true"><i id="mmTrack"></i></div><div class="clock" role="timer" id="mmClock"></div></div>${steps}
       <article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}<div id="mmPens"></div>${answerArea('mmIn', q, M.paper)}<div id="mmAsk"></div>

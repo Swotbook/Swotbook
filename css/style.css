@@ -521,6 +521,7 @@ textarea.lines[readonly]{color:var(--mut)}
 /* an answer on more than one line keeps its lines, on a card or as an option */
 .face .q,.qback,.face .a,.qzopts button{white-space:pre-line}
 .ln{display:block}.ln+.ln{margin-top:.5em}
+.s-more{--tfont:Inter,system-ui,sans-serif;font:400 17px/1.5 var(--tfont);letter-spacing:0;color:var(--mut)}
 @media(max-width:480px){.clock{font-size:26px}.qn{min-width:40px;height:40px;font-size:18px}textarea.lines{--lh:34px;font-size:16px}}
 
 /* the focus timer, floating in the corner while you're on another tab */
@@ -1957,7 +1958,7 @@ body.focusing .side,body.focusing .nav,body.focusing .foot{display:none}
 body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
 @media(min-width:900px){
   body.focusing .app{display:block}body.focusing .pane{min-height:100vh}
-  body.focusing:is([data-tab=study],[data-tab=quiz]) .pane{padding-top:clamp(20px,calc((100vh - 620px)/3),110px)}
+  body.focusing:is([data-tab=study],[data-tab=quiz],[data-tab=practice]) .pane{padding-top:clamp(20px,calc((100vh - 620px)/3),110px)}
   .face .sgo{justify-content:center}
 }
 @media(max-width:899.98px){
@@ -1976,6 +1977,134 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
   body.focusing:not(.pip-open):has(.xdone) .toasts{top:auto;bottom:max(92px,calc(80px + env(safe-area-inset-bottom)))}
 }
 @media(max-width:600px){.sgo button:first-child{flex:1}}
+/* ===== Quick practice (js/views/practice.js) ===== */
+#ptBox .qcard:focus{outline:none}
+.pt-dots{display:flex;gap:7px;margin-right:auto}
+.pt-dots i{width:12px;height:12px;border:2px solid var(--line);border-radius:50%}
+.pt-dots .now{border-color:var(--ink)}
+.pt-dots .r2{border-color:var(--grn);background:var(--grn)}
+.pt-dots .r1{border-color:var(--grn);background:linear-gradient(90deg,var(--grn) 50%,transparent 50%)}
+.pt-dots .r0{border-color:var(--red)}
+.qcard.pt:not(.qzend){min-height:0}
+.qcard.pt .chip{min-height:52px;margin-bottom:18px}
+.pt-q{margin:0;font-size:clamp(18px,2vw,21px);font-weight:500;line-height:1.55;text-wrap:pretty}
+.pt-d{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.pt-tb{width:auto;min-width:min(100%,340px);margin-top:14px}
+.pt-tb th,.pt-tb td{padding:7px 18px 7px 0;font-size:15px;font-weight:400;color:var(--ink);text-align:left}
+.pt-tb tr:first-child th{color:var(--mut);font-weight:500;font-size:14px;vertical-align:bottom}
+/* the boxes: short ones share a line, and the two halves of a point stay together */
+.pt-ans{margin-top:22px}
+.pt-ans:not(.qzopts){display:flex;flex-wrap:wrap;gap:12px 24px}
+.pt-ans.tall{display:grid!important;justify-items:start}
+.pt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pt-row,.pt-b{min-width:0;max-width:100%}
+.pt-row:only-child{flex:1 1 100%}
+.pt-row.many{flex-wrap:nowrap}
+.pt.done .pt-row{flex-wrap:wrap}
+.pt-b{display:flex;align-items:center;gap:8px}
+.pt-b.wide{flex:1 1 100%}
+.pt-l{flex:none;display:block;font-size:19px;font-weight:400;color:var(--ink);white-space:nowrap}
+.pt-u{flex:none;font-size:18px;white-space:nowrap}
+.pt-u.long{flex:0 1 auto;white-space:normal;line-height:1.2}
+input.pt-in{flex:0 1 190px;width:190px;min-width:44px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);font-size:20px;caret-color:var(--c)}
+.pt-row.many input.pt-in,.pt-row:not(:only-child) input.pt-in{flex-basis:112px;width:112px}
+.pt-ans.tall .pt-row:not(.many) input.pt-in{flex-basis:150px;width:150px;min-width:76px}
+.pt-b.wide input.pt-in{flex:1 1 auto;width:100%}
+input.pt-in.on,input.pt-in:focus{border-color:var(--ink);outline:none}
+.pt-b.right input.pt-in{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 9%,var(--card))}
+.pt-b.wrong input.pt-in{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--card))}
+.pt-b.near input.pt-in{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 10%,var(--card))}
+.pt-b.pick{flex-wrap:wrap}
+.pt-ps{display:flex;flex-wrap:wrap;gap:8px}
+button.pt-p,button.pt-p:hover{min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:500;line-height:1.35;text-align:left;white-space:normal;filter:none}
+@media(hover:hover){button.pt-p:not([aria-disabled]):hover{border-color:var(--mut)}}
+button.pt-p[aria-pressed=true]{border-color:var(--ink);background:var(--card2)}
+button.pt-p.right{border-color:var(--grn)!important;background:color-mix(in srgb,var(--grn) 13%,var(--card))}
+button.pt-p.wrong{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 9%,var(--card))}
+button.pt-p.dim{color:var(--mut)}
+/* once it's marked: the answer in type */
+.pt.done .pt-row.many{column-gap:2px}
+.pt.done .pt-b{gap:7px}
+.pt-v{font-size:22px;font-weight:600}
+.pt-ok{flex:none;display:grid;place-items:center;width:26px;height:26px;margin-left:4px;border-radius:50%;background:var(--grn);color:#fff}
+.pt-ok svg{width:16px;height:16px}
+.pt-was{margin-left:10px;font-size:15px;color:var(--mut)}
+/* how your typing is read, or a tip until there's something to show */
+.pt-pre{min-height:46px;margin:6px 0 0;padding:8px 2px;font-size:21px;line-height:30px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.pt-pre.how{font-size:14px;color:var(--mut);white-space:normal;line-height:1.5}
+.pt-pre.off{opacity:.45}
+.pt-say{margin:6px 0 0;font-size:16px;line-height:1.5}
+.pt-say:empty,.pt-pre:empty:has(+.pt-say:not(:empty)){display:none}
+.pt-say.wrong,.pt-say.near,.pt-say.what,.pt-say.blank,.pt-hint{padding:11px 14px;border-radius:var(--r-sm);background:var(--card2)}
+.pt-ans~.pt-say:is(.wrong,.near,.what,.blank){margin-top:14px}
+.pt-say.wrong{background:color-mix(in srgb,var(--red) 9%,var(--card))}
+.pt-say.near{background:color-mix(in srgb,var(--amb) 14%,var(--card))}
+.pt.done .pt-say{margin-top:18px}
+.pt-hint{margin:10px 0 0;font-size:16px;line-height:1.55}
+.pt-hint b{margin-right:6px;font-weight:600}
+.pt-steps{margin:0;padding:0;list-style:none}
+.pt-steps li{padding:9px 0;font-size:17px;line-height:1.6}
+.pt-steps li+li{border-top:1px solid var(--line)}
+.pt-work{margin-top:16px}
+.pt-work.on{margin-top:18px;padding:14px 18px 8px;border-radius:14px;background:var(--card2)}
+.pt-work h3{margin:0 0 4px;font-size:16px}
+.pt-work summary{min-height:44px;color:var(--mut);font-size:16px;font-weight:500}
+.qcard.pt .qzfoot{padding-top:18px}
+.pt-help{display:flex;gap:18px;margin-left:auto}
+.pt-help:only-child{margin-left:0}
+.pt-help .lk{min-height:44px;color:var(--mut);font-size:15px;font-weight:500}
+.pt.done .qzfoot .row{width:100%;justify-content:flex-end}
+/* a skill, and how it's going: not tried, not yet, getting there, secure */
+.pt-f{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--line);border-radius:50%}
+.pt-f.weak{border-color:var(--red)}
+.pt-f.mid{border-color:var(--grn);background:linear-gradient(90deg,var(--grn) 50%,transparent 50%)}
+.pt-f.ok{border-color:var(--grn);background:var(--grn);color:#fff}
+.pt-f svg{width:14px;height:14px}
+.qzend .pt-list{margin-top:4px}
+.fold.pt-skills{margin-top:12px}
+.pt-skills>summary em{margin-left:auto;font-style:normal;font-weight:400;font-size:14px;color:var(--mut)}
+.fold.pt-skills>summary::after{margin-left:12px}
+.pt-skills .note{margin:0 0 6px}
+/* the keypad, on a touch screen: white keys on grey along the bottom */
+.pt-pad{position:fixed;inset:auto 0 0;z-index:7;padding:8px max(6px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--card2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.pt-keys{max-width:560px;margin:0 auto}
+.pt-more{display:flex;gap:6px;margin-bottom:6px}
+.pt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pt-pad.small .pt-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pt-pad button,.pt-pad button:hover{display:grid;place-items:center;min-height:46px;padding:0;border:0;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:0 1px 1.5px rgb(0 0 0 / .16);font:500 21px/1 Inter,system-ui,sans-serif;filter:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pt-pad .pt-more button{flex:1 1 0;min-height:40px;font-size:17px}
+.pt-pad button.down,.pt-pad button:active{background:var(--line)}
+.pt-pad button.k2{background:var(--line)}
+html[data-look=dark] .pt-pad{background:var(--side)}
+html[data-look=dark] .pt-pad button:not(.ok,.lit){background:var(--seg-on);box-shadow:none}
+html[data-look=dark] .pt-pad button:is(.k2,.down):not(.ok,.lit){background:var(--lines)}
+.pt-pad button.lit{background:var(--ink);color:var(--bg)}
+.pt-pad button.zero{grid-column:span 2}
+.pt-pad button.ok{grid-column:span 3;background:var(--acc);color:var(--on-acc);font-size:18px;font-weight:600}
+.pt-pad.small button.ok{grid-area:span 2/span 2}
+.pt-pad button.ok.down{filter:brightness(.92)}
+.pt-pad svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.padded{padding-bottom:var(--padh,260px)!important}
+body.padded .pane{padding-bottom:14px}
+body.padded #ptCheck{display:none}
+@media(max-width:600px){
+  .qcard.pt{--pad:18px}
+  .qcard.pt.done{min-height:min(76svh,680px)}   /* Next is where Check was, by your thumb */
+  .pt.done .qzfoot{position:sticky;bottom:0;z-index:2;margin:auto calc(-1*var(--pad)) calc(-1*var(--pad));padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));border-radius:0 0 var(--r) var(--r);background:var(--card)}
+  .pt.done .qzfoot .row{flex-wrap:nowrap}
+  .pt.done .qzfoot button{flex:1 1 0;padding:0 8px}
+  .pt-help .lk{flex:none!important;min-height:44px!important}
+  .pt-row.many input.pt-in,.pt-row:not(:only-child) input.pt-in{flex-basis:84px;width:84px;padding:8px 10px}
+  .pt-ans.tall .pt-row:not(.many) input.pt-in{flex-basis:130px;width:130px}
+  .pt-help{margin-left:0}
+}
+@media(max-width:340px){.pt-l:not(.sh){flex:0 1 auto;white-space:normal}}
+@media(prefers-reduced-motion:no-preference){
+  .pt-b.wrong input.pt-in,button.pt-p.wrong{animation:nope .35s ease}
+  .pt-ok{animation:pop .35s cubic-bezier(.2,.7,.3,1.4)}
+  .pt-pad:not([hidden]) .pt-keys{animation:pt-in .22s cubic-bezier(.2,.8,.3,1)}
+}
+@keyframes pt-in{from{transform:translateY(24px);opacity:0}}
 /* folds: a card whose contents wait behind its title */
 .fold{border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin:0 0 12px;padding:0 18px}
 .fold>summary{min-height:56px;font-size:16px}
@@ -1985,6 +2114,7 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
 
 .after{margin:-14px 0 28px}
 .after:has([hidden]){display:none}
+@media(max-width:600px){.subbar>.row.three{display:grid;grid-template-columns:1fr 1fr}.subbar>.row.three #subStudy{grid-column:1/-1}}
 .sb-more{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0 -10px}
 .sb-more summary{font-size:15px;font-weight:500;color:var(--mut)}
 .sb-more p{margin:0 0 12px;max-width:70ch}
@@ -2259,6 +2389,7 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .mm-top h2:focus,.mm-res .big:focus{outline:none}
 .mm-top .note{margin:0}
 .carry{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:16px;padding:14px 18px;border-color:color-mix(in srgb,var(--tint) 35%,var(--line))}
+.carry.quick{border-color:var(--line)}
 .carry p{display:grid;gap:2px;margin:0;min-width:0}
 .carry p span{display:flex;align-items:center;font-size:14px;color:var(--mut)}
 .mm-set{padding:4px clamp(16px,3vw,24px) clamp(16px,3vw,24px)}
@@ -2478,3 +2609,38 @@ m-t{display:inline-flex;align-items:baseline;white-space:nowrap}
 m-t>m-u{align-self:flex-start;top:0;line-height:1}
 m-t>m-b{align-self:flex-end;top:0;line-height:1}
 m-t>m-l{align-self:stretch;margin-left:.15em;vertical-align:0}
+
+/* ---------- the formula sheet: what it's for on the left and the formula on the right, or one above the other on a phone ---------- */
+dialog.sheet.fm{width:min(700px,calc(100vw - 32px));height:min(86vh,900px)}
+.fm .sh-top{padding-bottom:12px}
+.fm .seg{margin:0 0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.fm .seg::-webkit-scrollbar{display:none}
+.fm .seg button{flex:none}
+.fm-note{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}
+.fm-note em,.fm-l em{display:inline-block;padding:1px 8px;border:1px solid var(--lines);border-radius:var(--pill);background:var(--card2);color:var(--ink);font-size:12px;font-style:normal;font-weight:500;line-height:1.5;white-space:nowrap}
+.fm section>h3{margin:20px 0 2px;font-size:17px;color:var(--ink)}
+.fm h3.fm-p{margin:26px 0 6px}
+.fm-l{list-style:none;margin:0;padding:0}
+.fm-l li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) 54px;gap:3px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fm-l li:first-child{border-top:0}
+.fm-n{font-size:14.5px;line-height:1.4;color:var(--mut)}
+.fm-m{font-family:var(--mfont);font-size:20px;line-height:1.4;color:var(--ink)}
+.fm-m m-x{font-size:1em}
+.fm-l em{justify-self:end}
+.fm-w{grid-column:2/-1;font-size:14px;line-height:1.45;color:var(--mut)}
+.fm details{border-top:1px solid var(--line)}
+.fm-p+details,.fm-note+details{border-top:0}
+.fm-note+details{margin-top:14px}
+.fm summary{gap:12px;min-height:48px;font-size:16px;font-weight:500}
+.fm summary::before{content:none!important}
+.fm summary span{flex:1;min-width:0}
+.fm summary em{font-style:normal;font-weight:400;font-size:14px;color:var(--mut)}
+.fm summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}
+.fm details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.fm details>.fm-l{padding:0 0 10px}
+.fm-c{margin:22px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.fm-c.up{margin-top:0;padding-top:2px}
+.fm-c .lk{min-height:44px}
+@media(max-width:600px){dialog.sheet.fm{width:100vw;max-width:100vw;height:88vh}.fm-l li{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}.fm-l em{grid-area:1/2;align-self:start}.fm-m,.fm-w{grid-column:1/-1}}
+@media(max-width:350px){.fm-m{font-size:18.5px}}
+.xchip .lk{margin-left:auto}

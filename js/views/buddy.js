@@ -76,7 +76,8 @@ const onceToday = k => { if (mem[k] === T0()) return false; mem[k] = T0(); keep(
 
 export const buddyOn = () => S.prefs.buddy !== 'off';
 const setupScreen = () => document.body.classList.contains('setup');
-const sessionOn = () => (!$('p-quiz').hidden && !!$('qzBox').querySelector('.qzbar')) || (!$('p-study').hidden && !$('lSess').hidden) || (!$('p-match').hidden && !$('mtBox').querySelector('.mt-end'));
+const quizBar = () => !$('p-quiz').hidden ? $('qzBox').querySelector('.qzbar') : !$('p-practice').hidden ? $('ptBox').querySelector('.qzbar') : null;   // the bar of a quiz, or of quick practice
+const sessionOn = () => !!quizBar() || (!$('p-study').hidden && !$('lSess').hidden) || (!$('p-match').hidden && !$('mtBox').querySelector('.mt-end'));
 const examOn = () => (!$('p-exam').hidden && !$('xBox').querySelector('.xres,.xlook')) || (!$('p-mock').hidden && !!$('mmBox').querySelector('.mm-steps'));
 /* Pip keeps out of the way of the setup screen, a session (the small Pip is there) and a timed exam question */
 const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
@@ -501,7 +502,7 @@ function insights() {
   if (KEYS.length > 1) {
     const lastBy = {}, saw = (k, d) => { if (k in SUBJ && d && !(lastBy[k] >= d)) lastBy[k] = d; };
     for (const x of S.sess) saw(x.subj, x.date);
-    for (const z of S.qz) saw(z.g === 'mock' ? z.k : z.sc, z.d);
+    for (const z of S.qz) saw(z.g === 'mock' || z.g === 'drill' ? z.k : z.sc, z.d);
     for (const c of cards) { const x = S.srs[c.id]; if (x?.d) saw(c.k, iso(addDays(parseISO(x.d), -(x.i || 0)))); }
     const seen = KEYS.filter(k => lastBy[k]), k = KEYS.slice().sort((a, b) => (lastBy[a] || '').localeCompare(lastBy[b] || ''))[0];
     const gap = lastBy[k] ? -dayDiff(lastBy[k]) : null, more = queueSize(k), go2 = [`Quiz on ${SUBJ[k].name}`, () => more.due ? startSession(k, 'today') : startQuiz(k, 'today')];
@@ -787,7 +788,7 @@ function cheer(c, mood, text, ...acts) {
   clearTimeout(c.t); c.t = setTimeout(() => calm(c), 2600);
 }
 function calm(c) { clearTimeout(c.t); c.say.classList.remove('on'); c.rig.feel('idle'); }
-const liveCoach = () => !$('p-quiz').hidden && $('qzBox').querySelector('.qzbar') ? coachQ : !$('p-study').hidden && !$('lSess').hidden ? coachS : null;
+const liveCoach = () => quizBar() ? coachQ : !$('p-study').hidden && !$('lSess').hidden ? coachS : null;
 
 /* ---------- moments the rest of the app reports ---------- */
 /* On a phone the words sit over the bottom of the page. When there are buttons there, a face and a move say it instead: the
@@ -806,6 +807,14 @@ function react(e) {
     else if (m.right) cheer(coachQ, 'happy', big(m) || now(SAY.right), 'hop');
     else if (m.check) cheer(coachQ, 'think', now(SAY.check), 'nod');
     else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
+  } else if (m.kind === 'drill-answer') {
+    if (m.right) cheer(coachQ, m.run >= 5 && m.run % 5 === 0 ? 'cheer' : 'happy', big({...m, of:0}) || now(SAY.right), m.run >= 5 && m.run % 5 === 0 ? 'jump' : 'hop');
+    else if (m.shown) cheer(coachQ, 'think', now(SAY.check), 'nod');
+    else if (m.soft) cheer(coachQ, 'think', '', 'nod');
+    else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
+  } else if (m.kind === 'drill-end') {
+    if (m.n >= 5 && m.ok === m.n) tell({t:'All of them!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
+    else tell({t:m.ok / m.n >= .6 ? 'Good practice.' : 'The ones you missed come up again soon.', mood:m.ok / m.n >= .6 ? 'happy' : 'proud', act:m.ok / m.n >= .6 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'learn-pick') {
     if (m.right) cheer(coachS, 'happy', now(SAY.right), 'hop'); else cheer(coachS, 'oops', now(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'card-rated') {
@@ -969,6 +978,7 @@ export function initBuddy() {
     seat(coachQ, $('qzBox').querySelector('.qzbar'));
     if (!$('qzNext')) calm(coachQ);
   }).observe($('qzBox'), {childList:true});
+  new MutationObserver(() => { seat(coachQ, $('ptBox').querySelector('.qzbar')); if (!$('ptNext')) calm(coachQ); }).observe($('ptBox'), {childList:true});
   $('sIn').addEventListener('input', () => coachS.rig.see($('sIn'), 1500));
   /* it lets go of the card while the card turns over, then reads the answer */
   let turned = false;
@@ -981,8 +991,8 @@ export function initBuddy() {
     clearTimeout(placeT); placeT = setTimeout(place, 60);
   };
   const mo = new MutationObserver(later);
-  for (const id of ['p-quiz', 'p-study', 'lSess', 'p-exam', 'p-mock', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
-  mo.observe($('qzBox'), {childList:true}); mo.observe($('xBox'), {childList:true}); mo.observe($('mmBox'), {childList:true}); mo.observe($('mtBox'), {childList:true});
+  for (const id of ['p-quiz', 'p-practice', 'p-study', 'lSess', 'p-exam', 'p-mock', 'p-today']) mo.observe($(id), {attributes:true, attributeFilter:['hidden']});
+  mo.observe($('qzBox'), {childList:true}); mo.observe($('ptBox'), {childList:true}); mo.observe($('xBox'), {childList:true}); mo.observe($('mmBox'), {childList:true}); mo.observe($('mtBox'), {childList:true});
   mo.observe(document.body, {attributes:true, attributeFilter:['class', 'data-tab']});
 
   document.addEventListener('swot', react);

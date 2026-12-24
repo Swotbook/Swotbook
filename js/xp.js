@@ -17,6 +17,7 @@ export const fmt = n => Math.round(n).toLocaleString('en-GB');
 export const RULES = [
   ['Flashcard', '1, or 2 if you knew it'],
   ['Quiz answer', '2 if right, 3 once you’re on a run of 3. Finishing a round adds 5, or 15 if you got every answer'],
+  ['Quick practice', '6 for each question right first time, or 3 with a hint or on your second go'],
   ['Match game', '1 for each pair you get first time, up to 25 a day'],
   ['Exam question', '5 a minute while you work on it (up to 5 per mark), plus 2 for each mark you score'],
   ['Focus timer', '4 a minute'],
@@ -24,6 +25,8 @@ export const RULES = [
   ['Homework ticked off', '10'],
 ];
 export const quizXP = (right, run) => right ? (run >= 3 ? 3 : 2) : 0;
+/* v: 2 right first time, 1 with help, 0 not */
+export const drillXP = v => [0, 3, 6][v] || 0;
 /* Match is quick to repeat, so what it earns is capped each day */
 export const matchLeft = () => Math.max(0, 25 - S.qz.reduce((a, z) => a + (z.g === 'match' && z.d === T0() ? +z.x || 0 : 0), 0));
 export const roundXP = (n, ok) => n ? 5 + (ok === n ? 10 : 0) : 0;
@@ -125,7 +128,7 @@ function counts(s) {
   return {
     best:s.st.best, goalDays:Object.values(s.m).filter(x => x >= g).length,
     reviews:Object.values(S.stats.days || {}).reduce((a, d) => a + (+d.n || 0), 0), learned:allCards().filter(learned).length,
-    perfect:S.qz.filter(z => z.fin && z.n >= 5 && z.ok === z.n).length, rounds:S.qz.filter(z => z.fin).length, mocks:S.qz.filter(z => z.g === 'mock').length,
+    perfect:S.qz.filter(z => z.fin && z.g !== 'drill' && z.n >= 5 && z.ok === z.n).length, rounds:S.qz.filter(z => z.fin && z.g !== 'drill').length, mocks:S.qz.filter(z => z.g === 'mock').length,
     marked:new Set(S.exq.map(a => a.q)).size, full:S.exq.filter(a => a.m >= 4 && a.s >= a.m).length,
     focusN:focus.length, focusMins:focus.reduce((a, x) => a + (+x.mins || 0), 0),
     green:Object.values(S.conf).filter(v => v === 3).length,

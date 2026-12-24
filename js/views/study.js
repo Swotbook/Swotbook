@@ -5,7 +5,7 @@
 import { $, esc, T0, emit } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
-import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short, deck, newCards, learnNext, BATCH } from '../srs.js';
+import { buildQueue, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, BATCH } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti, reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
@@ -109,7 +109,7 @@ function renderCard(fresh) {
   if (back) {
     $('sYours').hidden = !ss.typed.trim(); $('sYours').innerHTML = 'You wrote: ' + typed(ss.typed, c.k);
     /* the answer in a few words, big enough to stick; a practice question's working waits behind a tap */
-    const a = short(c); $('sA').innerHTML = inLines(a, c.k); $('sA').classList.toggle('short', a.length <= 90);
+    const a = brief(c), more = c.f ? c.a.slice(a.length).trim() : ''; $('sA').innerHTML = inLines(a, c.k) + (more ? `<span class="ln s-more">${lines(more, c.k)}</span>` : ''); $('sA').classList.toggle('short', a.length <= 90);
     $('sAns').classList.toggle('mid', a.length <= 90 && !ss.typed.trim());   // like the front, unless there's your own answer to compare it with
     $('sWork').hidden = !c.s; $('sWork').open = see; $('sWorkP').innerHTML = c.s ? show(c.a, c.k) : '';
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
@@ -242,7 +242,7 @@ export function initStudy() {
   $('sIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reveal(); } });
   document.querySelector('.rate').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) rate(+b.dataset.g); });
   document.addEventListener('keydown', e => {
-    if (!ss || $('p-study').hidden || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (!ss || $('p-study').hidden || document.querySelector('dialog[open]') || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
     if (ss.undo && (e.key === 'u' || (e.key === 'z' && (e.ctrlKey || e.metaKey)))) { e.preventDefault(); undo(); }
     else if (ss.pick) { if (['1', '2', '3', '4'].includes(e.key) && ss.pick.got == null) { e.preventDefault(); choose(e.key - 1); } }
     else if (seeing()) { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,summary')) { e.preventDefault(); met(); } }

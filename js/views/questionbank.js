@@ -7,6 +7,7 @@ import { S, put, putMany, refresh, topicLabel } from '../store.js';
 import { go, onEnter, setOver } from '../router.js';
 import { optionTopics } from '../srs.js';
 import { hasBank, bankReady, loadBank, questionsFor, findQuestion, attemptsOf, bestOf, bests, tally, pickQuestion, nextIn, yours, placeOf, brief, timeFor, parseScheme, ago, WEAK } from '../questions.js';
+import { canPractise, hasPractice, practiceReady, loadPractice } from '../practice.js';
 import { lostOn, paperName } from '../papers.js';
 import { openQuestion, started, lastStarted } from './exam.js';
 import { openMock, resumeMock, mockOn } from './mock.js';
@@ -15,6 +16,7 @@ import { plural } from './deckpage.js';
 import { suggestions } from './focus.js';
 import { showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 import { optionMenu } from './options.js';
+import { startPractice, practiceTopics, skillsBlock } from './practice.js';
 import { papersFront, paperTop, paperBody, initPapers } from './papers.js';
 import { notice } from '../xp.js';
 import { show } from '../maths.js';
@@ -53,6 +55,8 @@ const nextCard = q => `<section class="panel nq" aria-labelledby="nqT"><h3 id="n
     <div class="row"><button type="button" data-xq="${esc(q.id)}">${started(q.id) ? 'Carry on' : 'Start'}</button><button type="button" class="ghost" id="qbSkip">Another one</button><span class="note">${whyNext(q)}</span></div></section>`;
 
 /* ---------- the front ---------- */
+/* short questions with new numbers each time, on the topics you've started (js/views/practice.js) */
+const quick = k => hasPractice(k) && practiceTopics(k).length ? '<div class="panel carry quick"><p><b>Quick practice</b><span>Five short questions, with new numbers every time. Marked straight away.</span></p><button type="button" class="ghost" data-drill>Start</button></div>' : '';
 /* a subject's topics that have questions, in groups */
 const groupsOf = k => topicGroups(k).map(g => ({...g, ids:g.ids.filter(id => questionsFor(id).length)})).filter(g => g.ids.length);
 const lines = T => T.tried ? `${T.tried} of ${T.n} · <b>${T.pct}%</b>` : plural(T.n, 'question');
@@ -67,7 +71,7 @@ function practice(k) {
   const T = tally(qs, B), nx = nextFor(k, ids), weak = qs.filter(q => B[q.id] && B[q.id].s / B[q.id].m < WEAK).length, mine = qs.filter(q => q.mine).length;
   /* the paper you did a question on last is open to begin with, or the first */
   const lastT = S.exq.filter(a => ids.includes(a.topic)).reduce((a, b) => !a || b.at > a.at ? b : a, null)?.topic, first = G.find(g => g.ids.includes(lastT)) || G[0];
-  return `${yearSwitch(k)}${yearWaits(k)}${nx ? nextCard(nx) : ''}
+  return `${yearSwitch(k)}${yearWaits(k)}${nx ? nextCard(nx) : ''}${quick(k)}
     <div class="dk-sum"><p class="note">${T.tried ? `${n0(T.tried)} of ${n0(T.n)} tried · ${T.pct}% average` : 'Timed, then marked against a mark scheme.'}</p><div class="row">${hasBank(k) ? '<button type="button" class="ghost x" id="qbMock">Mini mock</button>' : ''}<button type="button" class="ghost x" data-qlist="">See all ${n0(T.n)}</button></div></div>
     ${G.map(g => {
       const key = k + '|' + g.p, on = folds.has(key) ? folds.get(key) : g === first, t = tally(g.ids.flatMap(questionsFor), B);
@@ -98,11 +102,11 @@ function topicTop(p) {
   return `${backTo(SUBJ[r.k].name)}<div class="panel dk-head"><div class="dk-name"><h2 id="qgTitle" tabindex="-1">${esc(topicLabel(p.id))}</h2></div>
     <p class="dk-sub"><span class="sw"></span>${esc(under)}</p>${o ? `<div class="opt">Your option${optionMenu(o)}</div>` : ''}
     ${qs.length ? `<p class="fc-st">${T.tried ? `${T.tried} of ${T.n} tried · ${T.pct}% average` : `${plural(T.n, 'question')}, none tried yet`}</p><div class="fc-bar" role="img" aria-label="${T.tried} of ${T.n} tried"><i style="width:${T.tried / T.n * 100}%"></i></div>` : `<p class="fc-st">No questions here yet.</p>`}
-    <div class="row">${qs.length ? `<button type="button" id="qtGo">${!T.tried ? 'Start' : T.tried < T.n ? 'Next question' : 'Try one again'}</button>` : ''}<button type="button" class="ghost" id="qtCards">Flashcards</button></div></div>`;
+    <div class="row">${qs.length ? `<button type="button" id="qtGo">${!T.tried ? 'Start' : T.tried < T.n ? 'Next question' : 'Try one again'}</button>` : ''}${canPractise(p.id) ? `<button type="button" class="${qs.length ? 'ghost' : ''}" data-drill>Quick practice</button>` : ''}<button type="button" class="ghost" id="qtCards">Flashcards</button></div></div>`;
 }
 function topicBody(p) {
   const qs = questionsFor(p.id), B = bests();
-  return `<div class="secthead qg-h"><h3>${qs.length ? plural(qs.length, 'question') : 'Add your own'}</h3><button type="button" class="ghost x" data-qadd>Add a question</button></div>
+  return `${skillsBlock(p.id, folds.get('skills'))}<div class="secthead qg-h"><h3>${qs.length ? plural(qs.length, 'question') : 'Add your own'}</h3><button type="button" class="ghost x" data-qadd>Add a question</button></div>
     ${qs.length ? `<ol class="qrows">${qs.map((q, i) => row(q, B, `Q${i + 1}`)).join('')}</ol>` : '<p class="note">Copy one in from a real past paper, with its mark scheme. It’s timed and marked the same way as the others.</p>'}`;
 }
 
@@ -160,6 +164,7 @@ export function renderQs() {
   setOver(pages.map(() => close));
   const k = sub; $('p-questions').style.setProperty('--c', `var(--${k})`);
   if (hasBank(k) && !bankReady(k) && !failed.has(k)) loadBank(k).then(() => { if (!bankReady(k)) failed.add(k); renderQs(); });
+  if (p?.t === 'topic' && canPractise(p.id) && !practiceReady(k)) loadPractice(k).then(() => { if (practiceReady(k)) renderQs(); });
   $('qbHome').hidden = !!p; $('qbPage').hidden = !p;
   if (p) {
     if (p.t !== 'paper' && hasBank(k) && !bankReady(k) && !failed.has(k)) { draw('qgTop', '<p class="note">Loading questions…</p>'); draw('qgBody', ''); return; }
@@ -235,6 +240,8 @@ export function initQs() {
     else if (D.qed) open({t:'add', ed:D.qed});
     else if (D.qdel) deleteQuestion(D.qdel);
     else if (D.qs != null) { p.st = D.qs; p.n = PAGE; renderQs(); $('qgTop').querySelector('[data-qs][aria-pressed=true]')?.focus({preventScroll:true}); }
+    else if (D.drill != null) startPractice({ids:p?.t === 'topic' ? [p.id] : practiceTopics(sub), from:'questions'});
+    else if (D.skill) startPractice({ids:[p.id], only:D.skill, from:'questions'});
     else if (b.id === 'qbMock') openMock(sub);
     else if (b.id === 'qbSkip') { NX[sub].not.push(NX[sub].id); NX[sub].id = ''; renderQs(); $('qbSkip')?.focus({preventScroll:true}); }
     else if (b.id === 'qbDeck') openCards('new', {k:sub});

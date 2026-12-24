@@ -1,6 +1,6 @@
 /* The decks you make yourself, and the cards you write.
    A deck is {id, n: its name, k: its subject, at: when you made it, notes: notes kept with it, v: the video they came
-   from}, saved in S.decks. It works like a topic: its id goes anywhere a topic's does (topicRef in js/course.js), and
+   from, f: it's the one made from the formula sheet}, saved in S.decks. It works like a topic: its id goes anywhere a topic's does (topicRef in js/course.js), and
    its cards are the ones in S.my whose topic is that id. You can add your own cards to a ready-made deck too. */
 import { uid } from './util.js';
 import { KEYS, SUBJ, topicRef, ownKey, ownDecks } from './course.js';
@@ -20,9 +20,9 @@ export function freeName(n, k) {
   while (have.has(norm(x))) x = `${n} ${i++}`;
   return x;
 }
-export function newDeck({n, k, notes = '', v = null}) {
+export function newDeck({n, k, notes = '', v = null, f}) {
   k = SUBJ[k] ? k : KEYS[0] || 'own';
-  const d = {id:'my-' + uid(), n:freeName(tidy(n, MAX_NAME) || 'New deck', k), k, at:Date.now(), ...(notes ? {notes:notes.slice(0, MAX_NOTES)} : {}), ...(v ? {v} : {})};
+  const d = {id:'my-' + uid(), n:freeName(tidy(n, MAX_NAME) || 'New deck', k), k, at:Date.now(), ...(notes ? {notes:notes.slice(0, MAX_NOTES)} : {}), ...(v ? {v} : {}), ...(f ? {f:true} : {})};
   S.decks = [...S.decks, d]; put('d-' + d.id, d);
   return d.id;
 }

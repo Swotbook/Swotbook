@@ -11,9 +11,12 @@ import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
 import { bankReady, loadBank, questionsFor, tally, nextIn } from '../questions.js';
 import { openQuestions, openPapers } from './questionbank.js';
+import { startPractice, skillsOf } from './practice.js';
+import { canPractise, practiceReady, loadPractice } from '../practice.js';
 import { notesHtml } from '../notes.js';
 import { show, typed } from '../maths.js';
 import { openCards } from './flashcards.js';
+import { hasFormulae, topicFormulae } from './formulae.js';
 import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
 
 let lSubj = '', lTopic = '', blurt = null;
@@ -46,7 +49,7 @@ export function renderSubjects() {
   $('subbar').innerHTML = `<div><h3>${esc(S1.name)} <span class="sb-b">${esc(S1.board)}</span></h3>
     <div class="meter" aria-hidden="true">${meter(mine)}</div>
     <div class="mstat">${confText(mine)}</div></div>
-    <div class="row">${groups.length && !idle ? `<button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${esc(S1.name)} · ${n}` : `${esc(S1.name)} caught up`}</button>` : ''}${cq ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}</div>
+    <div class="row${cq && hasFormulae(lSubj) ? ' three' : ''}">${groups.length && !idle ? `<button type="button" id="subStudy" ${n ? '' : 'disabled'}>${n ? `Review ${esc(S1.name)} · ${n}` : `${esc(S1.name)} caught up`}</button>` : ''}${cq ? '<button type="button" class="ghost" id="subQuiz">Quiz</button>' : ''}${hasFormulae(lSubj) ? `<button type="button" class="ghost" data-fml="${lSubj}">Formulae</button>` : ''}</div>
     ${S1.own ? '' : `<details class="sb-more" ${aboutOpen ? 'open' : ''}><summary>About the exam, past papers and more</summary>${SP.sum ? `<p>${esc(SP.sum)}</p>` : ''}<div class="row">${checkTopics(lSubj).length >= 3 ? '<button type="button" class="ghost" id="subCheck">Find weak spots</button>' : ''}<button type="button" class="ghost" id="subPapers">Past papers</button><span class="links">${links}</span></div></details>`}`;
   $('lYear').innerHTML = yearSwitch(lSubj) + yearWaits(lSubj);
   $('lList').innerHTML = groups.map(p => `<h4>${esc(groupName(p))}</h4>` + p.ids.map(id => {
@@ -76,6 +79,14 @@ function examBlock() {
     : `<p style="margin:0 0 12px">None for this topic yet. Add one from a real past paper, with its mark scheme.</p><button type="button" class="ghost" id="tAddQ">Add a question</button>`}</div>`;
 }
 
+/* quick practice on it: short questions with new numbers each time (js/views/practice.js) */
+function quickBlock() {
+  if (!canPractise(lTopic)) return ''; const k = lSubj;
+  if (!practiceReady(k)) loadPractice(k).then(() => { if (practiceReady(k) && lTopic && topicRef(lTopic)?.k === k) renderDetail(); });
+  const s = skillsOf(lTopic);
+  return `<div class="block"><h4>Quick practice</h4><p style="margin:0 0 12px">${s?.ok ? `${s.ok} of ${s.n} skills secure` : 'Five short questions, with new numbers every time'}</p><div class="row"><button type="button" class="${s?.ok || s?.on ? '' : 'ghost'}" id="tDrill">Start</button>${topicFormulae(lTopic) ? `<button type="button" class="ghost" data-fml="${esc(lTopic)}">Formulae</button>` : ''}</div></div>`;
+}
+
 export function renderDetail() {
   if (!lTopic) { $('lDetail').innerHTML = `<div class="l-none"><h3>Nothing in ${esc(SUBJ[lSubj].name)} yet</h3><p>Make a deck for each topic you study. It’s listed here, and you can rate it, plan it and add exam questions to it.</p><button type="button" data-lnew>New deck</button></div>`; return; }
   if (!topicRef(lTopic)) return;
@@ -88,7 +99,7 @@ export function renderDetail() {
   <div class="block"><h4>Flashcards</h4><p style="margin:0 0 12px">${cs.length ? `${ln} of ${cs.length} learned · ${du} due · ${nw} new` : d.choices && !d.variant ? 'Choose your option above to see its cards.' : 'No cards here yet.'}</p>
     ${!HOME[lSubj] && BASE[lSubj] && cs.some(c => !c.mine) ? `<p class="note" style="margin:-6px 0 12px">These cards come from our ${esc(BASE[lSubj])} ${esc(SUBJ[lSubj].name)} deck, matched to this topic. Check your spec for anything they don't cover.</p>` : ''}
     <div class="row">${deckSteps(lTopic, 'subjects').map(([l], i) => `<button type="button" id="${i ? 'tNew' : 'tStudy'}" data-step="${i}"${i ? ' class="ghost"' : ''}>${esc(l)}</button>`).join('')}${quizCards('t:' + lTopic) >= 4 ? '<button type="button" class="ghost" id="tQuizT">Quiz</button>' : ''}${cs.length ? '<button type="button" class="ghost" id="tBlurt">Blurt it</button>' : ''}<button type="button" class="ghost" id="tCards" data-lcards="cards">${cs.length ? 'See and add cards' : 'Add cards'}</button></div>${blurtPanel(cs)}</div>
-  ${examBlock()}`;
+  ${quickBlock()}${examBlock()}`;
 }
 
 export function openTopic(id) { if (!topicRef(id)) return; lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
@@ -123,6 +134,7 @@ export function initSubjects() {
       document.querySelectorAll('[data-bi]').forEach(x => { const c = cs[+x.dataset.bi]; if (x.checked) got++; else m[c.id] = {i:0, e:2.5, r:0, l:0, ...(m[c.id] || {}), i:0, d:T0()}; });
       S.srs = m; putSrs(); blurt = {...blurt, stage:'done', got, of:cs.length}; redraw();
     }
+    else if (id === 'tDrill') startPractice({ids:[lTopic], from:'subjects'});
     else if (id === 'tAsk') openQuestion(nextIn(lTopic).id, 'subjects');
     else if (id === 'tAsks') openQuestions({topic:lTopic});
     else if (id === 'tAddQ') openQuestions({add:lTopic});

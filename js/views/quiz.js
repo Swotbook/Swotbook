@@ -1,7 +1,7 @@
 /* Quiz: quick rounds of up to 10 multiple-choice questions made from your flashcards.
    The wrong answers are written for each card, from common slips (js/wrong.js). For your own cards they're
    other cards' answers, from the same topic where possible and of a similar length, so the longest answer
-   isn't always the right one. A right answer earns 2 XP, or 3 once
+   isn't always the right one (for a formula, the ones beside it on the formula sheet). A right answer earns 2 XP, or 3 once
    you're on a run of 3; finishing a round adds 5, or 15 if every answer was right.
    A miss puts that card into today's flashcard review. A right answer on a card that's due (or new)
    moves it on a little, less than recalling it would, because picking an answer is easier than
@@ -13,7 +13,7 @@
 import { $, esc, uid, iso, addDays, today, T0, topOffset, emit } from '../util.js';
 import { SUBJ, KEYS, CONF, topicRef, nextYear, notYet } from '../course.js';
 import { S, put, putSrs, putConf, putPrefs, refresh, topicLabel } from '../store.js';
-import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, joins, forNow } from '../srs.js';
+import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, brief as ans, joins, forNow } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
 import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
@@ -51,8 +51,6 @@ function pickCards(sc) {
   if (!ids || ids.length > 1) L = rr(L.slice(0, N * 4), sc === 'mix' ? c => c.k : c => c.topic);
   return L.slice(0, N);
 }
-/* the answer as an option: a practice question's short answer, otherwise the card's answer */
-const ans = c => c.s || c.a;
 const mixed = (a, out) => { const opts = shuffle([a, ...out]); return {opts, right:opts.indexOf(a)}; };
 /* the card's own wrong answers if it has them; otherwise three other cards' answers: same topic first,
    then the same subject, closest in length (with a little chance) */
@@ -60,6 +58,7 @@ export function optionsFor(c) {
   const a = ans(c), own = wrongFor(c); if (own?.length === 3) return mixed(a, own);
   const used = new Set([norm(a)]), out = [];
   const take = list => { for (const x of list) { const k = norm(x); if (!k || used.has(k)) continue; used.add(k); out.push(x); if (out.length === 3) return; } };
+  if (c.f) { const L = deck(c.topic).cards, i = L.findIndex(x => x.id === c.id); take(shuffle(L.map((x, j) => [x, Math.abs(j - i)]).filter(x => x[1]).sort((p, q) => p[1] - q[1]).slice(0, 5).map(x => ans(x[0])))); if (out.length === 3) return mixed(a, out); }   // the ones beside it in the deck are about the same thing
   const pool = pools[c.k] ||= allCards(c.k).filter(x => x.a);
   take(pool.filter(x => x.id !== c.id && !!x.s === !!c.s).map(x => [ans(x), (x.topic === c.topic ? 0 : 1e4) + Math.abs(ans(x).length - a.length) * (1 + Math.random() * .6)]).sort((p, q) => p[1] - q[1]).map(x => x[0]));
   if (out.length < 3) take(shuffle(allCards().filter(x => x.k !== c.k && x.a && !x.s)).map(ans));   // too few cards in this subject: borrow
@@ -229,7 +228,7 @@ export function initQuiz() {
     else if (b.id === 'qzAgain') { const {sc, from} = Q; startQuiz(sc, from); }
   });
   document.addEventListener('keydown', e => {
-    if (!Q || Q.end || $('p-quiz').hidden || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!Q || Q.end || $('p-quiz').hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = +e.key;
     if (Q.picked == null && k >= 1 && k <= Q.list[Q.i].opts.length) { e.preventDefault(); answer(k - 1); }
     else if (Q.picked == null && Q.check && e.key.toLowerCase() === 'n') { e.preventDefault(); answer(-1); }

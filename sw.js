@@ -2,13 +2,14 @@
    Each release is one complete set of files: a new one downloads in the background, and only replaces the old one
    when every file has arrived, so you never get a mix of two versions. Change CACHE with every release.
    Requests to Supabase (your data) are never cached here. */
-const CACHE = 'revision-v38', LIBS = 'swotbook-libs';
+const CACHE = 'revision-v39', LIBS = 'swotbook-libs';
 const FILES = [
   './', 'index.html', 'css/style.css', 'Swotbook/',
   'js/main.js', 'js/util.js', 'js/local.js', 'js/merge.js', 'js/clean.js', 'js/bar.js', 'js/boards.js', 'js/course.js', 'js/setup.js', 'js/store.js', 'js/srs.js', 'js/derive.js', 'js/router.js', 'js/motion.js', 'js/pip.js', 'js/sound.js', 'js/paper.js', 'js/config.js',
   'js/data/cards-maths.js', 'js/data/cards-physics.js', 'js/data/cards-geography.js', 'js/data/cards-chemistry.js',
   'js/data/cards-biology.js', 'js/data/cards-psychology.js', 'js/data/specs.js',
   'js/wrong.js', 'js/data/wrong-physics.js', 'js/data/wrong-geography.js', 'js/data/wrong-chemistry.js', 'js/data/wrong-biology.js', 'js/data/wrong-psychology.js', 'js/data/lend-questions.js',
+  'js/calc.js', 'js/gen.js', 'js/practice.js', 'js/views/practice.js', 'js/data/practice-maths.js', 'js/data/practice-physics.js', 'js/data/practice-chemistry.js', 'js/data/practice-biology.js', 'js/data/formulae.js', 'js/views/formulae.js',
   'js/maths.js', 'js/questions.js', 'js/papers.js', 'js/prep.js', 'js/data/questions-maths.js', 'js/data/questions-physics.js', 'js/data/questions-geography.js',
   'js/data/questions-chemistry.js', 'js/data/questions-biology.js', 'js/data/questions-psychology.js',
   'js/sync/items.js', 'js/sync/cloud.js', 'js/lib/supabase.js', 'js/views/account.js',

@@ -3,7 +3,7 @@
    The best time for each set of decks is kept on this device. */
 import { $, emit, esc, uid, T0 } from '../util.js';
 import { S, put, refresh, topicLabel } from '../store.js';
-import { poolFor, scIds, short, shuffle } from '../srs.js';
+import { poolFor, scIds, short, brief, shuffle } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { reduced, confetti } from '../motion.js';
 import { xpNow, gain, matchLeft } from '../xp.js';
@@ -17,8 +17,8 @@ const norm = s => String(s).trim().toLowerCase().replace(/[.\s]+$/, '');
 function fits(sc) {
   const q = new Set(), a = new Set();
   return shuffle([...poolFor(sc)]).filter(c => {
-    const x = norm(c.q), y = norm(short(c));
-    if (!x || !y || c.q.length > 95 || short(c).length > 80 || q.has(x) || a.has(y)) return false;
+    const x = norm(c.q), y = norm(brief(c));
+    if (!x || !y || c.q.length > 95 || brief(c).length > 80 || q.has(x) || a.has(y)) return false;
     q.add(x); a.add(y); return true;
   });
 }
@@ -42,7 +42,7 @@ function render() {
   const tile = (side, i, t, k) => `<button type="button" class="mt-t" data-s="${side}" data-i="${i}"><span class="sr">${side === 'q' ? 'Question' : 'Answer'}: </span><span>${show(t, k)}</span></button>`;
   $('mtBox').innerHTML = `<div class="sbar"><button type="button" class="ghost x" id="mtEnd">End</button><b class="mt-name">${esc(title())}</b><span class="mt-time" id="mtTime" aria-hidden="true">0.0s</span></div>
     <p class="note mt-tip">Tap a question, then its answer.</p>
-    <div class="mt-grid">${M.pairs.map((c, i) => tile('q', i, c.q, c.k) + tile('a', M.as[i], short(M.pairs[M.as[i]]), M.pairs[M.as[i]].k)).join('')}</div>
+    <div class="mt-grid">${M.pairs.map((c, i) => tile('q', i, c.q, c.k) + tile('a', M.as[i], brief(M.pairs[M.as[i]]), M.pairs[M.as[i]].k)).join('')}</div>
     <p class="sr" id="mtSay" role="status"></p>`;
 }
 const tileOf = (s, i) => $('mtBox').querySelector(`.mt-t[data-s="${s}"][data-i="${i}"]`);

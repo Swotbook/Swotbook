@@ -10,6 +10,7 @@ import { EV, evName, evEnd } from '../events.js';
 import { isTest, WEEK } from '../prep.js';
 import { notice } from '../xp.js';
 import { sfx } from '../sound.js';
+import { popUp, popDown } from '../router.js';
 import { planDays, hasPlan, makePlan } from './timetable.js';
 import { openDates } from './filldates.js';
 import { openPrep } from './prep.js';
@@ -54,7 +55,7 @@ export function openAdd(o = {}) {
     title:was?.title || '', k:SUBJ[k] ? k : '', d, e:v?.e || '', at:v?.at || '', rep:!!v?.rep, tp:new Set((v?.tp || o.tp || []).filter(topicRef)), auto:false, pick:false};
   if (t === 'hw' && !d) { F.d = inAWeek(); F.auto = true; }
   F.pick = !!F.e || !!F.d && !strip().includes(F.d);
-  draw(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; sfx('sheet');
+  draw(); popUp(dlg); dlg.scrollTop = 0; sfx('sheet');
   if (o.at === 'tp') { const g = dlg.querySelector('.ad-tp'); g?.scrollIntoView({block:'start'}); g?.querySelector('summary,button')?.focus({preventScroll:true}); }
   else (t === 'hw' && !F.id && !touch.matches ? $('adTitle') : $('adT')).focus({preventScroll:true});
 }
@@ -164,7 +165,7 @@ export function remove(id) {
   const msg = replan(v); refresh(); sfx('off'); told.forEach(f => f(v.d));
   notice(`Deleted ${evName(v)}.${msg}`, () => { S.ev = [...S.ev, v]; put('e-' + id, v); if (msg) { S.prefs.plan = JSON.parse(plan); putPrefs(); } refresh(); });
 }
-const shut = () => { if (dlg.open) dlg.close(); };
+const shut = () => { popDown(dlg); };
 
 export function initAdd() {
   dlg = document.createElement('dialog'); dlg.className = 'sheet add'; dlg.id = 'addSheet'; dlg.setAttribute('aria-labelledby', 'adT'); document.body.append(dlg);

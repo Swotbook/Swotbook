@@ -30,6 +30,8 @@ import { summary, xpNow, gain, notice } from '../xp.js';
 import { suggestions, startFocus, focusOn, focusMins, timing } from './focus.js';
 import { startSession, deckSteps } from './study.js';
 import { startQuiz, startCheck, checkTopics, quizCards } from './quiz.js';
+import { startPractice } from './practice.js';
+import { canPractise } from '../practice.js';
 import { openQuestion, started } from './exam.js';
 import { mockOn, resumeMock, openMock, mockFor } from './mock.js';
 import { openPapers } from './questionbank.js';
@@ -207,9 +209,9 @@ export function items() {
     const why = Object.fromEntries(sugg().map(s => [s.id, s.why])), T = testedOn(), forIt = id => T[id] ? [`${T[id].t} ${inDays(T[id].n)}`] : [];
     const topic = (id, t, m, done, about, more, at) => { const k = topicRef(t).k; L.push({id, k, topic:t, t:topicLabel(t), b:SUBJ[k].name, m, at, done, s:[SUBJ[k].name, ...about].map(esc).join(' · '), note:`${m} min`, run:focusOn(t), more,
       tick:(on, el) => tickSession(d, {k, t, m, at}, on, el), go:[`Focus for ${m} min`, () => { sel = ''; startFocus(k, t, m); go('today'); scrollTo({top:0}); }]}); };
-    const cards = t => deck(t).cards.some(c => isDue(c) || isNew(c)) ? [deckSteps(t, 'today')[0]] : [];
-    const pick = (id, t) => topic(id, t, focusMins(), worked(d, {t, m:focusMins()}), why[t] || [], [...cards(t), ['Something else', () => swapTopic(id)]]);
-    plan.forEach((b, j) => { if (topicRef(b.t)) topic('s' + j, b.t, b.m, b.done, [`planned for ${b.at}`, ...forIt(b.t)], [['Move to tomorrow', () => moveBlock(d, j)], ['Swap topic', () => swapBlock(d, j)]], b.at); });
+    const cards = t => deck(t).cards.some(c => isDue(c) || isNew(c)) ? [deckSteps(t, 'today')[0]] : [], drill = t => canPractise(t) ? [['Quick practice', () => startPractice({ids:[t], from:'today'})]] : [];
+    const pick = (id, t) => topic(id, t, focusMins(), worked(d, {t, m:focusMins()}), why[t] || [], [...drill(t), ...cards(t), ['Something else', () => swapTopic(id)]]);
+    plan.forEach((b, j) => { if (topicRef(b.t)) topic('s' + j, b.t, b.m, b.done, [`planned for ${b.at}`, ...forIt(b.t)], [...drill(b.t), ['Move to tomorrow', () => moveBlock(d, j)], ['Swap topic', () => swapBlock(d, j)]], b.at); });
     if (!hasPlan() && day.t && (!P.some(p => p.set) || worked(d, {t:day.t, m:focusMins()}))) pick('t', day.t);
     day.x.forEach((t, j) => { if (topicRef(t)) pick('x' + j, t); });
     const a = S.exq.filter(x => x.d === d && topicRef(x.topic)).sort((x, y) => (y.q === day.q) - (x.q === day.q) || y.at - x.at)[0], pd = S.sess.filter(s => s.pp && s.date === d && SUBJ[s.subj]), big = a || mk || mz || pd.length || dayOff() ? null : bigOne(), bx = big && bigItem(big), xq = a || bx || big === undefined || pd.length || dayOff() ? null : question();

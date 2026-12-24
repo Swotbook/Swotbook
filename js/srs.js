@@ -9,7 +9,8 @@ import { read, write } from './local.js';
 let by = {}, byRef = null, byN = -1;
 function yours(id) {
   if (S.my !== byRef || S.my.length !== byN) { by = {}; byRef = S.my; byN = S.my.length; for (const c of S.my) (by[c.topic] ||= []).push(c); }
-  return (by[id] || []).map(c => ({id:'c:' + c.id, q:c.q, a:c.a, w:c.w, mine:c.id}));
+  const L = by[id] || [], f = !!L.length && !!S.decks.find(d => d.id === id)?.f;
+  return L.map(c => ({id:'c:' + c.id, q:c.q, a:c.a, w:c.w, mine:c.id, f}));
 }
 /* all cards for a topic: built-in cards (for the chosen option, if any) plus your own. A deck you made has only yours */
 export function deck(id) {
@@ -33,6 +34,8 @@ export const optionTopics = () => ALL_TOPICS.flatMap(id => {
 });
 /* what a card's answer is in a few words: a practice question's short answer, otherwise the answer itself */
 export const short = c => c.s || c.a;
+/* the same with nothing after it, for picking or matching. A card from the formula sheet (f) has a note under its formula */
+export const brief = c => c.s || (c.f ? c.a.split('\n')[0] : c.a);
 /* every card in your subjects, once each (a card lent to two topics counts once) */
 export const allCards = k => { const seen = new Set(); return [...(k ? [k] : KEYS).flatMap(s => topicGroups(s).flatMap(p => p.ids)), ...(k ? [] : ownDecks('own').map(d => d.id))].flatMap(id => deck(id).cards).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* the cards in a set of topics (decks), once each */

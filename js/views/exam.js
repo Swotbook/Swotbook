@@ -12,6 +12,7 @@ import { confetti, reduced } from '../motion.js';
 import { logTime } from './today.js';
 import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
+import { formulaeLink } from './formulae.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
@@ -185,7 +186,7 @@ const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
-  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))} · question ${n} of ${of}${q.src ? ' · ' + esc(q.src) : ''}</span></p>`;
+  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))} · question ${n} of ${of}${q.src ? ' · ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
   awake(X.state === 'write' && X.paper);
 

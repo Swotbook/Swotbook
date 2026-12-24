@@ -7,7 +7,7 @@
    - Signing out can also clear this device, for a computer other people use. */
 import { $, esc, T0, dayDiff } from '../util.js';
 import { S, replaceS, saveLocal, reloaded } from '../store.js';
-import { go } from '../router.js';
+import { go, popUp, popDown } from '../router.js';
 import { applyCourse } from '../setup.js';
 import { merge } from '../merge.js';
 import { read, write } from '../local.js';
@@ -113,7 +113,7 @@ export function openAccount(m = 'signin', say = '', wrong = false) {
   if (!configured || !dlg) return;
   mode = cloud.email ? 'account' : ['signup', 'magic'].includes(m) ? m : 'signin';
   msg = say; bad = wrong; render();
-  if (!dlg.open) dlg.showModal();
+  popUp(dlg);
   focusFirst();
 }
 
@@ -210,11 +210,11 @@ export function initAccount() {
   dlg.addEventListener('click', e => {
     if (e.target === dlg) {   // a tap on the dimmed backdrop closes it
       const r = dlg.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) popDown(dlg);
       return;
     }
     const b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-x')) dlg.close();
+    if (b.hasAttribute('data-x')) popDown(dlg);
     else if (b.hasAttribute('data-eye')) {
       const i = b.previousElementSibling, show = i.type === 'password';
       i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show);

@@ -15,6 +15,8 @@ import { confetti } from '../motion.js';
 import { sfx } from '../sound.js';
 import { startSession, startLearn } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
+import { startPractice } from './practice.js';
+import { canPractise } from '../practice.js';
 import { openQuestion } from './exam.js';
 import { openMock, mockFor, LEAST } from './mock.js';
 import { openPapers } from './questionbank.js';
@@ -52,6 +54,7 @@ function steps(p, ids, c, n) {
   if (c.due) L.push([`Review ${c.due} due`, () => startSession('r:' + sc, 'prep')]);
   if (n && c.nw) L.push([`Learn ${Math.min(BATCH, c.nw)} new`, () => startLearn('d:' + sc, 'prep')]);
   if (quizCards('d:' + sc) >= 4) L.push(['Quiz me', () => startQuiz('d:' + sc, 'prep')]);
+  if (n && ids.some(canPractise)) L.push(['Quick practice', () => startPractice({ids, from:'prep'})]);
   if (!n || !bank) return L;
   /* a mini mock on the test's own topics, if there are enough questions on them */
   const q = p.c !== 'mock' && ids.reduce((a, id) => a || pickQuestion(id), null), own = p.v && p.set && hasBank(k) && ids.flatMap(questionsFor).filter(yours).reduce((a, x) => a + x.m, 0) >= LEAST, mm = own ? 't' + p.id : p.c === 'mock' && hasBank(k) && mockFor(k)?.scope;
