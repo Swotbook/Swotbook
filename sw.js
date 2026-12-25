@@ -2,7 +2,7 @@
    Each release is one complete set of files: a new one downloads in the background, and only replaces the old one
    when every file has arrived, so you never get a mix of two versions. Change CACHE with every release.
    Requests to Supabase (your data) are never cached here. */
-const CACHE = 'revision-v44', LIBS = 'swotbook-libs';
+const CACHE = 'revision-v45', LIBS = 'swotbook-libs';
 const FILES = [
   './', 'index.html', 'css/style.css', 'Swotbook/',
   'js/main.js', 'js/util.js', 'js/local.js', 'js/merge.js', 'js/clean.js', 'js/bar.js', 'js/boards.js', 'js/course.js', 'js/setup.js', 'js/store.js', 'js/srs.js', 'js/derive.js', 'js/router.js', 'js/motion.js', 'js/pip.js', 'js/sound.js', 'js/paper.js', 'js/config.js',

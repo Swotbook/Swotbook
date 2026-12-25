@@ -1,8 +1,8 @@
 /* What you typed, set the way the exam prints it, when it's shown back to you beside the model answer.
-   - the signs a keyboard hasn't got: sqrt(2), <=, +-, 2pir, nlambda, log2(8), int x^2 dx, e^-2x
+   - the signs a keyboard hasn't got: sqrt(2), <=, +-, 2pir, nlambda, log2(8), int x^2 dx, e^-2x, 25oC, and √2gh is the root of all of it
    - an x that means times: 4.4 x 10^-19, 9.81 x sin 25, force x distance
    - fractions: 1/2mv^2 is half of mv², not 1 over 2mv², and x^-1/2 is a power
-   - units, with or without the ^: 9.8 m s^-2, 12ms-1, 4.0m/s^2, 25cm3, 9J
+   - units, with or without the ^ and the spaces: 9.8 m s^-2, 12ms-1 (m s⁻¹, never per millisecond), 5mmoldm-3, 4.0m/s^2, 25cm3, 9J
    - formulas: H2O, SO42-, Fe3+, [Cu(H2O)6]2+, 2e-, 1s2 2s2
    Where the x or the unit could be a quantity (3 x + 2, 2T − 3mg, 4m^2 in maths, 2s = (u + v)t) it's left as one, and words are left alone (into, interaction, weight - drag). */
 import { show, kind, EL } from './maths.js';
@@ -30,6 +30,13 @@ function pairs(t, ch) {
   return t.replace(PAIR, (m, w, n) => is(w) && has[w.slice(-1)].has('1') && has[w.slice(-1)].has('2') ? w + low(n) : m);
 }
 
+/* √2gh and √kT are the root of all of it. In maths √2x could be √2 lots of x, so there it's only √2gh and √2as */
+const ROOT = {
+  ph:[/√(?![a-z]{4})(\d+(?:\.\d+)?[A-Za-zπθλρμωεσ][\wθλρμωεσ₀-₉]*|[A-Za-zθλρμωεσ][\wθλρμωεσ₀-₉]+)(?![\wθλρμωεσ₀-₉(^²³⁻[])/g, '√($1)'],
+  ma:[/√(\d*g[hsdx]|2as)(?![\w(^²³])/g, '√($1)'],
+  ch:[/√K_?([awp]|sp)(c|C|\[[^[\]\s]+\])?(?![\w([])/g, (m, a, c = '') => `√(${a === 'a' ? 'Kₐ' : 'K_' + a}${c})`]};
+/* 25oC, 30o to the horizontal, a 2o alcohol */
+const DEGREE = [/(\d) ?o(?=[CNSEW](?![A-Za-z]))|(\d)o(?![\w'’-])/g, (m, a, b) => (a || b) + '°'];
 /* the power of a number in standard form, and × 100 */
 const TENS = [[/(× 10\^?) ?–(?=\d)/g, '$1−'], [/(\d\.\d+ × 10) ?(?=[-−]\d)/g, '$1^'], [/(× 10) ?(?=[-−](?:\d\d(?!\d)|\d(?!\d| ?[=+])))/g, '$1^'], [/ x (?=100\b)/g, ' × ']];
 const SIGNS = [
@@ -40,6 +47,7 @@ const SIGNS = [
   [/sqrt\s*(?=[\w(πθλωΔ])/gi, '√'], [/<=/g, '≤'], [/>=/g, '≥'], [/!=|=\/=/g, '≠'], [/\+\/?-/g, '±'], [/-+>/g, '→'], [/=>/g, '⇒'], [/([\w)²³πθ] ?)\*(?= ?[\w(√π])/g, '$1×'],
   [/e\^([-−][A-Za-zθλμω]{1,2}\/(?:[A-Za-zτλ]{1,2}|\([A-Za-z]{2,3}\))|[-−]?(?:\d+(?:\.\d+)?)?[A-Za-zθλμω]{1,2})(?![A-Za-z(^])/g, (m, x) => x[1] ? `e^(${x})` : m],
   [/\bint(?:egral)?(?: (?=(?:[a-z]|\d+[a-z]*|(?:sin|cos|tan|sec|cosec|cot|ln)[a-z]?)(?![a-z])|[(√])|(?=[(\d√]))/g, '∫ '],
+  DEGREE,
   /* a hyphen that's a minus sign */
   [/(^|[\s(=[])[-–](?=[\d.]|(?:ln|log|sin|cos|tan)\b)/gm, '$1−'], [/(= ?)[-–](?=\S)/g, '$1−'],
   [new RegExp(`([\\d)\\]%°²³πθλωρμφσετηε₀′]|\\b${WEE}[A-Za-z]{1,2}\\d?) - (?=[\\d(\\[√∫πθλωρμφσετηΔΣ.−]|${SYMBOL})`, 'g'), '$1 − '],
@@ -59,14 +67,15 @@ const TIMES = {
     [/(\d ?)([NJWVACKms])-([\d.]+ ?)\2(?![A-Za-z])/g, '$1$2 − $3$2']]};   // 5N-2N
 
 /* ---------- units ---------- */
-const PART = '(?:mol|rad|atm|[kMGT]Wh|[cd]m|Bq|Wb|K|[kMGmnpμµu]?(?:Pa|Hz|eV|m|s|g|N|J|W|C|V|A|F|T|Ω))', POW = '(?:\\^?[-−–][1-4](?!\\.?\\d)|\\^[1-9](?!\\d))?', ONE = `(?:(?:dm\\^?[-−–]?[69]|mol[23]|[cdkm]?m[23])(?!\\d)|${PART}${POW})`;
-const MEASURE = new RegExp(`(^|[\\d\\s(])( ?)(${ONE}(?:[ /]?${ONE}|/h){0,5})(?![\\w^(Ω√Δπθλωρμ\\[⁰¹²³⁴-⁹⁻₀-₉])`, 'gm'), PIECE = new RegExp(`/?(?:${ONE}|h)`, 'g');
-const SURE = /\^[-−–]|^(?:J|kg|mol|rad|atm|[kMGT]Wh|N ?m|N ?s|T ?m\^2|[kMGmnpμµu]?(?:Hz|Pa|Ω)|[kMG]?eV|[kM][JNWV]|m[AVTJW]|[nμµup][ACF]|[cdkmn]m|[cdkm]m\^[23])$|^(?:(?:[kc]?m|rad|kg|J|C|Wb)\/s(?:\^2)?|km\/h|(?:kg|g)\/[cd]?m\^3|N\/(?:C|kg|m(?:\^2)?)|V\/m|W\/m\^2|k?J\/(?:kg|mol|K|C)|C\/kg|g\/mol|(?:mol|g)\/dm\^3)$/;
+const PART = '(?:[kmnμµu]?mol|rad|atm|[kMGT]Wh|[cd]m|Bq|Wb|K|[kMGmnpμµu]?(?:Pa|Hz|eV|m|s|g|N|J|W|C|V|A|F|T|Ω))', POW = '(?:\\^?[-−–][1-4](?!\\.?\\d)|\\^[1-9](?!\\d))?', ONE = `(?:(?:dm\\^?[-−–]?[69]|mol[23]|[cdkm]?m[23])(?!\\d)|${PART}${POW})`;
+const MEASURE = new RegExp(`(^|[\\d\\s(])( ?)(${ONE}(?:[ /]?${ONE}|/h){0,5})(?![\\w^(Ω√Δπθλωρμ\\[⁰¹²³⁴-⁹⁻₀-₉])`, 'gm'), PIECE = new RegExp(`/?(?:${ONE}|h)(?=(?:[ /]?(?:${ONE}|h))*$)`, 'g');   // each piece only counts if the rest is units too, so nothing goes missing
+const SURE = /\^[-−–]|^(?:J|kg|[kmnμµu]?mol|rad|atm|[kMGT]Wh|N ?m|N ?s|T ?m\^2|[kMGmnpμµu]?(?:Hz|Pa|Ω)|[kMG]?eV|[kM][JNWV]|m[AVTJW]|[nμµup][ACF]|[cdkmn]m|[cdkm]m\^[23])$|^(?:(?:[kc]?m|rad|kg|J|C|Wb)\/s(?:\^2)?|km\/h|(?:kg|g)\/[cd]?m\^3|N\/(?:C|kg|m(?:\^2)?)|V\/m|W\/m\^2|k?J\/(?:kg|mol|K|C)|C\/kg|g\/mol|(?:mol|g)\/dm\^3)$/;
 const LONE = /^(?:[NWVACTFsm]|ms)$/;   // a letter that's a unit or a quantity, depending on what's around it
 const ANSWER = /(?:^|= ?[-−]?|[a-z)] )(?!9\.81?$)(?:\d{2,}|\d*\.\d+)$/m;   // "= 28.3m" is a distance, but R = 9.8m and 100 - 19.6s aren't
 const measured = (t, k) => t.replace(MEASURE, (all, a, gap, raw, i) => {
   const next = t.slice(i + all.length), was = t.slice(0, i + a.length), num = /\d/.test(a), P = raw.match(PIECE), n = P.length, u = raw.replace(/([A-Za-zΩ])([-−–]?\d)/g, '$1^$2'), bare = raw !== u;   // bare: a power with no ^
   const ten = /10\^[-−]?\d+$/.test(was), sure = SURE.test(u);
+  if (num && !gap && /√\(?[\d.]*$/.test(was)) return all;                                                                             // √(2eV)/m
   if (num && !ten && /(?:\^[-−]?|[A-Za-z_]|[A-Za-z]-)\d[\d.]*$|\b(?:the|early|late|mid)[ -]1\d\d0$/i.test(was)) return all;            // nor are the 2 in ω^2A, the 1 in m1m2, technetium-99m or the 1700s
   const far = k === 'ma' && num && /^(?:m(?:\^[23])?|s)$/.test(u) && ANSWER.test(was) && !/^ ?[-−+×*/=^]/.test(next);
   if (bare && n === 1 && !far && !/^(?:ms|mol|kg|[cdk]m)/.test(raw) && (k === 'ma' || !num)) return all;                             // 5s-1 in maths is 5s take away 1
@@ -80,7 +89,8 @@ const measured = (t, k) => t.replace(MEASURE, (all, a, gap, raw, i) => {
   const lone = !gap && !taken && (k === 'ph' ? LONE.test(u) : k === 'ch' ? /^(?:[NWVAC]|ms)$/.test(u) : u === 'N' || (u === 's' && /\b[tT] ?= ?[\d.]+$/.test(was)));
   return sure || ten || lone || far || (gap && /\^/.test(u)) || (k !== 'ma' && /^K$|^m\^[23]$/.test(u)) ? a + ' ' + tidy(P) : all;
 });
-const tidy = P => P.map((x, j) => (j && x[0] !== '/' ? ' ' : '') + x.replace(/\^?([-−–]?\d)$/, (_, v) => up(v)).replace(/^(\/?)u(?=[A-Z])/, '$1μ')).join('');
+/* ms-1 is metres per second, never per millisecond */
+const tidy = P => P.map((x, j) => (j && x[0] !== '/' ? ' ' : '') + x.replace(/^(\/?m)(?=s\^?[-−–]\d$)/, '$1 ').replace(/\^?([-−–]?\d)$/, (_, v) => up(v)).replace(/^(\/?)u(?=[A-Z])/, '$1μ')).join('');
 
 /* ---------- fractions ----------
    A power like x^1/2, A^1/3 or 2/3x^3/2 is all of it. x^3/2 on its own could be x³ over 2, so that's left */
@@ -88,9 +98,9 @@ const POWERS = [[/\be\^([-−]?\d+\/\d+[a-zλμ]{1,2})(?![A-Za-z(])/g, 'e^($1)']
   [/\^([-−]?)1\/([2-9])(?![\d.])/g, (m, s, d) => `^(${s}1/${d})`], [/([a-df-z)])\^([-−]\d+)\/([2-9])(?![\d.])/g, '$1^($2/$3)'], [/4 ?(?:pi|π) ?(?:epsilon|[eε])_?[0₀]/g, '4πε₀'], [/(?:mu|μ)_?[0₀] ?(?:epsilon|[eε])_?[0₀]/g, 'μ₀ε₀']];
 /* 1/2mv^2 and 4/3pir^3: the number multiplies what's after it. In physics 1/2pi, 1/4pie0, (1/2l) and the 1/2l before a root are 1 over all of that */
 const CUT = {'1/2':'½', '1/3':'⅓', '2/3':'⅔', '1/4':'¼', '3/4':'¾', '1/5':'⅕', '2/5':'⅖', '3/5':'⅗', '4/5':'⅘', '1/6':'⅙', '5/6':'⅚', '1/8':'⅛', '3/8':'⅜', '5/8':'⅝', '7/8':'⅞'};
-/* 3x10^8/500x10^-9 is one number over the other, and in [C]^2/[A][B] both are under the line */
+/* √1x10^-14 is the root of the whole number, 3x10^8/500x10^-9 is one over the other, and in [C]^2/[A][B] both are under the line */
 const TEN = '\\d[\\d.]* × 10\\^[-−]?\\d+', CONC = '\\[[^\\[\\]\\s]+\\](?:\\^?\\d(?![+−-])|[²³])?', NUMB = `\\([\\d.]+(?: × 10\\^[-−]?\\d+)?\\)(?:\\^\\d|[²³])?`;
-const UNDER = [[new RegExp(` ?\\/ ?(${TEN})`, 'g'), '/($1)'], [new RegExp(` ?\\/ ?(${CONC}(?: ?${CONC})+)`, 'g'), '/($1)'], [new RegExp(` ?\\/ ?(${NUMB}(?: ?×? ?${NUMB})+)`, 'g'), '/($1)'], [/ ?\/ ?(?=p_?\([A-Z])/g, ' ÷ ']];
+const UNDER = [[new RegExp(`√(${TEN})`, 'g'), '√($1)'], [new RegExp(` ?\\/ ?(${TEN})`, 'g'), '/($1)'], [new RegExp(` ?\\/ ?(${CONC}(?: ?${CONC})+)`, 'g'), '/($1)'], [new RegExp(` ?\\/ ?(${NUMB}(?: ?×? ?${NUMB})+)`, 'g'), '/($1)'], [/ ?\/ ?(?=p_?\([A-Z])/g, ' ÷ ']];
 /* Vs/Vp = Ns/Np: a transformer's two coils */
 const coils = t => !/(?:^|[^A-Za-z])(?:[VNI]s)+(?![A-Za-z])/.test(t) || !/(?:^|[^A-Za-z])(?:[VNI]p)+(?![A-Za-z])/.test(t) ? t : t.replace(/(^|[^A-Za-z])(?!Is [A-Za-z])((?:[VNI][sp])+)(?![A-Za-z'’])/g, (m, a, w) => a + w.replace(/s/g, 'ₛ').replace(/p/g, 'ₚ'));
 const HALF = /(^|[^\w.^)\]/²³⁴₀-₉])(\d\d?)\/(\d\d?)(?=[A-Za-zπθλωρμφσΔ√])(?!(?:rd|th|nd|st)s?\b|(?!sin|cos|cot|tan|sec|log)[a-z]{3})/g;
@@ -116,19 +126,22 @@ const formulas = t => t.replace(ORBITAL, (m, a, n) => a + up(n)).replace(ORDER, 
 /* ---------- biology, geography and psychology ----------
    Only what can't be anything else: CO2, NO3-, Ca2+, NAD+, km2, m3 s-1, p <= 0.05. COP26, H1N1 and PS1 look like formulas and aren't */
 const SMALL = /(^|[^A-Za-z\d₀-₉^]|\b\d\d?)((?:C6H1[02]O[56]|C12H22O11|Ca\(HCO3\)2|CaCO3|CaSO4|CaCl2|MgCl2|CuSO4|FeSO4|KNO3|NaHCO3|H2CO3|H2SO4|H2O2|H2O|HNO3|CO2|CH4|SiO2|Fe2O3|Al2O3|N2O|NO[23]|SO[234]|NH[34]|PO4|H?CO3|O[23]|N2)(?![A-Za-z\d+]|[−-](?![a-z]{2}))|(?:(?:HCO3|NO[23]|SO42|PO43|CO32|Cl|OH)\^?[−-]|(?:NH4|Ca2|Mg2|Fe[23]|Cu2|Zn2|Na|K|H)\^?\+)(?![A-Za-z\d+−-]))/g;
+/* units run together in biology and geography: 0.4ms-1, 12m3s-1, 20kJm-2yr-1 */
+const BIT_OF = '(?:k?J|[kmµu]?g|m?mol|min|[cdkm]?m|year|yr|hr|ha|h|s)(?:\\^?[-−–]?[1-4](?!\\.?\\d))?', TOGETHER = new RegExp(`(^|[\\s\\d(])((?:${BIT_OF}){2,6})(?![\\w^])`, 'gm'), BITS = new RegExp(`${BIT_OF}(?=(?:${BIT_OF})*$)`, 'g');
+const apart = [TOGETHER, (all, a, u) => /[-−–]\d/.test(u) ? a + (/\d/.test(a) ? '\u00a0' : '') + u.match(BITS).map(x => x.replace(/\^?([-−–]?\d)$/, (_, v) => up(v)).replace(/^u/, 'µ')).join('\u00a0') : all];
 const SOME = [[/<(?:=+|-+)>/g, '⇌'], [/-+>/g, '→'], [/<=/g, '≤'], [/>=/g, '≥']];
-const FEW = [...SOME, [/\b((?:[GMk]?t)?CO|HbO)([28])(?=e?q?\b)/g, (m, a, n) => a + low(n)], [/(^|[\s(=])-(?=\d)/g, '$1−'], [/(\d|\b[A-Z]) x (?=\d|[A-Z]\b)/g, '$1 × '], [/(^|[\s(])x(?=\d\d+(?![\w.]))/g, '$1×'], [/(\d ?|\b(?:in|to) )um\b/g, '$1µm'], [SMALL, (m, a, x) => a + formulas(x)], [/\b(NADP?)\+(?![A-Za-z\d+])/g, '$1⁺'], [/(^|[\s\d(/])([cdkm]?m)\^?([23])(?![\w^]|\.\d)/g, (m, a, u, n) => a + u + up(n)],
+const FEW = [...SOME, apart, [/\b((?:[GMk]?t)?CO|HbO)([28])(?=e?q?\b)/g, (m, a, n) => a + low(n)], [/(^|[\s(=])-(?=\d)/g, '$1−'], [/(\d|\b[A-Z]) x (?=\d|[A-Z]\b)/g, '$1 × '], [/(^|[\s(])x(?=\d\d+(?![\w.]))/g, '$1×'], [/(\d ?|\b(?:in|to) )um\b/g, '$1µm'], [SMALL, (m, a, x) => a + formulas(x)], [/\b(NADP?)\+(?![A-Za-z\d+])/g, '$1⁺'], [/(^|[\s\d(/])([cdkm]?m)\^?([23])(?![\w^]|\.\d)/g, (m, a, u, n) => a + u + up(n)],
   [/(^|[\s\d(])(s|min|hr?|yr|year|[cdk]?m|[mk]?g|mol|ha)\^?[-−–]([123])(?![\w^]|\.\d)/g, (m, a, u, n) => a + u + '⁻' + up(n)],
   [/(\d)(?=(?:mV|[kM]Pa|[cdkmnµ]m[²³]?|ms|k?Hz|k[JW]|[kmµ]g|m[lL]|ppm|atm)(?![\w⁰-⁹]))/g, '$1\u00a0']];
 /* 3x10^8 and 1.2x10-3 in any subject. 3 x 10-12 reps is a range, so there it takes a decimal or a power under 10 */
-const FORM = [[/(\d) ?x ?(?=10 ?(?:\^|[-−–]\d(?!\d)|[⁻⁰¹²³⁴-⁹]))|(\d\.\d+) ?x ?(?=10 ?[-−–]\d)/gi, (m, a, b) => (a || b) + ' × '], ...TENS];
+const FORM = [[/(\d) ?x ?(?=10 ?(?:\^|[-−–]\d(?!\d)|[⁻⁰¹²³⁴-⁹]))|(\d\.\d+) ?x ?(?=10 ?[-−–]\d)/gi, (m, a, b) => (a || b) + ' × '], ...TENS, DEGREE];
 const some = k => k === 'ps' || /psych/i.test(SUBJ[k]?.name || ''), few = k => k === 'bi' || k === 'ge' || /\b(?:bio|geo|environ)/i.test(SUBJ[k]?.name || '');
 
 /* the same words with the signs, units and formulas put right. The marker reads this as well as what you typed */
 export function keyed(s, k) {
   let t = String(s ?? ''); const m = kind(k); if (!m) return [...FORM, ...(few(k) ? FEW : some(k) ? SOME : [])].reduce((t, [a, b]) => t.replace(a, b), t);
   t = t.replace(/<(?:=+|-+)>/g, m === 'ma' ? '⇔' : '⇌'); if (m !== 'ma') t = t.replace(/\b([Tt])_?\(?1\/2\)?(?!\w)/g, m === 'ch' ? '$1_½' : '$1½'); if (m === 'ma') t = nextOnes(t);
-  for (const [a, b] of [...POWERS, ...(m === 'ch' ? [] : JOINED), ...LOGS, ...(m === 'ma' ? SETS : []), ...SIGNS, ...{ch:BONDS, ph:[MINUS, NOUGHT, [/\b([cvVI])rms\b/g, '$1_rms'], [/\bNd(?=φ)/g, 'N d'], [/(\d) ?([kM]?) ?ohms?\b/g, '$1 $2Ω'], [/\bohm m\b/g, 'Ω m']], ma:[MINUS, NEXT, HYP]}[m]]) t = t.replace(a, b);
+  for (const [a, b] of [...POWERS, ...(m === 'ch' ? [] : JOINED), ...LOGS, ...(m === 'ma' ? SETS : []), ...SIGNS, ...{ch:[ROOT.ch, ...BONDS], ph:[ROOT.ph, MINUS, NOUGHT, [/\b([cvVI])rms\b/g, '$1_rms'], [/\bNd(?=φ)/g, 'N d'], [/(\d) ?([kM]?) ?ohms?\b/g, '$1 $2Ω'], [/\bohm m\b/g, 'Ω m']], ma:[ROOT.ma, MINUS, NEXT, HYP]}[m]]) t = t.replace(a, b);
   t = pairs(m === 'ph' ? coils(t) : t, m === 'ch');
   if (m !== 'ma') t = t.replace(PARTICLE, (all, a, b, c) => a + b + up(c)); if (m === 'ch') t = formulas(t);
   for (const [a, b] of TIMES[m] || TIMES.ph) t = t.replace(a, b);

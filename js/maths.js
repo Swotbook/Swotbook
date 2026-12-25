@@ -32,7 +32,9 @@ function reader(str, o) {
   let p = 0, maths = 0, integ = false;   // integ: inside an integral. maths: how much of what was read could only be maths
   const at = (n = 0) => T[p + n] || {k:'end', v:''}, is = (v, n = 0) => at(n).v === v && at(n).k !== 'word';
   const ws = (n = 0) => at(n).k === 'ws';
-  const back = (q, m) => { p = q; if (m != null) maths = m; return null; };
+  /* a word split in two while it's read (cosx, √kT) is put back together if that reading is given up */
+  const cuts = [], cut = (...L) => { cuts.push([p, T[p], L.length]); T.splice(p, 1, ...L); };
+  const back = (q, m) => { while (cuts.length && cuts.at(-1)[0] >= q) { const [i, t, n] = cuts.pop(); T.splice(i, n, t); } p = q; if (m != null) maths = m; return null; };
   const letters = w => [...w].map(v => ({t:'let', v}));
 
   /* m s⁻¹, kg m⁻³, μF, °C, km/h … from token q: where it ends, or q if there isn't one */
@@ -109,13 +111,13 @@ function reader(str, o) {
     if (is('(')) { const g = group(0, 'on'); if (g) { maths++; return {t:'root', v, c:g.c, par:1}; } return back(q, m); }
     const k = at().k; if (k !== 'num' && k !== 'gr' && k !== 'vul' && !(k === 'word' && at().v.length < 4)) return back(q, m);
     const w = at().v, first = k === 'word' ? [{t:'let', v:w[0]}] : [{t:k === 'num' || k === 'vul' ? 'num' : 'let', v:w}];
-    maths++; if (k === 'word' && w.length > 1) { T[p] = {...T[p], v:w.slice(1)}; return {t:'root', v, c:first}; }   // √x, then whatever it's multiplied by
+    maths++; if (k === 'word' && w.length > 1) { cut({k:'let', v:w[0]}, {...T[p], v:w.slice(1)}); p++; return {t:'root', v, c:first}; }   // √x, then whatever it's multiplied by
     p++; const c = tail([...first]); return {t:'root', v, c};
   }
   /* sin 2x, cos²θ, ln|y|, log₂ 8: the name and what it's of, as one piece */
   function func() {
     if (at().k !== 'word') return null; const q = p, m = maths; let w = at().v;
-    if (!FN.test(w)) { const s = /^(sin|cos|tan|ln|log)([xy])$/.exec(w); if (!s) return null; T.splice(p, 1, {k:'word', v:s[1]}, {k:'word', v:s[2]}); w = s[1]; }
+    if (!FN.test(w)) { const s = /^(sin|cos|tan|ln|log)([xy])$/.exec(w); if (!s) return null; cut({k:'word', v:s[1]}, {k:'word', v:s[2]}); w = s[1]; }
     p++; const out = tail([{t:'up', v:w}]);
     const s = ws(); if (s) p++;
     const g = is('(') ? group(0, 'on') : is('|') ? bars() : null;
@@ -208,7 +210,7 @@ function reader(str, o) {
         const n = at(1);
         if (is('/', 1) && ws(2)) { const q = p, m = maths; p += 3; const d = term('op'); if (d && !d.some(x => x.t === 'txt')) { out.splice(0, out.length, frac([...out], d)); from = 0; continue; } back(q, m); }
         if (n.k === 'word' && (FN.test(n.v) || (DIFF.test(n.v) && !o.plain) || (n.v === 'e' && (at(2).v === '^' || at(2).k === 'sup')) || (o.vec && /^[ijk]$/.test(n.v) && out.at(-1)?.t === 'root') || (/^[PE]$/.test(n.v) && at(2).v === '(' && o.k === 'ma'))) { p++; out.push({t:'op', v:' '}); if (DIFF.test(n.v)) from = out.length; continue; }
-        if (at(1).v === '(' && (integ || (l?.t === 'frac' && l.n[0]?.v === 'd'))) { const q = p; p++; const g = group(0, 'on'); if (g) { p = q + 1; out.push({t:'op', v:' '}); from = out.length; continue; } p = q; }
+        if (at(1).v === '(' && (integ || (l?.t === 'frac' && l.n[0]?.v === 'd'))) { const q = p; p++; const g = group(0, 'on'); if (g) { back(q + 1); out.push({t:'op', v:' '}); from = out.length; continue; } back(q); }
         break;
       }
     }
@@ -229,7 +231,7 @@ function reader(str, o) {
       if (SIGN.test(op.v)) maths++;
       out.push({t:'op', v:s ? ` ${AS[op.v] || op.v} ` : AS[op.v] || op.v});
       sign(); big(); sign();
-      const x = term('op'); if (!x && out.at(-1)?.t !== 'int' && out.at(-2)?.t !== 'int') { out.length = n; p = q; maths = m; break; }
+      const x = term('op'); if (!x && out.at(-1)?.t !== 'int' && out.at(-2)?.t !== 'int') { out.length = n; back(q, m); break; }
       if (x) out.push(...x);
     }
     return out.length > n0 ? out : back(q0, m0);
@@ -259,7 +261,7 @@ function reader(str, o) {
     const x = expr();
     if (x && maths && !(o.need && !o.need(x, eq))) { out.push({nodes:eq ? [{t:'op', v:' = '}, ...x] : x, raw:T.slice(q, p).map(k => k.v).join('')}); continue; }
     /* not maths after all. A number, or a bracket with only text in it, goes back as text, one token at a time */
-    p = q; text(t.v); p++;
+    back(q); text(t.v); p++;
     if (t.k === 'num' || (t.k === 'ch' && t.v === ')')) { while (is('…') || is('°') || is('%')) { if (is('°') && /^[CF]$/.test(at(1).v)) break; text(at().v); p++; } const j = ws() ? 1 : 0, e = unitEnd(p + j); if (e > p + j && (j || (t.k === 'num' && (T[p].v.length > 1 || T[p].v === '°' || e > p + 1)))) out.push({unit:unit(e).v}); }
   }
   return out;
