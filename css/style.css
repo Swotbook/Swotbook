@@ -1446,6 +1446,8 @@ dialog.sheet{border-radius:14px}
 .lv-facts .ico,.qzrun .ico{color:var(--mut)}
 .hm-tip span{color:rgb(255 255 255 / .75)}
 .qdata{background:var(--card2)}
+.bit{display:inline-block;max-width:100%;margin-right:26px}   /* one of several things on a line with a wide gap between them */
+.bit:last-child{margin-right:0}
 /* the topic list and jump targets no longer sit under a sticky bar */
 .tlist{top:16px}
 #cwBox,#fcFind,#p-prefs .panel{scroll-margin-top:20px}

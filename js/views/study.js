@@ -16,7 +16,8 @@ import { withWrong, optionsFor, choices } from './quiz.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
-import { show, lines, typed, aloud } from '../maths.js';
+import { show, lines, aloud } from '../maths.js';
+import { typed } from '../typed.js';
 import { load, keep } from '../local.js';
 
 let ss = null, lastSum = null, again = null;   // the session, what it was for, and what “Keep going” starts

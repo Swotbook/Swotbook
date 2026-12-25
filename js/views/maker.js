@@ -12,7 +12,7 @@ import { SUBJ, KEYS, topicRef, ownDecks } from '../course.js';
 import { refresh, topicLabel } from '../store.js';
 import { deck } from '../srs.js';
 import { newDeck, saveDeck, deleteDeck, deckById, addCards, deleteCard, MAX_NAME, MAX_NOTES } from '../decks.js';
-import { notesToCards, setIn, titleOf, parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { notesToCards, setIn, titleOf, parseCards, norm, same, MAX_Q, MAX_A } from '../parsecards.js';
 import { deckIn, readDeck } from '../share.js';
 import { readPhotos } from '../ocr.js';
 import { takeFiles, isPdf, isPic } from '../files.js';
@@ -130,9 +130,9 @@ export function renderMaker(force) {
 }
 
 function setCards(list, by) {
-  const have = new Set(M.to === 'new' ? [] : deck(M.to).cards.map(c => norm(c.q)));
+  const have = new Set(M.to === 'new' ? [] : deck(M.to).cards.map(c => same((c.src || c).q)));
   M.over = list.length > MAX_CARDS ? list.length : 0;
-  M.cards = list.slice(0, MAX_CARDS).map(c => { const dup = have.has(norm(c.q)); return {q:c.q, a:c.a, w:c.w, on:!dup, dup}; });
+  M.cards = list.slice(0, MAX_CARDS).map(c => { const dup = have.has(same(c.q)); return {q:c.q, a:c.a, w:c.w, on:!dup, dup}; });
   M.by = by;
 }
 /* the same cards again for another deck, or the other way round, minus the ones you'd unticked */

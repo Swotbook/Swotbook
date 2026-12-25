@@ -6,7 +6,7 @@ import { uid } from './util.js';
 import { KEYS, SUBJ, topicRef, ownKey, ownDecks } from './course.js';
 import { S, put, putMany, putPrefs, refresh } from './store.js';
 import { CATALOGUE } from './boards.js';
-import { norm, MAX_Q, MAX_A } from './parsecards.js';
+import { norm, same, MAX_Q, MAX_A } from './parsecards.js';
 import { applyCourse } from './setup.js';
 
 export const MAX_NAME = 80, MAX_NOTES = 60000, OWN_COLOURS = 6;
@@ -44,7 +44,7 @@ export function deleteDeck(id) {
 
 /* ---------- cards ---------- */
 /* w: three wrong answers for quizzes, when Claude wrote the card. They go if the answer changes */
-const card = ({q, a, w}) => ({q:tidy(q, MAX_Q), a:String(a ?? '').trim().slice(0, MAX_A), ...(w?.length === 3 && !w.some(x => norm(x) === norm(a)) ? {w} : {})});
+const card = ({q, a, w}) => ({q:tidy(q, MAX_Q), a:String(a ?? '').trim().slice(0, MAX_A), ...(w?.length === 3 && !w.some(x => same(x) === same(a)) ? {w} : {})});
 /* adds cards to a deck or a topic, and returns the ones it added */
 export function addCards(topic, list) {
   const L = list.map(card).filter(c => c.q && c.a).map(c => ({id:uid(), topic, ...c})); if (!L.length) return [];
@@ -53,7 +53,7 @@ export function addCards(topic, list) {
 }
 export function saveCard(id, o) {
   const c = S.my.find(x => x.id === id); if (!c) return false;
-  const n = card({...c, ...(o.a != null && norm(o.a) !== norm(c.a) ? {w:null} : {}), ...o}); if (!n.q || !n.a) return false;
+  const n = card({...c, ...(o.a != null && same(o.a) !== same(c.a) ? {w:null} : {}), ...o}); if (!n.q || !n.a) return false;
   if (!n.w) delete c.w;
   Object.assign(c, n); if (o.topic && topicRef(o.topic) && o.topic !== c.topic) { c.topic = o.topic; S.my = [...S.my]; }
   put('c-' + id, c); return true;

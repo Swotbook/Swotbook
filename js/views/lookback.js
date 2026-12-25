@@ -6,10 +6,11 @@
 import { esc, fmtDay, emit } from '../util.js';
 import { S, refresh } from '../store.js';
 import { addCards, deleteCard } from '../decks.js';
-import { norm, MAX_Q } from '../parsecards.js';
+import { same, MAX_Q } from '../parsecards.js';
 import { marksOf, levelAt, dur, attemptsOf } from '../questions.js';
 import { notice } from '../xp.js';
-import { show, lines, passage, typed } from '../maths.js';
+import { show, lines, passage } from '../maths.js';
+import { typed } from '../typed.js';
 import { sfx } from '../sound.js';
 
 /* o: a mark sheet (see js/views/exam.js). What to keep of it with the attempt */
@@ -26,7 +27,7 @@ const points = (L, q, T) => `<ul class="ms look" style="--n:${Math.max(...q.ms.m
    The question on the front, with its data if that's short, and the points on the back: four at most, or it's no longer a flashcard */
 const front = q => { const t = [q.d, q.q].filter(Boolean).join('\n'); return t.length <= Math.min(420, MAX_Q) ? t : q.q; };
 const cardFor = (q, a) => ({q:front(q), a:missed(q, a).slice(0, 4).map(x => x[1]).join('\n')});
-const madeOne = (q, a) => { const c = cardFor(q, a), n = [norm(c.q), norm(c.a)]; return S.my.some(x => x.topic === q.topic && norm(x.q) === n[0] && norm(x.a) === n[1]); };
+const madeOne = (q, a) => { const c = cardFor(q, a), n = [same(c.q), same(c.a)]; return S.my.some(x => x.topic === q.topic && same(x.q) === n[0] && same(x.a) === n[1]); };
 export function makeCard(q, a, draw) {
   const L = addCards(q.topic, [cardFor(q, a)]); if (!L.length) return;
   emit('card-made', {add:1}); sfx('tick'); refresh(); draw();

@@ -2,7 +2,7 @@
    {id, n: what it practises, g: R => question}, in order from the first thing to learn. See js/gen.js for what the letters do.
    s is the working, a line at a time; its first line is what a hint shows. t is slips to look out for: [answer, what to say].
    Ids are saved with your results, so never change one. */
-import { X, V, E, L, P, C, N, fr, rt, plus, times, poly, quad, lin, br, pw, ij, and, up, low, sf, dp, big, gcd, isPrime, choose, surdOf, rad, deg, phi, inv, bin, binTo } from '../gen.js';
+import { X, V, E, L, P, C, N, r4, rd, fr, rt, plus, times, poly, quad, lin, br, pw, ij, and, up, low, sf, dp, big, gcd, isPrime, choose, surdOf, rad, deg, phi, inv, bin, binTo } from '../gen.js';
 
 const sum = L => L.reduce((a, b) => a + b, 0), sgn = v => v < 0 ? '−' : '+', J = L => L.map(v => N(v)).join(', ');
 const vals = (cs, x) => cs.reduce((a, c) => a * x + c, 0);   // a polynomial [a, b, c] at x
@@ -54,8 +54,8 @@ export default {
   {id:'in-surd', n:'Simplify surds', g(R) {
     const b = R.p([2, 3, 5, 6, 7]);
     if (R.b()) { const a = R.i(2, b > 5 ? 5 : 9), n = a * a * b; return {q:`Write √${n} in the form a√b, where a and b are integers and b is as small as it can be.`, a:[X(N(a), 'a ='), X(N(b), 'b =')], say:([x, y]) => x > 0 && y > 0 && x * x * y === n ? 'That’s equal, but the number in the root still has a square in it.' : '', s:[`Look for the biggest square number that goes into ${n}.`, `${n} = ${a * a} × ${b}`, `√${n} = √${a * a} × √${b} = ${rt(a, b)}`]}; }
-    const [x, y] = R.sh([2, 3, 4, 5, 6]), minus = R.b(), v = minus ? x - y : x + y, z = R.p([0, 0, 1, 2]);
-    return {q:`Write √${x * x * b} ${minus ? '−' : '+'} √${y * y * b}${z ? ` + ${times(z, '√' + b)}` : ''} in the form k√${b}.`, a:X(N(v + z), 'k ='), s:['Simplify each root first, so they all have the same surd.', `√${x * x * b} = ${rt(x, b)} and √${y * y * b} = ${rt(y, b)}`, `${rt(x, b)} ${minus ? '−' : '+'} ${rt(y, b)}${z ? ` + ${times(z, '√' + b)}` : ''} = ${v + z === 0 ? 0 : v + z === 1 ? '1√' + b : N(v + z) + '√' + b}`]};
+    const [x, y] = R.sh([2, 3, 4, 5, 6]), minus = R.b(), v = minus ? x - y : x + y, z = R.p([0, 0, 1, 2]); if (v + z === 0) return this.g(R);
+    return {q:`Write √${x * x * b} ${minus ? '−' : '+'} √${y * y * b}${z ? ` + ${times(z, '√' + b)}` : ''} in the form k√${b}.`, a:X(N(v + z), 'k ='), s:['Simplify each root first, so they all have the same surd.', `√${x * x * b} = ${rt(x, b)} and √${y * y * b} = ${rt(y, b)}`, `${rt(x, b)} ${minus ? '−' : '+'} ${rt(y, b)}${z ? ` + ${times(z, '√' + b)}` : ''} = ${times(v + z, '√' + b)}${Math.abs(v + z) === 1 ? `, so k = ${N(v + z)}` : ''}`]};
   }},
   {id:'in-expand', n:'Expand brackets with surds', g(R) {
     const n = R.p([2, 3, 5, 6, 7]), a = R.i(1, 7), b = R.p([1, 1, 2, 3]), c = R.i(1, 6), d = R.p([-1, 1, -2, 2]), p = a * c + b * d * n, q = a * d + b * c, B = times(b, '√' + n), D = times(Math.abs(d), '√' + n);
@@ -69,7 +69,7 @@ export default {
     const p = top ? k * b - s * n : k * b, q = top ? b - s * k : -s * k;
     if (top && !q) return this.g(R);
     return {q:`Write ${top ? `(${k} + √${n})` : k}/(${b} ${sgn(s)} √${n}) in the form p + q√${n}, where p and q are rational numbers.`, a:[X(fr(p, D), 'p ='), X(fr(q, D), 'q =')], t:[[[p / D, -q / D], 'Check the sign of q.']],
-      s:[`Multiply the top and the bottom by ${b} ${sgn(-s)} √${n}: the same as the bottom, with the sign changed.`, `Bottom: (${b} ${sgn(s)} √${n})(${b} ${sgn(-s)} √${n}) = ${b * b} − ${n} = ${N(D)}`, `Top: ${top ? `(${k} + √${n})` : k}(${b} ${sgn(-s)} √${n}) = ${N(p)}${plus(q, '√' + n)}`, `= ${poly([[fr(p, D), 0]])}${/^−/.test(fr(q, D)) ? ' − ' : ' + '}${times(fr(Math.abs(q), Math.abs(D)), '√' + n)}`]};
+      s:[`Multiply the top and the bottom by ${b} ${sgn(-s)} √${n}: the same as the bottom, with the sign changed.`, `Bottom: (${b} ${sgn(s)} √${n})(${b} ${sgn(-s)} √${n}) = ${b * b} − ${n} = ${N(D)}`, `Top: ${top ? `(${k} + √${n})` : k}(${b} ${sgn(-s)} √${n}) = ${N(p)}${plus(q, '√' + n)}`, `Top ÷ bottom: ${poly([[fr(p, D), 0]])}${/^−/.test(fr(q, D)) ? ' − ' : ' + '}${times(fr(Math.abs(q), Math.abs(D)), '√' + n)}`]};
   }},
   {id:'in-equation', n:'Solve with powers of the same base', g(R) {
     const b = R.p([2, 2, 3, 5]), {m, n, p, q, u, v} = R.till(() => ({m:R.i(1, 2), n:R.i(2, b === 5 ? 2 : 3), p:R.i(1, 4), q:R.nz(-4, 5), u:R.i(1, 3), v:R.nz(-4, 5)}), o => o.m !== o.n && o.m * o.p !== o.n * o.u);
@@ -91,7 +91,7 @@ export default {
   }},
   {id:'qu-square', n:'Complete the square', g(R) {
     const a = R.p([1, 1, 2, 3, -1]), b = R.nz(-6, 6), c = R.nz(-12, 12), Q = [a, 2 * a * b, a * b * b + c];
-    return {q:`Write ${quad(Q)} in the form a(x + b)² + c.`, a:[X(N(a), 'a ='), X(N(b), 'b ='), X(N(c), 'c =')], t:[[[a, -b, c], 'Check the sign of b.'], [[a, b, a * b * b + c - b * b], 'Nearly: when you take the square off again, multiply it by a.']],
+    return {q:`Write ${quad(Q)} in the form a(x + b)² + c.`, a:[X(N(a), 'a ='), X(N(b), 'b ='), X(N(c), 'c =')], t:[[[a, -b, c], 'Check the sign of b.'], ...(a !== 1 ? [[[a, b, a * b * b + c - b * b], 'Nearly: when you take the square off again, multiply it by a.']] : [])],
       s:a === 1 ? ['Halve the number in front of x to get b, then take b² off again.', `(x${plus(b)})² = ${quad([1, 2 * b, b * b])}`, `So it’s (x${plus(b)})² − ${b * b}${Q[2] ? plus(Q[2]) : ''}${Q[2] ? ` = (x${plus(b)})²${plus(c)}` : ''}`] : [`Take ${N(a)} out of the x² and x terms first.`, `${N(a) === '−1' ? '−' : N(a)}(${quad([1, 2 * b, 0])})${plus(Q[2])}`.replace(/ [+−] 0$/, ''), `= ${N(a) === '−1' ? '−' : N(a)}[(x${plus(b)})² − ${b * b}]${plus(Q[2])}`.replace(/ [+−] 0$/, ''), `= ${N(a) === '−1' ? '−' : N(a)}(x${plus(b)})²${plus(c)}`]};
   }},
   {id:'qu-formula', n:'Solve with the formula, exactly', g(R) {
@@ -129,7 +129,7 @@ export default {
   }},
   {id:'eq-lineq', n:'Linear inequalities', g(R) {
     const {a, b, c, d} = R.till(() => ({a:R.nz(-6, 6), b:R.nz(-9, 9), c:R.i(-3, 5), d:R.nz(-12, 12)}), o => o.a !== o.c && Math.abs(o.d - o.b) > 0), k = a - c, v = d - b, op = R.p(['<', '>', '≤', '≥']), flip = {'<':'>', '>':'<', '≤':'≥', '≥':'≤'}, o = k < 0 ? flip[op] : op;
-    return {q:`Solve ${lin(a, b)} ${op} ${lin(c, d)}.`, a:[P(R, [`x ${o}`, `x ${flip[o]}`]), X(fr(v, k))], s:['Collect the x terms on one side and the numbers on the other.', `${times(k, 'x')} ${op} ${N(v)}`, k < 0 ? `Dividing by a negative number turns the sign round: x ${o} ${fr(v, k)}` : `x ${o} ${fr(v, k)}`]};
+    return {q:`Solve ${lin(a, b)} ${op} ${lin(c, d)}.`, a:[P(R, [`x ${o}`, `x ${flip[o]}`]), X(fr(v, k))], s:['Collect the x terms on one side and the numbers on the other.', k === 1 ? `${times(a, 'x')}${c ? plus(-c, 'x') : ''} ${op} ${N(d)}${plus(-b)}` : `${times(k, 'x')} ${op} ${N(v)}`, k < 0 ? `Dividing by a negative number turns the sign round: x ${o} ${fr(v, k)}` : `x ${o} ${fr(v, k)}`]};
   }},
   {id:'eq-quadineq', n:'Quadratic inequalities', g(R) {
     const a = R.p([1, 1, 1, 2]), {r, s} = R.till(() => ({r:R.i(-7, 7), s:R.i(-7, 7)}), o => gcd(a, o.r) === 1 && o.r / a < o.s && (o.r || a === 1)), Q = [a, -(a * s + r), r * s], inside = R.b(), eq = R.b(), op = inside ? (eq ? '≤' : '<') : (eq ? '≥' : '>'), l = eq ? '≤' : '<', g = eq ? '≥' : '>';
@@ -145,11 +145,11 @@ export default {
   {id:'gr-point', n:'Where a point moves to', g(R) {
     const x = R.nz(-6, 6), y = R.nz(-6, 6), a = R.i(2, 5), k = R.p([2, 3, 4]), kind = R.p(['maximum', 'minimum', 'turning']);
     const [eq, X1, Y1, why, bad] = R.p([
-      [`f(x + ${a})`, x - a, y, `x + ${a} inside the bracket moves it ${a} to the left`, [x + a, y]], [`f(x − ${a})`, x + a, y, `x − ${a} inside the bracket moves it ${a} to the right`, [x - a, y]],
+      [`f(x + ${a})`, x - a, y, `the x + ${a} inside the bracket moves it ${a} to the left`, [x + a, y]], [`f(x − ${a})`, x + a, y, `the x − ${a} inside the bracket moves it ${a} to the right`, [x - a, y]],
       [`f(x) + ${a}`, x, y + a, `adding ${a} outside moves it up ${a}`], [`f(x) − ${a}`, x, y - a, `taking ${a} off outside moves it down ${a}`],
-      [`${k}f(x)`, x, k * y, `a ${k} outside multiplies the y-coordinate by ${k}`, [k * x, y]], [`f(${k}x)`, [x, k], y, `a ${k} inside divides the x-coordinate by ${k}`, [k * x, y]], [`f(x/${k})`, k * x, y, `x/${k} inside multiplies the x-coordinate by ${k}`, [x / k, y]],
+      [`${k}f(x)`, x, k * y, `a ${k} outside multiplies the y-coordinate by ${k}`, [k * x, y]], [`f(${k}x)`, [x, k], y, `a ${k} inside divides the x-coordinate by ${k}`, [k * x, y]], [`f(x/${k})`, k * x, y, `the x/${k} inside multiplies the x-coordinate by ${k}`, [x / k, y]],
       ['−f(x)', x, -y, 'a minus outside reflects it in the x-axis, so y changes sign', [-x, y]], ['f(−x)', -x, y, 'a minus inside reflects it in the y-axis, so x changes sign', [x, -y]],
-      [`${k}f(x + ${a})`, x - a, k * y, `x + ${a} inside moves it ${a} to the left, and the ${k} outside multiplies y by ${k}`, [x + a, k * y]], [`f(${k}x) + ${a}`, [x, k], y + a, `the ${k} inside divides x by ${k}, and adding ${a} moves it up ${a}`, [k * x, y + a]],
+      [`${k}f(x + ${a})`, x - a, k * y, `the x + ${a} inside moves it ${a} to the left, and the ${k} outside multiplies y by ${k}`, [x + a, k * y]], [`f(${k}x) + ${a}`, [x, k], y + a, `the ${k} inside divides x by ${k}, and adding ${a} moves it up ${a}`, [k * x, y + a]],
     ]), nx = Array.isArray(X1) ? fr(...X1) : N(X1);
     return {q:`The curve y = f(x) has a ${kind} point at (${N(x)}, ${N(y)}).\nFind the coordinates of this point on the curve y = ${eq}.`, a:[X(nx, '('), X(N(Y1), ',', {u:')'})], t:bad ? [[bad, 'Changes inside the bracket act on x, and they do the opposite of what you’d expect.']] : [], s:['Changes outside the bracket act on y. Changes inside act on x, and do the opposite of what you’d expect.', why[0].toUpperCase() + why.slice(1) + '.', `(${nx}, ${N(Y1)})`]};
   }},
@@ -242,7 +242,7 @@ export default {
 'ma-binomial-expansion':[
   {id:'bi-first', n:'First three terms', g(R) {
     const n = R.i(5, 10), a = R.p([1, 1, 1, 2]), b = R.p([2, 3, -2, -3, -1, 4]), N0 = a === 2 ? R.i(4, 6) : n, c = [0, 1, 2].map(r => choose(N0, r) * a ** (N0 - r) * b ** r);
-    return {q:`Find the first three terms of the expansion of (${a}${plus(b, 'x')})${up(N0)}, in ascending powers of x.`, a:E(poly([[c[0], 0], [c[1], 1], [c[2], 2]])), f3:1, t:[[poly([[c[0], 0], [c[1], 1], [c[2] / b, 2]]), `Square the whole of ${times(b, 'x')}, not just the x.`], [poly([[c[0], 0], [Math.abs(c[1]), 1], [c[2], 2]]), 'Check the sign of the x term.']],
+    return {q:`Find the first three terms of the expansion of (${a}${plus(b, 'x')})${up(N0)}, in ascending powers of x.`, a:E(poly([[c[0], 0], [c[1], 1], [c[2], 2]])), f3:1, t:[[poly([[c[0], 0], [c[1], 1], [c[2] / b, 2]]), `Square the whole of ${times(b, 'x')}, not just the x.`], ...(b < 0 ? [[poly([[c[0], 0], [Math.abs(c[1]), 1], [c[2], 2]]), 'Check the sign of the x term.']] : [])],
       s:['Each term is ⁿCᵣ × (first number)ⁿ⁻ʳ × (x term)ʳ.'.replace('ⁿCᵣ × (first number)ⁿ⁻ʳ × (x term)ʳ', '“n choose r”, times the powers of the two parts'), `${a === 1 ? '1' : `${a}${up(N0)}`} + ${N0} × ${a === 1 ? '' : `${a}${up(N0 - 1)} × `}(${times(b, 'x')}) + ${choose(N0, 2)} × ${a === 1 ? '' : `${a}${up(N0 - 2)} × `}(${times(b, 'x')})²`, `= ${poly([[c[0], 0], [c[1], 1], [c[2], 2]])}`]};
   }},
   {id:'bi-coeff', n:'One coefficient', g(R) {
@@ -273,7 +273,7 @@ export default {
     return {q:`In triangle ABC, angle A = ${A}°, angle B = ${B}° and BC = ${N(a)} cm. Find the length of AC, to 3 significant figures.`, a:V(v, 'AC =', 'cm'), t:[[V(a * Math.sin(rad(A)) / Math.sin(rad(B))), 'It’s the other way up: AC is opposite angle B.'], [V(a * Math.sin(B) / Math.sin(A)), 'Check your calculator is in degrees.']], s:['You know a side and the angle opposite it: use a/sin A = b/sin B.', `AC/sin ${B}° = ${N(a)}/sin ${A}°`, `AC = ${N(a)} × sin ${B}° ÷ sin ${A}° = ${sf(v)} cm`]};
   }},
   {id:'tr-sineangle', n:'Sine rule: an obtuse angle', g(R) {
-    const {A, a, b} = R.till(() => ({A:R.i(20, 50), a:R.i(5, 12), b:R.i(6, 18)}), o => o.b > o.a + 1 && o.b * Math.sin(rad(o.A)) / o.a < .97), k = b * Math.sin(rad(A)) / a, ac = deg(Math.asin(k)), v = 180 - ac;
+    const {A, a, b} = R.till(() => ({A:R.i(20, 50), a:R.i(5, 12), b:R.i(6, 18)}), o => o.b > o.a + 1 && o.b * Math.sin(rad(o.A)) / o.a < .97), k = r4(b * Math.sin(rad(A)) / a), ac = rd(deg(Math.asin(k)), 1), v = 180 - ac;
     return {q:`In triangle ABC, angle A = ${A}°, BC = ${a} cm and AC = ${b} cm. Angle B is obtuse. Find angle B, to 1 decimal place.`, a:V(v, 'B =', '°', {dp:1}), t:[[V(ac, '', '', {dp:1}), 'That’s the acute answer. Angle B is obtuse, so take it from 180°.'], [V(Math.asin(k)), 'Check your calculator is in degrees.']], s:['Use sin B/b = sin A/a, then remember sin x = sin (180° − x).', `sin B = ${b} × sin ${A}° ÷ ${a} = ${sf(k, 4)}`, `sin⁻¹(${sf(k, 4)}) = ${dp(ac, 1)}°, but B is obtuse`, `B = 180° − ${dp(ac, 1)}° = ${dp(v, 1)}°`]};
   }},
   {id:'tr-area', n:'Area of a triangle', g(R) {
@@ -463,7 +463,7 @@ export default {
 
 'ma-data-presentation-and-interpretation':[
   {id:'av-sums', n:'Mean and standard deviation from totals', g(R) {
-    const n = R.i(8, 60), m = R.d(8, 70), s = m * R.i(12, 40) / 100, X1 = +(m * n).toFixed(1), X2 = +(n * (s * s + m * m)).toFixed(1), M = X1 / n, v = X2 / n - M * M, sd = Math.sqrt(v);
+    const n = R.i(8, 60), m = R.d(8, 70), s = m * R.i(12, 40) / 100, X1 = +(m * n).toFixed(1), X2 = +(n * (s * s + m * m)).toFixed(1), M = r4(X1 / n, 5), v = r4(X2 / n - M * M), sd = Math.sqrt(v);
     return {q:`For ${n} values of x, Σx = ${big(X1)} and Σx² = ${big(X2)}. Find the mean and the standard deviation of x, to 3 significant figures.`, a:[V(M, 'Mean ='), V(sd, 'Standard deviation =')], t:[[[null, v], 'That’s the variance. Take the square root.']], s:['Mean = Σx/n, and variance = Σx²/n − mean².', `Mean = ${big(X1)}/${n} = ${sf(M, 5)}`, `Variance = ${big(X2)}/${n} − ${sf(M, 5)}² = ${sf(v, 4)}`, `Standard deviation = √${sf(v, 4)} = ${sf(sd)}`]};
   }},
   {id:'av-list', n:'Mean and standard deviation of a list', g(R) {
@@ -603,26 +603,26 @@ export default {
     const k = R.i(0, 4), n = R.i(1, 12);
     if (k === 0) return {q:`Write ${18 * n} km h⁻¹ in m s⁻¹.`, a:X(N(5 * n), '', {u:'m s⁻¹'}), t:[[X(N(18 * n * 3.6)), 'It should be a smaller number: divide by 3.6.']], s:['1 km is 1000 m, and 1 hour is 3600 s.', `${18 * n} × 1000 ÷ 3600 = ${5 * n} m s⁻¹`]};
     if (k === 1) return {q:`Write ${N(2.5 * n)} m s⁻¹ in km h⁻¹.`, a:X(N(9 * n), '', {u:'km h⁻¹'}), t:[[X(N(2.5 * n / 3.6, 12)), 'It should be a bigger number: multiply by 3.6.']], s:['There are 3600 s in an hour and 1000 m in a km.', `${N(2.5 * n)} × 3600 ÷ 1000 = ${9 * n} km h⁻¹`]};
-    if (k === 2) { const d = R.i(8, 90) / 10; return {q:`Write a density of ${N(d)} g cm⁻³ in kg m⁻³.`, a:X(N(d * 1000), '', {u:'kg m⁻³'}), t:[[X(N(d * 10)), 'There are 100³ cm³ in a m³, not 100.']], s:['1 m³ is 100 × 100 × 100 cm³, and 1 kg is 1000 g.', `${N(d)} × 1 000 000 ÷ 1000 = ${N(d * 1000)} kg m⁻³`.replace('1 000 000', '1000000')]}; }
-    if (k === 3) { const d = R.i(5, 90) * 10; return {q:`Write an area of ${d} cm² in m².`, a:X(N(d / 10000), '', {u:'m²'}), t:[[X(N(d / 100)), 'There are 100 × 100 cm² in a m².']], s:['1 m² is 100 × 100 = 10 000 cm².'.replace('10 000', '10000'), `${d} ÷ 10000 = ${N(d / 10000)} m²`]}; }
+    if (k === 2) { const d = R.i(8, 90) / 10; return {q:`Write a density of ${N(d)} g cm⁻³ in kg m⁻³.`, a:X(N(d * 1000), '', {u:'kg m⁻³'}), t:[[X(N(d * 10)), 'There are 100³ cm³ in a m³, not 100.']], s:['1 m³ is 100 × 100 × 100 cm³, and 1 kg is 1000 g.', `${N(d)} × 1,000,000 ÷ 1000 = ${N(d * 1000)} kg m⁻³`]}; }
+    if (k === 3) { const d = R.i(5, 90) * 10; return {q:`Write an area of ${d} cm² in m².`, a:X(N(d / 10000), '', {u:'m²'}), t:[[X(N(d / 100)), 'There are 100 × 100 cm² in a m².']], s:['1 m² is 100 × 100 = 10,000 cm².', `${d} ÷ 10,000 = ${N(d / 10000)} m²`]}; }
     const m = R.i(3, 95) * 10; return {q:`Find the weight of a ${m} g mass, in newtons. Take g = 9.8 m s⁻².`, a:X(N(m * 9.8 / 1000), '', {u:'N'}), t:[[X(N(m * 9.8)), 'Change the grams into kilograms first.']], s:['Weight = mass × g, with the mass in kg.', `${m} g = ${N(m / 1000)} kg`, `${N(m / 1000)} × 9.8 = ${N(m * 9.8 / 1000)} N`]};
   }},
   {id:'un-words', n:'What the words let you assume', g(R) {
     const W = [['light string', 'It has no mass, so its weight can be ignored'], ['inextensible string', 'Both ends move with the same speed and acceleration'], ['smooth surface', 'There’s no friction'], ['smooth pulley', 'The tension is the same on both sides'], ['particle', 'Its size doesn’t matter, and there’s no spinning'], ['uniform rod', 'Its weight acts at its middle'], ['rough surface', 'There may be friction'], ['rigid rod', 'It doesn’t bend'], ['small ball moving freely under gravity', 'Air resistance can be ignored']], [a, b, c, d] = R.sh(W);
-    return {q:`In a mechanics question, something is described as ${/^[aeiou]/.test(a[0]) ? 'an' : 'a'} “${a[0]}”. What does that let you assume?`, a:P(R, [a[1], b[1], c[1], d[1]]), s:['Each of these words is there to make the sums simpler.', `${/^[aeiou]/.test(a[0]) ? 'An' : 'A'} ${a[0]}: ${a[1][0].toLowerCase()}${a[1].slice(1)}.`]};
+    const an = /^i/.test(a[0]) ? 'an' : 'a'; return {q:`In a mechanics question, something is described as ${an} “${a[0]}”. What does that let you assume?`, a:P(R, [a[1], b[1], c[1], d[1]]), s:['Each of these words is there to make the sums simpler.', `A${an.slice(1)} ${a[0]}: ${a[1][0].toLowerCase()}${a[1].slice(1)}.`]};
   }},
 ],
 
 'ma-kinematics':[
   {id:'ki-suvat', n:'Choose the right suvat equation', g(R) {
-    const u = R.i(0, 12), a = R.p([.5, 1, 1.5, 2, 2.5, 3, 4]), t = R.i(2, 10), v = u + a * t, d = u * t + a * t * t / 2, who = R.p(['A car', 'A cyclist', 'A train', 'A sledge', 'A skier']), from = u ? `from ${u} m s⁻¹` : 'from rest', k = R.i(0, 5);
-    if (k === 0) return {q:`${who} accelerates ${from} at ${N(a)} m s⁻² for ${t} s. How far does it go?`, a:X(N(d), 's =', {u:'m'}), t:u ? [[X(N(a * t * t / 2)), 'It was already moving, so don’t forget the ut.']] : [[X(N(a * t * t)), 'Don’t forget the ½.']], s:['You know u, a and t and want s: s = ut + ½at².', `s = ${u} × ${t} + ½ × ${N(a)} × ${t}²`, `= ${N(d)} m`]};
-    if (k === 1) return {q:`${who} accelerates ${from} to ${N(v)} m s⁻¹ in ${t} s. How far does it go?`, a:X(N(d), 's =', {u:'m'}), t:[[X(N(v * t)), 'It wasn’t going that fast the whole time. Use the average speed.']], s:['You know u, v and t and want s: s = ½(u + v)t.', `s = ½ × (${u} + ${N(v)}) × ${t}`, `= ${N(d)} m`]};
-    if (k === 2) return {q:`${who} accelerates ${from} to ${N(v)} m s⁻¹ over ${N(d)} m. Find its acceleration.`, a:X(N(a), 'a =', {u:'m s⁻²'}), s:['You know u, v and s and want a: v² = u² + 2as.', `${N(v)}² = ${u}² + 2 × a × ${N(d)}`, `a = (${N(v * v)} − ${u * u})/${N(2 * d)} = ${N(a)} m s⁻²`]};
-    if (k === 3) return {q:`${who} accelerates ${from} at ${N(a)} m s⁻² and goes ${N(d)} m. How fast is it going at the end?`, a:X(N(v), 'v =', {u:'m s⁻¹'}), t:[[X(N(v * v)), 'That’s v². Take the square root.']], s:['You know u, a and s and want v: v² = u² + 2as.', `v² = ${u}² + 2 × ${N(a)} × ${N(d)} = ${N(v * v)}`, `v = ${N(v)} m s⁻¹`]};
+    const u = R.i(0, 12), a = R.p([.5, 1, 1.5, 2, 2.5, 3, 4]), t = R.i(2, 10), v = u + a * t, d = u * t + a * t * t / 2, who = R.p(['A car', 'A cyclist', 'A train', 'A sledge', 'A skier']), they = /cyclist|skier/.test(who), far = they ? 'How far do they go?' : 'How far does it go?', from = u ? `from ${u} m s⁻¹` : 'from rest', k = R.i(0, 5);
+    if (k === 0) return {q:`${who} accelerates ${from} at ${N(a)} m s⁻² for ${t} s. ${far}`, a:X(N(d), 's =', {u:'m'}), t:u ? [[X(N(a * t * t / 2)), `${they ? 'They were' : 'It was'} already moving, so don’t forget the ut.`]] : [[X(N(a * t * t)), 'Don’t forget the ½.']], s:['You know u, a and t and want s: s = ut + ½at².', `s = ${u} × ${t} + ½ × ${N(a)} × ${t}²`, `= ${N(d)} m`]};
+    if (k === 1) return {q:`${who} accelerates ${from} to ${N(v)} m s⁻¹ in ${t} s. ${far}`, a:X(N(d), 's =', {u:'m'}), t:[[X(N(v * t)), `${they ? 'They weren’t' : 'It wasn’t'} going that fast the whole time. Use the average speed.`]], s:['You know u, v and t and want s: s = ½(u + v)t.', `s = ½ × (${u} + ${N(v)}) × ${t}`, `= ${N(d)} m`]};
+    if (k === 2) return {q:`${who} accelerates ${from} to ${N(v)} m s⁻¹ over ${N(d)} m. Find ${they ? 'their' : 'its'} acceleration.`, a:X(N(a), 'a =', {u:'m s⁻²'}), s:['You know u, v and s and want a: v² = u² + 2as.', `${N(v)}² = ${u}² + 2 × a × ${N(d)}`, `a = (${N(v * v)} − ${u * u})/${N(2 * d)} = ${N(a)} m s⁻²`]};
+    if (k === 3) return {q:`${who} accelerates ${from} at ${N(a)} m s⁻² and goes ${N(d)} m. How fast ${they ? 'are they' : 'is it'} going at the end?`, a:X(N(v), 'v =', {u:'m s⁻¹'}), t:[[X(N(v * v)), 'That’s v². Take the square root.']], s:['You know u, a and s and want v: v² = u² + 2as.', `v² = ${u}² + 2 × ${N(a)} × ${N(d)} = ${N(v * v)}`, `v = ${N(v)} m s⁻¹`]};
     if (k === 4) return {q:`${who} accelerates ${from} at ${N(a)} m s⁻². How long does it take to go ${N(d)} m?`, a:X(N(t), 't =', {u:'s'}), s:['You know u, a and s and want t: s = ut + ½at².', `${N(d)} = ${u ? times(u, 't') + ' + ' : ''}${times(a / 2, 't²')}`, u ? 'It’s a quadratic in t. Take the positive answer.' : `t² = ${N(d / (a / 2))}`, `t = ${t} s`]};
     const V0 = R.i(8, 30), D = R.p([1, 1.5, 2, 2.5, 4, 5]), S = V0 * V0 / (2 * D);
-    return {q:`${who} going at ${V0} m s⁻¹ slows down at ${N(D)} m s⁻² until it stops. How far does it go?`, a:X(N(S), 's =', {u:'m'}), s:['You know u, v and a and want s: v² = u² + 2as. It’s slowing down, so a is negative.', `0 = ${V0}² − 2 × ${N(D)} × s`, `s = ${V0 * V0}/${N(2 * D)} = ${N(S)} m`]};
+    return {q:`${who} going at ${V0} m s⁻¹ slows down at ${N(D)} m s⁻² until ${they ? 'they stop' : 'it stops'}. ${far}`, a:X(N(S), 's =', {u:'m'}), s:['You know u, v and a and want s: v² = u² + 2as. The speed is falling, so a is negative.', `0 = ${V0}² − 2 × ${N(D)} × s`, `s = ${V0 * V0}/${N(2 * D)} = ${N(S)} m`]};
   }},
   {id:'ki-graph', n:'Velocity–time graphs', g(R) {
     const V0 = R.i(6, 30), a = R.i(4, 20), b = R.i(10, 60), c = R.i(4, 20), D = V0 * (b + (a + c) / 2);
@@ -662,8 +662,8 @@ export default {
     return {q:`Particles of mass ${A} kg and ${b} kg hang from the ends of a light string over a smooth pulley. They’re let go from rest. Find the acceleration and the tension, to 3 significant figures. Take g = 9.8 m s⁻².`, a:[V(a, 'a =', 'm s⁻²'), V(T, 'T =', 'N')], s:['Use F = ma for each particle on its own, then add the two equations.', `Heavy one, going down: ${A}g − T = ${A}a`, `Light one, going up: T − ${times(b, 'g')} = ${times(b, 'a')}`, `Add them: ${times(A - b, 'g')} = ${A + b}a, so a = ${sf(a)} m s⁻²`, `T = ${b} × (9.8 + ${sf(a, 4)}) = ${sf(T)} N`]};
   }},
   {id:'fo-table', n:'One on a table, one hanging', g(R) {
-    const {M, m, F, a} = R.till(() => { const M = R.i(2, 9), m = R.i(2, 7), F = R.p([0, 0, 4, 6, 8, 10, 12]); return {M, m, F, a:(m * G - F) / (M + m)}; }, o => o.a > .6), T = M * a + F;
-    return {q:`A block of mass ${M} kg is on a ${F ? '' : 'smooth '}horizontal table${F ? `, with a constant resistance of ${F} N` : ''}. A light string joins it, over a smooth pulley at the edge, to a mass of ${m} kg hanging down. They’re let go from rest. Find the acceleration and the tension, to 3 significant figures. Take g = 9.8 m s⁻².`, a:[V(a, 'a =', 'm s⁻²'), V(T, 'T =', 'N')], t:[[[m * G / M, null], 'The hanging mass has to be moved as well, so use both masses.'], [[null, m * G], 'If T were the same as its weight, the hanging mass wouldn’t accelerate.']], s:['Use F = ma for each one on its own, then add the two equations.', `Hanging: ${times(m, 'g')} − T = ${times(m, 'a')}`, `On the table: T${F ? ` − ${F}` : ''} = ${times(M, 'a')}`, `Add them: ${N(+(m * G).toFixed(4))}${F ? ` − ${F}` : ''} = ${M + m}a, so a = ${sf(a)} m s⁻²`, `T = ${M} × ${sf(a, 4)}${F ? ` + ${F}` : ''} = ${sf(T)} N`]};
+    const {M, m, F, a} = R.till(() => { const M = R.i(2, 9), m = R.i(2, 7), F = R.p([0, 0, 4, 6, 8, 10, 12]); return {M, m, F, a:r4((m * G - F) / (M + m))}; }, o => o.a > .6), T = M * a + F;
+    return {q:`A block of mass ${M} kg is on a ${F ? '' : 'smooth '}horizontal table${F ? `, with a constant resistance of ${F} N` : ''}. A light string joins it, over a smooth pulley at the edge, to a mass of ${m} kg hanging down. They’re let go from rest. Find the acceleration and the tension, to 3 significant figures. Take g = 9.8 m s⁻².`, a:[V(a, 'a =', 'm s⁻²'), V(T, 'T =', 'N')], t:[[[m * G / M, null], 'The hanging mass has to be moved as well, so use both masses.'], [[null, m * G], 'If T were the same as its weight, the hanging mass wouldn’t accelerate.']], s:['Use F = ma for each one on its own, then add the two equations.', `Hanging: ${times(m, 'g')} − T = ${times(m, 'a')}`, `On the table: T${F ? ` − ${F}` : ''} = ${times(M, 'a')}`, `Add them: ${N(+(m * G).toFixed(4))}${F ? ` − ${F}` : ''} = ${M + m}a, so a = ${sf(a, 4)} m s⁻²`, `T = ${M} × ${sf(a, 4)}${F ? ` + ${F}` : ''} = ${sf(T)} N`]};
   }},
   {id:'fo-vector', n:'Forces as vectors', g(R) {
     const [a, b, c, d] = [R.nz(-9, 9), R.nz(-9, 9), R.nz(-9, 9), R.nz(-9, 9)], x = a + c, y = b + d, m = R.p([2, 4, 5, .5]); if (!x || !y) return this.g(R); const v = Math.hypot(x, y) / m;
@@ -808,7 +808,7 @@ export default {
 'ma-binomial-expansion-any-power':[
   {id:'bx-one', n:'Expand (1 + ax)ⁿ', g(R) {
     const [p, q, A] = R.p([[1, 2, [2, -2, 4, -4, 6]], [-1, 1, [2, 3, -2, -3, 4, 5]], [-2, 1, [1, 2, -2, 3, -3]], [-3, 1, [1, -1, 2, -2]], [1, 3, [3, -3, 6, 9]], [-1, 2, [2, -2, 4, -4, 6]], [3, 2, [2, -2, 4]]]), a = R.p(A), n = fr(p, q), c = [[1, 1], [p * a, q], [p * (p - q) * a * a, 2 * q * q]], T = [[1, 0], [fr(...c[1]), 1], [fr(...c[2]), 2]];
-    return {q:`Find the first three terms of the expansion of (1${plus(a, 'x')})${n.includes('/') ? `^(${n})` : up(p)}, in ascending powers of x. Say which values of x it’s valid for.`, a:[E(poly(T)), X(fr(1, Math.abs(a)), 'Valid for |x| <')], t:[[[null, Math.abs(a)], `It’s |${times(a, 'x')}| that has to be less than 1.`]], s:['(1 + y)ⁿ = 1 + ny + ½n(n − 1)y² + …, for |y| < 1. Here y is the whole of the x term.', `n = ${n} and y = ${times(a, 'x')}`, `1 + ${p < 0 || n.includes('/') ? `(${n})` : n}(${times(a, 'x')}) + ½(${n})(${fr(p - q, q)})(${times(a, 'x')})²`, `= ${poly(T)}`, `|${times(a, 'x')}| < 1, so |x| < ${fr(1, Math.abs(a))}`]};
+    return {q:`Find the first three terms of the expansion of (1${plus(a, 'x')})${n.includes('/') ? `^(${n})` : up(p)}, in ascending powers of x. Say which values of x it’s valid for.`, a:[E(poly(T)), X(fr(1, Math.abs(a)), 'Valid for |x| <')], t:Math.abs(a) > 1 ? [[[null, Math.abs(a)], `It’s |${times(a, 'x')}| that has to be less than 1.`]] : [], s:['(1 + y)ⁿ = 1 + ny + ½n(n − 1)y² + …, for |y| < 1. Here y is the whole of the x term.', `n = ${n} and y = ${times(a, 'x')}`, `1 + ${p < 0 || n.includes('/') ? `(${n})` : n}(${times(a, 'x')}) + ½(${n})(${fr(p - q, q)})(${times(a, 'x')})²`, `= ${poly(T)}`, `|${times(a, 'x')}| < 1, so |x| < ${fr(1, Math.abs(a))}`]};
   }},
   {id:'bx-two', n:'Take a number out first', g(R) {
     const [m, p, q, k, kd] = R.p([[4, 1, 2, 2, 1], [9, 1, 2, 3, 1], [2, -1, 1, 1, 2], [3, -1, 1, 1, 3], [2, -2, 1, 1, 4], [3, -2, 1, 1, 9], [8, 1, 3, 2, 1], [4, -1, 2, 1, 2], [2, -3, 1, 1, 8]]), b = R.p([1, -1, 2, -2, 3, -3, 4]), n = fr(p, q), T = [[fr(k, kd), 0], [fr(k * p * b, kd * q * m), 1], [fr(k * p * (p - q) * b * b, kd * 2 * q * q * m * m), 2]], pn = n.includes('/') ? `^(${n})` : up(p);
@@ -839,8 +839,8 @@ export default {
   }},
   {id:'ra-small', n:'Small angles', g(R) {
     const a = R.i(2, 6), b = R.i(1, 5), c = R.i(2, 5), k = R.i(0, 2);
-    if (k === 0) return {q:`Find what (1 − cos ${a}θ)/(${times(b, 'θ')} sin ${c}θ) is close to when θ is small.`, a:X(fr(a * a, 2 * b * c)), s:['When θ is small, sin θ ≈ θ, tan θ ≈ θ and cos θ ≈ 1 − ½θ².', `Top: 1 − (1 − ½(${a}θ)²) = ${fr(a * a, 2).includes('/') ? `(${fr(a * a, 2)})` : fr(a * a, 2)}θ²`, `Bottom: ${times(b, 'θ')} × ${c}θ = ${b * c}θ²`, `= ${fr(a * a, 2 * b * c)}`]};
-    if (k === 1) return {q:`Find what (sin ${a}θ + tan ${c}θ)/(${b + 1}θ) is close to when θ is small.`, a:X(fr(a + c, b + 1)), s:['When θ is small, sin θ ≈ θ and tan θ ≈ θ.', `Top: ${a}θ + ${c}θ = ${a + c}θ`, `= ${fr(a + c, b + 1)}`]};
+    if (k === 0) return {q:`Find what (1 − cos ${a}θ)/(${times(b, 'θ')} sin ${c}θ) is close to when θ is small.`, a:X(fr(a * a, 2 * b * c)), s:['When θ is small, sin θ ≈ θ, tan θ ≈ θ and cos θ ≈ 1 − ½θ².', `Top: 1 − (1 − ½(${a}θ)²) = ${fr(a * a, 2).includes('/') ? `(${fr(a * a, 2)})` : fr(a * a, 2)}θ²`, `Bottom: ${times(b, 'θ')} × ${c}θ = ${b * c}θ²`, `Top ÷ bottom: ${fr(a * a, 2 * b * c)}`]};
+    if (k === 1) return {q:`Find what (sin ${a}θ + tan ${c}θ)/(${b + 1}θ) is close to when θ is small.`, a:X(fr(a + c, b + 1)), s:['When θ is small, sin θ ≈ θ and tan θ ≈ θ.', `Top: ${a}θ + ${c}θ = ${a + c}θ`, `Top ÷ bottom: ${fr(a + c, b + 1)}`]};
     return {q:`When θ is small, ${times(b + 1, `cos ${a}θ`)} + sin ${c}θ is close to p + qθ + rθ². Find p, q and r.`, a:[X(N(b + 1), 'p ='), X(N(c), 'q ='), X(fr(-(b + 1) * a * a, 2), 'r =')], s:['Use cos θ ≈ 1 − ½θ² and sin θ ≈ θ, with the whole angle in place of θ.', `${b + 1}(1 − ½(${a}θ)²) + ${c}θ`, `= ${b + 1} + ${c}θ − ${fr((b + 1) * a * a, 2).includes('/') ? `(${fr((b + 1) * a * a, 2)})` : fr((b + 1) * a * a, 2)}θ²`]};
   }},
   {id:'ra-solve', n:'Solve in radians, exactly', g(R) {
@@ -861,6 +861,7 @@ export default {
   }},
   {id:'sc-solve', n:'Solve sec, cosec and cot equations', g(R) {
     const f = R.p(['sec', 'cosec', 'cot']), k = f === 'cot' ? R.p([-1, 1]) * R.i(3, 40) / 10 : R.p([-1, 1]) * R.i(12, 60) / 10, u = {sec:'cos', cosec:'sin', cot:'tan'}[f], a = deg({cos:Math.acos, sin:Math.asin, tan:Math.atan}[u](1 / k)), v = (u === 'sin' ? [a, 180 - a] : u === 'cos' ? [a, 360 - a] : [a, a + 180]).map(x => (x + 360) % 360).sort((x, y) => x - y);
+    if (Math.abs(k) === 1) return this.g(R);   // that's an exact one: sc-exact has those
     return {q:`Solve ${f} x = ${N(k)} for 0° ≤ x < 360°. Give your answers to 1 decimal place.`, a:L(v, 'x =', {dp:1, u:'°'}), s:[`Turn it into ${u}: ${u} x is 1 over ${f} x.`, `${u} x = 1/${k < 0 ? `(${N(k)})` : N(k)} = ${sf(1 / k, 4)}`, `${u}⁻¹ gives ${dp(a, 1)}°`, `x = ${and(v.map(x => dp(x, 1) + '°'))}`]};
   }},
   {id:'sc-quad', n:'Quadratics in sec and cosec', g(R) {
@@ -884,7 +885,8 @@ export default {
   {id:'ca-value', n:'sin(A + B) from two triangles', g(R) {
     const [[a, b, c], [d, e, f]] = R.sh([[3, 4, 5], [5, 12, 13], [8, 15, 17], [4, 3, 5], [12, 5, 13], [15, 8, 17]]).slice(0, 2), fn = R.p(['sin', 'cos']), pl = R.b(), obt = R.b(), cA = obt ? -b : b, D = c * f; /* sin A = a/c, cos A = ±b/c; sin B = d/f, cos B = e/f */
     const v = fn === 'sin' ? a * e + (pl ? 1 : -1) * cA * d : cA * e - (pl ? 1 : -1) * a * d, w = fn === 'sin' ? a * e - (pl ? 1 : -1) * cA * d : cA * e + (pl ? 1 : -1) * a * d, k = `${fn}(A ${pl ? '+' : '−'} B)`;
-    return {q:`sin A = ${a}/${c} and cos B = ${e}/${f}. A is ${obt ? 'obtuse' : 'acute'} and B is acute. Find the exact value of ${k}.`, a:X(fr(v, D), `${k} =`), t:[[X(fr(w, D)), `Check the formula’s sign: ${k} = ${fn === 'sin' ? `sin A cos B ${pl ? '+' : '−'} cos A sin B` : `cos A cos B ${pl ? '−' : '+'} sin A sin B`}.`], ...(obt ? [[X(fr(fn === 'sin' ? a * e + (pl ? 1 : -1) * b * d : b * e - (pl ? 1 : -1) * a * d, D)), 'A is obtuse, so cos A is negative.']] : [])],
+    return {q:`sin A = ${a}/${c} and cos B = ${e}/${f}. A is ${obt ? 'obtuse' : 'acute'} and B is acute. Find the exact value of ${k}.`, a:X(fr(v, D), `${k} =`), t:obt && fn === 'sin' ? [[X(fr(w, D)), `A is obtuse, so cos A is negative. If you’ve got that, check the formula: ${k} = sin A cos B ${pl ? '+' : '−'} cos A sin B.`]]   // both slips give the same answer
+        : [[X(fr(w, D)), `Check the formula’s sign: ${k} = ${fn === 'sin' ? `sin A cos B ${pl ? '+' : '−'} cos A sin B` : `cos A cos B ${pl ? '−' : '+'} sin A sin B`}.`], ...(obt ? [[X(fr(b * e - (pl ? 1 : -1) * a * d, D)), 'A is obtuse, so cos A is negative.']] : [])],
       s:['Find cos A and sin B first, from right-angled triangles.', `cos A = ${fr(cA, c)} and sin B = ${fr(d, f)}`, `${k} = ${fn === 'sin' ? `sin A cos B ${pl ? '+' : '−'} cos A sin B` : `cos A cos B ${pl ? '−' : '+'} sin A sin B`}`, `= ${fr(v, D)}`]};
   }},
   {id:'ca-double', n:'Double angles', g(R) {
@@ -935,7 +937,7 @@ export default {
   }},
   {id:'pm-axes', n:'Where it crosses the axes', g(R) {
     const [p, q] = R.di(2, -5, 5), a = R.nz(-6, 6), b = R.i(1, 3), X0 = t => b * t + a; if (R.b()) return {q:`A curve has parametric equations x = ${lin(b, a, 't')}, y = ${quad([1, -p - q, p * q], 't')}. Find the x-coordinates of the points where it crosses the x-axis.`, a:L([N(X0(p)), N(X0(q))]), t:X0(p) !== p ? [[L([N(p), N(q)]), 'Those are the values of t. Put them into x.']] : [], s:['On the x-axis, y = 0. Find t first.', `${two(p, q, 't')} = 0, so t = ${N(p)} or t = ${N(q)}`, `x = ${lin(b, a, 't')} gives x = ${N(X0(p))} or x = ${N(X0(q))}`]};
-    const s = R.i(1, 5), c = R.nz(-6, 6), Y = t => c * t + 2; return {q:`A curve has parametric equations x = t² − ${s * s}, y = ${lin(c, 2, 't')}. Find the y-coordinates of the points where it crosses the y-axis.`, a:L([N(Y(s)), N(Y(-s))], 'y ='), t:[[X(N(Y(s))), `t can be −${s} as well.`]], s:['On the y-axis, x = 0. Find t first.', `t² = ${s * s}, so t = ±${s}`, `y = ${lin(c, 2, 't')} gives y = ${N(Y(s))} or y = ${N(Y(-s))}`]};
+    const s = R.i(1, 5), c = R.nz(-6, 6), Y = t => c * t + 2; return {q:`A curve has parametric equations x = t² − ${s * s}, y = ${lin(c, 2, 't')}. Find the y-coordinates of the points where it crosses the y-axis.`, a:L([N(Y(s)), N(Y(-s))], 'y ='), t:[[L([N(Y(s))]), `t can be −${s} as well.`]], s:['On the y-axis, x = 0. Find t first.', `t² = ${s * s}, so t = ±${s}`, `y = ${lin(c, 2, 't')} gives y = ${N(Y(s))} or y = ${N(Y(-s))}`]};
   }},
 ],
 
@@ -1003,13 +1005,13 @@ export default {
   }},
   {id:'if-parts', n:'By parts', g(R) {
     const a = R.i(2, 5), k = R.i(0, 3), n = R.i(1, 4);
-    const [f, F, u, dv, v] = [
-      [`xe^(${a}x)`, `(x/${a})e^(${a}x) − (1/${a * a})e^(${a}x)`, 'x', `e^(${a}x)`, `(1/${a})e^(${a}x)`],
-      [`x cos ${a}x`, `(x/${a})sin ${a}x + (1/${a * a})cos ${a}x`, 'x', `cos ${a}x`, `(1/${a})sin ${a}x`],
-      [`x sin ${a}x`, `−(x/${a})cos ${a}x + (1/${a * a})sin ${a}x`, 'x', `sin ${a}x`, `−(1/${a})cos ${a}x`],
-      [`${pw('x', n)} ln x`, `(${pw('x', n + 1)}/${n + 1})ln x − ${pw('x', n + 1)}/${(n + 1) ** 2}`, 'ln x', pw('x', n), `${pw('x', n + 1)}/${n + 1}`],
+    const [f, F, u, dv, v, mid] = [
+      [`xe^(${a}x)`, `(x/${a})e^(${a}x) − (1/${a * a})e^(${a}x)`, 'x', `e^(${a}x)`, `(1/${a})e^(${a}x)`, `(x/${a})e^(${a}x) − ∫ (1/${a})e^(${a}x) dx`],
+      [`x cos ${a}x`, `(x/${a})sin ${a}x + (1/${a * a})cos ${a}x`, 'x', `cos ${a}x`, `(1/${a})sin ${a}x`, `(x/${a})sin ${a}x − ∫ (1/${a})sin ${a}x dx`],
+      [`x sin ${a}x`, `−(x/${a})cos ${a}x + (1/${a * a})sin ${a}x`, 'x', `sin ${a}x`, `−(1/${a})cos ${a}x`, `−(x/${a})cos ${a}x + ∫ (1/${a})cos ${a}x dx`],
+      [`${pw('x', n)} ln x`, `(${pw('x', n + 1)}/${n + 1})ln x − ${pw('x', n + 1)}/${(n + 1) ** 2}`, 'ln x', pw('x', n), `${pw('x', n + 1)}/${n + 1}`, `(${pw('x', n + 1)}/${n + 1})ln x − ∫ ${pw('x', n)}/${n + 1} dx`],
     ][k];
-    return {q:`Use integration by parts to find ∫ ${f} dx.`, a:E(F, '', {c:true}), s:[`∫ u dv/dx dx = uv − ∫ v du/dx dx. Let u = ${u}.`, `u = ${u}, so du/dx = ${u === 'x' ? '1' : '1/x'}`, `dv/dx = ${dv}, so v = ${v}`, `= ${F} + c`]};
+    return {q:`Use integration by parts to find ∫ ${f} dx.`, a:E(F, '', {c:true}), s:[`∫ u dv/dx dx = uv − ∫ v du/dx dx. Let u = ${u}.`, `u = ${u}, so du/dx = ${u === 'x' ? '1' : '1/x'}`, `dv/dx = ${dv}, so v = ${v}`, `So it’s ${mid}`, `= ${F} + c`]};
   }},
   {id:'if-lnk', n:'Partial fractions, then integrate', g(R) {
     /* ∫ A/(x + a) + B/(x + b) from p to q = ln k */
@@ -1018,7 +1020,7 @@ export default {
   }},
   {id:'if-def', n:'Definite and exact', g(R) {
     const k = R.i(0, 2);
-    if (k === 0) { const a = R.i(2, 4); return {q:`Find the exact value of ∫₀¹ xe^(${a}x) dx.`, a:X(`(${a - 1 === 1 ? '' : a - 1}e${up(a)} + 1)/${a * a}`), s:['Integrate by parts, with u = x.', `[(x/${a})e^(${a}x) − (1/${a * a})e^(${a}x)]₀¹`, `At 1: e${up(a)}/${a} − e${up(a)}/${a * a}. At 0: −1/${a * a}`, `= (${a - 1 === 1 ? '' : a - 1}e${up(a)} + 1)/${a * a}`]}; }
+    if (k === 0) { const a = R.i(2, 4); return {q:`Find the exact value of ∫₀¹ xe^(${a}x) dx.`, a:X(`(${a - 1 === 1 ? '' : a - 1}e${up(a)} + 1)/${a * a}`), s:['Integrate by parts, with u = x.', `[(x/${a})e^(${a}x) − (1/${a * a})e^(${a}x)]₀¹`, `At 1: e${up(a)}/${a} − e${up(a)}/${a * a}. At 0: −1/${a * a}`, `Take away: e${up(a)}/${a} − e${up(a)}/${a * a} + 1/${a * a} = (${a - 1 === 1 ? '' : a - 1}e${up(a)} + 1)/${a * a}`]}; }
     if (k === 1) { const f = R.p(['sin', 'cos']), [t, r, s] = R.p([['π/2', 'π/4', ''], ['π/4', 'π/8', '1/4'], ['π/3', 'π/6', '√3/8'], ['π/6', 'π/12', '√3/8'], ['π', 'π/2', '']]), sg = f === 'sin' ? '−' : '+'; return {q:`Find the exact value of the integral of ${f}² x from x = 0 to x = ${t}.`, a:X(s ? `${r} ${sg} ${s}` : r), t:s ? [[X(`${r} ${sg === '−' ? '+' : '−'} ${s}`), `Check the sign: ${f}² x = ½(1 ${sg} cos 2x).`]] : [], s:['Use a double angle formula to get rid of the square.', `${f}² x = ½(1 ${sg} cos 2x)`, `It integrates to ½x ${sg} ¼ sin 2x`, `From 0 to ${t} that’s ${s ? `${r} ${sg} ${s}` : r}`]}; }
     const c = R.p([1, 1, 4, 3, 2, 5]), {s, t} = R.till(() => { const s = R.i(1, 3); return {s, t:s + R.i(1, 2)}; }, o => o.s * o.s >= c && c !== o.s * o.s + 1 || o.s * o.s - c >= 0), A = s * s - c, B = t * t - c; if (A < 0) return this.g(R);
     const v = [2 * (t ** 3 - s ** 3) - 6 * c * (t - s), 3]; return {q:`Use the substitution u = x + ${c} to find ∫ x/√(x + ${c}) dx from x = ${A} to x = ${B}.`, a:X(fr(...v)), s:['Change everything into u: x = u − c, dx = du, and the limits as well.'.replace('u − c', `u − ${c}`), `When x = ${A}, u = ${s * s}. When x = ${B}, u = ${t * t}`, `∫ (u − ${c})/√u du = ∫ (u^(1/2) − ${times(c, 'u^(−1/2)')}) du`, `[(2/3)u^(3/2) − ${2 * c}u^(1/2)] from ${s * s} to ${t * t} = ${fr(...v)}`]};
@@ -1038,11 +1040,11 @@ export default {
     return {q:`dy/dx = ${eq}, and ${y0}. Find ${l ? 'y²' : 'y'} in terms of x.`, a:E(F, l || 'y ='), s:['Get the y terms on one side with dy and the x terms on the other with dx, then integrate.', ...s, `${l || 'y ='} ${F}`]};
   }},
   {id:'de-model', n:'Growth and decay', g(R) {
-    const P0 = R.i(2, 40) * 50, r = R.i(12, 30) / 10, up_ = R.b(), t1 = R.i(2, 6), t2 = t1 + R.i(3, 9), P1 = Math.round(up_ ? P0 * r : P0 / r), k = Math.log(P1 / P0) / t1, P2 = P0 * Math.exp(k * t2), K = Math.abs(k);
+    const P0 = R.i(2, 40) * 50, r = R.i(12, 30) / 10, up_ = R.b(), t1 = R.i(2, 6), t2 = t1 + R.i(3, 9), P1 = Math.round(up_ ? P0 * r : P0 / r), k = r4(Math.log(P1 / P0) / t1), P2 = P0 * Math.exp(k * t2), K = Math.abs(k);
     return {q:`The number of ${up_ ? 'cells in a dish' : 'fish in a lake'}, N, ${up_ ? 'grows' : 'falls'} at a rate proportional to N, so dN/dt = ${up_ ? '' : '−'}kN. There are ${P0} at the start and ${P1} after ${t1} days. Find k, and the number after ${t2} days. Give both to 3 significant figures.`, a:[V(K, 'k ='), V(P2, `After ${t2} days:`)], s:[`The solution is N = ${P0}e^(${up_ ? '' : '−'}kt). Use the second fact to find k.`, `${P1} = ${P0}e^(${up_ ? '' : '−'}${t1}k), so k = ln(${up_ ? `${P1}/${P0}` : `${P0}/${P1}`}) ÷ ${t1} = ${sf(K, 4)}`, `N = ${P0}e^(${up_ ? '' : '−'}${sf(K, 4)} × ${t2}) = ${sf(P2)}`]};
   }},
   {id:'de-cool', n:'Cooling down', g(R) {
-    const a = R.i(15, 22), T0 = R.i(75, 98), t1 = R.i(3, 9), T1 = R.i(50, 68), T2 = R.i(28, 42), k = Math.log((T0 - a) / (T1 - a)) / t1, t = Math.log((T0 - a) / (T2 - a)) / k;
+    const a = R.i(15, 22), T0 = R.i(75, 98), t1 = R.i(3, 9), T1 = R.i(50, 68), T2 = R.i(28, 42), k = r4(Math.log((T0 - a) / (T1 - a)) / t1), t = Math.log((T0 - a) / (T2 - a)) / k;
     return {q:`Tea at ${T0} °C is left in a room at ${a} °C. Its temperature T follows dT/dt = −k(T − ${a}). After ${t1} minutes it’s ${T1} °C. How long after the start does it reach ${T2} °C? Give your answer to 3 significant figures.`, a:V(t, '', 'min'), t:[[V(t - t1), `That’s from when it was ${T1} °C. Count from the start.`]], s:[`Separate and integrate: T = ${a} + Ae^(−kt).`, `At the start: A = ${T0} − ${a} = ${T0 - a}`, `At ${t1} minutes: ${T1 - a} = ${T0 - a}e^(−${t1}k), so k = ${sf(k, 4)}`, `${T2 - a} = ${T0 - a}e^(−${sf(k, 4)}t), so t = ln(${T0 - a}/${T2 - a}) ÷ ${sf(k, 4)} = ${sf(t)} min`]};
   }},
   {id:'de-form', n:'Write the equation from the words', g(R) {
@@ -1130,8 +1132,8 @@ export default {
     return {q:`X ~ N(${m}, ${s}²). Find P(X ${hi ? '>' : '<'} ${N(x)}), to 3 significant figures.`, a:V(v), t:[[V(1 - v), 'That’s the other side. Sketch the curve and shade the bit you want.'], [V(hi ? 1 - phi((x - m) / (s * s)) : phi((x - m) / (s * s))), `The standard deviation is ${s}, not ${s * s}.`]], s:['Use your calculator’s normal CD. A quick sketch shows if it should be more or less than a half.', `z = (${N(x)} − ${m})/${s} = ${sf((x - m) / s)}`, `P(X ${hi ? '>' : '<'} ${N(x)}) = ${sf(v)}`]};
   }},
   {id:'no-between', n:'Between two values', g(R) {
-    const m = R.i(20, 90), s = R.p([2, 4, 5, 6, 8, 10]), a = +(m - R.i(3, 20) / 10 * s).toFixed(1), b = +(m + R.i(3, 20) / 10 * s).toFixed(1), v = phi((b - m) / s) - phi((a - m) / s), n = R.i(5, 40) * 10;
-    if (R.b()) return {q:`X ~ N(${m}, ${s}²). Find P(${N(a)} < X < ${N(b)}), to 3 significant figures.`, a:V(v), t:[[V(1 - v), 'That’s outside those values. You want the middle.']], s:['Use normal CD with both values, or take one probability from the other.', `P(X < ${N(b)}) = ${dp(phi((b - m) / s), 4)} and P(X < ${N(a)}) = ${dp(phi((a - m) / s), 4)}`, `Difference = ${sf(v)}`]};
+    const m = R.i(20, 90), s = R.p([2, 4, 5, 6, 8, 10]), a = +(m - R.i(3, 20) / 10 * s).toFixed(1), b = +(m + R.i(3, 20) / 10 * s).toFixed(1), pb = rd(phi((b - m) / s), 4), pa = rd(phi((a - m) / s), 4), v = rd(pb - pa, 4), n = R.i(5, 40) * 10;
+    if (R.b()) return {q:`X ~ N(${m}, ${s}²). Find P(${N(a)} < X < ${N(b)}), to 3 significant figures.`, a:V(v), t:[[V(1 - v), 'That’s outside those values. You want the middle.']], s:['Use normal CD with both values, or take one probability from the other.', `P(X < ${N(b)}) = ${dp(pb, 4)} and P(X < ${N(a)}) = ${dp(pa, 4)}`, `Difference = ${dp(pb, 4)} − ${dp(pa, 4)} = ${sf(v)}`]};
     return {q:`The masses of ${n} apples are normally distributed with mean ${m + 60} g and standard deviation ${s} g. About how many have a mass between ${N(a + 60)} g and ${N(b + 60)} g? Give your answer to the nearest whole number.`, a:V(n * v, '', '', {dp:0}), s:['Find the probability for one apple, then multiply by how many there are.', `P(${N(a + 60)} < X < ${N(b + 60)}) = ${dp(v, 4)}`, `${n} × ${dp(v, 4)} = ${dp(n * v, 1)}, so about ${dp(n * v, 0)}`]};
   }},
   {id:'no-inverse', n:'Work back to a value', g(R) {
@@ -1139,7 +1141,7 @@ export default {
     return {q:`X ~ N(${m}, ${s}²). Find the value of a for which P(X ${hi ? '>' : '<'} a) = ${N(p)}, to 3 significant figures.`, a:V(x, 'a ='), t:[[V(2 * m - x), 'That’s the other side of the mean. Check which way the inequality goes.']], s:[hi ? `Your calculator works with the area to the left, which is 1 − ${N(p)} = ${N(1 - p)}.` : 'Use your calculator’s inverse normal, with the area to the left.', `z = ${dp(inv(hi ? 1 - p : p), 4)}`, `a = ${m} ${sgn(inv(hi ? 1 - p : p))} ${dp(Math.abs(inv(hi ? 1 - p : p)), 4)} × ${s} = ${sf(x)}`]};
   }},
   {id:'no-find', n:'Find the mean or standard deviation', g(R) {
-    const m = R.i(20, 90), s = R.d(2, 9), p = R.p([.02, .05, .1, .15, .2, .25]), hi = R.b(), z = inv(hi ? 1 - p : p), x = +(m + z * s).toFixed(1), S1 = (x - m) / z, M1 = x - z * s;
+    const m = R.i(20, 90), s = R.d(2, 9), p = R.p([.02, .05, .1, .15, .2, .25]), hi = R.b(), z = inv(hi ? 1 - p : p), x = +(m + z * s).toFixed(1), z4 = rd(z, 4), S1 = (x - m) / z4, M1 = x - z4 * s;
     if (R.b()) return {q:`X ~ N(${m}, σ²) and P(X ${hi ? '>' : '<'} ${N(x)}) = ${N(p)}. Find σ, to 3 significant figures.`, a:V(S1, 'σ ='), s:['Turn the probability into a z value, then use z = (x − μ)/σ.', `z = ${dp(z, 4)}`, `${dp(z, 4)} = (${N(x)} − ${m})/σ`, `σ = ${N(x - m)} ÷ ${z < 0 ? `(${dp(z, 4)})` : dp(z, 4)} = ${sf(S1)}`]};
     return {q:`X ~ N(μ, ${N(s)}²) and P(X ${hi ? '>' : '<'} ${N(x)}) = ${N(p)}. Find μ, to 3 significant figures.`, a:V(M1, 'μ ='), t:[[V(x + z * s), 'Check the sign: is the mean above or below that value?']], s:['Turn the probability into a z value, then use z = (x − μ)/σ.', `z = ${dp(z, 4)}`, `${dp(z, 4)} = (${N(x)} − μ)/${N(s)}`, `μ = ${N(x)} ${z < 0 ? '+' : '−'} ${dp(Math.abs(z), 4)} × ${N(s)} = ${sf(M1)}`]};
   }},
@@ -1191,12 +1193,12 @@ export default {
     return {q:`A force of ${F} N acts at ${t}° above the horizontal. Find its horizontal and vertical parts, to 3 significant figures.`, a:[V(a, 'Horizontal =', 'N'), V(b, 'Vertical =', 'N')], t:[[[b, a], 'They’re the wrong way round: cos goes with the side next to the angle.'], [[F * Math.cos(t), F * Math.sin(t)], 'Check your calculator is in degrees.']], s:['Draw the right-angled triangle with the force as its longest side.', `Horizontal = ${F}cos ${t}° = ${sf(a)} N`, `Vertical = ${F}sin ${t}° = ${sf(b)} N`]};
   }},
   {id:'fs-smooth', n:'Down a smooth slope', g(R) {
-    const t = R.till(() => R.i(12, 50), t => Math.abs(t - 45) > 2), d = R.i(2, 20), a = G * Math.sin(rad(t)), v = Math.sqrt(2 * a * d);
-    return {q:`A block is let go from rest on a smooth slope at ${t}° to the horizontal. Find its acceleration, and its speed after it has slid ${d} m. Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(a, 'a =', 'm s⁻²'), V(v, 'v =', 'm s⁻¹')], t:[[[G * Math.cos(rad(t)), null], 'It’s sin θ down the slope, and cos θ into it.']], s:['Only part of the weight pulls it down the slope: mg sin θ. The mass cancels.', `a = 9.8 sin ${t}° = ${sf(a, 4)} m s⁻²`, `v² = 2 × ${sf(a, 4)} × ${d} = ${sf(v * v, 4)}`, `v = ${sf(v)} m s⁻¹`]};
+    const t = R.till(() => R.i(12, 50), t => Math.abs(t - 45) > 2), d = R.i(2, 20), a = r4(G * Math.sin(rad(t))), v2 = r4(2 * a * d), v = Math.sqrt(v2);
+    return {q:`A block is let go from rest on a smooth slope at ${t}° to the horizontal. Find its acceleration, and its speed after it has slid ${d} m. Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(a, 'a =', 'm s⁻²'), V(v, 'v =', 'm s⁻¹')], t:[[[G * Math.cos(rad(t)), null], 'It’s sin θ down the slope, and cos θ into it.']], s:['Only part of the weight pulls it down the slope: mg sin θ. The mass cancels.', `a = 9.8 sin ${t}° = ${sf(a, 4)} m s⁻²`, `v² = 2 × ${sf(a, 4)} × ${d} = ${sf(v2, 4)}`, `v = √${sf(v2, 4)} = ${sf(v)} m s⁻¹`]};
   }},
   {id:'fs-rough', n:'Down a rough slope', g(R) {
-    const {t, u} = R.till(() => ({t:R.i(20, 55), u:R.i(10, 60) / 100}), o => Math.tan(rad(o.t)) > o.u * 1.25), m = R.i(2, 20), a = G * (Math.sin(rad(t)) - u * Math.cos(rad(t)));
-    return {q:`A block of mass ${m} kg slides down a rough slope at ${t}° to the horizontal. The coefficient of friction is ${N(u)}. Find its acceleration, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(a, '', 'm s⁻²'), t:[[V(G * Math.sin(rad(t))), 'That’s without friction.'], [V(G * (Math.sin(rad(t)) - u)), `The reaction isn’t mg on a slope. It’s mg cos ${t}°.`]], s:['Find the reaction first, then the friction (μR), then use F = ma down the slope.', `R = ${m}g cos ${t}° = ${sf(m * G * Math.cos(rad(t)), 4)} N`, `Friction = ${N(u)} × ${sf(m * G * Math.cos(rad(t)), 4)} = ${sf(u * m * G * Math.cos(rad(t)), 4)} N`, `${m}g sin ${t}° − ${sf(u * m * G * Math.cos(rad(t)), 4)} = ${m}a, so a = ${sf(a)} m s⁻²`]};
+    const {t, u} = R.till(() => ({t:R.i(20, 55), u:R.i(10, 60) / 100}), o => Math.tan(rad(o.t)) > o.u * 1.25), m = R.i(2, 20), R0 = r4(m * G * Math.cos(rad(t))), F = r4(u * R0), a = G * Math.sin(rad(t)) - F / m;
+    return {q:`A block of mass ${m} kg slides down a rough slope at ${t}° to the horizontal. The coefficient of friction is ${N(u)}. Find its acceleration, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(a, '', 'm s⁻²'), t:[[V(G * Math.sin(rad(t))), 'That’s without friction.'], [V(G * (Math.sin(rad(t)) - u)), `The reaction isn’t mg on a slope. It’s mg cos ${t}°.`]], s:['Find the reaction first, then the friction (μR), then use F = ma down the slope.', `R = ${m}g cos ${t}° = ${sf(R0, 4)} N`, `Friction = ${N(u)} × ${sf(R0, 4)} = ${sf(F, 4)} N`, `${m}g sin ${t}° − ${sf(F, 4)} = ${m}a, so a = ${sf(a)} m s⁻²`]};
   }},
   {id:'fs-mu', n:'On the point of slipping', g(R) {
     const t = R.i(10, 40), v = Math.tan(rad(t)), m = R.i(2, 15), P0 = R.i(6, 10 * m > 60 ? 60 : 7 * m), w = P0 / (m * G);
@@ -1204,30 +1206,30 @@ export default {
     return {q:`A box of mass ${m} kg is on a rough horizontal floor. A horizontal push of ${P0} N is just enough to make it start to move. Find the coefficient of friction, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(w, 'μ ='), t:[[V(P0 / m), 'The reaction is the weight, mg, not the mass.']], s:['On the point of moving, friction equals the push and F = μR.', `R = ${m} × 9.8 = ${N(+(m * G).toFixed(2))} N`, `μ = ${P0}/${N(+(m * G).toFixed(2))} = ${sf(w)}`]};
   }},
   {id:'fs-pull', n:'Pulled by a rope at an angle', g(R) {
-    const o = R.till(() => { const m = R.i(4, 30), t = R.i(15, 40), P0 = R.i(20, 150), u = R.i(10, 50) / 100, N0 = m * G - P0 * Math.sin(rad(t)), a = (P0 * Math.cos(rad(t)) - u * N0) / m; return {m, t, P0, u, N0, a}; }, o => o.N0 > 10 && o.a > .3 && o.a < 8);
-    return {q:`A crate of mass ${o.m} kg is pulled along a rough horizontal floor by a rope at ${o.t}° above the horizontal. The tension is ${o.P0} N and the coefficient of friction is ${N(o.u)}. Find its acceleration, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(o.a, '', 'm s⁻²'), t:[[V((o.P0 * Math.cos(rad(o.t)) - o.u * o.m * G) / o.m), 'The rope lifts it a little as well, so the reaction is less than the weight.']], s:['The rope pulls upwards as well as forwards, so find the reaction first.', `R + ${o.P0}sin ${o.t}° = ${o.m}g, so R = ${sf(o.N0, 4)} N`, `Friction = ${N(o.u)} × ${sf(o.N0, 4)} = ${sf(o.u * o.N0, 4)} N`, `${o.P0}cos ${o.t}° − ${sf(o.u * o.N0, 4)} = ${o.m}a, so a = ${sf(o.a)} m s⁻²`]};
+    const o = R.till(() => { const m = R.i(4, 30), t = R.i(15, 40), P0 = R.i(20, 150), u = R.i(10, 50) / 100, N0 = r4(m * G - P0 * Math.sin(rad(t))), F = r4(u * N0), a = (P0 * Math.cos(rad(t)) - F) / m; return {m, t, P0, u, N0, F, a}; }, o => o.N0 > 10 && o.a > .3 && o.a < 8);
+    return {q:`A crate of mass ${o.m} kg is pulled along a rough horizontal floor by a rope at ${o.t}° above the horizontal. The tension is ${o.P0} N and the coefficient of friction is ${N(o.u)}. Find its acceleration, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(o.a, '', 'm s⁻²'), t:[[V((o.P0 * Math.cos(rad(o.t)) - o.u * o.m * G) / o.m), 'The rope lifts it a little as well, so the reaction is less than the weight.']], s:['The rope pulls upwards as well as forwards, so find the reaction first.', `R + ${o.P0}sin ${o.t}° = ${o.m}g, so R = ${sf(o.N0, 4)} N`, `Friction = ${N(o.u)} × ${sf(o.N0, 4)} = ${sf(o.F, 4)} N`, `${o.P0}cos ${o.t}° − ${sf(o.F, 4)} = ${o.m}a, so a = ${sf(o.a)} m s⁻²`]};
   }},
   {id:'fs-up', n:'Sliding up a rough slope', g(R) {
-    const t = R.i(12, 40), u = R.i(10, 50) / 100, v = R.i(4, 16), a = G * (Math.sin(rad(t)) + u * Math.cos(rad(t))), d = v * v / (2 * a);
+    const t = R.i(12, 40), u = R.i(10, 50) / 100, v = R.i(4, 16), a = r4(G * (Math.sin(rad(t)) + u * Math.cos(rad(t)))), d = v * v / (2 * a);
     return {q:`A block is pushed off up a rough slope at ${v} m s⁻¹. The slope is at ${t}° to the horizontal and the coefficient of friction is ${N(u)}. How far up does it go before it stops? Take g = 9.8 m s⁻² and give your answer to 3 significant figures.`, a:V(d, '', 'm'), t:[[V(v * v / (2 * G * Math.sin(rad(t)))), 'That’s without friction.'], ...(Math.tan(rad(t)) > u * 1.05 ? [[V(v * v / (2 * G * (Math.sin(rad(t)) - u * Math.cos(rad(t))))), 'It’s moving up, so friction acts down the slope as well.']] : [])], s:['It’s moving up, so the weight’s pull and the friction both act down the slope.', `Slowing down at g(sin ${t}° + ${N(u)}cos ${t}°) = ${sf(a, 4)} m s⁻²`, `0 = ${v}² − 2 × ${sf(a, 4)} × s`, `s = ${sf(d)} m`]};
   }},
 ],
 
 'ma-projectiles':[
   {id:'pj-height', n:'Greatest height', g(R) {
-    const u = R.i(8, 45), t = R.i(20, 75), v = u * Math.sin(rad(t)), h = v * v / 19.6;
+    const u = R.i(8, 45), t = R.i(20, 75), v = r4(u * Math.sin(rad(t))), h = v * v / 19.6;
     return {q:`A ball is kicked from the ground at ${u} m s⁻¹, at ${t}° above the horizontal. Find its greatest height, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(h, '', 'm'), t:[[V(u * u / 19.6), 'Only the vertical part of the velocity takes it up.'], [V((u * Math.cos(rad(t))) ** 2 / 19.6), 'Use sin for the vertical part.']], s:['Use only the vertical part of its velocity. At the top, that part is zero.', `Vertical: ${u}sin ${t}° = ${sf(v, 4)} m s⁻¹`, `0 = ${sf(v, 4)}² − 2 × 9.8 × h`, `h = ${sf(h)} m`]};
   }},
   {id:'pj-range', n:'Time and range', g(R) {
-    const u = R.i(8, 45), t = R.i(20, 70), T = 2 * u * Math.sin(rad(t)) / G, r = u * Math.cos(rad(t)) * T;
-    return {q:`A ball is hit from the ground at ${u} m s⁻¹, at ${t}° above the horizontal. How long is it in the air, and how far away does it land? Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(T, 'Time =', 's'), V(r, 'Range =', 'm')], t:[[[T / 2, null], 'That’s the time to the top. It comes down again as well.']], s:['Use the vertical motion to find the time, then the horizontal motion to find how far.', `Vertically: 0 = ${sf(u * Math.sin(rad(t)), 4)}t − 4.9t², so t = ${sf(T, 4)} s`, `Horizontally: ${u}cos ${t}° × ${sf(T, 4)} = ${sf(r)} m`]};
+    const u = R.i(8, 45), t = R.i(20, 70), up_ = r4(u * Math.sin(rad(t))), T = r4(up_ / 4.9), r = u * Math.cos(rad(t)) * T;
+    return {q:`A ball is hit from the ground at ${u} m s⁻¹, at ${t}° above the horizontal. How long is it in the air, and how far away does it land? Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(T, 'Time =', 's'), V(r, 'Range =', 'm')], t:[[[T / 2, null], 'That’s the time to the top. It comes down again as well.']], s:['Use the vertical motion to find the time, then the horizontal motion to find how far.', `Vertically: 0 = ${sf(up_, 4)}t − 4.9t², so t = ${sf(T, 4)} s`, `Horizontally: ${u}cos ${t}° × ${sf(T, 4)} = ${sf(r)} m`]};
   }},
   {id:'pj-cliff', n:'Thrown sideways off a cliff', g(R) {
-    const u = R.i(5, 35), h = R.i(5, 90), T = Math.sqrt(h / 4.9), r = u * T;
+    const u = R.i(5, 35), h = R.i(5, 90), T = r4(Math.sqrt(h / 4.9)), r = u * T;
     return {q:`A stone is thrown horizontally at ${u} m s⁻¹ from a cliff ${h} m above the sea. How long does it take to hit the water, and how far out does it land? Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(T, 'Time =', 's'), V(r, 'Distance =', 'm')], t:[[[h / u, null], 'The time depends on how far it falls, not on how fast it was thrown sideways.']], s:['It starts with no vertical velocity, so falling is the same as being dropped.', `${h} = ½ × 9.8 × t², so t = ${sf(T, 4)} s`, `Distance = ${u} × ${sf(T, 4)} = ${sf(r)} m`]};
   }},
   {id:'pj-speed', n:'Speed and direction part way', g(R) {
-    const u = R.i(12, 40), t = R.i(25, 65), s = R.i(5, 30) / 10, h = u * Math.cos(rad(t)), v = u * Math.sin(rad(t)) - G * s, w = Math.hypot(h, v), y = u * Math.sin(rad(t)) * s - 4.9 * s * s, an = deg(Math.atan2(Math.abs(v), h)); if (y < .5 || Math.abs(v) < .4) return this.g(R);
+    const u = R.i(12, 40), t = R.i(25, 65), s = R.i(5, 30) / 10, h = r4(u * Math.cos(rad(t))), v = r4(u * Math.sin(rad(t)) - G * s), w = Math.hypot(h, v), y = u * Math.sin(rad(t)) * s - 4.9 * s * s, an = deg(Math.atan2(Math.abs(v), h)); if (y < .5 || Math.abs(v) < .4) return this.g(R);
     return {q:`A ball is thrown from the ground at ${u} m s⁻¹, at ${t}° above the horizontal. Find its speed after ${N(s)} s, and the angle its path makes with the horizontal then. Take g = 9.8 m s⁻² and give both to 3 significant figures.`, a:[V(w, 'Speed =', 'm s⁻¹'), V(an, 'Angle =', '°')], t:[[[Math.abs(v), null], 'That’s only the vertical part. Put it together with the horizontal part.']], s:['The horizontal part stays the same. The vertical part changes by 9.8 every second.', `Horizontal: ${u}cos ${t}° = ${sf(h, 4)} m s⁻¹`, `Vertical: ${u}sin ${t}° − 9.8 × ${N(s)} = ${sf(v, 4)} m s⁻¹, so it’s going ${v > 0 ? 'up' : 'down'}`, `Speed = √(${sf(h, 4)}² + ${sf(Math.abs(v), 4)}²) = ${sf(w)} m s⁻¹`, `tan θ = ${sf(Math.abs(v), 4)}/${sf(h, 4)}, so θ = ${sf(an)}°`]};
   }},
 ],
@@ -1246,7 +1248,7 @@ export default {
     return {q:`A particle of mass ${m} kg hangs from two light strings. One makes ${a}° with the horizontal and the other makes ${b}°. Find the tension in each, to 3 significant figures. Take g = 9.8 m s⁻².`, a:[V(T1, `The ${a}° one:`, 'N'), V(T2, `The ${b}° one:`, 'N')], t:[[[T2, T1], 'They’re the wrong way round.']], s:['Call the tensions S and T. Balance the forces across, then up.', `Across: S cos ${a}° = T cos ${b}°`, `Up: S sin ${a}° + T sin ${b}° = ${m}g`, `Put one into the other: S = ${sf(T1)} N and T = ${sf(T2)} N`]};
   }},
   {id:'la-ladder', n:'Ladder against a wall', g(R) {
-    const m = R.i(10, 30), t = R.i(50, 75), l = R.i(3, 8), S0 = m * G / (2 * Math.tan(rad(t))), u = S0 / (m * G);
+    const m = R.i(10, 30), t = R.i(50, 75), l = R.i(3, 8), S0 = r4(m * G / (2 * Math.tan(rad(t)))), u = S0 / (m * G);
     if (R.b()) return {q:`A uniform ladder of mass ${m} kg and length ${l} m leans on a smooth wall, at ${t}° to rough horizontal ground. It’s about to slip. Find the force from the wall and the coefficient of friction, to 3 significant figures. Take g = 9.8 m s⁻².`, a:[V(S0, 'Wall:', 'N'), V(u, 'μ =')], t:[[[2 * S0, null], 'The weight acts at the middle of the ladder, so it’s half as far along.']], s:['Take moments about the foot of the ladder, so only the weight and the wall’s force count.', `S × ${l}sin ${t}° = ${m}g × ${N(l / 2)}cos ${t}°`, `S = ${sf(S0, 4)} N`, `Friction balances S and the reaction from the ground is ${m}g, so μ = ${sf(S0, 4)}/${N(+(m * G).toFixed(2))} = ${sf(u)}`]};
     const M = R.i(50, 90), x = R.i(1, l - 1), S1 = (m * l / 2 + M * x) * G * Math.cos(rad(t)) / (l * Math.sin(rad(t))); return {q:`A uniform ladder of mass ${m} kg and length ${l} m leans on a smooth wall, at ${t}° to rough horizontal ground. A person of mass ${M} kg stands ${x} m up the ladder from its foot. Find the friction at the ground, to 3 significant figures. Take g = 9.8 m s⁻².`, a:V(S1, '', 'N'), t:[[V(S0), 'Don’t forget the person’s weight in the moments.']], s:['The friction is the same size as the force S from the wall. Take moments about the foot to find it.', `S × ${l}sin ${t}° = ${m}g × ${N(l / 2)}cos ${t}° + ${M}g × ${times(x, `cos ${t}°`)}`, `S = ${sf(S1)} N, so the friction is ${sf(S1)} N`]};
   }},

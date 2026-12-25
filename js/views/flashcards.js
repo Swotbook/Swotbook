@@ -7,7 +7,7 @@ import { $, esc, draw, centre } from '../util.js';
 import { SUBJ, KEYS, topicRef, topicGroups, ownDecks } from '../course.js';
 import { CATALOGUE } from '../boards.js';
 import { S, putPrefs, refresh, topicLabel } from '../store.js';
-import { allCards, deckCards, queueSize, learned, hardest, short, cardMins } from '../srs.js';
+import { allCards, deckCards, queueSize, learned, hardest, short, cardMins, yourCard } from '../srs.js';
 import { go, onEnter, setOver } from '../router.js';
 import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
@@ -165,7 +165,7 @@ const cardList = (cs, foot = where) => `<ul class="fc-list">${cs.map(c => `<li><
 
 /* your trickiest cards, or the ones you added to ready-made decks */
 function renderList() {
-  const hard = list === 'hard', cs = hard ? hardest() : added().map(c => ({...c, id:'c:' + c.id, k:topicRef(c.topic).k})), l = c => S.srs[c.id].l;
+  const hard = list === 'hard', cs = hard ? hardest() : added().map(c => ({...yourCard(c), topic:c.topic, k:topicRef(c.topic).k})), l = c => S.srs[c.id].l;
   if (!cs.length) { list = ''; return renderCards(); }
   $('fcList').innerHTML = `<button type="button" class="ghost x dk-back" id="liBack"><span aria-hidden="true">←</span> Flashcards</button>
     <div class="secthead"><h2 id="liTitle" tabindex="-1">${hard ? 'Trickiest cards' : 'Cards you added'}</h2>${hard ? `<button type="button" id="fcHardGo">${cs.length > 20 ? 'Study the top 20' : `Study ${cs.length === 1 ? 'it' : `all ${cs.length}`}`}</button>` : ''}</div>

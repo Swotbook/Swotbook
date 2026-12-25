@@ -19,7 +19,8 @@ import { xpNow, gain, notice } from '../xp.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
-import { show, lines, passage, typed } from '../maths.js';
+import { show, lines, passage } from '../maths.js';
+import { typed } from '../typed.js';
 import { common } from '../local.js';
 
 /* X: the open question. state: intro → write → mark → done, or look: an attempt you've marked before (X.look), and with list,
@@ -132,7 +133,7 @@ export function markSheet(o, p, note) {
           ${o.whole || (text && !o.read && !o.paper) ? '' : photos(o, p)}</section>
         <section><h4>Mark scheme</h4>
           ${claude ? aiRow(o, p) : ''}
-          <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.paper ? 'Tick each point you made.' : text ? 'Ticked points are where your wording seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
+          <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.paper ? 'Tick each point you made.' : text ? 'Ticked points are where your answer seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
           <ul class="ms" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
           ${lv ? levels(o, p) : ''}
           ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}

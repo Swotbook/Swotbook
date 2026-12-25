@@ -4,13 +4,21 @@ import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks, nextYea
 import { S } from './store.js';
 import { testedOn } from './prep.js';
 import { read, write } from './local.js';
+import { keyed } from './typed.js';
 
+/* a card you made, ready to study. Its words are set the way the exam prints them, so H2SO4 is H₂SO₄. src is the card just as you typed it */
+const neat = new WeakMap();
+export function yourCard(c, k = topicRef(c.topic)?.k) {
+  const was = [k, c.q, c.a, ...(c.w || [])].join('\n'); let n = neat.get(c);
+  if (n?.was !== was) neat.set(c, n = {was, q:keyed(c.q, k), a:keyed(c.a, k), w:c.w?.map(x => keyed(x, k))});
+  return {id:'c:' + c.id, q:n.q, a:n.a, w:n.w, mine:c.id, src:c};
+}
 /* the cards you made, by topic: worked out again only when some have been added or deleted */
 let by = {}, byRef = null, byN = -1;
-function yours(id) {
+function yours(id, k) {
   if (S.my !== byRef || S.my.length !== byN) { by = {}; byRef = S.my; byN = S.my.length; for (const c of S.my) (by[c.topic] ||= []).push(c); }
   const L = by[id] || [], f = !!L.length && !!S.decks.find(d => d.id === id)?.f;
-  return L.map(c => ({id:'c:' + c.id, q:c.q, a:c.a, w:c.w, mine:c.id, f}));
+  return L.map(c => ({...yourCard(c, k), f}));
 }
 /* all cards for a topic: built-in cards (for the chosen option, if any) plus your own. A deck you made has only yours */
 export function deck(id) {
@@ -24,7 +32,7 @@ export function deck(id) {
     const V = pick(L.v);
     if (V) { spec = V.s || ''; cards = V.c.map((c, i) => ({id:'b:' + id + ':' + slug(variant) + ':' + i, q:c[0], a:c[1]})); }
   } else cards = (L.c || []).map((c, i) => ({id:'b:' + id + ':' + i, q:c[0], a:c[1]}));
-  cards = cards.concat(yours(id));
+  cards = cards.concat(yours(id, r.k));
   return {spec, cards:cards.map(c => ({...c, topic:id, k:r.k})), variant, choices, r};
 }
 /* the topics where schools choose one of several options: [{id, k, t, key, choices, v: yours}] */

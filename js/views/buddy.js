@@ -18,7 +18,7 @@
    toasts then come back. What Pip has said today is kept on this device only (localStorage 'swotbook-buddy'). */
 import { $, esc, dayDiff, T0, iso, addDays, today, parseISO } from '../util.js';
 import { S, putPrefs, topicLabel, refresh } from '../store.js';
-import { SUBJ, KEYS, topicRef, myTopics } from '../course.js';
+import { SUBJ, KEYS, topicRef, myTopics, notYet } from '../course.js';
 import { go, onEnter } from '../router.js';
 import { nextExam } from '../derive.js';
 import { reduced } from '../motion.js';
@@ -31,7 +31,7 @@ import { missed } from './timetable.js';
 import { items, upLabel, long } from './dayplan.js';
 import { openCalendar } from './calendar.js';
 import { openPrep } from './prep.js';
-import { ahead, known } from '../prep.js';
+import { ahead, asks, known } from '../prep.js';
 import { hasAim, thisWeek, toGo, mondayOf } from '../journey.js';
 import { upcoming, evName } from '../events.js';
 import { makePip, OUTFITS, PETS, STAGES, FOOT, portrait, paintPortraits } from '../pip.js';
@@ -436,9 +436,6 @@ function nextView(mine, i) {
 }
 
 /* ---------- How am I doing? Facts from your own data, the most telling first ---------- */
-/* the topics that come up on an exam: its paper's, or in Maths every part that's on that paper */
-const paperNo = p => +/\d+/.exec(p)?.[0] || 0;
-const paperIds = e => { const n = paperNo(e.p); return n ? [...new Set(SUBJ[e.k].papers.filter(g => g.on ? g.on.includes(n) : paperNo(g.p) === n).flatMap(g => g.ids))] : []; };
 const canReview = id => deck(id).cards.some(c => isDue(c) || isNew(c));
 const reviseTopic = id => [`Revise ${topicLabel(id)}`, () => { if (canReview(id)) startSession('t:' + id, 'today'); else { startFocus(topicRef(id)?.k || KEYS[0], id, focusMins()); go('today'); } }];
 function insights() {
@@ -481,7 +478,7 @@ function insights() {
   /* the next exam, and what's still red on it */
   const nx = nextExam();
   if (nx) {
-    const dn = dayDiff(nx.d), ids = paperIds(nx), red = ids.filter(id => S.conf[id] === 1), unr = ids.filter(id => !S.conf[id]);
+    const dn = dayDiff(nx.d), ids = asks(nx).filter(id => !notYet(id)), red = ids.filter(id => S.conf[id] === 1), unr = ids.filter(id => !S.conf[id]);
     const tail = !ids.length ? '' : red.length ? ` <b>${plural(red.length, 'topic')}</b> on it ${red.length === 1 ? 'is' : 'are'} still red${red.length <= 2 ? `: ${red.map(id => esc(topicLabel(id))).join(' and ')}` : ''}.`
       : unr.length ? ` You haven’t rated <b>${plural(unr.length, 'topic')}</b> on it yet.` : ' None of its topics are red.';
     out.push({score:dn <= 30 ? 72 : 46, mood:dn <= 14 ? 'wow' : undefined, html:`<b>${name(nx.k)} ${esc(nx.p.split(':')[0])}</b> is ${when(dn)}.${tail}`,

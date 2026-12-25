@@ -38,15 +38,28 @@ export const low = n => String(n).replace(/\d/g, c => LOW[c]);
 export const N = (v, dp = 6) => minus(String(+(+v).toFixed(dp)));
 /* a number with a comma in the thousands, for people, money and masses */
 export const big = v => minus((+v).toLocaleString('en-GB', {maximumFractionDigits:4}));
+/* a computer keeps 50.05 as 50.04999…, so exact halves need a tiny push to round away from zero, the way you'd do it by hand */
+const push = v => v * (1 + 1e-12);
 /* to n significant figures, keeping the noughts on the end: 0.0520 */
 export const sf = (v, n = 3) => {
-  if (!v) return '0'; const e = Math.floor(Math.log10(Math.abs(+(+v).toPrecision(n)))), s = (+(+v).toPrecision(n)).toFixed(Math.max(0, n - 1 - e)); return minus(s);
+  if (!v) return '0'; const r = +push(v).toPrecision(n); return minus(r.toFixed(Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(r))))));
 };
-export const dp = (v, n) => minus((+v).toFixed(n));
+export const dp = (v, n) => minus(push(v).toFixed(n));
 /* 3.21 × 10⁻⁴ */
-export const sci = (v, n = 3) => { if (!v) return '0'; let [m, e] = (+v).toExponential(n - 1).split('e'); return `${minus(m)} × 10${up(+e)}`; };
+export const sci = (v, n = 3) => { if (!v) return '0'; const [m, e] = push(v).toExponential(n - 1).split('e'); return `${minus(m)} × 10${up(+e)}`; };
+/* a number halfway through the working, to four figures: r4 to carry on with, and sci4 or eng4 as it's printed (fewer if that's all
+   of it). Carrying on from the number on the page means each line follows from the one above. exactly(f) runs f with every figure
+   kept: js/practice.js uses it to pick numbers that come to the same answer either way */
+let every = false;
+export const exactly = f => { every = true; try { return f(); } finally { every = false; } };
+const four = v => +push(v).toPrecision(4);
+export const r4 = (v, n = 4) => every ? v : +push(v).toPrecision(n);
+/* the same to so many decimal places, for an angle, a probability or a z value */
+export const rd = (v, n) => every ? v : +push(v).toFixed(n);
+export const sci4 = v => sci(v, four(v) === +push(v).toPrecision(3) ? 3 : 4);
 /* the tidier of the two: 0.0321 and 4 500 as they are, 3.21 × 10⁻⁴ and 4.50 × 10⁷ in standard form */
 export const eng = (v, n = 3) => { const a = Math.abs(v); return !v || (a >= .001 && a < 1e5) ? sf(v, n) : sci(v, n); };
+export const eng4 = v => { const a = Math.abs(v); return !v || (a >= .001 && a < 1e5) ? N(four(v)) : sci4(v); };
 /* a/b in its lowest terms: "3/4", "−3/4", "2" */
 export const fr = (a, b = 1) => { if (b < 0) { a = -a; b = -b; } const g = gcd(a, b) || 1; a /= g; b /= g; return b === 1 ? N(a) : `${N(a)}/${N(b)}`; };
 /* a√b, tidied: "√3", "−2√5", "6" (when b is 1) */
@@ -75,8 +88,8 @@ export const br = (r, x = 'x') => r ? `(${x}${plus(-r)})` : x;
 export const ij = (a, b, c) => { let o = ''; for (const [v, s] of [[a, 'i'], [b, 'j'], [c, 'k']]) if (v) o += !o ? times(v, s) : plus(v, s); return o || '0'; };
 /* "a, b and c" */
 export const and = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
-/* "A 8 Ω" reads as "An 8 Ω", and so do 11 and 18 */
-export const an = s => s.replace(/(^|[^\d] )([Aa]) (?=8|1[18](?!\d))/g, '$1$2n ');
+/* "A 8 Ω" reads as "An 8 Ω", and so do 11 and 18. The names are listed because a sum is full of things called A ("A is 3 m² …") */
+export const an = s => s.replace(/(^|[^\d] )([Aa]) (?=8|1[18](?!\d)|(?:aluminium|oxygen|iron|iodine|argon|americium)\b)/g, '$1$2n ');
 /* degrees and back */
 export const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 

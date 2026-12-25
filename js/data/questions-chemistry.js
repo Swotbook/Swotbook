@@ -81,7 +81,7 @@ export default {
     ["1", "Incomplete combustion, or ethanol evaporating from the wick", /incomplete|evaporat/]],
    model:"(a) q = 50.0 × 4.18 × 23.5 = 4910 J = 4.91 kJ\nn = 0.46 ÷ 46.0 = 0.0100 mol\nΔH = −4.91 ÷ 0.0100 = −491 kJ mol⁻¹\n(b) Heat is lost to the surroundings rather than to the water, and combustion is incomplete (some soot and CO form). Some ethanol may also evaporate.",
    tip:"Use the mass of the water in q = mcΔT, not the mass of fuel, and remember the minus sign."},
-  {m:3, q:"Use the mean bond enthalpies to calculate ΔH for CH₄ + 2O₂ → CO₂ + 2H₂O (all gases).", d:"Mean bond enthalpies / kJ mol⁻¹: C–H 413    O=O 498    C=O 805    O–H 464", ms:[
+  {m:3, q:"Use the mean bond enthalpies to calculate ΔH for CH₄ + 2O₂ → CO₂ + 2H₂O (all gases).", d:"Mean bond enthalpies / kJ mol⁻¹:\nC–H 413    O=O 498    C=O 805    O–H 464", ms:[
     ["1", "Bonds broken: 4 × 413 + 2 × 498 = 2648", /2648/],
     ["1", "Bonds made: 2 × 805 + 4 × 464 = 3466", /3466/],
     ["1", "ΔH = 2648 − 3466 = −818 kJ mol⁻¹", /-818/]],
@@ -138,7 +138,7 @@ export default {
    tip:"The electrons must cancel completely: none should appear in the overall equation."}],
 
  "ch-thermodynamics":[
-  {m:3, q:"Use the data to calculate the enthalpy of lattice formation of sodium chloride.", d:"kJ mol⁻¹: ΔfH NaCl −411    ΔatH Na +107    1st IE Na +496    ΔatH Cl +122    1st EA Cl −349", ms:[
+  {m:3, q:"Use the data to calculate the enthalpy of lattice formation of sodium chloride.", d:"Enthalpy changes / kJ mol⁻¹:\nΔfH NaCl −411    ΔatH Na +107    1st IE Na +496    ΔatH Cl +122    1st EA Cl −349", ms:[
     ["1", "Sum of the steps from the elements to the gaseous ions: 107 + 496 + 122 − 349 = +376", /376/],
     ["1", "Lattice formation = ΔfH − (sum of steps)", /-411-|411\+376|-411 ?- ?376/],
     ["1", "−787 kJ mol⁻¹", /-787/]],
@@ -554,7 +554,7 @@ export default {
     ["1", "(a) n(NaOH) = 2 × 2.14 × 10⁻³ = 4.28 × 10⁻³ mol", /4\.28\d*(\*10\^|e)-3|0\.00428/],
     ["1", "(a) Concentration = 4.28 × 10⁻³ ÷ 0.0250 = 0.171 mol dm⁻³", /0\.171/],
     ["1", "(b) 0.1712 × 40.0 = 6.85 g dm⁻³", /6\.8[45]/]],
-   model:"(a) n(H₂SO₄) = 0.100 × 0.02140 = 2.14 × 10⁻³ mol\nn(NaOH) = 2 × 2.14 × 10⁻³ = 4.28 × 10⁻³ mol\nConcentration = 4.28 × 10⁻³ ÷ 0.0250 = 0.171 mol dm⁻³\n(b) Mr of NaOH = 40.0, so the concentration is 0.1712 × 40.0 = 6.85 g dm⁻³",
+   model:"(a) n(H₂SO₄) = 0.100 × 0.02140 = 2.14 × 10⁻³ mol\nn(NaOH) = 2 × 2.14 × 10⁻³ = 4.28 × 10⁻³ mol\nConcentration = 4.28 × 10⁻³ ÷ 0.0250 = 0.1712 mol dm⁻³, which rounds to 0.171 mol dm⁻³\n(b) Mr of NaOH = 40.0, so the concentration is 0.1712 × 40.0 = 6.85 g dm⁻³",
    tip:"One mole of H₂SO₄ reacts with two moles of NaOH: look at the equation before you use the moles. Keep the unrounded number for part (b)."},
   {m:3, q:"MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O\nUse oxidation numbers to show that this is a redox reaction, and identify the oxidising agent.", ms:[
     ["1", "Manganese goes from +4 to +2, so it is reduced", /\+4.{0,30}\+2\b|4 to \+?2/],

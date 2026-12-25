@@ -8,6 +8,13 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 /* keeps a few words together on one line: "5 marks", "about 7 min" */
 export const nb = s => String(s).replace(/ /g, '\u00a0');
 export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* words as you'd type them, for searching and comparing: H₂SO₄ is h2so4, x² and x^2 are x2, θ is theta */
+const GREEK = {θ:'theta', λ:'lambda', μ:'mu', ω:'omega', π:'pi', σ:'sigma', ρ:'rho', φ:'phi', ε:'epsilon', Δ:'delta', δ:'delta', α:'alpha', β:'beta', γ:'gamma', ν:'nu', τ:'tau', Σ:'sum', Φ:'flux', Ω:'ohm', χ:'chi', η:'eta', Ψ:'psi'}, typing = new Map();
+export function plain(s) {
+  s = String(s ?? ''); let v = typing.get(s); if (v !== undefined) return v;
+  v = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[α-ωΑ-Ω]/g, c => ` ${GREEK[c] || c} `).replace(/[−–]/g, '-').replace(/[⁄÷]/g, '/').replace(/[_^]/g, '').replace(/[’‘]/g, '\'').toLowerCase();
+  if (typing.size > 2e4) typing.clear(); typing.set(s, v); return v;
+}
 const pad = n => String(n).padStart(2, '0');
 export const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 export const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };

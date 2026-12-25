@@ -6,9 +6,10 @@ import { CATALOGUE } from '../boards.js';
 import { S, refresh } from '../store.js';
 import { deckIn, readDeck } from '../share.js';
 import { newDeck, addCards, deleteDeck, addSubject } from '../decks.js';
-import { norm } from '../parsecards.js';
+import { norm, same } from '../parsecards.js';
 import { notice } from '../xp.js';
-import { show, lines } from '../maths.js';
+import { lines } from '../maths.js';
+import { typed, keyed } from '../typed.js';
 import { popUp, popDown, dealtWith } from '../router.js';
 import { openCards } from './flashcards.js';
 import { openPicker } from './welcome.js';
@@ -22,7 +23,7 @@ const subject = () => D.k ? CATALOGUE[D.k].name : D.s;
 /* the subject of yours it belongs in, or '' */
 const place = () => D.k && KEYS.includes(D.k) ? D.k : KEYS.find(k => norm(SUBJ[k].name) === norm(subject())) || '';
 /* you have it already: a deck with the same name and all the same questions */
-const have = () => { const qs = D.cards.map(c => norm(c.q)); return S.decks.find(d => { if (norm(d.n) !== norm(D.n)) return false; const mine = new Set(S.my.filter(c => c.topic === d.id).map(c => norm(c.q))); return qs.every(q => mine.has(q)); }); };
+const have = () => { const qs = D.cards.map(c => same(c.q)); return S.decks.find(d => { if (norm(d.n) !== norm(D.n)) return false; const mine = new Set(S.my.filter(c => c.topic === d.id).map(c => same(c.q))); return qs.every(q => mine.has(q)); }); };
 const clear = () => { if (deckIn(location.hash)) dealtWith(dlg); };
 
 const top = t => `<div class="sh-top"><div class="sh-head"><h2 id="shTitle" tabindex="-1">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
@@ -31,7 +32,7 @@ function body() {
   const s = subject(), at = place(), got = have(), more = D.cards.length - SEE, fresh = !S.prefs.course;
   return `${top('A friend sent you a deck')}
     <div class="shd-n"${at || D.k ? ` style="--c:var(--${esc(at || D.k)})"` : ''}><b>${esc(D.n)}</b><span>${s ? '<i class="sw"></i>' + esc(s) + ' · ' : ''}${plural(D.cards.length, 'card')}</span></div>
-    <ul class="shd-l">${D.cards.slice(0, SEE).map(c => `<li><b>${show(c.q, D.k)}</b><span>${lines(c.a, D.k)}</span></li>`).join('')}</ul>
+    <ul class="shd-l">${D.cards.slice(0, SEE).map(c => `<li><b>${typed(c.q, D.k)}</b><span>${lines(keyed(c.a, D.k), D.k)}</span></li>`).join('')}</ul>
     ${more > 0 ? `<p class="note">and ${plural(more, 'more card')}</p>` : ''}
     ${got ? `<p class="shd-p">You’ve already got this one.</p><div class="row"><button type="button" id="shOpen" data-id="${esc(got.id)}">Open it</button></div>`
     : fresh ? '<p class="shd-p">Swotbook is a free A level revision app. Pick your subjects, which takes a minute, and this deck goes in with your own.</p><div class="row"><button type="button" id="shStart">Get started</button><button type="button" class="ghost" data-x>Not now</button></div>'

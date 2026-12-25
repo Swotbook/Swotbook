@@ -9,7 +9,7 @@
    The boxes are described at the end of js/gen.js. */
 import { topicRef, notYet, HOME } from './course.js';
 import { S } from './store.js';
-import { rng, an } from './gen.js';
+import { rng, an, exactly } from './gen.js';
 import { read, value, parts, figure, tidy } from './calc.js';
 
 const FILES = {ma:() => import('./data/practice-maths.js'), ph:() => import('./data/practice-physics.js'), ch:() => import('./data/practice-chemistry.js'), bi:() => import('./data/practice-biology.js')};
@@ -44,8 +44,24 @@ export function kindsFor(id) {
 }
 export const kindBy = (k, id) => kindsIn(k).get(id);
 
-/* one version of a kind. Its boxes are always a list, and "A 8 Ω" is put right */
-export function make(kind, seed, k) { const q = kind.g(rng(seed), board(k)); return {...q, a:[].concat(q.a), q:an(q.q), s:q.s.map(an), kind:kind.id, name:kind.n, seed, k}; }
+/* a box's own answer, typed in; and what a slip gives, typed into every box (a slip is one box's answer, a list with a number for
+   each box, where null is one that's right, or an expression) */
+const typed = b => b.t === 'p' ? b.v : b.t === 'l' ? b.L.map(x => x.s).join(', ') : b.s + (b.c ? ' + c' : '');
+const typedSlip = (q, w) => typeof w === 'string' ? [w + (q.a[0].c ? ' + c' : '')] : Array.isArray(w) ? q.a.map((b, i) => w[i] == null ? typed(b) : b.t === 'p' ? w[i] : String(+w[i].toPrecision(6))) : [typed(w)];
+/* does a slip come out as the right answer, or too close to tell? You could get it wrong and never find out */
+export const fooled = q => (q.t || []).some(([w]) => mark(q, typedSlip(q, w)).st === 'right');
+/* the answers as they're shown: the same whether you carry four figures through the working, as it's set out, or keep every one? */
+const said = q => JSON.stringify([].concat(q.a).map(typed));
+export const steady = g => said(g()) === said(exactly(g));
+/* one version of a kind, made again with other numbers if it can be fooled or it isn't steady. Its boxes are always a list, and
+   "A 8 Ω" is put right */
+export function make(kind, seed, k) {
+  let q; for (let i = 0; i < 12; i++) {
+    const g = () => kind.g(rng(seed + i * 7919), board(k)); q = g(); q = {...q, a:[].concat(q.a), kind:kind.id, name:kind.n, seed, k};
+    if (!fooled(q) && steady(g)) break;
+  }
+  return {...q, q:an(q.q), s:q.s.map(an)};
+}
 
 /* ---------- choosing ---------- */
 /* how each kind has gone, oldest first: {kind: [{v: 2 right first time, 1 with help, 0 not, d}, …]} */
@@ -94,8 +110,8 @@ export function factor(typed, want) {
   }
   return 0;
 }
-const alike = (u, want) => !!want && flat(u).toLowerCase() === flat(want).toLowerCase();   // kj/mol, ev: typed in a hurry
-const unitLike = u => { const f = flat(u); return f in TIME || UNIT.test(f); };
+export const alike = (u, want) => !!want && flat(u).toLowerCase() === flat(want).toLowerCase();   // kj/mol, ev: typed in a hurry
+export const unitLike = u => { const f = flat(u); return f in TIME || UNIT.test(f); };
 
 /* ---------- reading what's typed ---------- */
 /* "x = 3" is 3, and so is "2x = 6 so x = 3" */
@@ -201,15 +217,16 @@ const NO = {
 const one = (x, b, sci) => { const g = number(x, b, sci), m = g.no === 'what' ? list(x, b, sci) : null; return m?.L?.length > 1 ? {no:'many', L:m.L} : g; };   // two answers where there's one
 const reader = (b, x, sci) => b.t === 'p' ? x == null || x === '' ? {no:'blank'} : {i:+x} : b.t === 'e' ? expression(x, b) : b.t === 'l' ? list(x, b, sci) : one(x, b, sci);
 const judgeBox = (b, g) => b.t === 'p' ? g.i === b.v ? RIGHT : WRONG : b.t === 'e' ? judgeE(b, g) : b.t === 'l' ? judgeL(b, g) : judge(b, g);
-/* the slip that gives this answer, if there is one: the closest, when two come out nearly the same */
+/* the slip that gives this answer, if there is one: the closest, when two come out nearly the same. fits: it's that slip's number to
+   every figure typed */
 function slipOf(q, A, G) {
-  let best = null; const far = (v, w) => Math.abs(v - w) / Math.max(1e-12, Math.abs(w));
+  let best = null; const to = (g, w) => far(g.v, w) < 1e-3 || rounds(g, w), far = (v, w) => Math.abs(v - w) / Math.max(1e-12, Math.abs(w));
   for (const [ans, say] of q.t || []) {
-    let d = null;   // how far off it is, or null if it's not this one
+    let d = null, fits = true;   // d: how far off it is, or null if it's not this one
     if (typeof ans === 'string') { const r = A[0].t === 'e' ? compare(G[0].n, read(ans, {vars:A[0].vars}), A[0].vars) : 0; if (r === 1 || A[0].c && r === 'c') d = 0; }
-    else if (!Array.isArray(ans)) { if (ans.t === 'l' ? G[0].L && judgeL(ans, G[0]).st === 'right' : ans.t === A[0].t && !G[0].no && judgeBox(ans, G[0]).st !== 'wrong') d = ans.t === 'n' ? far(G[0].v, ans.v) : 0; }
-    else if (!G.some(g => g.no) && ans.every((v, i) => v == null || (A[i]?.t === 'p' ? G[i].i === v : A[i]?.t === 'n' && Number.isFinite(v) && judge({...A[i], v, ok:null}, G[i]).st !== 'wrong'))) d = Math.max(0, ...ans.map((v, i) => v == null || A[i].t === 'p' ? 0 : far(G[i].v, v)));
-    if (d !== null && (!best || d < best.d - 1e-9)) best = {d, say};
+    else if (!Array.isArray(ans)) { if (ans.t === 'l' ? G[0].L && judgeL(ans, G[0]).st === 'right' : ans.t === A[0].t && !G[0].no && judgeBox(ans, G[0]).st !== 'wrong') { d = ans.t === 'n' ? far(G[0].v, ans.v) : 0; fits = ans.t !== 'n' || to(G[0], ans.v); } }
+    else if (!G.some(g => g.no) && ans.every((v, i) => v == null || (A[i]?.t === 'p' ? G[i].i === v : A[i]?.t === 'n' && Number.isFinite(v) && judge({...A[i], v, ok:null}, G[i]).st !== 'wrong'))) { d = Math.max(0, ...ans.map((v, i) => v == null || A[i].t === 'p' ? 0 : far(G[i].v, v))); fits = ans.every((v, i) => v == null || A[i].t === 'p' || to(G[i], v)); }
+    if (d !== null && (!best || d < best.d - 1e-9)) best = {d, say, fits};
   }
   return best;
 }
@@ -238,7 +255,7 @@ export function mark(q, X) {
   const fin = q.say?.(G.map(g => g.i ?? g.v)); if (fin) return back('near', fin, first, box);
   const w = J.findIndex(j => j.st === 'wrong'), slip = slipOf(q, A, G);
   if (w < 0) {   // close, but that slip gives it exactly; or some of the answers, for a reason
-    if (slip && J[first].early && slip.d < 1e-3) return back('wrong', slip.say, first, box.map(s => s === 'near' ? 'wrong' : s));
+    if (slip?.fits && A[first].t === 'n' && (J[first].early || slip.d < 1e-3)) return back('wrong', slip.say, first, box.map(s => s === 'near' ? 'wrong' : s));
     return back('near', slip && A[first].t === 'l' ? slip.say : J[first].say, first, box);
   }
   let say = slip?.say || J[w].say || usual(A[w], G[w], sci);

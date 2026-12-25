@@ -11,7 +11,7 @@ import { deckSteps } from './study.js';
 import { quizCards } from './quiz.js';
 import { canMatch } from './match.js';
 import { saveDeck, deleteDeck, deckById, addCards, saveCard, deleteCard, MAX_NAME, MAX_NOTES } from '../decks.js';
-import { parseCards, norm, MAX_Q, MAX_A } from '../parsecards.js';
+import { parseCards, same, MAX_Q, MAX_A } from '../parsecards.js';
 import { deckLink, deckText, phone, copy, send } from '../share.js';
 import { notesHtml, untimed } from '../notes.js';
 import { videoBox } from './video.js';
@@ -106,7 +106,7 @@ function put() {
   const q = $('dkQ'), a = $('dkA'), Q = q.value.trim(), A = a.value.trim();
   if (!Q) { say('Write the question first.'); q.focus(); return; }
   if (!A) { a.focus(); return; }
-  if (deck(P.id).cards.some(c => norm(c.q) === norm(Q) && norm(c.a) === norm(A))) { say('That card’s already in this deck.'); q.select(); return; }
+  if (deck(P.id).cards.some(c => same((c.src || c).q) === same(Q) && same((c.src || c).a) === same(A))) { say('That card’s already in this deck.'); q.select(); return; }
   sug?.abort(); const [c] = addCards(P.id, [{q:Q, a:A}]); if (!c) return;
   P.just.unshift(c.id); q.value = a.value = ''; fit(q); fit(a); q.focus({preventScroll:true}); sfx('tick'); refresh();
   const n = deck(P.id).cards.length; say(`Added. ${plural(n, 'card')} in this deck.`); emit('card-made', {add:1});
@@ -144,7 +144,7 @@ function list(s, own) {
   const cut = own || P.all || s.n < FEW * 1.5 ? L.length : Math.min(L.length, just.length + mine.length + FEW);
   return `<ol class="dk-cards">${L.slice(0, cut).map((c, i) => {
     const st = state(c), mark = c.mine && !own ? ' <em>· yours</em>' : '', q = `<i class="st-${st}" title="${TAG[st]}"></i><b>${show(c.q, c.k)}<span class="sr"> (${TAG[st]})</span></b>`;
-    if (c.mine && c.mine === P.ed) return `<li class="ed"><textarea id="edQ" rows="1" maxlength="${MAX_Q}" aria-label="Question">${esc(c.q)}</textarea><textarea id="edA" rows="1" maxlength="${MAX_A}" aria-label="Answer">${esc(c.a)}</textarea><div class="row"><button type="button" class="x" id="edOk">Done</button><button type="button" class="ghost x" id="edDel">Delete</button></div></li>`;
+    if (c.mine && c.mine === P.ed) return `<li class="ed"><textarea id="edQ" rows="1" maxlength="${MAX_Q}" aria-label="Question">${esc(c.src.q)}</textarea><textarea id="edA" rows="1" maxlength="${MAX_A}" aria-label="Answer">${esc(c.src.a)}</textarea><div class="row"><button type="button" class="x" id="edOk">Done</button><button type="button" class="ghost x" id="edDel">Delete</button></div></li>`;
     if (P.cover) return `<li><details><summary>${q}</summary><span>${lines(short(c), c.k)}${mark}</span></details></li>`;
     return `<li${c.mine ? ` class="own${i === 0 && just.length && c.mine === P.just[0] ? ' in' : ''}" data-own="${esc(c.mine)}"` : ''}>${q}<span>${lines(short(c), c.k)}${mark}</span>${c.mine ? `<button type="button" class="dk-pen" data-edit="${esc(c.mine)}" aria-label="Change this card: ${esc(c.q)}">${PEN}</button>` : ''}</li>`;
   }).join('')}</ol>
@@ -202,7 +202,7 @@ export function initPage(o) {
     else if (b.id === 'dkMake') X.make(id, {});
     else if (b.id === 'dkVid' || b.id === 'ntVid') X.video(id);
     else if (b.id === 'dkAll2' && pasted) {
-      const have = new Set(deck(id).cards.map(c => norm(c.q))), L = addCards(id, pasted.cards.filter(c => !have.has(norm(c.q)))); pasted = null; P.just.unshift(...L.map(c => c.id)); refresh();
+      const have = new Set(deck(id).cards.map(c => same((c.src || c).q))), L = addCards(id, pasted.cards.filter(c => !have.has(same(c.q)))); pasted = null; P.just.unshift(...L.map(c => c.id)); refresh();
       say(L.length ? `Added ${plural(L.length, 'card')}.` : 'Those are all in this deck already.'); $('dkQ').focus(); if (L.length) { sfx('tick'); emit('card-made', {add:L.length}); notice(`Added ${plural(L.length, 'card')}.`, () => { L.forEach(c => deleteCard(c.id)); refresh(); }); }
     }
     else if (b.id === 'dkLook' && pasted) { const x = pasted; pasted = null; X.make(id, {text:x.t, ...(x.cards.length > 1 ? {cards:x.cards} : {})}); }

@@ -4,6 +4,7 @@
    - Q: and A: lines, and a question line ending in "?" with its answer on the lines below.
    A spreadsheet cell with several lines in it stays in one piece.
    Returns {cards:[{q, a}], sep}, where sep says how the lines were split. */
+import { plain } from './util.js';
 
 /* [name, pattern, weight]: the separator that splits the most lines wins; weak ones need to win clearly */
 const SEPS = [
@@ -73,14 +74,17 @@ export function parseCards(text) {
   close();
   const seen = new Set(), cards = [];
   for (const c of out) {
-    const q = c.q.replaceAll(BR, ' ').trim().slice(0, MAX_Q), a = c.a.replaceAll(BR, '\n').trim().slice(0, MAX_A), k = norm(q) + '\n' + norm(a);
+    const q = c.q.replaceAll(BR, ' ').trim().slice(0, MAX_Q), a = c.a.replaceAll(BR, '\n').trim().slice(0, MAX_A), k = same(q) + '\n' + same(a);
     if (q && a && !seen.has(k)) { seen.add(k); cards.push({q, a}); }
   }
   /* a spreadsheet's header row isn't a card */
   if (cards.length > 1 && /^(term|terms|question|questions|front|word|prompt|q)$/.test(norm(cards[0].q)) && /^(definition|definitions|answer|answers|back|meaning|a)\b/.test(norm(cards[0].a))) cards.shift();
   return {cards, sep:qa ? 'Q: and A: lines' : sep?.[0] || (cards.length ? 'questions ending in ?' : '')};
 }
-export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9À-ɏͰ-Ͽ]+/g, ' ').trim();
+/* just the words and numbers, for finding things */
+export const norm = s => plain(s).replace(/[^a-z0-9À-ɏͰ-Ͽ]+/g, ' ').trim();
+/* for telling whether two cards say the same thing. The signs count, as x³ isn't x² and −5 isn't 5, and so does a capital on its own: V isn't v */
+export const same = s => plain(String(s ?? '').replace(/≠/g, '!=').replace(/\b[A-Z]\b/g, '$&$&')).replace(/([a-z])-(?=[a-z]{2})/g, '$1 ').replace(/\.(?!\d)/g, ' ').replace(/[^a-z0-9À-ɏͰ-Ͽ+\-*/=!<>≤≥±√∫∞×·→.%]+/g, ' ').trim();
 
 /* Notes as you wrote them (or as read from a photo), rather than a set of cards: finds what makes a card.
    - lists of "term – meaning" lines, tabbed exports and Q: / A: lines go to parseCards
@@ -152,6 +156,6 @@ export function notesToCards(text) {
     if (/[.!?]$/.test(body) && !(lines[i + 1] && /^[a-z]/.test(lines[i + 1]))) flush();
   }
   flush();
-  const seen = new Set(), cards = out.filter(c => { const k = norm(c.q); return k && !seen.has(k) && seen.add(k); });
+  const seen = new Set(), cards = out.filter(c => { const k = same(c.q); return k && !seen.has(k) && seen.add(k); });
   return P.cards.length > cards.length * 1.5 ? P.cards : cards;
 }

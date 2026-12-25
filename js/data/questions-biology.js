@@ -236,7 +236,7 @@ export default {
    tip:"The antibiotic doesn't cause the mutation: it was already there by chance."},
   {m:2, q:"Human body cells have 23 pairs of chromosomes. How many different combinations of chromosomes can independent segregation produce in a gamete?", ms:[
     ["1", "2ⁿ, where n is the number of homologous pairs", /2\^n|2\^23/],
-    ["1", "2²³ = 8 388 608 (about 8.4 million)", /8388608|8 388 608|8\.4 million/]],
+    ["1", "2²³ = 8 388 608 (about 8.4 million)", /8[ ,]?388[ ,]?608|8\.(4|39) ?million|8\.(4|39)\d*(\*10\^|e\+?)6/]],
    model:"2ⁿ, where n = 23 pairs: 2²³ = 8 388 608 combinations (about 8.4 million).",
    tip:"n is the number of pairs, not the number of chromosomes."}],
 

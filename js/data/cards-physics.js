@@ -490,7 +490,7 @@ export default {
     ["Diameter ± 2%, length ± 1%: uncertainty in a cylinder's volume?","5%."],
     ["Does your result agree with the accepted value? How can you tell?","The accepted value is inside your uncertainty."],
     ["Independent, dependent and control variables?","What you change · what you measure · what you keep the same."],
-    ["How do you head a column in a table of results?","Quantity / unit, e.g. I / A."],
+    ["How do you head a column in a table of results?","Quantity / unit, e.g. current / A."],
     ["Range vs interval of your readings?","Range: lowest to highest. Interval: gap between readings."]]},
  "ph-option-topic":{s:"Paper 3 Section B tests one option. Choose yours above to see its cards.",v:{
   "Astrophysics":{
@@ -559,7 +559,7 @@ export default {
      ["What did Bertozzi's experiment show?","Electrons' speed levels off below c as their energy grows."],
      ["What happens to kinetic energy as v gets close to c?","It rises towards infinity, so nothing with mass reaches c."]]},
   "Medical physics":{
-   s:"Physics of the eye and ear, biological measurement (ECG), ultrasound and endoscopy, X-ray imaging including CT, and radionuclide imaging and therapy.",c:[
+   s:"Physics of the eye and ear, biological measurement (ECG), ultrasound, endoscopy and MR scans, X-ray imaging including CT, and radionuclide imaging and therapy.",c:[
      ["Power of a lens?","P = 1/f (dioptres)."],
      ["How are short and long sight corrected?","Short sight: diverging. Long sight: converging."],
      ["What is astigmatism and how is it corrected?","Unevenly curved cornea → cylindrical lens."],

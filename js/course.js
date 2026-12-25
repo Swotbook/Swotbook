@@ -5,7 +5,7 @@
    {n: its name, c: its colour, ex: how many exam papers} in place of an exam board. It has no specification here, so
    the decks you make for it (js/decks.js) are its topics. */
 import { slug, today } from './util.js';
-import { CATALOGUE, SUBJECT_ORDER } from './boards.js';
+import { CATALOGUE, SUBJECT_ORDER, papersIn } from './boards.js';
 import { S } from './store.js';
 
 export let SUBJ = {}, KEYS = [], ALL_TOPICS = [], EXAMS = [], LEARN = {}, SPECS = {}, PMT = {}, PAST = {}, HOME = {}, BASE = {};
@@ -56,7 +56,7 @@ export async function setCourse(sel = {}) {
     const b = sel[k], B = CATALOGUE[k].boards[b];
     subj[k] = {name:CATALOGUE[k].name, board:`${B.label} ${B.code}`, papers:B.groups.map(g => {
       const t = g.t.map(x => Array.isArray(x) ? x[0] : x), ids = g.t.map(x => Array.isArray(x) ? x[1] : k + '-' + slug(x));
-      return {p:g.p, d:g.d || '', t, ids, y:g.y, s:g.s, on:g.on};
+      return {p:g.p, d:g.d || '', t, ids, y:g.y, s:g.s, on:g.on, just:g.just && Object.fromEntries(t.map((n, i) => [ids[i], g.just[n]]).filter(x => x[1]))};
     })};
     specs[k] = {url:B.spec, sum:B.sum || B.exams.map(([p, len]) => p + (len ? ` (${len})` : '')).join(' · ') + '.'};
     pmt[k] = B.pmt; past[k] = B.past; home[k] = !!B.home;
@@ -77,7 +77,7 @@ export async function setCourse(sel = {}) {
   for (const k of keys) for (const [id, a] of Object.entries(loaded[k]?.alias?.[sel[k]] || {}))
     LEARN[id] = Array.isArray(a) ? {x:lend(loaded[k].default, a)} : {xv:Object.fromEntries(Object.entries(a.v).map(([n, l]) => [n, lend(loaded[k].default, l)]))};
   refs = {};
-  for (const k of keys) for (const p of subj[k].papers) p.ids.forEach((id, i) => { refs[id] ||= {k, t:p.t[i], paper:p.p, pd:p.d, y:p.y, s:p.s}; });
+  for (const k of keys) for (const p of subj[k].papers) p.ids.forEach((id, i) => { refs[id] ||= {k, t:p.t[i], paper:p.p, pd:p.just?.[id] ? papersIn(p.just[id]) : p.d, y:p.y, s:p.s}; });
 }
 
 /* the decks you've made, for one subject or all of them */

@@ -329,8 +329,8 @@ export default {
     ["A1", "AB = 10 km", /10km|=10/],
     ["M1", "Finds an angle with tan: tan⁻¹(8/6) = 53.1° south of east", /53\.1|36\.9/],
     ["A1", "Bearing 143°", /143/],
-    ["B1", "4 km/h", /4km/]],
-   model:"(a) AB = (9i − 6j) − (3i + 2j) = 6i − 8j.\n|AB| = √(6² + 8²) = 10 km.\n(b) The boat goes 6 east and 8 south. tan⁻¹(8/6) = 53.1° south of east.\nBearing = 90° + 53.1° = 143°.\n(c) Speed = 10 ÷ 2.5 = 4 km/h.",
+    ["B1", "4 km h⁻¹", /4km/]],
+   model:"(a) AB = (9i − 6j) − (3i + 2j) = 6i − 8j.\n|AB| = √(6² + 8²) = 10 km.\n(b) The boat goes 6 east and 8 south. tan⁻¹(8/6) = 53.1° south of east.\nBearing = 90° + 53.1° = 143°.\n(c) Speed = 10 ÷ 2.5 = 4 km h⁻¹.",
    tip:"Sketch the vector before you find the bearing. Then you can see it points south-east, so the bearing is between 090° and 180°."}],
  "ma-paper-2-mixed-pure-practice":[
   {m:4, q:"Prove that the curve y = x³ − 3x² + 6x has no stationary points.", ms:[
@@ -472,7 +472,7 @@ export default {
     ["M1", "(a) Standardises: z = (165 − 150)/12 = 1.25 (or uses the calculator's normal function)", /1\.25|normalcd/],
     ["A1", "(a) 0.106", /0\.105|0\.106/],
     ["M1", "(b) Uses z = 1.2816 (or inverse normal)", /1\.28|invn/],
-    ["A1", "(b) 165 g (165.4)", /165\.4|165\.38/]],
+    ["A1", "(b) 165 g (165.4)", /165\.[34]\d*|= ?165 ?g/]],
    model:"(a) P(M > 165) = P(Z > 1.25) = 0.1056\n(b) P(Z > z) = 0.1 gives z = 1.2816, so m = 150 + 1.2816 × 12 = 165.4 g",
    tip:"Sketch the normal curve and shade the area you want. It catches “greater than” versus “less than” mistakes."},
   {m:3, q:"A student guesses the answer to each of 10 multiple-choice questions. Each question has 4 options, one of which is correct.\n(a) Give two reasons why a binomial distribution is a suitable model for the number of correct answers.\n(b) Find the probability that exactly 3 answers are correct.", ms:[
@@ -487,7 +487,7 @@ export default {
     ["M1", "Forms two equations: 30 = μ − 0.8416σ and 60 = μ + 1.2816σ", /2\.12|30=u|60=u|\(30-u\)|\(60-u\)/],
     ["A1", "σ = 14.1", /14\.1/],
     ["A1", "μ = 41.9", /41\.9/]],
-   model:"P(Z < z) = 0.2 gives z = −0.8416, so (30 − μ)/σ = −0.8416\nP(Z > z) = 0.1 gives z = 1.2816, so (60 − μ)/σ = 1.2816\nSubtracting: 30 = 2.1232σ, so σ = 14.1 and μ = 30 + 0.8416 × 14.13 = 41.9",
+   model:"P(Z < z) = 0.2 gives z = −0.8416, so (30 − μ)/σ = −0.8416\nP(Z > z) = 0.1 gives z = 1.2816, so (60 − μ)/σ = 1.2816\nSubtracting: 30 = 2.1232σ, so σ = 14.13 and μ = 30 + 0.8416 × 14.13 = 41.89\nTo 3 significant figures, σ = 14.1 and μ = 41.9",
    tip:"Sketch the curve: 30 is below the mean, so its z-value must be negative."},
   {m:5, q:"The random variable X has P(X = x) = k(5 − x) for x = 1, 2, 3, 4, and 0 otherwise.\n(a) Show that k = 0.1.\n(b) Find P(X ≥ 3).\n(c) Two independent observations of X are made. Find the probability that they are the same.", ms:[
     ["M1", "Adds the probabilities and sets the total to 1: 4k + 3k + 2k + k = 1", /4k\+3k\+2k\+k|10k=1/],
@@ -553,7 +553,7 @@ export default {
     ["M1", "(b) v = u + at = 0 + 1.2 × 5", /v=u\+at|1\.2\*5/],
     ["A1", "(b) 6 m s⁻¹", /=6\b|6ms|6m\/s|\b6 ?m/],
     ["A1", "(b) 21.6 km h⁻¹", /21\.6/]],
-   model:"(a) F = ma = 2.5 × 1.2 = 3 N\n(b) v = u + at = 0 + 1.2 × 5 = 6 m s⁻¹ = 6 × 3.6 = 21.6 km h⁻¹",
+   model:"(a) F = ma = 2.5 × 1.2 = 3 N\n(b) v = u + at = 0 + 1.2 × 5 = 6 m s⁻¹, which is 6 × 3.6 = 21.6 km h⁻¹",
    tip:"Work in SI units, then convert at the end: × 3.6 turns m s⁻¹ into km h⁻¹."}],
 
  "ma-kinematics":[
@@ -623,7 +623,7 @@ export default {
     ["M1", "Friction F = μR = 5.09 N", /5\.09/],
     ["M1", "Down the plane: 2g sin 30° − F = 2a", /sin ?30|9\.8-5\.09/],
     ["A1", "a = 2.35 m s⁻²", /2\.35/]],
-   model:"Perpendicular to the plane: R = 2g cos 30° = 16.97 N\nFriction = μR = 0.3 × 16.97 = 5.09 N\nDown the plane: 2g sin 30° − 5.09 = 2a → 9.8 − 5.09 = 2a → a = 2.35 m s⁻²",
+   model:"Perpendicular to the plane: R = 2g cos 30° = 16.974 N\nFriction = μR = 0.3 × 16.974 = 5.092 N\nDown the plane: 2g sin 30° − 5.092 = 2a → 9.8 − 5.092 = 2a → a = 2.35 m s⁻²",
    tip:"On a slope, R is mg cos θ, not mg."},
   {m:6, q:"A car of mass 1200 kg tows a trailer of mass 400 kg along a straight, level road. The engine’s driving force is 2400 N. The resistances to motion are 300 N on the car and 100 N on the trailer.\n(a) Find the acceleration of the car and trailer.\n(b) Find the tension in the tow bar.\nWhen they are moving at 20 m s⁻¹, the tow bar breaks. The resistance on the trailer stays the same.\n(c) Find how far the trailer travels before it stops.", ms:[
     ["M1", "Uses F = ma for the car and trailer together: 2400 − 300 − 100 = 1600a", /1600a|1600/],
@@ -775,7 +775,7 @@ export default {
     ["A1", "28.5 cm²", /28\.5/],
     ["M1", "Uses the sine rule or the cosine rule to find angle ABC", /sinb|sin\(?abc|cosb|cos\(?abc|sinangleabc/],
     ["A1", "68.6°", /68\.6/]],
-   model:"(a) BC² = 7² + 9² − 2 × 7 × 9 × cos 65° = 76.75, so BC = 8.76 cm.\n(b) Area = ½ × 7 × 9 × sin 65° = 28.5 cm².\n(c) sin B / 9 = sin 65° / 8.761, so sin B = 0.9311 and B = 68.6°.",
+   model:"(a) BC² = 7² + 9² − 2 × 7 × 9 × cos 65° = 76.75, so BC = 8.761 cm, or 8.76 cm to 3 significant figures.\n(b) Area = ½ × 7 × 9 × sin 65° = 28.5 cm².\n(c) sin B / 9 = sin 65° / 8.761, so sin B = 0.9311 and B = 68.6°.",
    tip:"Keep the full value of BC in your calculator for part (c). Rounding to 8.76 too early can change the last figure."},
   {m:5, q:"A triangular field PQR has PQ = 120 m, QR = 85 m and angle QPR = 40°. Angle PRQ is obtuse.\n(a) Find the size of angle PRQ, to 1 decimal place.\n(b) Find the area of the field, to 3 significant figures.", ms:[
     ["M1", "Uses the sine rule: sin R / 120 = sin 40° / 85", /sinr\/120|120\*?sin\(?40|120\/sinr/],
@@ -996,7 +996,7 @@ export default {
     ["A1", "k = 0.0372", /0\.0372/],
     ["A1", "t = 24.6 months", /24\.6/],
     ["B1", "The numbers can’t grow without limit: food, space or disease would hold them back", /food|space|limit|disease|predator|forever/]],
-   model:"(a) ∫ (1/N) dN = ∫ k dt, so ln N = kt + c.\nN = 800 when t = 0, so c = ln 800. ln N − ln 800 = kt, so N = 800e^(kt).\n(b) 1000 = 800e^(6k), so 6k = ln 1.25 and k = 0.0372.\n(c) 2000 = 800e^(kt), so kt = ln 2.5 and t = 0.9163/0.03719 = 24.6 months.\n(d) The model says the number grows for ever, but food and space in the lake are limited.",
+   model:"(a) ∫ (1/N) dN = ∫ k dt, so ln N = kt + c.\nN = 800 when t = 0, so c = ln 800. ln N − ln 800 = kt, so N = 800e^(kt).\n(b) 1000 = 800e^(6k), so 6k = ln 1.25 and k = 0.03719, which is 0.0372 to 3 significant figures.\n(c) 2000 = 800e^(kt), so kt = ln 2.5 and t = 0.9163/0.03719 = 24.6 months.\n(d) The model says the number grows for ever, but food and space in the lake are limited.",
    tip:"Keep k in your calculator as ln 1.25 ÷ 6. Using the rounded 0.0372 can change the third figure in part (c)."}],
 
  "ma-vectors-in-3d":[
@@ -1040,14 +1040,14 @@ export default {
 
  "ma-friction-and-slopes":[
   {m:7, q:"A block P of mass 4 kg is on a rough plane inclined at 30° to the horizontal. It is joined by a light inextensible string, over a smooth pulley at the top of the plane, to a ball Q of mass 5 kg that hangs freely. The coefficient of friction between P and the plane is 0.25. The system is released from rest and Q moves down.\nTake g = 9.8 m s⁻². Find\n(a) the acceleration of the system\n(b) the tension in the string.", ms:[
-    ["B1", "R = 4g cos 30° = 33.9 N", /4gcos\(?30|33\.9/],
+    ["B1", "R = 4g cos 30° = 33.95 N", /4gcos\(?30|33\.9|34\.0/],
     ["M1", "Friction = 0.25R = 8.49 N, acting down the plane", /8\.49|0\.25r|0\.25\*33/],
     ["M1", "F = ma for Q: 5g − T = 5a", /5g-t=5a|49-t=5a/],
     ["M1", "F = ma for P: T − 4g sin 30° − F = 4a", /t-4gsin30.*=4a|t-19\.6-.*=4a/],
     ["A1", "Adds them: 49 − 19.6 − 8.49 = 9a", /=9a/],
     ["A1", "a = 2.32 m s⁻²", /2\.32/],
     ["A1", "T = 37.4 N", /37\.4/]],
-   model:"P: R = 4g cos 30° = 33.9 N, so friction = 0.25R = 8.49 N. P moves up the plane, so friction acts down it.\nQ: 5g − T = 5a.\nP: T − 4g sin 30° − 8.49 = 4a.\n(a) Add them: 49 − 19.6 − 8.49 = 9a, so a = 2.32 m s⁻².\n(b) T = 49 − 5 × 2.324 = 37.4 N.",
+   model:"P: R = 4g cos 30° = 33.95 N, so friction = 0.25R = 8.49 N. P moves up the plane, so friction acts down it.\nQ: 5g − T = 5a.\nP: T − 4g sin 30° − 8.49 = 4a.\n(a) Add them: 49 − 19.6 − 8.49 = 9a, so a = 2.323, which is 2.32 m s⁻² to 3 significant figures.\n(b) T = 49 − 5 × 2.323 = 37.4 N.",
    tip:"Decide which way P moves before you draw friction: it always acts against the motion."}],
 
  "ma-projectiles":[
@@ -1058,7 +1058,7 @@ export default {
     ["A1", "120 m", /120/],
     ["M1", "Uses v² = u² + 2as upwards with v = 0: 0 = 21² − 19.6h", /21\^2-19\.6|441\/19\.6|21\^2-2\*9\.8/],
     ["A1", "22.5 m", /22\.5/]],
-   model:"sin α = 3/5, so cos α = 4/5. Across: 28 m s⁻¹. Up: 21 m s⁻¹.\n(a) 21t − 4.9t² = 0, so t = 42/9.8 = 4.29 s.\n(b) 28 × 4.2857 = 120 m.\n(c) At the top the upward velocity is 0: 0 = 21² − 19.6h, so h = 441/19.6 = 22.5 m.",
+   model:"sin α = 3/5, so cos α = 4/5. Across: 28 m s⁻¹. Up: 21 m s⁻¹.\n(a) 21t − 4.9t² = 0, so t = 42/9.8 = 4.2857, which is 4.29 s to 3 significant figures.\n(b) 28 × 4.2857 = 120 m.\n(c) At the top the upward velocity is 0: 0 = 21² − 19.6h, so h = 441/19.6 = 22.5 m.",
    tip:"sin α = 3/5 is a 3-4-5 triangle, so you can write down cos α = 4/5. Working out the angle only adds rounding errors."},
   {m:7, q:"A ball is thrown from a window 10 m above level ground, with speed 15 m s⁻¹ at 30° above the horizontal. Take g = 9.8 m s⁻².\n(a) Find how long the ball takes to reach the ground.\n(b) Find how far it lands from the foot of the building.\n(c) State one assumption you have made about the ball.", ms:[
     ["M1", "Uses s = ut + ½at² vertically with s = −10 (or 10, taking down as positive)", /-10=|10=-7\.5t/],
@@ -1068,7 +1068,7 @@ export default {
     ["M1", "Uses 15cos 30° × t", /15cos\(?30|12\.99/],
     ["A1", "31.0 m", /31\.0|31m/],
     ["B1", "No air resistance, or the ball is a particle with no spin", /airresistance|particle|spin/]],
-   model:"(a) Taking up as positive, u = 15 sin 30° = 7.5: −10 = 7.5t − 4.9t².\n4.9t² − 7.5t − 10 = 0, so t = (7.5 + √(7.5² + 196))/9.8 = 2.39 s (the other answer is negative).\n(b) 15cos 30° × 2.386 = 31.0 m.\n(c) There is no air resistance.",
+   model:"(a) Taking up as positive, u = 15 sin 30° = 7.5: −10 = 7.5t − 4.9t².\n4.9t² − 7.5t − 10 = 0, so t = (7.5 + √(7.5² + 196))/9.8 = 2.386, which is 2.39 s to 3 significant figures (the other answer is negative).\n(b) 15cos 30° × 2.386 = 31.0 m.\n(c) There is no air resistance.",
    tip:"Choose which way is positive and stick to it. The ground is below the window, so s = −10 if up is positive."}],
 
  "ma-equilibrium-and-ladders":[
@@ -1079,7 +1079,7 @@ export default {
     ["B1", "Vertically: R = 20g = 196 N", /196/],
     ["M1", "Horizontally: friction = S, and friction = μR", /f=s|f=ur|frictionisequal|friction=s/],
     ["A1", "μ = 0.182", /0?\.182/]],
-   model:"Let S be the force from the wall, R the reaction from the ground and F the friction.\n(a) Moments about A: S × 6 sin 70° = 20g × 3 cos 70°, so S = 98/tan 70° = 35.7 N.\n(b) Vertically: R = 20g = 196 N. Horizontally: F = S = 35.7 N.\nIt’s about to slip, so F = μR and μ = 35.67/196 = 0.182.",
+   model:"Let S be the force from the wall, R the reaction from the ground and F the friction.\n(a) Moments about A: S × 6 sin 70° = 20g × 3 cos 70°, so S = 98/tan 70° = 35.67 N, or 35.7 N to 3 significant figures.\n(b) Vertically: R = 20g = 196 N. Horizontally: F = S = 35.67 N.\nIt’s about to slip, so F = μR and μ = 35.67/196 = 0.182.",
    tip:"Take moments about the foot of the ladder. Two of the unknown forces act there, so they drop out."},
   {m:5, q:"A sign of weight 40 N hangs in equilibrium from two light strings, AP and BP, tied to it at P. AP makes an angle of 30° with the horizontal and BP makes an angle of 45° with the horizontal, on the other side.\nFind the tension in each string, to 3 significant figures.", ms:[
     ["M1", "Resolves horizontally: S cos 30° = T cos 45°", /cos\(?30.*=.*cos\(?45|cos\(?45.*=.*cos\(?30/],
@@ -1087,7 +1087,7 @@ export default {
     ["M1", "Solves the two equations", /0?\.866.*0?\.5|1\.366|s\(/],
     ["A1", "29.3 N in AP", /29\.3/],
     ["A1", "35.9 N in BP", /35\.9/]],
-   model:"Let the tensions be S in AP and T in BP.\nHorizontally: S cos 30° = T cos 45°.\nVertically: S sin 30° + T sin 45° = 40.\nsin 45° = cos 45°, so T sin 45° = S cos 30°. Then S(0.5 + 0.8660) = 40, so S = 29.3 N.\nT = 29.28 × cos 30° ÷ cos 45° = 35.9 N.",
+   model:"Let the tensions be S in AP and T in BP.\nHorizontally: S cos 30° = T cos 45°.\nVertically: S sin 30° + T sin 45° = 40.\nsin 45° = cos 45°, so T sin 45° = S cos 30°. Then S(0.5 + 0.8660) = 40, so S = 29.28 N, or 29.3 N to 3 significant figures.\nT = 29.28 × cos 30° ÷ cos 45° = 35.9 N.",
    tip:"The strings are at different angles, so the tensions are different. Give each its own letter."}],
 
  "ma-motion-with-vectors":[

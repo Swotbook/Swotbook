@@ -1,11 +1,11 @@
 /* The formula sheet: a subject's formulae in a pop-up over whatever you're doing, with this topic's at the top and the rest folded
    away underneath. It marks the ones your exam booklet gives you, so you know which to learn, and makes flashcards of those.
    In a mini mock it's only the ones you'd be given. js/data/formulae.js has the formulae; this file knows which a topic uses. */
-import { $, esc } from '../util.js';
+import { $, esc, plain } from '../util.js';
 import { SUBJ, KEYS, HOME, topicRef, topicGroups, notYet } from '../course.js';
 import { S, refresh } from '../store.js';
 import { newDeck, addCards } from '../decks.js';
-import { norm } from '../parsecards.js';
+import { same } from '../parsecards.js';
 import { show } from '../maths.js';
 import { notice } from '../xp.js';
 import { sfx } from '../sound.js';
@@ -55,8 +55,6 @@ function groups(k) {
 const given = (k, r) => marked(k) && (r[2] || '').includes(LETTER[board(k)]);
 
 /* ---------- finding one ---------- */
-const GREEK = {θ:'theta', λ:'lambda', μ:'mu', ω:'omega', π:'pi', σ:'sigma', ρ:'rho', φ:'phi', ε:'epsilon', Δ:'delta', δ:'delta', α:'alpha', β:'beta', Σ:'sum', Φ:'flux', Ω:'ohm', χ:'chi', η:'eta', Ψ:'psi'};
-const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[α-ωΑ-Ω]/g, c => ` ${GREEK[c] || c} `).replace(/[−–]/g, '-').replace(/[⁄÷]/g, '/').replace(/[_^]/g, '').replace(/[’‘]/g, '\'').toLowerCase();
 const words = q => plain(q).split(/\s+/).filter(Boolean);
 /* the rows that match, group by group. A word that's in the group's own name finds all of it, with any that match by themselves first */
 function search(k, q, just = () => true) {
@@ -87,7 +85,7 @@ const list = L => `<ul class="fm-l">${L.map(row).join('')}</ul>`;
 /* one deck of formulae for each subject. The cards to make are the ones you aren't given: of the groups at the top, or of every topic you've got to */
 const deckName = () => `${SUBJ[k].name} formulae`, theDeck = () => S.decks.find(d => d.k === k && d.f);
 const toLearn = part => groups(k).filter(g => part ? top.includes(g.id) : !g.x && !(g.topic && notYet(g.topic))).flatMap(g => g.r.filter(r => !given(k, r)));
-const toMake = part => { const d = theDeck(), have = new Set(d ? S.my.filter(c => c.topic === d.id).map(c => norm(c.q)) : []); return toLearn(part).filter(r => !have.has(norm(r[0]))); };
+const toMake = part => { const d = theDeck(), have = new Set(d ? S.my.filter(c => c.topic === d.id).map(c => same(c.q)) : []); return toLearn(part).filter(r => !have.has(same(r[0]))); };
 const note = () => only ? 'These are the ones you’d be given. You have to know the rest.'
   : k === 'bi' ? 'Some questions give you the formula. Learn these, so you’re not relying on it.'
   : k === 'ch' && marked(k) ? 'Your data sheet has no formulae on it, so learn these. <em>Given</em> means it’s in the question when you need it.'

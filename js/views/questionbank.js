@@ -20,6 +20,7 @@ import { startPractice, practiceTopics, skillsBlock } from './practice.js';
 import { papersFront, paperTop, paperBody, initPapers } from './papers.js';
 import { notice } from '../xp.js';
 import { show } from '../maths.js';
+import { norm } from '../parsecards.js';
 import { sfx } from '../sound.js';
 
 const n0 = n => n.toLocaleString('en-GB'), PAGE = 20;
@@ -115,8 +116,8 @@ function topicBody(p) {
 const ST = [['', 'All'], ['new', 'Not tried'], ['retry', 'Under 60%'], ['mine', 'Yours']], LEN = [['', 'Any length'], ['s', '1 to 3 marks'], ['m', '4 to 6 marks'], ['l', '7 marks or more']];
 const listed = () => ofYear(groupsOf(sub)).flatMap(g => g.ids.flatMap(questionsFor));
 function found(p, B = bests()) {
-  const w = p.find.toLowerCase().split(/\s+/).filter(Boolean), st = {new:q => !B[q.id], retry:q => B[q.id] && B[q.id].s / B[q.id].m < WEAK, mine:q => q.mine}[p.st], len = {s:q => q.m <= 3, m:q => q.m >= 4 && q.m <= 6, l:q => q.m >= 7}[p.len];
-  return listed().filter(q => (!st || st(q)) && (!len || len(q)) && (!w.length || (t => w.every(x => t.includes(x)))([placeOf(q), q.d, q.q, q.src].join(' ').toLowerCase())));
+  const w = norm(p.find).split(' ').filter(Boolean), st = {new:q => !B[q.id], retry:q => B[q.id] && B[q.id].s / B[q.id].m < WEAK, mine:q => q.mine}[p.st], len = {s:q => q.m <= 3, m:q => q.m >= 4 && q.m <= 6, l:q => q.m >= 7}[p.len];
+  return listed().filter(q => (!st || st(q)) && (!len || len(q)) && (!w.length || (t => w.every(x => t.includes(x)))(norm([placeOf(q), q.d, q.q, q.src].join(' ')))));
 }
 const listTop = p => `${backTo(SUBJ[sub].name)}<div class="secthead"><h2 id="qgTitle" tabindex="-1">${esc(SUBJ[sub].name)} questions</h2><button type="button" class="ghost" id="qlRand">Random one</button></div>
     <input type="search" id="qlFind" placeholder="Find a question" aria-label="Find a question" autocomplete="off" spellcheck="false">

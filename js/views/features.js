@@ -1,7 +1,7 @@
 /* Search: the search bar at the top of the sidebar (the magnifier on a phone, or Ctrl K, / or ? anywhere) finds
    topics, flashcards, exam questions and every tool in Swotbook, each one a button that takes you straight to it.
    With nothing typed it offers quick starts and the tools, grouped. The arrow keys move through the results. */
-import { $, esc, T0, parseISO } from '../util.js';
+import { $, esc, T0, parseISO, plain } from '../util.js';
 import { KEYS, SUBJ, topicRef, topicGroups } from '../course.js';
 import { S, topicLabel } from '../store.js';
 import { allCards, queueSize, optionTopics, short } from '../srs.js';
@@ -168,13 +168,15 @@ function mark(text, words, max = 120, k = '') {
   if (k) t = show(t, k); else t = esc(t);
   if (!words.length) return t;
   /* the pieces come in threes: text, what's just before the word (nothing, or a space or bracket), the word */
-  const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
+  const re = new RegExp(`${EDGE}(${words.map(like).join('|')})`, 'giu');
   return t.split(/(<[^>]*>|&[#\w]+;)/).map((x, j) => j % 2 ? x : x.split(re).map((p, i) => i % 3 === 2 ? `<mark>${p}</mark>` : p).join('')).join('');   // not inside a tag
 }
-/* every word you typed starts a word in the text: "xp" finds XP, not "expansion" */
-const reOf = w => new RegExp(`(?:^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu');
+/* every word you typed starts a word in the text: "xp" finds XP, not "expansion". On the page CO2 is CO₂ and s-1 is s⁻¹, so its numbers and signs match those too */
+const EDGE = '(^|[^\\p{L}\\p{N}]|\\p{N}(?=\\p{L}))';
+const like = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\d/g, d => `[${d}${'₀₁₂₃₄₅₆₇₈₉'[d]}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]}]`).replace(/\\\+/g, '[+⁺]').replace(/-/g, '[-−–⁻]');
+const reOf = w => new RegExp(EDGE + like(w), 'iu');
 let res = [];
-const has = (text, words) => { const t = String(text || ''); return res.every(r => r.test(t)); };
+const has = (text, words) => { const t = plain(text); return res.every(r => r.test(t)); };
 const row = (kind, act, title, sub, extra = '') => `<li><button type="button" class="sr-row" data-act="${esc(act)}"${extra}><span class="sr-ic">${ic(kind)}</span><span class="sr-t"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span></button></li>`;
 const group = (name, rows, more) => rows.length ? `<h3>${esc(name)}${more ? ` <small>${esc(more)}</small>` : ''}</h3><ul class="sr-list">${rows.join('')}</ul>` : '';
 let acts = [];   // what each result does, by its index
@@ -212,7 +214,7 @@ function results(words, raw) {
 }
 function render(raw = '') {
   acts = [];
-  const words = raw.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+  const words = plain(raw).split(/\s+/).filter(Boolean);
   res = words.map(reOf);
   $('featList').innerHTML = words.length ? results(words, raw.trim()) : home();
   $('featKeysBox').hidden = !!words.length;

@@ -475,7 +475,7 @@ export default {
 ["3%.","4%.","2%."],
 ["The percentage difference is under 10%.","Your points lie on a straight line.","Your repeats are all the same."],
 ["What you measure · what you change · what you keep the same.","What you keep the same · what you change · what you measure.","What you change · what you keep the same · what you measure."],
-["Unit / quantity, e.g. A / I.","Just the quantity, with units beside each number.","Just the unit, e.g. A."],
+["Unit / quantity, e.g. A / current.","Just the quantity, with units beside each number.","Just the unit, e.g. amps."],
 ["Range: gap between readings. Interval: lowest to highest.","Range: number of repeats. Interval: time between them.","Range: the uncertainty. Interval: the resolution."]],
 "ph-option-topic:astrophysics":[
 ["θ ≈ D/λ.","θ ≈ λD.","θ ≈ λ/D²."],
@@ -547,7 +547,7 @@ export default {
 ["IL = log(I/I₀).","IL = 10 log(I₀/I).","IL = 10 ln(I/I₀)."],
 ["T_E = T_B + T_P.","1/T_E = 1/T_B − 1/T_P.","T_E = (T_B + T_P)/2."],
 ["Z = ρ/c; gel removes the air gap.","Z = ρc; gel warms the skin.","Z = c/ρ; gel absorbs reflections."],
-["A: 2D image. B: depth from echo times.","A: uses X-rays. B: uses ultrasound.","A: blood flow. B: depth from echo times."],
+["A-scan: 2D image. B-scan: depth from echo times.","A-scan: uses X-rays. B-scan: uses ultrasound.","A-scan: blood flow. B-scan: depth from echo times."],
 ["Refraction through a row of tiny lenses.","Ultrasound echoes in fibre bundles.","Diffraction in fibre bundles."],
 ["I = I₀e^(−x/μ).","I = I₀/x².","I = I₀e^(μx)."],
 ["Alpha only, 6 h half-life, made on site.","Gamma only, 6 year half-life, easy to store.","Beta only, 6 min half-life, made on site."],

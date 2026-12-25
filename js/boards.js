@@ -6,7 +6,8 @@
    Boards marked home:true are the ones the built-in decks were written for, so their "what the spec covers"
    text is shown. Paper details: check them against your board's specification.
    exams is each written paper: [name, how long it is, its marks, and, if its length has changed, [the first summer of the new
-   length, the old one]]. from is the first summer this A level was examined, so the oldest past papers there are. */
+   length, the old one]]. from is the first summer this A level was examined, so the oldest past papers there are.
+   just is for the topics in a group that aren't on the same papers as the rest of it: {topic: [the papers it's on]}. */
 
 const PMT = 'https://www.physicsandmathstutor.com/';
 const PAST = {
@@ -28,8 +29,10 @@ const MATHS = [
   [2, 'Pure', ['Proof by contradiction', 'Partial fractions', 'Functions and modulus', 'Sequences and series', 'Binomial expansion, any power', 'Radians', 'Sec, cosec and cot', 'Compound and double angles', 'Parametric equations', 'Further differentiation', 'Further integration', 'Differential equations', 'Numerical methods', 'Vectors in 3D']],
   [2, 'Statistics', ['Conditional probability', 'Normal distribution', 'Further hypothesis testing']],
   [2, 'Mechanics', ['Moments', 'Friction and slopes', 'Projectiles', 'Equilibrium and ladders', 'Motion with vectors']]];
+/* [1, 2] as you'd say it */
+export const papersIn = L => L.length > 2 ? 'All three papers' : L.length > 1 ? `Papers ${L.join(' and ')}` : `Paper ${L[0]}`;
 /* on = the exam papers each part comes up on. A group has its year (y) and its part (s) as well as a name */
-const maths = on => MATHS.map(([y, s, t]) => ({p:`Year ${y} · ${s}`, d:on[s].length > 2 ? 'All three papers' : on[s].length > 1 ? `Papers ${on[s].join(' and ')}` : `Paper ${on[s][0]}`, y, s, on:on[s], t}));
+const maths = (on, just) => MATHS.map(([y, s, t]) => ({p:`Year ${y} · ${s}`, d:papersIn(on[s]), y, s, on:on[s], just, t}));
 const NEA = ['NEA: question and plan', 'NEA: fieldwork and data', 'NEA: write-up'];
 const NEA_D = 'Independent investigation · 3,000–4,000 words · 20%';
 
@@ -42,8 +45,8 @@ export const CATALOGUE = {
       exams:[['Paper 1: Pure Mathematics 1', '2h', 100], ['Paper 2: Pure Mathematics 2', '2h', 100], ['Paper 3: Statistics and Mechanics', '2h', 100]]},
     aqa:{label:'AQA', code:'7357',
       spec:AQA + 'mathematics/a-level/mathematics-7357', past:PAST.aqa, pmt:PMT + 'maths-revision/',
-      sum:'Three 2-hour papers, each 100 marks and one third of the A level. Any pure content can come up on any paper; Paper 2 adds mechanics and Paper 3 adds statistics.',
-      groups:maths({Pure:[1, 2, 3], Mechanics:[2], Statistics:[3]}),
+      sum:'Three 2-hour papers, each 100 marks and one third of the A level. Any pure content except vectors can come up on any paper. Paper 2 adds vectors and mechanics, and Paper 3 adds statistics.',
+      groups:maths({Pure:[1, 2, 3], Mechanics:[2], Statistics:[3]}, {Vectors:[2], 'Vectors in 3D':[2]}),
       exams:[['Paper 1: Pure', '2h', 100], ['Paper 2: Pure and Mechanics', '2h', 100], ['Paper 3: Pure and Statistics', '2h', 100]]},
     ocr:{label:'OCR A', code:'H240',
       spec:OCR + 'mathematics-a-h230-h240-from-2017/', past:PAST.ocr, pmt:PMT + 'maths-revision/',
@@ -81,7 +84,8 @@ export const CATALOGUE = {
     aqa:{label:'AQA', code:'7405', home:true,
       spec:AQA + 'chemistry/a-level/chemistry-7405', past:PAST.aqa, pmt:PMT + 'chemistry-revision/a-level-aqa/',
       groups:[
-        {p:'Physical chemistry', d:'Papers 1 and 2', t:['Atomic structure', 'Amount of substance', 'Bonding', 'Energetics', 'Kinetics', 'Chemical equilibria, Le Chatelier and Kc', 'Oxidation, reduction and redox equations', 'Thermodynamics', 'Rate equations', 'Equilibrium constant Kp', 'Electrode potentials and cells', 'Acids and bases']},
+        {p:'Physical chemistry', d:'Papers 1 and 2', just:{'Atomic structure':[1], Kinetics:[2], 'Oxidation, reduction and redox equations':[1], Thermodynamics:[1], 'Rate equations':[2], 'Equilibrium constant Kp':[1], 'Electrode potentials and cells':[1], 'Acids and bases':[1]},
+          t:['Atomic structure', 'Amount of substance', 'Bonding', 'Energetics', 'Kinetics', 'Chemical equilibria, Le Chatelier and Kc', 'Oxidation, reduction and redox equations', 'Thermodynamics', 'Rate equations', 'Equilibrium constant Kp', 'Electrode potentials and cells', 'Acids and bases']},
         {p:'Inorganic chemistry', d:'Paper 1', t:['Periodicity', 'Group 2, the alkaline earth metals', 'Group 7, the halogens', 'Period 3 elements and their oxides', 'Transition metals', 'Reactions of ions in aqueous solution']},
         {p:'Organic chemistry', d:'Paper 2', t:['Introduction to organic chemistry', 'Alkanes', 'Halogenoalkanes', 'Alkenes', 'Alcohols', 'Organic analysis', 'Optical isomerism', 'Aldehydes and ketones', 'Carboxylic acids and derivatives', 'Aromatic chemistry', 'Amines', 'Polymers', 'Amino acids, proteins and DNA', 'Organic synthesis', 'NMR spectroscopy', 'Chromatography']},
         {p:'Paper 3', d:'Practical skills and any topic', t:['Required practicals (12)']}],
@@ -89,8 +93,9 @@ export const CATALOGUE = {
     edexcel:{label:'Edexcel', code:'9CH0',
       spec:PEARSON + 'chemistry-2015.html', past:PAST.edexcel, pmt:PMT + 'chemistry-revision/a-level-edexcel/',
       groups:[
-        {p:'Physical chemistry', d:'Papers 1 and 2', t:['Formulae, equations and amounts of substance', 'Energetics I', 'Kinetics I', 'Equilibrium I', 'Equilibrium II', 'Acid-base equilibria', 'Energetics II', 'Redox II', 'Kinetics II']},
-        {p:'Inorganic chemistry', d:'Paper 1', t:['Atomic structure and the periodic table', 'Bonding and structure', 'Redox I', 'Inorganic chemistry and the periodic table', 'Transition metals']},
+        {p:'Physical chemistry', d:'Papers 1 and 2', just:{'Energetics I':[1], 'Kinetics I':[2], 'Equilibrium I':[1], 'Equilibrium II':[1], 'Acid-base equilibria':[1], 'Energetics II':[1], 'Redox II':[1], 'Kinetics II':[2]},
+          t:['Formulae, equations and amounts of substance', 'Energetics I', 'Kinetics I', 'Equilibrium I', 'Equilibrium II', 'Acid-base equilibria', 'Energetics II', 'Redox II', 'Kinetics II']},
+        {p:'Inorganic chemistry', d:'Paper 1', just:{'Bonding and structure':[1, 2], 'Redox I':[1, 2]}, t:['Atomic structure and the periodic table', 'Bonding and structure', 'Redox I', 'Inorganic chemistry and the periodic table', 'Transition metals']},
         {p:'Organic chemistry and analysis', d:'Paper 2', t:['Organic chemistry I', 'Modern analytical techniques I', 'Organic chemistry II', 'Organic chemistry III', 'Modern analytical techniques II']},
         {p:'Paper 3', d:'Practical skills and any topic', t:['Core practicals (16)']}],
       exams:[['Paper 1: Advanced Inorganic and Physical Chemistry', '1h 45m', 90], ['Paper 2: Advanced Organic and Physical Chemistry', '1h 45m', 90], ['Paper 3: General and Practical Principles in Chemistry', '2h 30m', 120]]},

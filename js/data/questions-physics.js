@@ -27,31 +27,31 @@ export default {
    model:"Random errors make readings spread unpredictably either side of the true value. Their effect is reduced by repeating readings and taking a mean.\nSystematic errors make every reading differ from the true value by the same amount or in the same direction, for example a zero error on a micrometer. They are reduced by calibrating the instrument, or by checking for the zero error and correcting every reading. Repeating readings does not reduce a systematic error.",
    tip:"Say that repeating readings does not remove a systematic error. Examiners look for that distinction."},
   {m:3, q:"The diameter of a wire is measured as 0.38 ± 0.01 mm.\nCalculate the percentage uncertainty in (a) the diameter, (b) the cross-sectional area of the wire.", ms:[
-    ["1", "(a) 0.01 ÷ 0.38 × 100 = 2.6%", /2\.6/],
+    ["1", "(a) 0.01 ÷ 0.38 × 100 = 2.63%", /2\.6/],
     ["1", "(b) Area depends on d², so the percentage uncertainty doubles", /doubl|2\*2\.6|d\^?2|squared/],
     ["1", "(b) 5.3% (allow 5.2%)", /5\.2|5\.3/]],
-   model:"(a) 0.01 ÷ 0.38 × 100 = 2.6%\n(b) A = πd²/4, so the percentage uncertainty in A is 2 × 2.6% = 5.3%",
+   model:"(a) 0.01 ÷ 0.38 × 100 = 2.63%, so 2.6%\n(b) A = πd²/4, so the percentage uncertainty in A is 2 × 2.63% = 5.3%",
    tip:"When a quantity is raised to a power, multiply its percentage uncertainty by that power. π and 4 carry no uncertainty."},
   {m:5, q:"A student finds the density of a metal cylinder. These are the measurements:\nmass = 84.2 ± 0.1 g, diameter = 12.0 ± 0.1 mm, length = 94.5 ± 0.5 mm.\n(a) Calculate the density of the metal in kg m⁻³.\n(b) Calculate the percentage uncertainty in the density.\n(c) Write the density with its absolute uncertainty.", ms:[
     ["1", "(a) Volume = π × (6.0 × 10⁻³)² × 94.5 × 10⁻³ = 1.07 × 10⁻⁵ m³", /1\.0[67]\d*(\*10\^|e)-5|1\.0[67]\d*\*?10\^4mm|10\.7cm/],
-    ["1", "(a) Density = 0.0842 ÷ (1.07 × 10⁻⁵) = 7900 kg m⁻³ (7880)", /7[89]\d\d|7\.(9|88)\d*(\*10\^|e\+?)3/],
-    ["1", "(b) Doubles the percentage uncertainty in the diameter: 2 × 0.83% = 1.7%", /1\.67?|2\*0\.83/],
+    ["1", "(a) Density = 0.0842 ÷ (1.069 × 10⁻⁵) = 7880 kg m⁻³", /7[89]\d\d|7\.(9|88)\d*(\*10\^|e\+?)3/],
+    ["1", "(b) Doubles the percentage uncertainty in the diameter: 2 × 0.83% = 1.7%", /1\.[67]\d*|2\*0\.83/],
     ["1", "(b) Adds the percentages: 0.12 + 1.67 + 0.53 = 2.3%", /2\.3/],
     ["1", "(c) (7900 ± 200) kg m⁻³ (allow ± 180)", /1[78]\d|\b200\b|\+-200|±\s?200|±\s?1[78]\d/]],
-   model:"(a) V = πr²l = π × (6.0 × 10⁻³)² × 94.5 × 10⁻³ = 1.07 × 10⁻⁵ m³\nρ = m/V = 0.0842 ÷ (1.07 × 10⁻⁵) = 7880 kg m⁻³\n(b) Mass: 0.1 ÷ 84.2 = 0.12%. Diameter: 0.1 ÷ 12.0 = 0.83%, and it is squared, so 2 × 0.83 = 1.67%. Length: 0.5 ÷ 94.5 = 0.53%.\nTotal = 0.12 + 1.67 + 0.53 = 2.3%\n(c) 2.3% of 7880 = 180, so ρ = (7900 ± 200) kg m⁻³",
+   model:"(a) V = πr²l = π × (6.0 × 10⁻³)² × 94.5 × 10⁻³ = 1.069 × 10⁻⁵ m³\nρ = m/V = 0.0842 ÷ (1.069 × 10⁻⁵) = 7880 kg m⁻³\n(b) Mass: 0.1 ÷ 84.2 = 0.12%. Diameter: 0.1 ÷ 12.0 = 0.833%, and it is squared, so 2 × 0.833 = 1.67%. Length: 0.5 ÷ 94.5 = 0.53%.\nTotal = 0.12 + 1.67 + 0.53 = 2.3%\n(c) 2.3% of 7880 = 180, so ρ = (7900 ± 200) kg m⁻³",
    tip:"Round the uncertainty to one significant figure, then give the value to the same place: 7900 ± 200, not 7878.2 ± 182.3."},
   {m:3, q:"The drag force on a small sphere of radius r moving at speed v through a liquid is F = 6πηrv, where η is the viscosity of the liquid.\nShow that the SI base units of η are kg m⁻¹ s⁻¹.", ms:[
     ["1", "Rearranges to η = F/(6πrv); 6π has no units", /f\/\(?(6pi)?rv|n\/\(m\*?m|no unit/],
     ["1", "The base units of force are kg m s⁻²", /kgms\^-2/],
-    ["1", "Divides by m × m s⁻¹ to get kg m⁻¹ s⁻¹, with the working shown", /m\^2s\^-1|m\*ms\^-1|\(m\*?ms\^-1\)/]],
-   model:"η = F/(6πrv), and 6π has no units.\nThe units of F are kg m s⁻² and the units of rv are m × m s⁻¹ = m² s⁻¹.\nSo the units of η are kg m s⁻² ÷ (m² s⁻¹) = kg m⁻¹ s⁻¹.",
+    ["1", "Divides by the units of rv, m² s⁻¹, to get kg m⁻¹ s⁻¹, with the working shown", /m\^2s\^-1|m\*ms\^-1|\(m\*?ms\^-1\)/]],
+   model:"η = F/(6πrv), and 6π has no units.\nThe units of F are kg m s⁻². The radius is in m and the speed in m s⁻¹, so the units of rv are m² s⁻¹.\nDividing, the units of η are kg m s⁻² ÷ m² s⁻¹ = kg m⁻¹ s⁻¹.",
    tip:"In a “show that” question every step has to be on the page. The answer is given, so the marks are all for the working."},
   {m:4, q:"A student runs up the stairs from the ground floor to the third floor of a building.\n(a) Estimate the work the student does against gravity. Show the values you chose.\n(b) Give your answer in kWh.", d:"g = 9.81 N kg⁻¹", ms:[
     ["1", "(a) A sensible mass: 50 to 90 kg (or a weight of 500 to 900 N)", /\b[5-9]\d ?kg|\b[5-9]\d\d ?n\b|\b[5-9]\d\*9\.8/],
     ["1", "(a) A sensible height for three floors: 7 to 12 m", /\b([7-9]|1[0-2])(\.\d)? ?m\b|9\.81?\*([7-9]|1[0-2])\b/],
     ["1", "(a) Uses W = mgh to get an answer of about 6 × 10³ J (3400 to 10 600 J)", /\b([3-9]|10),?\d\d\d ?j|[3-9](\.\d+)?\*10\^3 ?j|mgh/],
     ["1", "(b) Divides by 3.6 × 10⁶: about 1.6 × 10⁻³ kWh", /3\.6\*10\^6|3,?600,?000|3\.6e\+?6|\*10\^-3kwh|0\.00[12]\d*kwh/]],
-   model:"(a) Take the student's mass as 65 kg, and each floor as 3 m high, so h = 9 m.\nW = mgh = 65 × 9.81 × 9 = 5700 J\n(b) 1 kWh = 3.6 × 10⁶ J, so W = 5700 ÷ (3.6 × 10⁶) = 1.6 × 10⁻³ kWh",
+   model:"(a) Take the student's mass as 65 kg, and each floor as 3 m high, so h = 9 m.\nW = mgh = 65 × 9.81 × 9 = 5740 J\n(b) 1 kWh = 3.6 × 10⁶ J, so W = 5740 ÷ (3.6 × 10⁶) = 1.6 × 10⁻³ kWh",
    tip:"There's no single right answer to an estimate. The marks are for sensible values, a clear method and an answer of the right order of magnitude."},
   {m:4, q:"A micrometer reads 0.02 mm when its jaws are fully closed. A student uses it to measure the diameter of a wire at three places and reads 0.46 mm, 0.45 mm and 0.47 mm.\n(a) Calculate the mean diameter of the wire, corrected for the zero error.\n(b) Give the absolute uncertainty in the diameter.\n(c) Explain why the student measured the wire at three places.", ms:[
     ["1", "(a) Mean reading = 0.46 mm", /=0?\.46|mean[^.]{0,30}0?\.46|1\.38|0?\.46-0?\.02/],
@@ -199,10 +199,10 @@ export default {
     ["1", "(a) d = 1 ÷ (300 × 10³) = 3.33 × 10⁻⁶ m", /3\.3\d*(\*10\^|e)-6|1\/300,?000|1\/\(300\*10\^3\)/],
     ["1", "(a) sin θ = 2 × 550 × 10⁻⁹ ÷ (3.33 × 10⁻⁶) = 0.33, so θ = 19.3°", /19\.[23]|\b19 deg/],
     ["1", "(b) sin θ can't be more than 1, so n is at most d/λ", /d\/lambda|sin(theta)? ?(=|<|<=|can|is|max)[^.]{0,30}1|90 ?deg/],
-    ["1", "(b) d/λ = 6.06, so the highest order is 6", /6\.0[56]?\d*|order[^.]{0,12}6|n=6/],
+    ["1", "(b) d/λ = 6.05, so the highest order is 6", /6\.0[56]?\d*|order[^.]{0,12}6|n=6/],
     ["1", "(c) 13 (six each side and the central one)", /\b13\b|=13/]],
-   model:"(a) d = 1 ÷ (300 × 10³) = 3.33 × 10⁻⁶ m\nd sin θ = nλ, so sin θ = 2 × 550 × 10⁻⁹ ÷ (3.33 × 10⁻⁶) = 0.33 and θ = 19.3°\n(b) The biggest possible value of sin θ is 1, so n is at most d/λ = 3.33 × 10⁻⁶ ÷ (550 × 10⁻⁹) = 6.06. The highest order is 6.\n(c) There are 6 orders on each side and one maximum in the centre: 13.",
-   tip:"Always round the highest order down. A 6.06th order doesn't exist, and rounding up would make sin θ bigger than 1."},
+   model:"(a) d = 1 ÷ (300 × 10³) = 3.33 × 10⁻⁶ m\nd sin θ = nλ, so sin θ = 2 × 550 × 10⁻⁹ ÷ (3.33 × 10⁻⁶) = 0.33 and θ = 19.3°\n(b) The biggest possible value of sin θ is 1, so n is at most d/λ = 3.33 × 10⁻⁶ ÷ (550 × 10⁻⁹) = 6.05. The highest order is 6.\n(c) There are 6 orders on each side and one maximum in the centre: 13.",
+   tip:"Always round the highest order down. There's no 6.05th order, and rounding up would make sin θ bigger than 1."},
   {m:6, q:"An optical fibre has a core of refractive index 1.52 and cladding of refractive index 1.47.\n(a) Calculate the critical angle at the boundary between the core and the cladding.\n(b) Calculate the time light takes to travel 5.0 km straight along the middle of the core.\n(c) Explain why the core is made very narrow.", d:"c = 3.00 × 10⁸ m s⁻¹", ms:[
     ["1", "(a) Uses sin c = n₂/n₁ = 1.47/1.52", /1\.47\/1\.52|0\.967/],
     ["1", "(a) 75.3°", /75\.[23]|\b75 deg/],
@@ -274,7 +274,7 @@ export default {
     ["1", "(a) 8.0 × 9.81 × sin 25°", /9\.81\*sin|sin ?\(?25|78\.5/],
     ["1", "(a) 33 N", /\b33(\.[12]\d*)?\b/],
     ["1", "(b) Resultant force = 33.2 − 12 = 21.2 N", /21\.[12]|33(\.[12])?-12|\b21 ?n/],
-    ["1", "(b) a = 21.2 ÷ 8.0 = 2.6 m s⁻²", /2\.6[45]?/],
+    ["1", "(b) a = 21.2 ÷ 8.0 = 2.65 m s⁻²", /2\.6[45]?/],
     ["1", "(c) v² = 2 × 2.65 × 3.0, so v = 4.0 m s⁻¹", /\b4\.0\b|3\.98/]],
    model:"(a) W sin θ = 8.0 × 9.81 × sin 25° = 33.2 N\n(b) Resultant force = 33.2 − 12 = 21.2 N\na = F/m = 21.2 ÷ 8.0 = 2.65 m s⁻²\n(c) v² = u² + 2as = 0 + 2 × 2.65 × 3.0 = 15.9, so v = 4.0 m s⁻¹",
    tip:"Down the slope is sin, into the slope is cos. If you forget, check with a flat slope: at 0° nothing should pull the box along, and sin 0 = 0."},
@@ -293,7 +293,7 @@ export default {
     ["1", "(c) Vertical velocity = 9.81 × 2.473 = 24.3 m s⁻¹", /24\.[23]/],
     ["1", "(c) Speed = √(14² + 24.3²) = 28 m s⁻¹", /\b28(\.0\d*)?\b/],
     ["1", "(c) 60° below the horizontal", /\b60(\.0)?( ?deg)?\b/]],
-   model:"(a) Vertically the ball starts at rest: s = ½gt², so t = √(2 × 30 ÷ 9.81) = 2.47 s\n(b) Horizontally the speed is constant: 14 × 2.47 = 34.6 m\n(c) Vertical velocity = gt = 9.81 × 2.473 = 24.3 m s⁻¹\nSpeed = √(14² + 24.3²) = 28.0 m s⁻¹\ntan θ = 24.3 ÷ 14, so θ = 60° below the horizontal",
+   model:"(a) Vertically the ball starts at rest: s = ½gt², so t = √(2 × 30 ÷ 9.81) = 2.473 s, or 2.5 s to 2 significant figures\n(b) Horizontally the speed is constant: 14 × 2.473 = 34.6 m\n(c) Vertical velocity = gt = 9.81 × 2.473 = 24.3 m s⁻¹\nSpeed = √(14² + 24.3²) = 28.0 m s⁻¹\ntan θ = 24.3 ÷ 14, so θ = 60° below the horizontal",
    tip:"Keep the horizontal and vertical motion apart. The only thing they share is the time."},
   {m:5, q:"A tennis ball of mass 0.058 kg reaches a racket at 20 m s⁻¹ and leaves it in the opposite direction at 30 m s⁻¹. They are in contact for 5.0 ms.\n(a) Calculate the change in momentum of the ball.\n(b) Calculate the average force on the ball.\n(c) A tennis player bends their knees as they land after a jump. Explain, using momentum, how this protects them.", ms:[
     ["1", "(a) Change in velocity = 30 − (−20) = 50 m s⁻¹", /\b50\b|30\+20|20\+30/],
@@ -309,16 +309,16 @@ export default {
     ["1", "(c) Energy transferred by resistive forces = 1.23 × 10⁵ − 1.00 × 10⁵ = 2.3 × 10⁴ J", /2\.[23]\d*(\*10\^|e\+?)4|22,?6\d\d|23,?000/],
     ["1", "(c) Uses work = force × distance with the 60 m of track", /\/60|fd|\*60/],
     ["1", "(c) 380 N", /37[5-9]|38\d/]],
-   model:"(a) ΔE_p = mgh = 500 × 9.81 × 25 = 1.23 × 10⁵ J\n(b) E_k = ½mv² = ½ × 500 × 20² = 1.00 × 10⁵ J\n(c) The missing energy, 1.226 × 10⁵ − 1.00 × 10⁵ = 2.26 × 10⁴ J, is the work done against resistive forces.\nF = W/d = 2.26 × 10⁴ ÷ 60 = 380 N",
+   model:"(a) ΔE_p = mgh = 500 × 9.81 × 25 = 1.226 × 10⁵ J, which rounds to 1.23 × 10⁵ J\n(b) E_k = ½mv² = ½ × 500 × 20² = 1.00 × 10⁵ J\n(c) The missing energy, 1.226 × 10⁵ − 1.00 × 10⁵ = 2.26 × 10⁴ J, is the work done against resistive forces.\nF = W/d = 2.26 × 10⁴ ÷ 60 = 377 N, or 380 N to 2 significant figures",
    tip:"Resistive forces act all the way along the track, so divide by the length of the track, not the height of the slope."},
   {m:6, q:"A steel wire 2.5 m long and 0.40 mm in diameter hangs from the ceiling. A load of 50 N is hung from it. The Young modulus of steel is 2.0 × 10¹¹ Pa.\n(a) Calculate the tensile stress in the wire.\n(b) Calculate the extension of the wire.\n(c) Calculate the elastic strain energy stored in the wire.", ms:[
     ["1", "(a) Area = π × (0.20 × 10⁻³)² = 1.26 × 10⁻⁷ m²", /1\.2[56]\d*(\*10\^|e)-7/],
     ["1", "(a) Stress = 50 ÷ (1.26 × 10⁻⁷) = 4.0 × 10⁸ Pa", /(4\.0|3\.9[78])\d*(\*10\^|e\+?)8/],
-    ["1", "(b) Strain = stress/E = 2.0 × 10⁻³", /(2\.0|1\.99)\d*(\*10\^|e)-3|0\.0020?\b|0\.00199/],
+    ["1", "(b) Strain = stress/E = 2.0 × 10⁻³", /(2\.0|1\.9[89])\d*(\*10\^|e)-3|0\.0020?\b|0\.0019[89]/],
     ["1", "(b) Extension = 2.0 × 10⁻³ × 2.5 = 5.0 × 10⁻³ m", /(5\.0|4\.97)\d*((\*10\^|e)-3| ?mm)|0\.0050?\b/],
     ["1", "(c) Uses E = ½FΔL", /1\/2f|0\.5\*50|1\/2\*50/],
-    ["1", "(c) 0.12 J", /0\.12[45]?/]],
-   model:"(a) A = πr² = π × (0.20 × 10⁻³)² = 1.26 × 10⁻⁷ m²\nStress = F/A = 50 ÷ (1.26 × 10⁻⁷) = 4.0 × 10⁸ Pa\n(b) Strain = stress/E = 4.0 × 10⁸ ÷ (2.0 × 10¹¹) = 2.0 × 10⁻³\nΔL = strain × L = 2.0 × 10⁻³ × 2.5 = 5.0 × 10⁻³ m\n(c) E = ½FΔL = ½ × 50 × 5.0 × 10⁻³ = 0.12 J",
+    ["1", "(c) 0.125 J (allow 0.12 to 0.13)", /0\.1(2[45]?\d*|3)\b/]],
+   model:"(a) A = πr² = π × (0.20 × 10⁻³)² = 1.26 × 10⁻⁷ m²\nStress = F/A = 50 ÷ (1.26 × 10⁻⁷) = 4.0 × 10⁸ Pa\n(b) Strain = stress/E = 4.0 × 10⁸ ÷ (2.0 × 10¹¹) = 2.0 × 10⁻³\nΔL = strain × L = 2.0 × 10⁻³ × 2.5 = 5.0 × 10⁻³ m\n(c) E = ½FΔL = ½ × 50 × 5.0 × 10⁻³ = 0.125 J",
    tip:"Halve the diameter before you square it. Using 0.40 mm as the radius makes the area four times too big."},
   {m:4, q:"A car of mass 1200 kg travels at a steady 30 m s⁻¹ along a flat road. The total resistive force on it is 800 N.\n(a) Calculate the useful output power of the engine.\n(b) The car then climbs a slope of 3.0° at the same speed. Calculate the output power it needs now. Assume the resistive force doesn't change.", d:"g = 9.81 m s⁻²", ms:[
     ["1", "(a) P = Fv = 800 × 30 = 24 kW", /24 ?kw|24,?000|2\.4\d*(\*10\^|e\+?)4/],
@@ -387,7 +387,7 @@ export default {
     ["1", "(c) Q = It with t = 180 s", /180/],
     ["1", "(c) Q = 1960 C", /1,?9[56]\d|1\.9[56]\d*(\*10\^|e\+?)3/],
     ["1", "(c) 1960 ÷ (1.60 × 10⁻¹⁹) = 1.2 × 10²²", /1\.2[23]?\d*(\*10\^|e\+?)22/]],
-   model:"(a) I = P/V = 2500 ÷ 230 = 10.9 A\n(b) R = V/I = 230 ÷ 10.9 = 21 Ω\n(c) Q = It = 10.87 × 180 = 1960 C\nNumber of electrons = 1960 ÷ (1.60 × 10⁻¹⁹) = 1.2 × 10²²",
+   model:"(a) I = P/V = 2500 ÷ 230 = 10.87 A, which rounds to 10.9 A\n(b) R = V/I = 230 ÷ 10.87 = 21 Ω\n(c) Q = It = 10.87 × 180 = 1960 C\nNumber of electrons = 1960 ÷ (1.60 × 10⁻¹⁹) = 1.2 × 10²²",
    tip:"Two hidden conversions: kW to W, and minutes to seconds."},
   {m:4, q:"A copper cable 50 m long must have a resistance of no more than 0.20 Ω.\n(a) Calculate the smallest cross-sectional area the cable can have.\n(b) Calculate the diameter of this cable.\n(c) State one advantage of making a power cable from a superconductor.", d:"resistivity of copper = 1.7 × 10⁻⁸ Ω m", ms:[
     ["1", "(a) Uses A = ρL/R", /1\.7\*10\^-8\*50|l\/r|(rho|ρ)l/],
@@ -448,8 +448,8 @@ export default {
     ["1", "(b) ω = 2π/T = 7.9 rad s⁻¹, so v_max = ωA = 0.40 m s⁻¹", /0\.(40?|39)\d*m|0\.39\d*|=0\.40?\b/],
     ["1", "(c) Uses v = ω√(A² − x²)", /sqrt\(?0\.05\d*\^2|a\^2-x\^2|0\.04\b/],
     ["1", "(c) 0.32 m s⁻¹", /0\.3[12]\d*/],
-    ["1", "(d) ½mv_max² (or ½kA²) = 0.031 J", /0\.031\d*|3\.1\d*(\*10\^|e)-2|31(\.\d+)? ?mj/]],
-   model:"(a) T = 2π√(m/k) = 2π√(0.40 ÷ 25) = 0.79 s\n(b) ω = 2π/T = 7.91 rad s⁻¹\nv_max = ωA = 7.91 × 0.050 = 0.40 m s⁻¹\n(c) v = ω√(A² − x²) = 7.91 × √(0.050² − 0.030²) = 7.91 × 0.040 = 0.32 m s⁻¹\n(d) E_k(max) = ½mv_max² = ½ × 0.40 × 0.395² = 0.031 J",
+    ["1", "(d) ½mv_max² (or ½kA²) = 0.031 J", /0\.03(1|08)\d*|3\.(1|08)\d*(\*10\^|e)-2|(31|30\.8)(\.\d+)? ?mj/]],
+   model:"(a) T = 2π√(m/k) = 2π√(0.40 ÷ 25) = 0.795 s\n(b) ω = 2π/T, which is √(k/m) = √(25 ÷ 0.40) = 7.91 rad s⁻¹\nv_max = ωA = 7.91 × 0.050 = 0.3955, which rounds to 0.40 m s⁻¹\n(c) v = ω√(A² − x²) = 7.91 × √(0.050² − 0.030²) = 7.91 × 0.040 = 0.32 m s⁻¹\n(d) E_k(max) = ½mv_max² = ½ × 0.40 × 0.3955² = 0.031 J",
    tip:"The amplitude is how far it was pulled from equilibrium: 5.0 cm, or 0.050 m. The equation for v works in metres."},
   {m:4, q:"A simple pendulum has a period of 2.00 s on Earth.\n(a) Calculate the length of the pendulum.\n(b) The same pendulum is taken to the Moon, where g = 1.62 N kg⁻¹. Calculate its period there.\n(c) State one condition for T = 2π√(l/g) to be accurate.", d:"g on Earth = 9.81 N kg⁻¹", ms:[
     ["1", "(a) Rearranges to l = gT²/(4π²)", /t\^2\/\(?4pi|gt\^2|9\.81\*(4|2)/],
@@ -486,7 +486,7 @@ export default {
   {m:3, q:"A gas cylinder of volume 0.030 m³ holds gas at a pressure of 1.0 × 10⁶ Pa and a temperature of 290 K.\n(a) Calculate the number of moles of gas.\n(b) The gas is heated to 400 K at constant volume. Calculate the new pressure.", d:"R = 8.31 J mol⁻¹ K⁻¹", ms:[
     ["1", "(a) Uses pV = nRT", /pv\/rt|pv=nrt/],
     ["1", "(a) n = 12 mol (12.4)", /12\.4|12\.5|\b12 ?mol/],
-    ["1", "(b) p/T is constant: 1.0 × 10⁶ × 400/290 = 1.4 × 10⁶ Pa", /1\.38|1\.4\*?10/]],
+    ["1", "(b) p/T is constant: 1.0 × 10⁶ × 400/290 = 1.4 × 10⁶ Pa", /1\.3[78]|1\.4\*?10/]],
    model:"(a) n = pV/RT = (1.0 × 10⁶ × 0.030) ÷ (8.31 × 290) = 12.4 mol\n(b) At constant volume p/T is constant: p = 1.0 × 10⁶ × 400/290 = 1.4 × 10⁶ Pa",
    tip:"Gas law temperatures must be in kelvin."},
   {m:4, q:"State four assumptions of the kinetic theory model of an ideal gas.", ms:[
@@ -518,7 +518,7 @@ export default {
    tip:"The answer should be much closer to 18 °C than to 100 °C, because water has a much bigger specific heat capacity."},
   {m:5, q:"A bicycle pump holds 1.2 × 10⁻⁴ m³ of air at a pressure of 1.0 × 10⁵ Pa and a temperature of 293 K.\n(a) Calculate the number of air molecules in the pump.\n(b) The air is squashed quickly to a volume of 3.0 × 10⁻⁵ m³, and its temperature rises to 320 K. Calculate the new pressure.\n(c) Explain why the temperature of the air rises.", d:"k = 1.38 × 10⁻²³ J K⁻¹", ms:[
     ["1", "(a) Uses pV = NkT", /pv=nkt|pv\/\(?kt|1\.38\*10\^-23\*293/],
-    ["1", "(a) 3.0 × 10²¹ (2.97 × 10²¹)", /(3\.0|2\.97)\d*(\*10\^|e\+?)21|3\*10\^21/],
+    ["1", "(a) 3.0 × 10²¹ (2.97 × 10²¹)", /(3\.0|2\.9[67])\d*(\*10\^|e\+?)21|3\*10\^21/],
     ["1", "(b) Uses p₁V₁/T₁ = p₂V₂/T₂ (or pV = NkT again)", /v1?\/t|p1v1|320\/293|nkt\/v|\*320/],
     ["1", "(b) 4.4 × 10⁵ Pa", /4\.(4|3[67])\d*(\*10\^|e\+?)5/],
     ["1", "(c) Work is done on the air, so its internal energy (the kinetic energy of its molecules) increases", /work/]],
@@ -529,7 +529,7 @@ export default {
     ["1", "(a) 517 m s⁻¹", /51[678]|520/],
     ["1", "(b) (c_rms)² is proportional to T, so T must be 4 times as big", /4 ?times|\*4|4\*300|quadrupl|four times|2\^2/],
     ["1", "(b) 1200 K", /1,?200/]],
-   model:"(a) Mass of one molecule = 0.028 ÷ (6.02 × 10²³) = 4.65 × 10⁻²⁶ kg\n½m(c_rms)² = (3/2)kT, so c_rms = √(3 × 1.38 × 10⁻²³ × 300 ÷ (4.65 × 10⁻²⁶)) = 517 m s⁻¹\n(b) (c_rms)² ∝ T, so doubling c_rms needs 2² = 4 times the temperature: 4 × 300 = 1200 K",
+   model:"(a) Mass of one molecule = 0.028 ÷ (6.02 × 10²³) = 4.65 × 10⁻²⁶ kg\n½m(c_rms)² = (3/2)kT, so (c_rms)² = 3 × 1.38 × 10⁻²³ × 300 ÷ (4.65 × 10⁻²⁶) = 2.67 × 10⁵\nc_rms = √(2.67 × 10⁵) = 517 m s⁻¹\n(b) (c_rms)² ∝ T, so doubling c_rms needs 2² = 4 times the temperature: 4 × 300 = 1200 K",
    tip:"c_rms goes with the square root of the temperature, so twice the temperature doesn't give twice the speed."},
   {m:3, q:"A gas expands at a constant pressure of 1.5 × 10⁵ Pa from 2.0 × 10⁻³ m³ to 3.2 × 10⁻³ m³. It is supplied with 450 J of energy by heating.\n(a) Calculate the work done by the gas.\n(b) Calculate the change in its internal energy.", ms:[
     ["1", "(a) W = pΔV = 1.5 × 10⁵ × 1.2 × 10⁻³", /1\.2\*10\^-3|p(delta|δ|d)v/],
@@ -553,8 +553,8 @@ export default {
     ["1", "Equates gravitational and centripetal force: GMm/r² = mω²r (or mv²/r)", /gmm\/r\^?2|gm\/r\^?2|mω|mw\^?2r|mv\^?2\/r/],
     ["1", "T = 2π√(r³/GM), or T² = 4π²r³/GM", /4pi\^?2r\^?3|2pisqrt|r\^?3\/gm/],
     ["1", "T = 8.55 × 10⁴ s", /8\.5|85,?[45]\d\d/],
-    ["1", "8.55 × 10⁴ ÷ 3600 = 23.7 hours, about 24 hours", /23\.7|23\.8/]],
-   model:"GMm/r² = mω²r, with ω = 2π/T, gives T² = 4π²r³/GM\nT = 2π√((4.2 × 10⁷)³ ÷ (6.67 × 10⁻¹¹ × 6.0 × 10²⁴)) = 8.55 × 10⁴ s\n8.55 × 10⁴ ÷ 3600 = 23.7 hours, which is about 24 hours.",
+    ["1", "8.55 × 10⁴ ÷ 3600 = 23.75 hours, about 24 hours", /23\.7|23\.8/]],
+   model:"GMm/r² = mω²r, with ω = 2π/T, gives T² = 4π²r³/GM\nT² = 4π² × (4.2 × 10⁷)³ ÷ (6.67 × 10⁻¹¹ × 6.0 × 10²⁴) = 7.31 × 10⁹\nT = √(7.31 × 10⁹) = 8.55 × 10⁴ s\n8.55 × 10⁴ ÷ 3600 = 23.75 hours, which is about 24 hours.",
    tip:"In a “show that”, give your answer to one more significant figure than the value you are showing."},
   {m:3, q:"Calculate the increase in gravitational potential energy when a satellite of mass 500 kg is moved from the Earth's surface (radius 6.4 × 10⁶ m) to an orbit of radius 1.28 × 10⁷ m.", d:"G = 6.67 × 10⁻¹¹ N m² kg⁻²    Mass of the Earth = 6.0 × 10²⁴ kg", ms:[
     ["1", "Uses ΔE_p = GMm(1/r₁ − 1/r₂), or m × the change in potential", /gmm|1\/r1-1\/r2|change in potential|m\*?δv/],
@@ -573,7 +573,7 @@ export default {
     ["1", "(a) 3.7 N kg⁻¹", /3\.(7|69)\d*/],
     ["1", "(b) Uses ½mv² = GMm/r, so v = √(2GM/r)", /2gm\/r|1\/2mv\^2|2\*6\.67/],
     ["1", "(b) 5.0 × 10³ m s⁻¹", /5\.0\d*(\*10\^|e\+?)3|5,?0\d\d|5\.0\d* ?km/]],
-   model:"(a) g = GM/r² = (6.67 × 10⁻¹¹ × 6.4 × 10²³) ÷ (3.4 × 10⁶)² = 3.7 N kg⁻¹\n(b) To just escape, kinetic energy = the energy needed to reach infinity: ½mv² = GMm/r\nv = √(2GM/r) = √(2 × 6.67 × 10⁻¹¹ × 6.4 × 10²³ ÷ (3.4 × 10⁶)) = 5.0 × 10³ m s⁻¹",
+   model:"(a) g = GM/r² = (6.67 × 10⁻¹¹ × 6.4 × 10²³) ÷ (3.4 × 10⁶)² = 3.7 N kg⁻¹\n(b) To just escape, kinetic energy = the energy needed to reach infinity: ½mv² = GMm/r\nv² = 2GM/r = 2 × 6.67 × 10⁻¹¹ × 6.4 × 10²³ ÷ (3.4 × 10⁶) = 2.51 × 10⁷\nv = √(2.51 × 10⁷) = 5.0 × 10³ m s⁻¹",
    tip:"Square the radius for field strength, but not for potential or escape velocity."},
   {m:4, q:"The centres of the Earth and the Moon are 3.84 × 10⁸ m apart. The Earth's mass is 5.97 × 10²⁴ kg and the Moon's is 7.35 × 10²² kg.\nCalculate how far from the centre of the Earth a spacecraft must be for the two gravitational pulls on it to cancel.", ms:[
     ["1", "The two field strengths are equal: GM_E/r² = GM_M/(d − r)²", /=|equal/],
@@ -596,7 +596,7 @@ export default {
     ["1", "(b) T = 2πr/v = 5560 s", /5,?5[56]\d|5\.(6|5[56])\d*(\*10\^|e\+?)3/],
     ["1", "(b) 93 minutes", /\b9[23](\.\d+)?\b/],
     ["1", "(c) It gets lower and moves faster", /(fast|speed[^.]{0,20}(up|increas|rise))[^]*|speeds up/]],
-   model:"(a) r = 6.37 × 10⁶ + 4.1 × 10⁵ = 6.78 × 10⁶ m\nGMm/r² = mv²/r, so v = √(GM/r) = √(6.67 × 10⁻¹¹ × 5.97 × 10²⁴ ÷ (6.78 × 10⁶)) = 7.7 × 10³ m s⁻¹\n(b) T = 2πr/v = 2π × 6.78 × 10⁶ ÷ (7.66 × 10³) = 5560 s = 93 minutes\n(c) Its orbit gets lower and it speeds up, because v = √(GM/r). (Its potential energy falls by more than its kinetic energy rises, so its total energy still falls.)",
+   model:"(a) r = 6.37 × 10⁶ + 4.1 × 10⁵ = 6.78 × 10⁶ m\nGMm/r² = mv²/r, so v² = GM/r = 6.67 × 10⁻¹¹ × 5.97 × 10²⁴ ÷ (6.78 × 10⁶) = 5.87 × 10⁷\nv = √(5.87 × 10⁷) = 7.66 × 10³, which rounds to 7.7 × 10³ m s⁻¹\n(b) T = 2πr/v = 2π × 6.78 × 10⁶ ÷ (7.66 × 10³) = 5560 s = 93 minutes\n(c) Its orbit gets lower and it speeds up, because v = √(GM/r). (Its potential energy falls by more than its kinetic energy rises, so its total energy still falls.)",
    tip:"r is measured from the centre of the Earth, so add the Earth's radius to the height. This is the most common mistake in orbit questions."},
   {m:3, q:"Jupiter's moon Io moves in an orbit of radius 4.22 × 10⁸ m with a period of 1.53 × 10⁵ s.\nCalculate the mass of Jupiter.", d:"G = 6.67 × 10⁻¹¹ N m² kg⁻²", ms:[
     ["1", "Equates gravitational and centripetal force: GMm/r² = mω²r", /gmm\/r\^2|omega|ω|w\^2|4pi\^2r\^3/],
@@ -625,8 +625,8 @@ export default {
   {m:3, q:"An electron is accelerated from rest through a potential difference of 500 V.\nCalculate its final speed.", d:"e = 1.60 × 10⁻¹⁹ C    Mass of an electron = 9.11 × 10⁻³¹ kg", ms:[
     ["1", "Uses eV = ½mv²", /ev=1\/2mv|qv=1\/2mv|1\/2mv\^?2=|0\.5mv/],
     ["1", "v = √(2eV/m) with correct substitution", /sqrt|2\*1\.6/],
-    ["1", "1.3 × 10⁷ m s⁻¹", /1\.3\d?[*x]?(10\^|e)\(?7/]],
-   model:"eV = ½mv²\nv = √(2eV/m) = √(2 × 1.60 × 10⁻¹⁹ × 500 ÷ (9.11 × 10⁻³¹)) = 1.3 × 10⁷ m s⁻¹",
+    ["1", "1.3 × 10⁷ m s⁻¹", /1\.3\d*[*x]?(10\^|e)\(?7/]],
+   model:"eV = ½mv²\nv² = 2eV/m = 2 × 1.60 × 10⁻¹⁹ × 500 ÷ (9.11 × 10⁻³¹) = 1.76 × 10¹⁴\nv = √(1.76 × 10¹⁴) = 1.3 × 10⁷ m s⁻¹",
    tip:"The work done on the charge (eV) becomes its kinetic energy."},
   {m:3, q:"Two parallel plates 3.0 cm apart have a potential difference of 1500 V between them.\nCalculate the electric field strength between the plates and the force on an electron between them.", d:"e = 1.60 × 10⁻¹⁹ C", ms:[
     ["1", "E = V/d = 1500 ÷ 0.030", /v\/d|1500\/0\.03/],
@@ -703,10 +703,10 @@ export default {
   {m:5, q:"A capacitor is made from two square metal plates, each 0.15 m by 0.15 m, separated by a sheet of plastic 0.50 mm thick with a relative permittivity of 4.0.\n(a) Calculate its capacitance.\n(b) Calculate the charge stored when it is connected to a 50 V supply.\n(c) The plastic is taken out while the supply is still connected, and the gap stays the same. State and explain what happens to the charge stored.", d:"ε₀ = 8.85 × 10⁻¹² F m⁻¹", ms:[
     ["1", "(a) Uses C = Aε₀εᵣ/d with A = 0.0225 m²", /0\.0225|2\.25\d*(\*10\^|e)-2|0\.15\*0\.15|0\.15\^2/],
     ["1", "(a) 1.6 × 10⁻⁹ F", /1\.(6|59)\d*((\*10\^|e)-9| ?nf)/],
-    ["1", "(b) Q = CV = 8.0 × 10⁻⁸ C", /(8\.0|7\.9[67])\d*(\*10\^|e)-8|8\*10\^-8|80 ?nc/],
+    ["1", "(b) Q = CV = 8.0 × 10⁻⁸ C", /(8\.0|7\.9[567])\d*(\*10\^|e)-8|8\*10\^-8|80 ?nc/],
     ["1", "(c) The capacitance falls to a quarter (εᵣ goes from 4.0 to 1)", /(capacitance|\bc\b)[^.]{0,60}(fall|less|small|decreas|quarter|1\/4|lower|drop)|quarter|1\/4/],
     ["1", "(c) The pd stays at 50 V, so the charge also falls to a quarter: charge flows back to the supply", /(charge|\bq\b)[^.]{0,60}(fall|less|small|decreas|quarter|1\/4|lower|drop|flows? back)/]],
-   model:"(a) A = 0.15² = 0.0225 m²\nC = Aε₀εᵣ/d = 0.0225 × 8.85 × 10⁻¹² × 4.0 ÷ (0.50 × 10⁻³) = 1.6 × 10⁻⁹ F\n(b) Q = CV = 1.59 × 10⁻⁹ × 50 = 8.0 × 10⁻⁸ C\n(c) Without the plastic εᵣ falls from 4.0 to 1, so the capacitance falls to a quarter. The supply keeps the pd at 50 V and Q = CV, so the charge falls to a quarter as well. The rest flows back to the supply.",
+   model:"(a) A = 0.15² = 0.0225 m²\nC = Aε₀εᵣ/d = 0.0225 × 8.85 × 10⁻¹² × 4.0 ÷ (0.50 × 10⁻³) = 1.59 × 10⁻⁹ F, which rounds to 1.6 × 10⁻⁹ F\n(b) Q = CV = 1.59 × 10⁻⁹ × 50 = 8.0 × 10⁻⁸ C\n(c) Without the plastic εᵣ falls from 4.0 to 1, so the capacitance falls to a quarter. The supply keeps the pd at 50 V and Q = CV, so the charge falls to a quarter as well. The rest flows back to the supply.",
    tip:"First ask whether the supply is still connected. If it is, V stays the same. If it isn't, Q stays the same."},
   {m:5, q:"A charged capacitor is discharged through a 100 kΩ resistor. V is the potential difference across the capacitor. A graph of ln V against time is a straight line with a gradient of −0.040 s⁻¹.\n(a) Show that this graph should be a straight line.\n(b) Calculate the capacitance.\n(c) Calculate the time taken for the potential difference to halve.", ms:[
     ["1", "(a) V = V₀e^(−t/RC), so ln V = ln V₀ − t/RC", /lnv=lnv|ln\(?v0|lnv0/],
@@ -756,7 +756,7 @@ export default {
    model:"BQv = mv²/r, so r = mv/BQ = (1.67 × 10⁻²⁷ × 5.0 × 10⁶) ÷ (1.0 × 1.60 × 10⁻¹⁹) = 0.052 m",
    tip:"The magnetic force provides the centripetal force: set them equal."},
   {m:3, q:"A coil of 200 turns and area 4.0 × 10⁻³ m² is at right angles to a magnetic field. The flux density rises steadily from 0 to 0.30 T in 0.10 s.\nCalculate the average emf induced in the coil.", ms:[
-    ["1", "Uses Faraday's law: ε = NΔΦ/Δt", /faraday|nδ|n\*δ|nba|rate of change/],
+    ["1", "Uses Faraday's law: ε = NΔΦ/Δt", /faraday|nδ|n\*δ|n ?delta|nd ?(phi|φ)\/dt|nba|ban\/|rate of change|(change|cut).{0,25}flux.{0,25}(\/|over|divided|per |time)/],
     ["1", "Change in flux ΔΦ = 0.30 × 4.0 × 10⁻³ = 1.2 × 10⁻³ Wb", /1\.2\*?10\^-3|0\.0012/],
     ["1", "2.4 V", /2\.4/]],
    model:"ΔΦ = ΔB × A = 0.30 × 4.0 × 10⁻³ = 1.2 × 10⁻³ Wb\nε = NΔΦ/Δt = 200 × 1.2 × 10⁻³ ÷ 0.10 = 2.4 V",
@@ -789,17 +789,17 @@ export default {
    tip:"Faster protons move in bigger circles, and the two effects cancel exactly. That's what lets a cyclotron use one fixed frequency."},
   {m:4, q:"A flat coil of 150 turns has an area of 2.4 × 10⁻³ m². It is in a uniform magnetic field of flux density 0.080 T, with the normal to the coil at 30° to the field.\n(a) Calculate the flux linkage of the coil.\n(b) The coil is turned in 0.050 s until its plane is parallel to the field. Calculate the average emf induced.", ms:[
     ["1", "(a) Uses NΦ = BAN cos θ with θ = 30°", /cos ?\(?30|0\.866/],
-    ["1", "(a) 0.025 Wb turns", /0\.02(5|49)\d*|2\.(5|49)\d*(\*10\^|e)-2/],
+    ["1", "(a) 0.025 Wb turns (0.0249)", /0\.02(5|49)\d*|2\.(5|49)\d*(\*10\^|e)-2/],
     ["1", "(b) The final flux linkage is zero", /zero|=0\b|\b0 ?wb|-0\)?/],
     ["1", "(b) ε = 0.0249 ÷ 0.050 = 0.50 V", /0\.(50?|49\d*)\b/]],
-   model:"(a) NΦ = BAN cos θ = 0.080 × 2.4 × 10⁻³ × 150 × cos 30° = 0.025 Wb turns\n(b) When the plane of the coil is parallel to the field no flux passes through it, so the final flux linkage is zero.\nε = Δ(NΦ)/Δt = 0.0249 ÷ 0.050 = 0.50 V",
+   model:"(a) NΦ = BAN cos θ = 0.080 × 2.4 × 10⁻³ × 150 × cos 30° = 0.0249 Wb turns\n(b) When the plane of the coil is parallel to the field no flux passes through it, so the final flux linkage is zero.\nε = Δ(NΦ)/Δt = 0.0249 ÷ 0.050 = 0.50 V",
    tip:"θ is the angle between the field and the normal to the coil. If you're given the angle to the plane of the coil, subtract it from 90° first."},
   {m:4, q:"A coil of 80 turns and area 0.012 m² rotates at 50 revolutions per second in a uniform magnetic field of flux density 0.15 T.\n(a) Calculate the peak emf of the coil.\n(b) Calculate the rms value of the emf.\n(c) State the position of the coil when the emf is greatest.", ms:[
     ["1", "(a) ω = 2π × 50 = 314 rad s⁻¹", /314|100pi|2pi\*50/],
-    ["1", "(a) ε₀ = BANω = 45 V", /\b45(\.\d+)?\b/],
-    ["1", "(b) 45.2 ÷ √2 = 32 V", /\b32(\.0\d*)?\b/],
+    ["1", "(a) ε₀ = BANω = 45 V (45.2)", /\b45(\.\d+)?\b/],
+    ["1", "(b) 45.2 ÷ √2 = 32 V", /\b32(\.0\d*)?\b|31\.9\d*/],
     ["1", "(c) When its plane is parallel to the field (the flux through it is zero, but changing fastest)", /parallel|flux[^.]{0,30}(zero|changing)/]],
-   model:"(a) ω = 2πf = 2π × 50 = 314 rad s⁻¹\nε₀ = BANω = 0.15 × 0.012 × 80 × 314 = 45 V\n(b) ε_rms = 45.2 ÷ √2 = 32 V\n(c) When the plane of the coil is parallel to the field. The flux through it is zero there, but it's changing fastest.",
+   model:"(a) ω = 2πf = 2π × 50 = 314 rad s⁻¹\nε₀ = BANω = 0.15 × 0.012 × 80 × 314 = 45.2 V\n(b) ε_rms = 45.2 ÷ √2 = 32 V\n(c) When the plane of the coil is parallel to the field. The flux through it is zero there, but it's changing fastest.",
    tip:"The emf depends on how fast the flux changes, not on how much flux there is."},
   {m:5, q:"A transformer steps the 230 V mains down to 12 V for a lamp that takes 5.0 A. The primary coil has 1150 turns.\n(a) Calculate the number of turns on the secondary coil.\n(b) The transformer is 96% efficient. Calculate the current in the primary coil.\n(c) Give one cause of energy loss in the transformer and how it can be reduced.", ms:[
     ["1", "(a) Nₛ = 1150 × 12 ÷ 230 = 60", /\b60\b/],
@@ -845,7 +845,7 @@ export default {
   {m:3, q:"The mass defect of a helium-4 nucleus is 0.0304 u.\nCalculate its binding energy in MeV, and its binding energy per nucleon.", d:"1 u is equivalent to 931.5 MeV", ms:[
     ["1", "Multiplies the mass defect by 931.5", /0\.0304\*931\.5|931\.5\*0\.0304/],
     ["1", "28.3 MeV", /28\.3/],
-    ["1", "28.3 ÷ 4 = 7.1 MeV per nucleon", /7\.08|7\.1/]],
+    ["1", "28.3 ÷ 4 = 7.1 MeV per nucleon", /7\.0[78]|7\.1/]],
    model:"Binding energy = 0.0304 × 931.5 = 28.3 MeV\nPer nucleon: 28.3 ÷ 4 = 7.1 MeV",
    tip:"Helium-4 has 4 nucleons (2 protons and 2 neutrons)."},
   {m:2, q:"A sample has an activity of 40 000 Bq. Its half-life is 8.0 hours.\nCalculate its activity after 24 hours.", ms:[
@@ -895,12 +895,12 @@ export default {
   {m:5, q:"Iodine-131 has a half-life of 8.0 days. A hospital receives a sample that contains 2.0 μg of iodine-131.\n(a) Calculate the number of iodine-131 atoms in the sample.\n(b) Calculate the activity of the sample.\n(c) Calculate the mass of iodine-131 left after 24 days.", d:"N_A = 6.02 × 10²³ mol⁻¹    molar mass of iodine-131 = 131 g mol⁻¹", ms:[
     ["1", "(a) N = (2.0 × 10⁻⁶ ÷ 131) × 6.02 × 10²³ = 9.2 × 10¹⁵", /9\.(2|19)\d*(\*10\^|e\+?)15/],
     ["1", "(b) λ = ln 2 ÷ (8.0 × 24 × 3600) = 1.0 × 10⁻⁶ s⁻¹", /1\.0\d*(\*10\^|e)-6/],
-    ["1", "(b) A = λN = 9.2 × 10⁹ Bq", /9\.2\d*(\*10\^|e\+?)9/],
+    ["1", "(b) A = λN = 9.2 × 10⁹ Bq", /9\.(2|19)\d*(\*10\^|e\+?)9/],
     ["1", "(c) 24 days is 3 half-lives", /3 ?half|three half|1\/8|2\^3/],
     ["1", "(c) 0.25 μg", /0\.25|2\.5\d*(\*10\^|e)-7/]],
    model:"(a) Moles = 2.0 × 10⁻⁶ ÷ 131 = 1.53 × 10⁻⁸ mol\nN = 1.53 × 10⁻⁸ × 6.02 × 10²³ = 9.2 × 10¹⁵\n(b) λ = ln 2 ÷ T½ = 0.693 ÷ (8.0 × 24 × 3600) = 1.0 × 10⁻⁶ s⁻¹\nA = λN = 1.0 × 10⁻⁶ × 9.2 × 10¹⁵ = 9.2 × 10⁹ Bq\n(c) 24 days is 3 half-lives, so 2.0 ÷ 2³ = 0.25 μg is left",
    tip:"Activity in becquerels needs λ in s⁻¹, so turn the days into seconds first."},
-  {m:4, q:"Strontium-90 (⁹⁰₃₈Sr) decays to an isotope of yttrium, Y, by β⁻ emission.\n(a) Write a nuclear equation for this decay.\n(b) State where strontium-90 lies compared with the line of stability on a graph of N against Z, and how the decay moves it closer to the line.\n(c) Explain why a beta source, not an alpha or a gamma source, is used to control the thickness of paper in a paper mill.", ms:[
+  {m:4, q:"Strontium-90 (⁹⁰₃₈Sr) decays to an isotope of yttrium (Y) by β⁻ emission.\n(a) Write a nuclear equation for this decay.\n(b) State where strontium-90 lies compared with the line of stability on a graph of N against Z, and how the decay moves it closer to the line.\n(c) Explain why a beta source, not an alpha or a gamma source, is used to control the thickness of paper in a paper mill.", ms:[
     ["1", "(a) ⁹⁰₃₈Sr → ⁹⁰₃₉Y + ⁰₋₁β + ν̄ₑ", /39/],
     ["1", "(b) It lies above the line: it has too many neutrons", /above|too many neutrons|neutron[- ]rich|excess/],
     ["1", "(b) A neutron turns into a proton, so N falls by 1 and Z rises by 1", /neutron[^.]{0,40}proton/],
@@ -931,7 +931,7 @@ export default {
    model:"Measure the diameter of the wire with a micrometer at several places along it, take a mean, and calculate A = πd²/4.\nTape the wire along a metre rule. Connect it in a circuit with an ammeter in series and a voltmeter across the wire, using a crocodile clip as a sliding contact.\nFor lengths from about 10 cm to 90 cm, record V and I and calculate R = V/I. Repeat each reading and take means.\nKeep the current small and switch off between readings so the wire does not heat up, because resistance rises with temperature.\nPlot R against L. Since R = ρL/A, the graph is a straight line through the origin with gradient ρ/A, so ρ = gradient × A.",
    tip:"Say which instrument measures each quantity, and how the graph gives the answer. Those two things separate Level 2 from Level 3."},
   {m:4, q:"A student measures the length of a pendulum as L = 0.800 ± 0.002 m and its period as T = 1.80 ± 0.02 s.\nCalculate g from g = 4π²L/T², and the absolute uncertainty in g.", ms:[
-    ["1", "g = 4π² × 0.800 ÷ 1.80² = 9.75 m s⁻²", /9\.7[45]/],
+    ["1", "g = 4π² × 0.800 ÷ 1.80² = 9.75 m s⁻²", /9\.7([45]\d*)?(?!\d)/],
     ["1", "Percentage uncertainties: 0.25% in L, 1.1% in T", /0\.25|1\.1/],
     ["1", "Uncertainty in g = 0.25 + 2 × 1.1 = 2.5%", /2\.4|2\.5/],
     ["1", "Absolute uncertainty ±0.24 m s⁻² (allow ±0.2)", /0\.24|\b0\.2\b/]],
@@ -1178,7 +1178,7 @@ export default {
     ["1", "Uses eV = ½mv² (or p = √(2meV))", /ev=|(1\/2|0\.5)mv|2mev/],
     ["1", "v = 3.0 × 10⁷ m s⁻¹ (or p = 2.7 × 10⁻²³ kg m s⁻¹)", /(2\.9\d*|3(\.0)?)(\*10\^|e\+?)7|2\.7\d*(\*10\^|e)-23/],
     ["1", "λ = h/p = 2.5 × 10⁻¹¹ m", /2\.[45]\d*(\*10\^|e)-11|0\.025 ?nm|25 ?pm/]],
-   model:"eV = ½mv², so v = √(2 × 1.60 × 10⁻¹⁹ × 2500 ÷ (9.11 × 10⁻³¹)) = 2.96 × 10⁷ m s⁻¹\nλ = h/mv = 6.63 × 10⁻³⁴ ÷ (9.11 × 10⁻³¹ × 2.96 × 10⁷) = 2.5 × 10⁻¹¹ m",
+   model:"eV = ½mv², so v² = 2eV/m = 2 × 1.60 × 10⁻¹⁹ × 2500 ÷ (9.11 × 10⁻³¹) = 8.78 × 10¹⁴\nv = √(8.78 × 10¹⁴) = 2.96 × 10⁷ m s⁻¹\nλ = h/mv = 6.63 × 10⁻³⁴ ÷ (9.11 × 10⁻³¹ × 2.96 × 10⁷) = 2.5 × 10⁻¹¹ m",
    tip:"There are two steps: potential difference → speed, then speed → wavelength. Change kV to V first."},
   {v:TP, m:6, q:"Describe the Michelson–Morley experiment. Include what they expected to find, what they found and why the result was important.", lv:L6, ms:[
     ["•", "Aim: to detect the Earth's motion through the ether, the substance light was thought to travel through", /ether|aether/],
@@ -1235,14 +1235,14 @@ export default {
     ["1", "(b) Age = 1/H = 3.09 × 10²² ÷ (65 × 10³) = 4.8 × 10¹⁷ s", /4\.(8|7[56])\d*(\*10\^|e\+?)17/],
     ["1", "(b) = 1.5 × 10¹⁰ years", /1\.5\d*(\*10\^|e\+?)10|15 billion/],
     ["1", "(c) The Universe has always expanded at the same rate", /(same|constant|steady|uniform)[^.]{0,30}(rate|expan|speed)|(rate|expan|speed)[^.]{0,40}(same|constant|steady|uniform)|hubble constant[^.]{0,30}(hasn'?t|not|never) chang/]],
-   model:"(a) v = Hd, so d = 3200 ÷ 65 = 49 Mpc\n(b) If every galaxy has moved at a steady speed, the time since they were all together is d/v = 1/H.\nH = 65 × 10³ ÷ (3.09 × 10²²) = 2.10 × 10⁻¹⁸ s⁻¹\n1/H = 4.8 × 10¹⁷ s = 4.8 × 10¹⁷ ÷ (3.16 × 10⁷) = 1.5 × 10¹⁰ years\n(c) The Universe has always expanded at the same rate.",
+   model:"(a) v = Hd, so d = 3200 ÷ 65 = 49 Mpc\n(b) If every galaxy has moved at a steady speed, the time since they were all together is d/v = 1/H.\nH = 65 × 10³ ÷ (3.09 × 10²²) = 2.10 × 10⁻¹⁸ s⁻¹\n1/H = 4.8 × 10¹⁷ s, which is 4.8 × 10¹⁷ ÷ (3.16 × 10⁷) = 1.5 × 10¹⁰ years\n(c) The Universe has always expanded at the same rate.",
    tip:"To find 1/H in seconds, change both the km and the Mpc into metres. Then they cancel and leave s⁻¹."},
   {v:AS, m:4, q:"A black hole at the centre of a galaxy has a mass of 8.6 × 10³⁶ kg.\n(a) State what is meant by a black hole.\n(b) Calculate the radius of its event horizon.\n(c) Calculate the average density inside its event horizon.", d:"G = 6.67 × 10⁻¹¹ N m² kg⁻²    c = 3.00 × 10⁸ m s⁻¹", ms:[
     ["1", "(a) An object whose escape velocity is greater than the speed of light, so not even light can get out", /escape velocity|light[^.]{0,30}(escape|get out|leave)/],
     ["1", "(b) Uses R_s = 2GM/c²", /2gm\/c\^2|2\*6\.67/],
     ["1", "(b) 1.3 × 10¹⁰ m", /1\.(3|27)\d*(\*10\^|e\+?)10/],
     ["1", "(c) ρ = M ÷ ((4/3)πR³) = 9.9 × 10⁵ kg m⁻³ (allow 9.3 to 9.9)", /9\.[3-9]\d*(\*10\^|e\+?)5|1(\.0)?(\*10\^|e\+?)6/]],
-   model:"(a) A black hole is an object with an escape velocity greater than the speed of light, so nothing, not even light, can get out of it.\n(b) R_s = 2GM/c² = 2 × 6.67 × 10⁻¹¹ × 8.6 × 10³⁶ ÷ (3.00 × 10⁸)² = 1.27 × 10¹⁰ m\n(c) V = (4/3)πR³ = (4/3)π × (1.27 × 10¹⁰)³ = 8.7 × 10³⁰ m³\nρ = 8.6 × 10³⁶ ÷ (8.7 × 10³⁰) = 9.9 × 10⁵ kg m⁻³",
+   model:"(a) A black hole is an object with an escape velocity greater than the speed of light, so nothing, not even light, can get out of it.\n(b) R_s = 2GM/c² = 2 × 6.67 × 10⁻¹¹ × 8.6 × 10³⁶ ÷ (3.00 × 10⁸)² = 1.275 × 10¹⁰ m\n(c) V = (4/3)πR³ = (4/3)π × (1.275 × 10¹⁰)³ = 8.7 × 10³⁰ m³\nρ = 8.6 × 10³⁶ ÷ (8.7 × 10³⁰) = 9.9 × 10⁵ kg m⁻³",
    tip:"The bigger the black hole, the lower its average density, because its radius grows in step with its mass but its volume grows with the cube of the radius."},
 
   {v:ME, m:4, q:"Near a busy road the intensity of the sound is 3.2 × 10⁻⁵ W m⁻².\n(a) Calculate the intensity level in decibels.\n(b) The traffic increases and the intensity doubles. Calculate the new intensity level.\n(c) Explain why sound level meters are often set to the dBA scale.", d:"I₀ = 1.0 × 10⁻¹² W m⁻²", ms:[
@@ -1279,7 +1279,7 @@ export default {
     ["1", "(b) P = Tω = 3.5 × 10⁴ W", /3\.(5|4[56])\d*(\*10\^|e\+?)4|34\.[56]\d* ?kw|35 ?kw|34,?5\d\d/],
     ["1", "(c) Brake power ÷ indicated power", /34\.?[56]?\d*\/42|35\/42|brake[^.]{0,20}(\/|over|divided)/],
     ["1", "(c) 0.82 (82%)", /0\.8[23]|8[23](\.\d)? ?%/]],
-   model:"(a) A four-stroke cycle takes two revolutions. 3000 rev min⁻¹ = 50 rev s⁻¹, so each cylinder does 25 cycles per second.\nIndicated power = area of loop × cycles per second × number of cylinders = 420 × 25 × 4 = 4.2 × 10⁴ W\n(b) ω = 2π × 50 = 314 rad s⁻¹\nBrake power = Tω = 110 × 314 = 3.5 × 10⁴ W\n(c) Mechanical efficiency = brake power ÷ indicated power = 3.46 × 10⁴ ÷ (4.2 × 10⁴) = 0.82",
+   model:"(a) A four-stroke cycle takes two revolutions. 3000 rev min⁻¹ = 50 rev s⁻¹, so each cylinder does 25 cycles per second.\nIndicated power = area of loop × cycles per second × number of cylinders = 420 × 25 × 4 = 4.2 × 10⁴ W\n(b) ω = 2π × 50 = 314 rad s⁻¹\nBrake power = Tω = 110 × 314 = 3.45 × 10⁴ W\n(c) Mechanical efficiency = brake power ÷ indicated power = 3.45 × 10⁴ ÷ (4.2 × 10⁴) = 0.82",
    tip:"A four-stroke engine has one power stroke every two revolutions, so halve the revolutions per second to get the cycles per second."},
   {v:EN, m:5, q:"A grinding wheel with a moment of inertia of 0.080 kg m² is accelerated uniformly from rest to 1500 revolutions per minute in 6.0 s.\n(a) Calculate its angular acceleration.\n(b) Calculate the resultant torque on the wheel.\n(c) Calculate the number of revolutions it makes in this time.", ms:[
     ["1", "(a) 1500 rev min⁻¹ = 157 rad s⁻¹", /157(\.\d+)?|50pi/],
@@ -1287,7 +1287,7 @@ export default {
     ["1", "(b) T = Iα = 2.1 N m", /2\.(1|09)\d*/],
     ["1", "(c) θ = ½(ω₁ + ω₂)t = 471 rad", /47[012]/],
     ["1", "(c) 471 ÷ 2π = 75 revolutions", /\b75\b/]],
-   model:"(a) ω = 1500 × 2π ÷ 60 = 157 rad s⁻¹\nα = 157 ÷ 6.0 = 26 rad s⁻²\n(b) T = Iα = 0.080 × 26.2 = 2.1 N m\n(c) θ = ½(ω₁ + ω₂)t = ½ × 157 × 6.0 = 471 rad\n471 ÷ (2π) = 75 revolutions",
+   model:"(a) ω = 1500 × 2π ÷ 60 = 157 rad s⁻¹\nα = 157 ÷ 6.0 = 26.2 rad s⁻²\n(b) T = Iα = 0.080 × 26.2 = 2.1 N m\n(c) θ = ½(ω₁ + ω₂)t = ½ × 157 × 6.0 = 471 rad\n471 ÷ (2π) = 75 revolutions",
    tip:"The rotational equations work just like suvat, but only in radians. Change revolutions per minute first."},
   {v:EN, m:4, q:"Air in a cylinder has a volume of 5.0 × 10⁻⁴ m³, a pressure of 1.0 × 10⁵ Pa and a temperature of 300 K. It is compressed adiabatically to a volume of 5.0 × 10⁻⁵ m³.\n(a) Calculate the new pressure.\n(b) Calculate the new temperature.\n(c) State how this is used in a diesel engine.", d:"γ for air = 1.4", ms:[
     ["1", "(a) Uses pV^γ = constant: p₂ = 1.0 × 10⁵ × 10^1.4", /10\^\(?1\.4|\^1\.4|v\^(γ|gamma|y)|25\.1/],

@@ -42,7 +42,8 @@ export function paperTopics(e) {
   const G = SUBJ[e.k] ? topicGroups(e.k).filter(g => g.ids.length && !/\bNEA\b/.test(g.p)) : []; if (!SUBJ[e.k] || SUBJ[e.k].own) return G;
   const n = +(/\d/.exec(e.p) || [0])[0], named = G.filter(g => !g.own), text = g => `${g.p} · ${g.d}`;
   const nums = g => g.on || [...text(g).matchAll(/papers?\s+(\d(?:(?:,\s*|\s+and\s+)\d)*)/gi)].flatMap(m => m[1].match(/\d/g).map(Number));
-  const on = named.filter(g => /both papers/i.test(g.d) || nums(g).includes(n));
+  const here = (g, id) => g.just?.[id] ? g.just[id].includes(n) : /both papers/i.test(g.d) || nums(g).includes(n);
+  const on = named.map(g => { const at = g.ids.map((_, i) => i).filter(i => here(g, g.ids[i])); return at.length === g.ids.length ? g : {...g, ids:at.map(i => g.ids[i]), t:at.map(i => g.t[i])}; }).filter(g => g.ids.length);
   return !on.length || /synoptic/i.test(e.p) || on.some(g => nums(g).includes(n) && /\b(any topic|all topics|all modules)\b/i.test(text(g))) ? named : on;
 }
 

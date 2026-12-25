@@ -13,6 +13,8 @@
 import { dayDiff } from './util.js';
 import { topicRef, HOME } from './course.js';
 import { S, topicLabel } from './store.js';
+import { factor, alike, unitLike } from './practice.js';
+import { keyed } from './typed.js';
 import { LENT } from './data/lend-questions.js';
 
 const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
@@ -42,6 +44,13 @@ function lentTo(id, r = topicRef(id)) {
   const list = typeof x === 'string' ? x : x[S.prefs.choice?.[r.k + '-' + r.t]] || '';
   return list.split(',').filter(Boolean).map(s => { const [t, ...n] = s.trim().split(' '); return [r.k + '-' + t, n.length ? n.map(Number) : null]; });
 }
+/* a question you added, set the way the exam prints it (the one you typed is still in S.myq) */
+const neat = new WeakMap();
+function yourQuestion(x, k) {
+  const was = JSON.stringify([k, x.q, x.ms]); let n = neat.get(x);
+  if (n?.was !== was) neat.set(x, n = {was, q:keyed(x.q, k), ms:x.ms.map(([l, t, ...more]) => [l, keyed(t, k), ...more])});
+  return {...x, q:n.q, ms:n.ms, id:'u:' + x.id, mine:x.id};
+}
 export function questionsFor(id) {
   const r = topicRef(id); if (!r) return [];
   const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '', lent = lentTo(id, r);
@@ -50,7 +59,7 @@ export function questionsFor(id) {
     : from(id).filter(x => !x.v || (HOME[r.k] && (!variant || x.v === variant)));
   /* Geography's go from short to long, as they do on the paper (an option at a time, until you've chosen yours) */
   if (r.k === 'ge') { const V = built.map(x => x.v); built.sort((a, b) => V.indexOf(a.v) - V.indexOf(b.v) || a.m - b.m); }
-  const mine = S.myq.filter(x => x.topic === id).map(x => ({...x, id:'u:' + x.id, mine:x.id}));
+  const mine = S.myq.filter(x => x.topic === id).map(x => yourQuestion(x, r.k));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
 }
 /* false for a question on an option when you haven't chosen yours: you can look at it, but mocks, random questions and
@@ -95,11 +104,11 @@ export function nextIn(id) {
 /* ---------- marking ---------- */
 /* answers are compared in one plain form: x⁻³ → x^-3, H₀ → h0, ≤ → <=, 3 × 4 or 3 x 4 → 3*4 */
 const SUP = {'⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-', '⁺':'+', 'ⁿ':'n', 'ˣ':'x'};
-const SYM = {'½':'1/2', '¼':'1/4', '¾':'3/4', '−':'-', '–':'-', '×':'*', '÷':'/', '√':'sqrt', 'π':'pi', 'θ':'theta', 'λ':'lambda', 'Ω':'ohm', 'μ':'u', '°':' deg', '≤':'<=', '≥':'>=', '′':"'", '’':"'"};
+const SYM = {'½':'1/2', '¼':'1/4', '¾':'3/4', '⅓':'1/3', '⅔':'2/3', '⅕':'1/5', '⅖':'2/5', '⅗':'3/5', '⅘':'4/5', '⅙':'1/6', '⅚':'5/6', '⅛':'1/8', '⅜':'3/8', '⅝':'5/8', '⅞':'7/8', '−':'-', '–':'-', '×':'*', '÷':'/', '√':'sqrt', 'π':'pi', 'θ':'theta', 'λ':'lambda', 'Ω':'ohm', 'μ':'u', '°':' deg', '≤':'<=', '≥':'>=', '′':"'", '’':"'"};
 export const norm = s => String(s || '')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+/g, r => '^' + [...r].map(c => SUP[c]).join(''))
   .replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080))
-  .replace(/[½¼¾−–×÷√πθλΩμ°≤≥′’]/g, c => SYM[c])
+  .replace(/[½¼¾⅓⅔⅕-⅞−–×÷√πθλΩμ°≤≥′’]/g, c => SYM[c])
   .toLowerCase().replace(/(\d)\s+x\s+(?=\d)/g, '$1*').replace(/\s+/g, ' ');
 const STOP = new Set('that this with from have which their there when where will into than then them they what your also more most each such only some very been being because about other these those both does used using uses gives give correct answer mark marks award allow accept ignore state states stated explain explains idea show shown shows must correctly reference named name example e.g. any one two three relevant valid point points level'.split(' '));
 /* Patterns are tried on the answer as typed, and again with its spaces taken out, so that "x = 3", "3 m s^-1" and "run off" match "x=3", "3ms^-1" and "runoff".
@@ -124,19 +133,77 @@ function finds(re, A) {
   }
   return false;
 }
-/* does the answer seem to make this point? A hint for you to check, never the final word */
-export function spotted(point, answer) {
+/* ---------- the right number, rounded another way ----------
+   Patterns look for the scheme's own figures, but 2.8 eV and 2.7625 eV are right too when the scheme says 2.76 eV. So a point that ends on a number is also
+   compared with each number you give as an answer. Fewer figures than the scheme are fine down to 2, or 3 in Maths unless it uses g = 9.8 (as the boards do),
+   but not when the question says how many to give, when it's a count, a bond angle or a pH, or when it's only a number copied from the question */
+const NUMBER = /(?:\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?!\d)|\d+)(?:\.\d+)?(?:\s*[×x*]\s*10(?:\s*\^\s*\(?\s*([-−+]?\s*\d+)\)?|([-−]\d+)|([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))|[eE]([-−+]?\d+))?|\.\d+/g;
+/* v: its size · n: how many figures · z: how many of them are noughts on the end of a whole number · u: what 1 in its last place is worth · i, j: where it starts and stops */
+const numbers = t => [...t.matchAll(NUMBER)].map(m => {
+  const p = +(m[1] || m[2] || m[3] || m[4] || '0').replace(/[−⁻]/g, '-').replace(/[⁺\s]/g, '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => SUP[c]), s = /^[\d ,\u00a0\u202f]*(?:\.\d+)?/.exec(m[0])[0].replace(/[ ,\u00a0\u202f]/g, '');
+  const [w, f = ''] = s.split('.'), d = (w + f).replace(/^0+/, '');
+  return {v:+s * 10 ** p, n:d.length, z:f ? 0 : /0*$/.exec(d)[0].length, u:10 ** (p - f.length), i:m.index, j:m.index + m[0].length};
+});
+const WORDY = /^(?:so|and|the|is|as|at|to|in|on|of|or|by|for|but|if|we|per|up|it|are|was|then|that|this|when|with|from|which|each|more|less|than|not|also|hence|out|all)$/i;
+/* the unit straight after a number: up to four words of it ("metres per second"), or a short word that has to be one */
+function unitAt(t) {
+  const W = /^\s*([^,;:=≈()\n]*)/.exec(t)[1].split(/\s+/).slice(0, 4).map(w => w.replace(/[.!?]+$/, ''));
+  for (let n = W.length; n; n--) if (W[0] && unitLike(W.slice(0, n).join(' '))) return W.slice(0, n).join(' ');
+  return /^[a-zμµ]{1,3}$/i.test(W[0]) && !WORDY.test(W[0]) ? W[0] : '';
+}
+const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.abs(b), to = (v, u) => Math.sign(v) * Math.floor(Math.abs(v) / u + .5 + 1e-9) * u;
+const SUM = /[*×/÷+^√]\s*$|\d\s*x\s*$/i, SAYS = /(?:^|[=≈~:)]|\b(?:is|was|be|of|about|gives?|get|so|approx|approximately|answer)|^\s*\(?[a-h][.):])\s*$/i, SIGN = /(?:^[-−–]|(?:[=≈~:(<>,;]\s*|\b(?:is|of|about|by|be|so|to|gives?)\s+)[-−–]\s*)$/i;
+const NAME = /(?:^|[^a-z])([a-zα-ω])\s*=\s*[-−]?\s*$/i;   // "x" in "x = 3", but nothing in "speed = 3"
+/* the number a point ends on: "(b) = 3.02 × 10⁻¹⁹ J (allow 3.0)" → its size, figures and unit */
+function ending(text) {
+  const t = String(text).replace(/[\s.]+$/, '').replace(/\s*\([^()]*\)$/, ''), a = numbers(t).at(-1); if (!a) return null;
+  const b = t.slice(0, a.i), rest = t.slice(a.j), unit = unitAt(rest), neg = SIGN.test(b); if (!neg && !SAYS.test(b) || /[=≈,;:.(*×/÷+−^]/.test(rest.slice(rest.indexOf(unit) + unit.length)) || !a.v) return null;
+  return {...a, v:neg ? -a.v : a.v, unit, said:[(neg ? '−' : '') + t.slice(a.i, a.j), rest], name:NAME.exec(b)?.[1], point:/\.\d/.test(t.slice(a.i, a.j))};
+}
+/* must: the scheme only takes it with its unit */
+function rightNumber(e, answer, q, text, must) {
+  const maths = q?.k === 'ma', bond = q?.k === 'ch' && e.unit === '°', given = numbers(`${q?.q || ''} ${q?.d || ''}`).map(x => x.v);
+  const told = /significant figure|decimal place|\bs\.?f\b|\bd\.?p\b|nearest/i.test(q?.q || ''), least = Math.max(maths && !/9\.8/.test(q.q) ? 3 : 2, e.n - e.z - 2), keep = 10 ** Math.min(e.z, e.n - 3) * e.u;
+  const loose = !told && !bond && !/\bpH\b/.test(text) && (e.unit || e.point);
+  return String(answer).split('\n').some(t => numbers(t).some(a => {
+    let b = t.slice(0, a.i), rest = t.slice(a.j), v = a.v, u = a.u; if (/[\w.^√₀-₉]$/.test(b)) return false;
+    if (SIGN.test(b)) { v = -v; b = b.replace(/[-−–]\s*$/, ''); } else if (/[-−–]\s*$/.test(b)) { if (!/^\s*[-–]\s+$/.test(b)) return false; b = ''; }   // "- 2.8 eV" at the start of a line is a bullet
+    const unit = unitAt(rest); rest = rest.slice(rest.indexOf(unit) + unit.length);
+    if (SUM.test(b) || /^\s*(?:[*×/÷+^−]|-\s*\d|x\s*\d)|^[⁰¹²³⁴-⁹⁻ⁿˣ(√π]/i.test(rest)) return false;
+    if (unit) { const f = !e.unit ? 0 : alike(unit, e.unit) ? 1 : factor(unit, e.unit); if (!f) return false; v *= f; u *= f; }
+    else if (must || !SAYS.test(b)) return false;
+    const name = NAME.exec(b)?.[1], named = !!name && name === e.name; if (!e.unit && e.name && name && !named) return false;   // "n = 3" isn't "x = 3"
+    if (!(named && same(v, e.v)) && given.some(g => same(g, a.v))) return false;
+    if (same(v, e.v) || e.n > 2 && same(to(v, keep), e.v)) return true;
+    return loose && a.n >= least && same(to(e.v, u * 10 ** Math.min(a.z, a.n - least)), v);
+  }));
+}
+
+/* the answer with its typing put right ("kg m s-2" is kg m s⁻², "mu" is μ), which is read as well as the way you typed it. t: the words, n: in the plain form */
+let put = {}; const righted = (s, k) => { if (put.s !== s || put.k !== k) { const t = keyed(s, k); put = {s, k, t, n:norm(t)}; } return put; };
+/* the same thing written out: "NH4+" or "2x + 3", whatever the spaces, but not as part of something longer */
+const written = (text, T) => { const w = norm(text).replace(/\s\([^)]*[a-z]{3}[^)]*\)$/, '').replace(/[\s.]+$/, '').replace(/\s/g, ''); return w.length > 1 && w.length < 60 && new RegExp('(?:^|[^a-z0-9.^])' + [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*') + '(?!\\.?\\d|[a-z^])').test(T); };
+/* does the answer seem to make this point? A hint for you to check, never the final word. q: the question it belongs to */
+export function spotted(point, answer, q) {
   const [label, text, match] = point, A = norm(answer);
   if (!A.trim()) return false;
-  if (match) return [].concat(match).some(r => { try { return finds(new RegExp(r, 'gi'), A); } catch (e) { return false; } });
-  if (/^[MA]\d/.test(label)) return false;      // method and accuracy marks need checking by eye
-  const words = [...new Set(norm(text).replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) || [])].filter(w => !STOP.has(w)).map(w => w.slice(0, 5));
+  const R = righted(answer, q?.k), right = (e, must) => rightNumber(e, answer, q, text, must) || R.t !== answer && rightNumber(e, R.t, q, text, must);
+  if (match) {
+    const e = ending(text), hit = T => [].concat(match).some(r => { try { return finds(new RegExp(r, 'gi'), T); } catch (x) { return false; } });
+    return hit(A) || hit(R.n) || !!e && hit(norm('= ' + e.said.join(''))) && right(e, !hit(norm('= ' + e.said[0])));
+  }
+  if (/^M\d/.test(label)) return false;         // method marks need checking by eye
+  const words = [...new Set(norm(text).replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) || [])].filter(w => !STOP.has(w)).map(w => w.slice(0, 5)), short = !words.length;
+  const sums = /[=≈]/.test(text) || /^A\d/.test(label) || short ? String(text).split(/[,;]\s(?![^()]*\))|\b(?:and|or)\b/).map(ending).filter(e => e && (!short || !/[a-z]/i.test(e.said[1].replace(e.unit, '')))) : [];   // "x = 3 or x = −2" needs both
+  if (sums.length) return sums.every(e => right(e));
+  if (short && (written(text, A) || written(text, R.n))) return true;
+  if (/^A\d/.test(label)) return false;
   const said = A.match(/[a-z]+/g) || [], has = w => said.some(x => x.startsWith(w));
   if (words.length < 2) return words.length === 1 && has(words[0]);
   return words.filter(has).length / words.length >= 0.6;
 }
 /* the points to tick for you to check. A mark for extending a point needs the point as well, so it isn't ticked on its own */
-export const suggest = (q, answer) => q.ms.reduce((L, p) => L.concat(spotted(p, answer) && (!/^Extension\b(?!, or)/.test(p[1]) || !!L[L.length - 1])), []);
+export const suggest = (q, answer) => q.ms.reduce((L, p) => L.concat(spotted(p, answer, q) && (!/^Extension\b(?!, or)/.test(p[1]) || !!L[L.length - 1])), []);
 /* a mark scheme pasted from a real paper: one point per line, e.g. "M1 uses the chain rule" or "energy is conserved (1)" */
 export function parseScheme(text) {
   return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
