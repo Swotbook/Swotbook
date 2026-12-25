@@ -14,7 +14,7 @@ import { dayDiff } from './util.js';
 import { topicRef, HOME } from './course.js';
 import { S, topicLabel } from './store.js';
 import { factor, alike, unitLike } from './practice.js';
-import { keyed } from './typed.js';
+import { keyed, proper } from './typed.js';
 import { LENT } from './data/lend-questions.js';
 
 const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
@@ -48,7 +48,7 @@ function lentTo(id, r = topicRef(id)) {
 const neat = new WeakMap();
 function yourQuestion(x, k) {
   const was = JSON.stringify([k, x.q, x.ms]); let n = neat.get(x);
-  if (n?.was !== was) neat.set(x, n = {was, q:keyed(x.q, k), ms:x.ms.map(([l, t, ...more]) => [l, keyed(t, k), ...more])});
+  if (n?.was !== was) neat.set(x, n = {was, q:proper(x.q, k), ms:x.ms.map(([l, t, ...more]) => [l, proper(t, k), ...more])});
   return {...x, q:n.q, ms:n.ms, id:'u:' + x.id, mine:x.id};
 }
 export function questionsFor(id) {

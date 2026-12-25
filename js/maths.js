@@ -245,7 +245,7 @@ function reader(str, o) {
   const text = v => { const l = out.at(-1); if (l && 'text' in l) l.text += v; else out.push({text:v}); };
   while (p < T.length) {
     const t = at(), q = p, before = T[p - 1];
-    if (t.k === 'ws' || t.k === 'lit' || (before && t.k === 'word' && (before.k === 'word' || before.k === 'num' || (/^['’]$/.test(before.v) && T[p - 2]?.k === 'word')))) { text(t.v); p++; continue; }
+    if (t.k === 'ws' || t.k === 'lit' || (before?.k === 'word' && before.v.length > 1 && t.k === 'num' && at(1).v === '/') || (before && t.k === 'word' && (before.k === 'word' || before.k === 'num' || (/^['’]$/.test(before.v) && T[p - 2]?.k === 'word')))) { text(t.v); p++; continue; }
     /* (a), (ii): a part of a question, not a letter in brackets */
     if (t.v === '(' && (!before || before.k === 'ws') && at(1).k === 'word' && /^(?:[a-h]|i{1,3}|iv|v)$/.test(at(1).v) && is(')', 2) && (at(3).k === 'ws' || at(3).k === 'end') && !(at(4).k === 'ch' && SIGN.test(at(4).v))) { text(`(${at(1).v})`); p += 3; continue; }
     /* a unit with no number in front: "in m s⁻¹", "km/h", "μF means" */
@@ -337,7 +337,7 @@ function set(L, o) {
       const [t, k] = tails(L, i + 1, o, x.o === '['); i += k;
       h += `${t ? '<m-t>' : ''}<m-g${EDGE[x.o]}>${hid(x.o)}${set(x.c, o)}${hid(x.e)}</m-g>${t}${t ? '</m-t>' : ''}`;
     }
-    else h += x.t === 'say' ? prose(x.v, o) : esc(x.v);
+    else h += x.t === 'say' ? prose(x.v, o) : x.t === 'txt' || (x.v === ' ' && n?.t === 'txt') ? esc(x.v).replace(/ /g, NB) : esc(x.v);   // a number and its unit stay on one line
   }
   return h;
 }
@@ -471,7 +471,7 @@ export function passage(s, k) {
 const few = v => [...v].map(c => SUP[c] ?? SUB[c] ?? c).join('').replace(/−/g, ' minus ').replace(/\+/g, ' plus ');
 const pow = v => v === '2' ? ' squared' : v === '3' ? ' cubed' : ' to the power ' + v;
 const SAY = [
-  [/ (s|kg|m|cm|dm|mm|mol|K|C|A|T|N|J|W|F|Hz|Mpc|h)⁻([¹²³⁴])(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/g, (m, u, n) => ` per ${u}${n === '¹' ? '' : pow(SUP[n])}`], [/\b(c?m|km|mm)\/(s|h)\b/g, '$1 per $2'], [/\bd(²?)([a-zA-Zθ])\/d([a-zθ])(²?)/g, (m, a, y, x, b) => ` d ${a ? '2 ' : ''}${y} by d ${x}${b ? ' squared' : ''} `],
+  [/(^|[^\w)])([⁰¹²³⁴-⁹ⁿ]+)C([₀-₉ᵣ]+)/g, (m, a, n, r) => `${a}${few(n)} choose ${few(r)} `], [/(\d|\b[nmr]|[nr]\))!(?=[\s/)(×+−=,.?]|$)/g, '$1 factorial'], [/ (s|kg|m|cm|dm|mm|mol|K|C|A|T|N|J|W|F|Hz|Mpc|h)⁻([¹²³⁴])(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/g, (m, u, n) => ` per ${u}${n === '¹' ? '' : pow(SUP[n])}`], [/\b(c?m|km|mm)\/(s|h)\b/g, '$1 per $2'], [/\bd(²?)([a-zA-Zθ])\/d([a-zθ])(²?)/g, (m, a, y, x, b) => ` d ${a ? '2 ' : ''}${y} by d ${x}${b ? ' squared' : ''} `],
   [/Σ_\(([^()]*)\)\^\(?(\w+)\)?/g, ' the sum from $1 to $2 of '], [/([∫\]])([₀-₉₋ₐ-ₜ]+)(?:\^\(([^()]*)\)|([⁰¹²³⁴-⁹⁻ⁿᵉ]+))/g, (m, s, a, c, b) => `${s} from ${few(a)} to ${c || few(b)}${s === '∫' ? ' of' : ''} `], [/∫ from/g, ' the integral from'], [/∫/g, ' the integral of '], [/log([₀-₉]+)/g, (m, b) => `log base ${few(b)} of `], [/\|([^|]+)\|/g, ' the size of $1,'],
   [/(^|[\s(=+−×÷/])([ⁿᵐ³⁴⁵])√/g, (m, a, v) => `${a} the ${v === '³' ? 'cube' : SUP[v] + 'th'} root of `], [/\^\(([^()]*)\)/g, (m, v) => ` to the power ${few(v)},`], [/\^(-?\w+)/g, (m, v) => pow(v)], [/[⁰¹²³⁴-⁹⁺⁻⁼⁽⁾ⁿⁱʲˣʸᵃᵇᶜᵈᵉᵏᵐᵖʳᵗʰᴬᴮᐟ]+/g, m => m === '⁺' || m === '⁻' ? m : pow(few(m))], [/[₀-₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+/g, m => ' ' + few(m) + ' '], [/_/g, ' '],
   [/([\w)π])\/([\w(π√])/g, '$1 over $2'], [/√\(/g, ' the square root of ('], [/√/g, ' root '], [/∛/g, ' the cube root of '], [/½/g, ' a half '], [/ \| /g, ' given '],

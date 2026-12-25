@@ -4,13 +4,13 @@ import { KEYS, LEARN, HOME, ALL_TOPICS, topicRef, topicGroups, ownDecks, nextYea
 import { S } from './store.js';
 import { testedOn } from './prep.js';
 import { read, write } from './local.js';
-import { keyed } from './typed.js';
+import { proper } from './typed.js';
 
 /* a card you made, ready to study. Its words are set the way the exam prints them, so H2SO4 is H₂SO₄. src is the card just as you typed it */
 const neat = new WeakMap();
 export function yourCard(c, k = topicRef(c.topic)?.k) {
   const was = [k, c.q, c.a, ...(c.w || [])].join('\n'); let n = neat.get(c);
-  if (n?.was !== was) neat.set(c, n = {was, q:keyed(c.q, k), a:keyed(c.a, k), w:c.w?.map(x => keyed(x, k))});
+  if (n?.was !== was) neat.set(c, n = {was, q:proper(c.q, k), a:proper(c.a, k), w:c.w?.map(x => proper(x, k))});
   return {id:'c:' + c.id, q:n.q, a:n.a, w:n.w, mine:c.id, src:c};
 }
 /* the cards you made, by topic: worked out again only when some have been added or deleted */

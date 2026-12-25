@@ -9,7 +9,7 @@ import { newDeck, addCards, deleteDeck, addSubject } from '../decks.js';
 import { norm, same } from '../parsecards.js';
 import { notice } from '../xp.js';
 import { lines } from '../maths.js';
-import { typed, keyed } from '../typed.js';
+import { typed, proper } from '../typed.js';
 import { popUp, popDown, dealtWith } from '../router.js';
 import { openCards } from './flashcards.js';
 import { openPicker } from './welcome.js';
@@ -32,7 +32,7 @@ function body() {
   const s = subject(), at = place(), got = have(), more = D.cards.length - SEE, fresh = !S.prefs.course;
   return `${top('A friend sent you a deck')}
     <div class="shd-n"${at || D.k ? ` style="--c:var(--${esc(at || D.k)})"` : ''}><b>${esc(D.n)}</b><span>${s ? '<i class="sw"></i>' + esc(s) + ' · ' : ''}${plural(D.cards.length, 'card')}</span></div>
-    <ul class="shd-l">${D.cards.slice(0, SEE).map(c => `<li><b>${typed(c.q, D.k)}</b><span>${lines(keyed(c.a, D.k), D.k)}</span></li>`).join('')}</ul>
+    <ul class="shd-l">${D.cards.slice(0, SEE).map(c => `<li><b>${typed(c.q, D.k)}</b><span>${lines(proper(c.a, D.k), D.k)}</span></li>`).join('')}</ul>
     ${more > 0 ? `<p class="note">and ${plural(more, 'more card')}</p>` : ''}
     ${got ? `<p class="shd-p">You’ve already got this one.</p><div class="row"><button type="button" id="shOpen" data-id="${esc(got.id)}">Open it</button></div>`
     : fresh ? '<p class="shd-p">Swotbook is a free A level revision app. Pick your subjects, which takes a minute, and this deck goes in with your own.</p><div class="row"><button type="button" id="shStart">Get started</button><button type="button" class="ghost" data-x>Not now</button></div>'

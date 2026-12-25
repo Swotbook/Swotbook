@@ -431,6 +431,7 @@ body.setup .kpis,body.setup .nav,body.setup .syncpill,body.setup .foot{display:n
 .qm{font-weight:700;white-space:nowrap}
 .qdata{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:hsl(221 60% 98%);font-size:15px;line-height:1.6}
 .qtext{font-size:clamp(17px,2vw,19px);line-height:1.55;margin:0 0 20px;max-width:68ch}
+.qdata,.qtext,.ms{overflow-wrap:break-word}   /* a long molecule in a question of your own */
 /* answer lines: the typed text sits on them (js measures where the baseline falls) */
 textarea.lines{--lh:36px;display:block;width:100%;min-height:0;resize:none;overflow:hidden;font-size:17px;line-height:var(--lh);padding:0 4px;border:0;border-radius:0;
   background:repeating-linear-gradient(transparent 0 calc(var(--b,25px) + 2px),var(--lines) calc(var(--b,25px) + 2px) calc(var(--b,25px) + 3px),transparent 0 var(--lh)) 0 0/100% var(--lh),var(--card)}
@@ -519,6 +520,9 @@ textarea.lines[readonly]{color:var(--mut)}
 .mm-tap{margin:-4px 0 10px}
 /* an answer on more than one line keeps its lines, on a card or as an option */
 .face .q,.qback,.face .a,.qzopts button{white-space:pre-line}
+/* a card of your own with a long equation and no spaces in it wraps, it never runs off the side */
+.face .q,.face .a,.qback,.yours,.swork p,.qz .q{overflow-wrap:break-word}
+.qzopts button{overflow-wrap:anywhere}
 .ln{display:block}.ln+.ln{margin-top:.5em}
 .s-more{--tfont:Inter,system-ui,sans-serif;font:400 17px/1.5 var(--tfont);letter-spacing:0;color:var(--mut)}
 @media(max-width:480px){.clock{font-size:26px}.qn{min-width:40px;height:40px;font-size:18px}textarea.lines{--lh:34px;font-size:16px}}
